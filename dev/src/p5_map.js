@@ -62,7 +62,7 @@ function genMap(seed,type,size,np){if(type&&type.startsWith('custom:'))return cu
  const around=(s,d)=>{for(let tries=0;tries<30;tries++){const a=rnd()*Math.PI*2;const x=Math.round(s[0]+2+Math.cos(a)*d),y=Math.round(s[1]+2+Math.sin(a)*d);if(x>3&&y>3&&x<W-4&&y<H-4&&ter[y*W+x]!==1&&ter[y*W+x]!==4)return[x,y]}return[s[0]+2,s[1]+2+d]};
  const herd=(type,x,y,n)=>{for(let k=0;k<n;k++){const ax=x+(rnd()-.5)*3,ay=y+(rnd()-.5)*3;if(passXY(Math.floor(ax),Math.floor(ay),-1,false))mkAnimal(type,ax,ay)}};
  const rich={desert:1.4,highlands:1.2,steppe:1.5,alpine:1.3,canyon:1.3}[type]||1;
- for(const s of starts){let q=around(s,14);blob(6,q[0],q[1],5);q=around(s,12);blob(7,q[0],q[1],4)}if(W>=96){blob(6,W>>1,(H>>1)-4,6,6);blob(7,(W>>1)+4,(H>>1)+3,5,6)}
+ for(const s of starts){let q=around(s,14);blob(6,q[0],q[1],5)}if(W>=96){blob(6,W>>1,(H>>1)-4,6,6)}
  for(const s of starts){let p=around(s,7);blob(4,p[0],p[1],7);p=around(s,10);blob(2,p[0],p[1],7);p=around(s,17);blob(2,p[0],p[1],6,8);p=around(s,11);blob(3,p[0],p[1],6);p=around(s,18);blob(3,p[0],p[1],5,8);
   p=around(s,12);for(let k=0;k<40;k++){const x=p[0]+ri(9)-4,y=p[1]+ri(9)-4;if(x>1&&y>1&&x<W-2&&y<H-2&&!resT[y*W+x]&&!nearStart(x,y,8))setRes(x,y,1)}
   p=around(s,5.5);herd('sheep',p[0],p[1],4);p=around(s,14);herd(type==='desert'?'deer':'deer',p[0],p[1],5);p=around(s,16);herd('boar',p[0],p[1],1)}

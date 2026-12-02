@@ -16,6 +16,15 @@ window.__INV = () => __boc.X(`(()=>{const bad=[];const add=(k,m)=>{if(bad.length
  for(const p of P){const n=units.filter(u=>u.o===p.i&&!u.dead).length;if(p.alive!==false&&p.popCap&&n>p.popCap+60)add('pop',p.i+' '+n+'/'+p.popCap)}
  for(const a of animals){if(!isFinite(a.x)||!isFinite(a.y))add('anan',a.type)}
  return bad})()`);
+// extra checks: units trapped inside buildings, AI villagers left idle, runaway projectile/effect lists, entity leaks
+window.__INV2 = () => (__boc.X(`(()=>{const bad=[];const add=(k,m)=>{if(bad.length<10)bad.push(k+': '+m)};
+ let trapped=0,tex='';for(const u of units){if(u.gar||u.nav||u.cargoIn||U[u.type].tag==='shp')continue;const i=(u.y|0)*W+(u.x|0);if(block[i]&&block[i]!==3&&!u.mv&&!(u.task&&u.task.k==='field')){u._bk=(u._bk||0)+1;if(u._bk>6){trapped++;tex=u.type+' o'+u.o+' '+u.x.toFixed(1)+','+u.y.toFixed(1)+' task '+(u.task&&u.task.k)}}else u._bk=0}if(trapped)add('in-block',trapped+' e.g. '+tex);
+ for(const p of P){if(!p.ai||p.alive===false)continue;const idle=units.filter(u=>u.o===p.i&&ud(u).tag==='vil'&&!u.task&&!u.gar).length;p._idl=idle>4?(p._idl||0)+1:0;if(p._idl>6)add('ai-idle-vils',p.i+' idle '+idle)}
+ if(projs.length>400)add('projs',projs.length);if(fx.length>1500)add('fx',fx.length);
+ const live=units.length+blds.length+animals.length;if(ents.size>live+50)add('ents-leak',ents.size+' vs '+live);
+ return bad})()`));
+// a yield that hidden/background tabs do not throttle (setTimeout chains get slowed to ~1/min there)
+window.__yield = () => new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = () => r(); c.port2.postMessage(0); });
 window.__STAT = () => JSON.parse(__boc.X(`JSON.stringify({t:Math.round(S.t),run:running,endT:document.getElementById('endTitle').textContent,P:P.map(p=>({i:p.i,alive:p.alive!==false,ph:p.phase,u:units.filter(u=>u.o===p.i).length,b:blds.filter(b=>b.o===p.i).length}))})`));
 window.__SC = {
  conquest: "newGame({civ:'english',map:'mainland',size:'s',rivals:2,diff:2,peace:0,vmode:'conquest',res:'std',pop:200,seasons:1},false);beginPlay()",
@@ -34,7 +43,10 @@ window.__SC = {
 window.__run = async (name, CH = 36) => {
   const probs = []; __errs.length = 0;
   try { __boc.X(__SC[name]); } catch (e) { return { name, startFail: String(e).slice(0, 200) }; }
-  await new Promise(r => setTimeout(r, 800));
+  // campaigns/missions build the map on a short timer (launch); wait until the new game really exists
+  const t0 = Date.now(); let started = false;
+  while (Date.now() - t0 < 90000) { await new Promise(r => setTimeout(r, 50)); try { __boc.X(`(()=>{const e=document.getElementById('storyScr');if(e&&!e.hidden){const y=e.querySelector('#storyGo');if(y)y.click()}})()`); if (__boc.X('!!S&&S.t<3&&running&&document.getElementById("loading").hidden')) { started = true; break } } catch (e) {} }
+  if (!started) return { name, startFail: 'game did not start within 90 s', probs: [], errs: __errs.slice(0, 5), players: [] };
   const autop = () => { if (name !== 'spectate') __boc.X(`if(P[0]&&!P[0].ai){aiInit(P[0],2);P[0]._auto=1}`) };
   autop(); let st;
   for (let k = 0; k < CH; k++) {
@@ -42,9 +54,9 @@ window.__run = async (name, CH = 36) => {
       __boc.X(`for(const id of ['dipScr','mercScr','storyScr','tourScr','inScr']){const e=document.getElementById(id);if(e&&!e.hidden){const y=e.querySelector('#dipYes,.big');if(y)y.click();e.hidden=true}}paused=false`);
       __boc.fast(500); autop();
     } catch (e) { probs.push('tick-exc ' + String(e).slice(0, 200)); break; }
-    for (const x of __INV()) if (!probs.includes(x)) probs.push(x);
+    for (const x of [...__INV(), ...__INV2()]) if (!probs.includes(x)) probs.push(x);
     st = __STAT(); if (!st.run) break;
-    await new Promise(r => setTimeout(r, 0));
+    await __yield();
   }
   st = __STAT();
   return { name, t: st.t, run: st.run, end: st.endT, players: st.P.map(q => [q.i, q.alive, q.ph, q.u, q.b].join('/')), probs: probs.slice(0, 14), errs: __errs.slice(0, 5) };

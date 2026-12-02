@@ -1,8 +1,9 @@
 // a unit that has stayed within half a tile of one spot for `lim` seconds while not working or swinging is stuck
 // tiles this unit found it can't reach: skipped for 90 s so it (and the AI) stop sending it back there
 function noReach(u,i){u._nr=u._nr||{};u._nr[i]=S.t+90}
-function nearestResFor(u,rt,maxR){const nr=u._nr;if(!nr)return nearestRes(rt,u.x,u.y,maxR,false,u.nav);const hid=[];let n=-1;
- for(let k=0;k<6;k++){n=nearestRes(rt,u.x,u.y,maxR,false,u.nav);if(n<0||!(nr[n]>S.t))break;hid.push([n,resT[n]]);resT[n]=0;n=-1}
+// nearest resource tile this unit has not found unreachable lately; searches from (x,y) if given, else from the unit
+function nearestResFor(u,rt,maxR,x,y){if(x==null){x=u.x;y=u.y}const nr=u._nr;if(!nr)return nearestRes(rt,x,y,maxR,false,u.nav);const hid=[];let n=-1;
+ for(let k=0;k<6;k++){n=nearestRes(rt,x,y,maxR,false,u.nav);if(n<0||!(nr[n]>S.t))break;hid.push([n,resT[n]]);resT[n]=0;n=-1}
  for(const [j,v] of hid)resT[j]=v;return n}
 function stalled(u,key,dt,lim){const a=u['_sa'+key];if(!a||Math.hypot(u.x-a.x,u.y-a.y)>.5||u.work||u.swing>0||S.t-a.at>1){u['_sa'+key]={x:u.x,y:u.y,t:0,at:S.t};return false}a.at=S.t;a.t+=dt;if(a.t>lim){u['_sa'+key]=null;return true}return false}
 
@@ -116,7 +117,7 @@ function doGather(u,t,dt){if(t.ph==='ret')return doReturn(u,t,dt);
   if(resA[i]<=.001)deplete(i);
   const cap=P[u.o].m.carry*(u.nav?2:1);if(u.carry>=cap){u.carry=cap;t.ph='ret';u.path=null}return}
  // stood still for a while without reaching it? switch to another patch of the same resource
- if(stalled(u,'g',dt,6)){{t.skip=t.skip||[];t.skip.push(i);let best=-1,bd=1e9;const R=12,x0=u.x|0,y0=u.y|0;
+ if(stalled(u,'g',dt,6)){{t.skip=t.skip||[];t.skip.push(i);noReach(u,i);let best=-1,bd=1e9;const R=12,x0=u.x|0,y0=u.y|0;
    for(let y=Math.max(0,y0-R);y<Math.min(H,y0+R);y++)for(let x=Math.max(0,x0-R);x<Math.min(W,x0+R);x++){const j=y*W+x;if(resT[j]!==rt||resA[j]<=0||t.skip.includes(j))continue;const dd=Math.hypot(x+.5-u.x,y+.5-u.y);if(dd<bd){bd=dd;best=j}}
    u.path=null;if(best>=0){t.tx=best%W;t.ty=(best/W)|0}else if(u.carry>0){t.ph='ret';t.end=1}else u.task=null;return}}
  if(!u.path||!u.path.length){if(u.rp>0||pathBusy(u))return;u.rp=.4;pathRect(u,t.tx,t.ty,t.tx,t.ty,true);

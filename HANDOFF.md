@@ -5,7 +5,7 @@ Read `CLAUDE.md` first for layout, build, tests and the painting pipeline. This 
 ## Owner preferences (standing)
 - Send a phone notification when an update goes live.
 - He plays on his phone; desktop is secondary (left-drag scrolls the map there).
-- Bump `sw.js` cache name every release (last released: `boc-v75`).
+- Bump `sw.js` cache name every release (last released: `boc-v76`).
 - Painting budget: he has funded the Vercel AI Gateway ($120 total so far, about $111.3 spent — see `dev/art-pipeline/ledger.txt`). Warn him before spend passes what he has funded.
 - He uses the Vercel AI Gateway key he created (unlimited budget). It is **not** in the repo and must never be (the repo is public, so anyone could spend the credit). Ask him for it and keep it in `~/.secrets/aigw`. Alternatively, if the Vercel MCP connector is linked to his account (team `personal-team-63df`), paint with its `generate_ai_gateway_image` tool and check spend with `get_ai_gateway_usage` — no key needed.
 
@@ -55,6 +55,14 @@ Read `CLAUDE.md` first for layout, build, tests and the painting pipeline. This 
 - **AI attack waves re-sent at an unreachable building** (campaign ch.4: spearmen vs a dock across water): after 5 failed paths the unit dropped the order, and the wave code gave it the same building a second later. The give-up now marks the building unreachable for that player for 45 s (`noR`), and `aiNearestEnemyBld` skips such buildings.
 - Hold mission: defenders now fight (held 690 s on autopilot vs 485 s before).
 
+## boc-v76 (Claude Code, 2 Dec 2026)
+- **Horse herds removed** (Matthew: they served no purpose he could see). No horse tiles on new maps (`p5_map.js`); old saves drop theirs on load (`p11_main.js`); the Horses counter is gone from the HUD (`index.html`); `STRAT` is now only `iron`, and cavalry always pay the gold equivalent (5 gold per horse, `stratCost` in `p2b_strat.js`). Help text updated. The `horse` resource type (`RT.horse=7`) still exists in data so old saves load.
+- **AI villagers milling around an unreachable mine** (castle mode: 6–9 villagers idle, economy stalled in Feudal): `aiAssign` picked the nearest gold tile from home every time, even one the villager had just found unreachable, so it gave up and got the same tile again every ~2 s. `aiAssign` and the AI iron picker (`stratAITick`) now use `nearestResFor(v,rt,maxR,x,y)` (skips tiles in the villager's 90 s "unreachable" memory), and the `doGather` stall give-up also records the tile. Castle-mode autopilot now reaches Castle age with 75–115 units (was Feudal, 43).
+- **Job titles** (Matthew asked): a selected villager is named for their work — Lumberjack, Gold Miner, Stone Miner, Iron Miner, Forager (berries), Farmer, Shepherd (corral), Hunter, Builder; idle or walking they are "Villager" again. `unitTitle(u)` / `JOBN` in `p10_ui.js`, used in the unit panel and in "Your … is under attack" alerts. Citizen soldiers keep their soldier name.
+- **AI melee sent at warships**: the v75 "defend home" order could point swordsmen at an enemy ship offshore, which melee units can't hit, so they dropped it and got it again every AI tick (naval map). `aiTick` now only sends units that can hit the threat (`canHitTarget`), and melee skip a threat marked unreachable (`noR`).
+- Test harness `dev/tests/t700_browser.js`: extra checks (`__INV2`: units stuck inside buildings, idle AI villagers, runaway projectile/effect lists, entity leaks); waits for campaign/mission games to really start; a yield that hidden tabs don't throttle.
+- Also tested this round, all clean: 20 modes at double length (72 samples ≈ 30 game minutes each), random-input fuzz (6 modes × 500 actions + 1500 actions, ~23 kinds of button), save/load round trips in 9 modes (state identical after load). Late-game frame on desktop: ~7 ms draw, ~1.4 ms simulate (254 units).
+
 ## Open requests from Matthew
 1. Keep play-testing every mode and fixing flaws ("poke holes"). Use `t700.py` (all modes on autopilot with invariant checks), `t702.py` (save/load), `t80.py` (fuzz). Note: `t700.py` reports "stuck" ranged units that are actually firing between samples (sampling aliasing) — check before "fixing".
 2. Everything should match the painted style. Since v74 walls/palisades/gates, roads, fields and cliffs keep their drawn shapes (they join neighbours) but are covered in painted textures; merlons (wall-top teeth) are still plain shaded blocks.
@@ -64,5 +72,7 @@ Read `CLAUDE.md` first for layout, build, tests and the painting pipeline. This 
 - Ships, siege and carts have no pose frames (intentional).
 - One `stuck: archer … atk` flag in campaign ch.5 (v73 sweep, archer not reloading) did not reproduce in 2 traced reruns.
 - v74 sweep flags were fixed in v75 (above). The `sandbox` flag (5 enemy soldiers on a `gather` task idle at 25,85) did not reproduce in 4 reruns.
+- Iron deposits (`resV[6]` in `p2b_strat.js`) are still code-drawn, not painted.
+- Rare: after a save/load, a unit was twice seen standing still on a blocked tile for a few samples (`in-block` check); did not reproduce in 4 traced reruns, and load rebuilds the block map identically.
 - Tutorial is not playable on autopilot (expected; needs a human).
 - Old tests `t1.py`, `t2.py` use a removed API (`__boc.demo`); `t22.py`, `t110.py` need arguments.
