@@ -1,7 +1,15 @@
 /* ---------- camera & input ---------- */
-let rScale=1,emaF=16,slowT=0,fastT=0;
-function adaptRes(dt){if(!running||paused||document.hidden)return;emaF=emaF*.94+dt*1000*.06;const full=Math.min(2,window.devicePixelRatio||1);
- if(emaF>42){slowT+=dt;fastT=0;if(slowT>1.5&&full*rScale>1.01){rScale=Math.max(1/full,rScale-.15);slowT=0;resize()}}else if(emaF<24){fastT+=dt;slowT=0;if(fastT>6&&rScale<1){rScale=Math.min(1,rScale+.1);fastT=0;resize()}}else{slowT=0;fastT=0}}
+// Automatic detail: the game times its own frames and lowers the drawing resolution when the device cannot keep up
+// (under ~33 frames a second), raising it again when there is room. A level that proved too much is not retried for
+// 3 minutes (no flip-flopping), and the settled level is remembered for this device.
+let rScale=1,emaF=16,slowT=0,fastT=0,rsClock=0,rsUpAt=-99,rsHold=0,hitchN=0;
+try{const v=+localStorage.getItem('boc-rs');if(v>=.4&&v<=1)rScale=v}catch(e){}
+function rsSave(){try{localStorage.setItem('boc-rs',rScale.toFixed(2))}catch(e){}}
+function fullDPR(){return Math.min(typeof SETS!=='undefined'?[1,1.5,2][SETS.gfx]:2,window.devicePixelRatio||1)}
+function adaptRes(dt){if(!running||paused||document.hidden)return;rsClock+=dt;if(dt>.1)hitchN++;emaF=emaF*.94+dt*1000*.06;const full=fullDPR();
+ if(emaF>30){slowT+=dt;fastT=0;if(slowT>1.2&&full*rScale>1.01){if(rsClock-rsUpAt<15)rsHold=rsClock+180;rScale=Math.max(1/full,rScale-.15);slowT=0;emaF=22;rsSave();resize()}}
+ else if(emaF<20){fastT+=dt;slowT=0;if(fastT>8&&rScale<1&&rsClock>rsHold){rScale=Math.min(1,rScale+.1);fastT=0;rsUpAt=rsClock;rsSave();resize()}}else{slowT=0;fastT=0}}
+function perfText(){const full=fullDPR();return 'Performance: about '+Math.round(1000/Math.max(4,emaF))+' frames a second, detail '+Math.round(Math.max(1,full*rScale)/Math.max(1,full)*100)+'%'+(rsClock>20?', '+(hitchN/(rsClock/60)).toFixed(1)+' stutters a minute':'')+'.'}
 function resize(){DPR=Math.max(1,Math.min(typeof SETS!=='undefined'?[1,1.5,2][SETS.gfx]:2,window.devicePixelRatio||1)*rScale);VW=innerWidth;VH=innerHeight;cv.width=Math.round(VW*DPR);cv.height=Math.round(VH*DPR);clampCam()}
 function clampCam(){cam.z=clamp(cam.z,.4,3.2);const vw=VW/cam.z,vh=VH/cam.z;cam.x=clamp(cam.x,-H*HW-vw*.3,W*HW-vw*.7);cam.y=clamp(cam.y,-vh*.3,(W+H)*HH-vh*.7)}
 function centerOn(x,y){const p=PJ(x,y,0);cam.x=p[0]-VW/cam.z/2;cam.y=p[1]-VH/cam.z/2;clampCam()}

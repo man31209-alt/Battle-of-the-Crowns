@@ -31,16 +31,20 @@ function drawBld(g,b){const c=B[b.type].wall?bSprite(b.type,P[b.o].style,b.o,bTi
   const sil=bldSil(c);g.save();g.beginPath();g.rect(X,Y-2,w,Math.max(0,cy-Y+2));g.clip();g.globalAlpha=.1+.22*Math.min(1,b.built*2.5);g.drawImage(sil,X,Y,w,h);g.restore();
   if(b.built>0){g.save();g.beginPath();g.rect(X,cy,w,h);g.clip();g.drawImage(c,X,Y,w,h);g.restore()}
   scaffold(g,b,cy);return}
- g.drawImage(c,X,Y,w,h);
+ g.drawImage(g===ctx&&typeof mipOf==='function'?mipOf(c,h*cam.z*DPR):c,X,Y,w,h);
  if(B[b.type].gate){drawGateLive(g,b);gateDamageFx(g,b)}
  if(b.type==='corral'&&b.built>=1){if(!b._sh)b._sh=[[.55,.8,0],[1.35,.6,1],[1.1,1.35,0]].map(([x,y,f])=>({type:'sheep',face:f,mv:0,an:0,x,y}));const n=Math.min(3,1+(b.slots?b.slots.length:0));const t=performance.now()/1000;for(let k=0;k<n;k++){const sh=b._sh[k];if((t*.25+k*.37+b.id*.1)%1<.02)sh.face^=1;const sp=animalSprite(sh),q=PJ(b.x+sh.x,b.y+sh.y,0);g.drawImage(sp,q[0]-sp.ox,q[1]-sp.oy,sp.w,sp.h)}}
  if(B[b.type].wall&&b.gar.length&&(b.o===0||vis[b.y*W+b.x])){const gu=ents.get(b.gar[0]);if(gu){const sp=unitSprite(gu,'idle'),q=PJ(b.x+.5,b.y+.5,(ZMX[b.type]||56)*.82);g.drawImage(sp,q[0]-sp.ox*.8,q[1]-sp.oy*.8,sp.w*.8,sp.h*.8)}}
  const f=b.hp/bMaxHp(b);if(f<.6&&!B[b.type].wall){const n=f<.3?3:1,cc=PJ(b.x+b.w/2,b.y+b.h/2,(ZMX[b.type]||100)*.35);for(let k=0;k<n;k++){const t=(performance.now()/1000+k*.7+b.id)%2;g.fillStyle=`rgba(60,55,50,${.5*(1-t/2)})`;g.beginPath();g.arc(cc[0]+(k-1)*12,cc[1]-t*20,5+t*7,0,7);g.fill()}
   g.fillStyle='rgba(255,140,40,.85)';g.beginPath();g.arc(cc[0],cc[1]+6+Math.sin(performance.now()/90),3.5,0,7);g.fill()}}
 let lastTapT=0,lastTapId=0;
+// the block of map tiles that can be on screen (x, y, width, height, with a margin): the ground, fog, ice and flood
+// layers draw only this part instead of the whole map every frame
+function viewTiles(){const c=[toWorld(0,0),toWorld(VW,0),toWorld(0,VH),toWorld(VW,VH)];let x0=W,y0=H,x1=0,y1=0;for(const q of c){if(q.x<x0)x0=q.x;if(q.x>x1)x1=q.x;if(q.y<y0)y0=q.y;if(q.y>y1)y1=q.y}
+ x0=Math.max(0,Math.floor(x0)-3);y0=Math.max(0,Math.floor(y0)-3);x1=Math.min(W,Math.ceil(x1)+3);y1=Math.min(H,Math.ceil(y1)+3);return [x0,y0,Math.max(1,x1-x0),Math.max(1,y1-y0)]}
 function render(){const z=cam.z;TT=performance.now()/1000;ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#0c0905';ctx.fillRect(0,0,VW,VH);if(!S)return;const sh=shk();
  ctx.setTransform(DPR*z,0,0,DPR*z,(-cam.x*z+sh[0])*DPR,(-cam.y*z+sh[1])*DPR);ctx.imageSmoothingEnabled=true;
- const S2=groundCv.width/W;ctx.save();ctx.transform(HW/S2,HH/S2,-HW/S2,HH/S2,0,0);ctx.drawImage(groundCv,0,0);ctx.restore();GROUNDDETAIL();SEASONTINT();WATERFX();ICE();WXFX();
+ const S2=groundCv.width/W,VT=viewTiles();ctx.save();ctx.transform(HW/S2,HH/S2,-HW/S2,HH/S2,0,0);ctx.drawImage(groundCv,VT[0]*S2,VT[1]*S2,VT[2]*S2,VT[3]*S2,VT[0]*S2,VT[1]*S2,VT[2]*S2,VT[3]*S2);ctx.restore();GROUNDDETAIL();SEASONTINT();WATERFX();ICE();WXFX();
  const cs=[toWorld(0,0),toWorld(VW,0),toWorld(0,VH),toWorld(VW,VH)];
  const x0=Math.max(0,Math.floor(Math.min(...cs.map(c=>c.x)))-2),x1=Math.min(W-1,Math.ceil(Math.max(...cs.map(c=>c.x)))+5),y0=Math.max(0,Math.floor(Math.min(...cs.map(c=>c.y)))-2),y1=Math.min(H-1,Math.ceil(Math.max(...cs.map(c=>c.y)))+5);
  const vr=cam.x+VW/z,vb=cam.y+VH/z;const cull=(px,py,up)=>px>cam.x-130&&px<vr+130&&py>cam.y-30&&py-up<vb+30;const showAll=!running;
@@ -80,7 +84,7 @@ function render(){const z=cam.z;TT=performance.now()/1000;ctx.setTransform(DPR,0
   else if(f.k==='die'){ctx.globalAlpha=(1-k)*.85;ctx.fillStyle='#7a1515';ctx.beginPath();ctx.ellipse(p[0]+2,p[1],9,4,0,0,7);ctx.fill();ctx.fillStyle=f.c;ctx.beginPath();ctx.ellipse(p[0]-2,p[1]-2,7,3,0,0,7);ctx.fill();ctx.globalAlpha=1}
   else if(f.k==='dust'){ctx.fillStyle=`rgba(120,105,85,${.6*(1-k)})`;for(let j=0;j<7;j++){ctx.beginPath();ctx.arc(p[0]+Math.cos(j)*k*f.s*22,p[1]+Math.sin(j*1.7)*k*f.s*10-k*20,8+k*14,0,7);ctx.fill()}}}
  DEBRIS();
- if(running){ctx.save();ctx.transform(HW,HH,-HW,HH,0,0);ctx.imageSmoothingEnabled=true;ctx.drawImage(fogCv,0,0);ctx.restore()}
+ if(running){ctx.save();ctx.transform(HW,HH,-HW,HH,0,0);ctx.imageSmoothingEnabled=true;{const v=viewTiles();ctx.drawImage(fogCv,v[0],v[1],v[2],v[3],v[0],v[1],v[2],v[3])}ctx.restore()}
  NIGHT();WEATHER();WXSCREEN();GRADE();ED_OVERLAY();
  for(const id of sel){const e=ents.get(id);if(e)hpBar(e)}
  for(const u of units)if(!u.gar&&!selSet.has(u.id)&&u.hp<uMaxHp(u)&&(u.o===0||vis[(u.y|0)*W+(u.x|0)])&&S.t-(u.dmgT||-9)<4)hpBar(u);

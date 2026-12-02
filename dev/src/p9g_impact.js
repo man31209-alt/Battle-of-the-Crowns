@@ -14,7 +14,7 @@ function iceTick(){if(!S||S.editor)return;const want=seasonsOn()&&seasonIx()===3
   toast('Spring thaw: the ice breaks up'+(n?' and troops scramble ashore.':'.'))}}
 function ICE(){if(!S||!S.frozen)return;if(!iceCv){iceMap();iceCv=document.createElement('canvas');iceCv.width=W;iceCv.height=H;const g=iceCv.getContext('2d');const d=g.createImageData(W,H);
   for(let i=0;i<N;i++)if(iceM[i]){const h=(i*2654435761>>>0)%40;d.data.set([214+h%20,232+h%14,246,ter[i]===2?215:230],i*4)}g.putImageData(d,0,0)}
- ctx.save();ctx.transform(HW,HH,-HW,HH,0,0);ctx.imageSmoothingEnabled=true;ctx.drawImage(iceCv,0,0);ctx.restore()}
+ ctx.save();ctx.transform(HW,HH,-HW,HH,0,0);ctx.imageSmoothingEnabled=true;{const v=viewTiles();ctx.drawImage(iceCv,v[0],v[1],v[2],v[3],v[0],v[1],v[2],v[3])}ctx.restore()}
 /* ---------- screen shake, debris and haptics ---------- */
 let SHAKE=0;const DEB=[];
 function onScreen(x,y){const p=PJ(x,y,0);return p[0]>cam.x-60&&p[0]<cam.x+VW/cam.z+60&&p[1]>cam.y-60&&p[1]<cam.y+VH/cam.z+60}

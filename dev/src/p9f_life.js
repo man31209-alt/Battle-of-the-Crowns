@@ -33,7 +33,7 @@ function folkSprite(f){const P0=P[f.o];if(!P0||typeof artOn!=='function'||!artOn
 function drawFolk(g,f){if(f.kind!=='stall'&&f.kind!=='chick'){const c=folkSprite(f);if(c){const p=PJ(f.x,f.y,0),H=(f.kind==='kid'?17:27)/(c.bf||1),w=c.width*H/c.height;
   if(f._px!=null){const dx=(f.x-f._px)-(f.y-f._py);if(Math.abs(dx)>.0005)f._f=dx<0?-1:1}f._px=f.x;f._py=f.y;const mv=f.wait<=0;
   g.fillStyle='rgba(0,0,0,.22)';g.beginPath();g.ellipse(p[0],p[1],w*.28,2,0,0,7);g.fill();g.save();g.translate(p[0],p[1]);g.scale(f._f||1,1);
-  if(mv&&SETS.gfx>0)walkDraw(g,c,w,H,-H*.97,false,false,f.ph*7,false);else g.drawImage(c,-w/2,-H*.97,w,H);g.restore();return}}
+  if(mv&&SETS.gfx>0)walkDraw(g,c,w,H,-H*.97,false,false,f.ph*7,false);else g.drawImage(mipOf(c,H*cam.z*DPR),-w/2,-H*.97,w,H);g.restore();return}}
  const p0=PJ(f.x,f.y,0);g.save();g.translate(p0[0],p0[1]);g.scale(1.45,1.45);drawFolk2(g,f);g.restore()}
 function drawFolk2(g,f){const x=0,y=0,mv=f.wait<=0&&f.kind!=='stall';const t=f.ph;
  if(f.kind==='stall'){g.fillStyle='#6b4a2c';g.fillRect(x-7,y-9,1.6,9);g.fillRect(x+5.4,y-9,1.6,9);g.fillStyle='#8a6a42';g.fillRect(x-7,y-4,14,3.5);g.fillStyle='#d8b060';g.beginPath();g.arc(x-3,y-4.4,1.6,0,7);g.arc(x+1,y-4.6,1.4,0,7);g.fill();g.fillStyle='#b8442a';g.beginPath();g.arc(x+4,y-4.4,1.3,0,7);g.fill();

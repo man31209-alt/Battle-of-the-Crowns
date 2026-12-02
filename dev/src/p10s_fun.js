@@ -96,20 +96,27 @@ function tournEnd(){TN.phase='done';const me=TN.res.reduce((a,r)=>a+(TN.g==='jou
  $('#tourInfo').textContent=msg;$('#tourDone').hidden=false}
 $('#tourDone').onclick=()=>{$('#tourScr').hidden=true;paused=false;TN=null};$('#tourX').onclick=()=>{$('#tourScr').hidden=true;paused=false;TN=null};
 /* ---------- painted icons everywhere: build and train buttons, queues, encyclopedia, civ picker ---------- */
+// each icon is made once per painting + team colour and reused (re-encoding all ~150 icons whenever any painting
+// finished loading froze a phone for over a second, many times a game)
+const PICC=new Map();
 function paintIcon(kind,type,civ,col){if(typeof artOn!=='function'||!artOn())return null;const reg=PEOPLE[civ]||'west',fb=REGFB[reg],sty=CIVS[civ]?CIVS[civ].style:'west';let n,im;
  if(kind==='u'){if(type==='cog')type='merchant';if(U[type]&&U[type].art)type=U[type].art;const L=type==='sheep'?['a_sheep']:['u_'+type+'_'+civ,'u_'+type+'_'+reg,fb?'u_'+type+'_'+fb:null,'u_'+type].filter(Boolean);[n,im]=artPick(L)}
  else{const d=B[type];if(!d||d.wall||d.road||type==='field')return null;[n,im]=artPick(['b_'+type+'_'+civ,'b_'+type+'_'+sty,type==='dock'?'e_dock':'b_'+type])}
- if(!n||!im)return null;const c=col?recolor(im,col):im;const q=document.createElement('canvas');q.width=q.height=64;const g=q.getContext('2d');
+ if(!n||!im)return null;const ck=kind+'|'+type+'|'+n+'|'+col;if(PICC.has(ck))return PICC.get(ck);const c=col?recolor(im,col):im;const q=document.createElement('canvas');q.width=q.height=64;const g=q.getContext('2d');
  if(kind==='u'){const bf=(typeof ARTMETA!=='undefined'&&ARTMETA[n])||1,tag=U[type]&&U[type].tag,top=im.height*(1-bf),bh=im.height-top;const s=Math.min(im.width,bh*(tag==='cav'?.78:tag==='shp'||tag==='sie'||tag==='ani'?1.1:.62));const sx=(im.width-s)/2,sy=tag==='shp'||tag==='sie'||tag==='ani'?Math.max(0,im.height-s):Math.max(0,top-s*.04);g.drawImage(c,sx,sy,s,Math.min(s,im.height-sy),2,2,60,60*Math.min(s,im.height-sy)/s)}
  else{const s=Math.max(im.width,im.height);g.drawImage(c,(im.width-s)/2,(im.height-s)/2,s,s,1,1,62,62)}
- return q.toDataURL('image/webp',.9)}
-let picKey='',picN=0;
+ const url=q.toDataURL('image/webp',.9);PICC.set(ck,url);return url}
+let picKey='',picN=0,picQ=null,picAny=0;
+// Icons are made a few at a time (about 5 ms of work per pass) so making them never freezes the game.
 function refreshPaintedIcons(force){if(typeof ARTI==='undefined')return;const civ=(typeof S!=='undefined'&&S&&P&&P[0])?P[0].civ:(SETUP&&SETUP.civ)||'english';const col=(typeof S!=='undefined'&&S&&PCOL)?PCOL[0]:null;
- const loaded=Object.values(ARTI).filter(a=>a.ok).length,key=civ+'|'+col;if(!force&&key===picKey&&loaded===picN)return;picKey=key;picN=loaded;let any=0;
- for(const t in U){const u=paintIcon('u',t,civ,col);if(u){ICON['u_'+t]=u;any=1}}for(const t in B){const b=paintIcon('b',t,civ,col);if(b){ICON['b_'+t]=b;any=1}}
- if(any){if(ICON.u_h_english)ICON.hero=ICON['u_h_'+civ]||ICON.hero;panelDirty=true;lastSig='';try{if(!$('#encScr').hidden&&typeof showEnc==='function')showEnc()}catch(e){}if(typeof S==='undefined'||!S||!running)civCardsPainted()}}
+ const loaded=Object.values(ARTI).filter(a=>a.ok).length,key=civ+'|'+col;
+ if(force||key!==picKey||loaded!==picN){picKey=key;picN=loaded;picQ=[];for(const t in U)picQ.push(['u',t]);for(const t in B)picQ.push(['b',t]);picQ.civ=civ;picQ.col=col}
+ if(!picQ)return;const t0=performance.now();
+ while(picQ.length&&performance.now()-t0<5){const [k,t]=picQ.pop();const v=paintIcon(k,t,picQ.civ,picQ.col);if(v&&ICON[k+'_'+t]!==v){ICON[k+'_'+t]=v;picAny=1}}
+ if(picQ.length)return;picQ=null;
+ if(picAny){picAny=0;if(ICON.u_h_english)ICON.hero=ICON['u_h_'+civ]||ICON.hero;panelDirty=true;lastSig='';try{if(!$('#encScr').hidden&&typeof showEnc==='function')showEnc()}catch(e){}if(typeof S==='undefined'||!S||!running)civCardsPainted()}}
 function civCardsPainted(){const el=$('#civs');if(!el)return;el.querySelectorAll('[data-c]').forEach(b=>{const k=b.dataset.c;const ic=paintIcon('b','tc',k,null);if(ic){const im=b.querySelector('img');if(im&&im.src!==ic)im.src=ic}})}
 // warm the cache: start loading every civ's town centre and the current civ's people so the menus fill in fast
 function warmArt(){if(typeof ARTS==='undefined')return;for(const k of Object.keys(CIVS)){artPick(['b_tc_'+k,'b_tc_'+CIVS[k].style])}}
-setTimeout(warmArt,300);setInterval(()=>{try{refreshPaintedIcons(false)}catch(e){}},1200);
+setTimeout(warmArt,300);setInterval(()=>{try{if(picQ||(performance.now()/100|0)%10===0)refreshPaintedIcons(false)}catch(e){}},100);
 {const _mk=makeIcons;makeIcons=function(...a){const r=_mk.apply(this,a);try{refreshPaintedIcons(true)}catch(e){}return r}}
