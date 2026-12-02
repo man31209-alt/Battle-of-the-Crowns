@@ -87,9 +87,11 @@ Matthew: "with all of the changes the game runs glitchy on the phone"; he wants 
 - Matthew's phone on v78: "62 frames a second, detail 100%, 2.3 stutters a minute" — full speed, auto detail never engaged.
 - **AI land waves on island maps**: `aiTick` gave wave units the nearest enemy building even across the sea; they gave up after 5 failed paths, the building was marked `noR`, and they were handed the next one (dozens of houses). `aiNearestEnemyBld(p,home,isl)` now skips buildings on another island (`bIsle`, cached in `b._isl`) unless the sea is frozen, so the units stay free for `ferryTick` to board them.
 - **Paintings are decoded before use** (`artImg` waits for `im.decode()`), so a painting's first draw does not stall a frame.
+- **Units could not board a transport moored just off the beach** (Four Corners map, AI ferries: 7 soldiers stood on the shore 2.1-2.8 tiles from an idle cog, dropped the order after 6 tries and were given it again): `doBoard` (`p3b_navy.js`) lets a unit that has walked as close as it can board from up to 3.3 tiles (was a flat 2). Helps the human player too.
 - Test harness: `t700_browser.js` no longer flags a melee unit that is between swings (`cd>0`) as stuck.
 - **Do not let Matthew upload files by hand any more**: a web upload of the old v76 files on 2 Dec rolled the live game back from v77. This session pushes directly.
-- Not traced: islands map (scots, regicide, size m) reported `ai-idle-vils` 5-8 once early on.
+- Not traced: `ai-idle-vils` (5-8 idle AI villagers in the first ~5 game minutes) on islands and fourcorners, seen only with the tracing script `stuck.js`-style start (3 s real-time wait before autopilot), not in `node_sweep.js`/`node_rsweep.js` runs of the same maps.
+- `node_hitch.js` sometimes shows one ~4 s gap at second 0: that is the test starting a game without the loading screen, not an in-game freeze (`worstAt` shows when the worst gap happened).
 
 ## Open requests from Matthew
 1. Keep play-testing every mode and fixing flaws ("poke holes"). Use `t700.py` (all modes on autopilot with invariant checks), `t702.py` (save/load), `t80.py` (fuzz). Note: `t700.py` reports "stuck" ranged units that are actually firing between samples (sampling aliasing) — check before "fixing".

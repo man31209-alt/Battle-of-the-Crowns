@@ -7,7 +7,8 @@ function landSpots(s,n){const out=[];for(let r=1;r<=4&&out.length<n;r++)for(let 
 function unloadShip(s){const ids=(s.cargo||[]).filter(id=>ents.has(id));const sp=landSpots(s,ids.length);if(!sp.length){if(s.o===0)toast('Bring the transport next to the shore to unload.','bad');return false}
  ids.forEach((id,k)=>{const u=ents.get(id);const p=sp[k%sp.length];u.gar=0;u.x=p.x;u.y=p.y;u.path=null;u.task=null});s.cargo=[];if(s.o===0){sfx('ackS');panelDirty=true}return true}
 function doBoard(u,t,dt){const s=ents.get(t.id);if(!s||s.dead||s.o!==u.o||(s.cargo||[]).length>=U[s.type].cap){u.task=null;return}
- if(Math.hypot(s.x-u.x,s.y-u.y)<2){(s.cargo||(s.cargo=[])).push(u.id);u.gar=s.id;u.task=null;u.path=null;if(s.o===0)panelDirty=true;return}
+ // within 2 tiles boards at once; a unit that has walked as close as the shore allows (a ship moored a little off the beach) boards from up to 3.3
+ {const bd=Math.hypot(s.x-u.x,s.y-u.y);if(bd<2||(bd<3.3&&(t.n||0)>=2&&(!u.path||!u.path.length))){(s.cargo||(s.cargo=[])).push(u.id);u.gar=s.id;u.task=null;u.path=null;if(s.o===0)panelDirty=true;return}}
  if(!u.path||!u.path.length){if(u.rp>0||pathBusy(u))return;t.n=(t.n||0)+1;if(t.n>6){if(u.o===0)toastOnce('board','Some units cannot reach the transport. Move it next to the shore near them.');u.task=null;return}u.rp=.6;goPoint(u,s.x,s.y)}step(u,dt)}
 function doLand(u,t,dt){if(!t.sx){const sp=shoreNear(t.x,t.y);if(!sp){if(u.o===0)toast('No shore near there to land.','bad');u.task=null;return}t.sx=sp.x;t.sy=sp.y}
  if(Math.hypot(t.sx-u.x,t.sy-u.y)<.9){u.path=null;u.task=null;unloadShip(u);return}

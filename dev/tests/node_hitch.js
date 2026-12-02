@@ -26,7 +26,7 @@ const H = fs.readFileSync('/home/user/battle-of-the-crowns/dev/tests/t700_browse
   if (shot) await p.screenshot({ path: shot });
   const r = JSON.parse(await p.evaluate(() => __boc.X(`JSON.stringify({g:__g,t:Math.round(S.t),u:units.length,DPR,rs:typeof rScale!=='undefined'?rScale:null,loaded:Object.values(ARTI).filter(a=>a.ok).length})`)));
   const g = r.g.slice(3), s = [...g].sort((a, b) => a - b), med = s[s.length >> 1];
-  console.log(label, JSON.stringify({ frames: g.length, fps: +(g.length / (g.reduce((a, c) => a + c, 0) / 1000)).toFixed(1), median: +med.toFixed(0), over100: g.filter(x => x > 100).length, over250: g.filter(x => x > 250).length, over500: g.filter(x => x > 500).length, worst: +s[s.length - 1].toFixed(0), stutterMs: Math.round(g.filter(x => x > 2.5 * med && x > 60).reduce((a, c) => a + c - med, 0)), gameT: r.t, units: r.u, DPR: r.DPR, rScale: r.rs, art: r.loaded }), errs);
+  console.log(label, JSON.stringify({ frames: g.length, fps: +(g.length / (g.reduce((a, c) => a + c, 0) / 1000)).toFixed(1), median: +med.toFixed(0), over100: g.filter(x => x > 100).length, over250: g.filter(x => x > 250).length, over500: g.filter(x => x > 500).length, worst: +s[s.length - 1].toFixed(0), stutterMs: Math.round(g.filter(x => x > 2.5 * med && x > 60).reduce((a, c) => a + c - med, 0)), worstAt: +(g.slice(0, g.indexOf(Math.max(...g))).reduce((a, c) => a + c, 0) / 1000).toFixed(1), gameT: r.t, units: r.u, DPR: r.DPR, rScale: r.rs, art: r.loaded }), errs);
   // busy stretches: runs of samples with no idle sample, longer than 200 ms
   const byId = new Map(profile.nodes.map(n => [n.id, n])), par = new Map();
   for (const n of profile.nodes) for (const c of (n.children || [])) par.set(c, n.id);
