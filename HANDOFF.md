@@ -5,7 +5,7 @@ Read `CLAUDE.md` first for layout, build, tests and the painting pipeline. This 
 ## Owner preferences (standing)
 - Send a phone notification when an update goes live.
 - He plays on his phone; desktop is secondary (left-drag scrolls the map there).
-- Bump `sw.js` cache name every release (last released: `boc-v71`).
+- Bump `sw.js` cache name every release (last released: `boc-v72`).
 - Painting budget: he has funded the Vercel AI Gateway ($120 total so far, about $112 spent — see `dev/art-pipeline/ledger.txt`). Warn him before spend passes what he has funded.
 - He uses the Vercel AI Gateway key he created (unlimited budget). It is **not** in the repo; ask him for it and keep it in `~/.secrets/aigw`.
 
@@ -27,12 +27,18 @@ Read `CLAUDE.md` first for layout, build, tests and the painting pipeline. This 
   - Units with a shield keep it; two-handed units swing without one.
 - Fuzz test `ERRS 0`; `t700.py` sweep of conquest, naval, allies, campaign ch.4, canyon mission clean.
 
+## boc-v72 (Claude Code on Matthew's Windows PC, 2 Dec 2026)
+- **Fishing boat loop fixed** (naval map): the AI kept re-sending a boat to a fish it could not reach. Units now remember unreachable resource tiles for 90 s (`noReach` / `nearestResFor` in `p3_units.js`; AI boat assignment in `p6_ai.js` uses it).
+- **Boxed-in returners fixed**: a villager walled in by trees + a newly placed building could never get back to drop off, and retried forever. `doReturn` now counts failures and `unboxTo()` hops the unit (max 4 tiles) to the nearest spot that can reach the drop, or drops the task.
+- New `dev/tests/t700_browser.js`: the t700 sweep run inside the browser (no Python/Playwright). Load it from the console on a local server, then `await __runAll()`.
+- Sweep after the fix (25 runs, all 19 modes + repeats of castle/hill/conquest/naval): no JS errors; no boat or returner stalls. Left: 2 ranged `atk` "stuck" flags (longbow in canyon mission, janissaries in conquest; likely the known sampling aliasing) and one sandbox villager on a `hunt` task, not investigated yet.
+- This PC has no bash/python/node: `build.sh` was replaced by a PowerShell port that produces byte-identical output.
+
 ## Open requests from Matthew
 1. Keep play-testing every mode and fixing flaws ("poke holes"). Use `t700.py` (all modes on autopilot with invariant checks), `t702.py` (save/load), `t80.py` (fuzz). Note: `t700.py` reports "stuck" ranged units that are actually firing between samples (sampling aliasing) — check before "fixing".
 2. Everything should match the painted style; walls/palisades/gates and farm fields are intentionally still drawn in code (they join neighbours / show crop growth).
 
 ## Known minor things not yet looked at
-- One fishing boat (naval map) still reported stuck in the last sweep; the gather stall fix may not cover boats circling a shared fish tile.
 - Back views have no pose frames (a unit fighting while seen from behind uses the front frames — `poseFrame` skips back views by design via `st==='atk'` forcing front).
 - Ships, siege and carts have no pose frames (intentional).
 - Chickens near houses are still small drawn sprites.

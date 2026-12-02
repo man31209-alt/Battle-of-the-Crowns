@@ -1,4 +1,9 @@
 // a unit that has stayed within half a tile of one spot for `lim` seconds while not working or swinging is stuck
+// tiles this unit found it can't reach: skipped for 90 s so it (and the AI) stop sending it back there
+function noReach(u,i){u._nr=u._nr||{};u._nr[i]=S.t+90}
+function nearestResFor(u,rt,maxR){const nr=u._nr;if(!nr)return nearestRes(rt,u.x,u.y,maxR,false,u.nav);const hid=[];let n=-1;
+ for(let k=0;k<6;k++){n=nearestRes(rt,u.x,u.y,maxR,false,u.nav);if(n<0||!(nr[n]>S.t))break;hid.push([n,resT[n]]);resT[n]=0;n=-1}
+ for(const [j,v] of hid)resT[j]=v;return n}
 function stalled(u,key,dt,lim){const a=u['_sa'+key];if(!a||Math.hypot(u.x-a.x,u.y-a.y)>.5||u.work||u.swing>0||S.t-a.at>1){u['_sa'+key]={x:u.x,y:u.y,t:0,at:S.t};return false}a.at=S.t;a.t+=dt;if(a.t>lim){u['_sa'+key]=null;return true}return false}
 
 /* ---------- resources ---------- */
@@ -115,15 +120,24 @@ function doGather(u,t,dt){if(t.ph==='ret')return doReturn(u,t,dt);
    for(let y=Math.max(0,y0-R);y<Math.min(H,y0+R);y++)for(let x=Math.max(0,x0-R);x<Math.min(W,x0+R);x++){const j=y*W+x;if(resT[j]!==rt||resA[j]<=0||t.skip.includes(j))continue;const dd=Math.hypot(x+.5-u.x,y+.5-u.y);if(dd<bd){bd=dd;best=j}}
    u.path=null;if(best>=0){t.tx=best%W;t.ty=(best/W)|0}else if(u.carry>0){t.ph='ret';t.end=1}else u.task=null;return}}
  if(!u.path||!u.path.length){if(u.rp>0||pathBusy(u))return;u.rp=.4;pathRect(u,t.tx,t.ty,t.tx,t.ty,true);
-  if(u.partial&&u.path.length<1){t.bad=(t.bad||0)+1;if(t.bad>3){const n=nearestRes(rt,u.x,u.y,10,false,u.nav);if(n>=0&&n!==i){t.tx=n%W;t.ty=(n/W)|0;t.bad=0}else u.task=null}}}
+  if(u.partial&&u.path.length<1){t.bad=(t.bad||0)+1;if(t.bad>3){noReach(u,i);const n=nearestResFor(u,rt,10);if(n>=0&&n!==i){t.tx=n%W;t.ty=(n/W)|0;t.bad=0}else u.task=null}}}
  step(u,dt)}
 function doReturn(u,t,dt){let b=t.drop&&ents.get(t.drop);
  if(!b||b.dead||b.built<1||b.o!==u.o){b=nearestDrop(u.o,u.ct||'food',u.x,u.y,u.nav);t.drop=b?b.id:0;u.path=null;
   if(!b){if(u.o===0)toastOnce('drop'+u.ct,u.nav?'Build a Dock so boats can drop off fish':`Build a ${u.ct==='food'?'Farmstead':'Storehouse'} near your workers to drop off ${u.ct}`);u.task=null;return}}
  if(rectDist(u.x,u.y,b.x,b.y,b.w,b.h)<=(u.nav?1.15:.85)){if(u.ct){P[u.o].res[u.ct]+=u.carry;P[u.o].st.gath+=u.carry}u.carry=0;t.ph=null;t.drop=0;u.path=null;
   if(t.end||(t.k==='hunt'&&!ents.has(t.id))||(t.k==='field'&&!ents.has(t.id)))u.task=null;return}
- if(!u.path||!u.path.length){if(u.rp>0||pathBusy(u))return;u.rp=.4;pathRect(u,b.x,b.y,b.x+b.w-1,b.y+b.h-1,true);if(u.partial&&!u.path.length){t.drop=0}}
+ if(!u.path||!u.path.length){if(u.rp>0||pathBusy(u))return;u.rp=.4;pathRect(u,b.x,b.y,b.x+b.w-1,b.y+b.h-1,true);
+  if(u.partial&&!u.path.length){t.drop=0;t.rbad=(t.rbad||0)+1;
+   // boxed in (a new building sealed a pocket of trees, etc.): hop to the nearest spot that can reach the drop, or give up
+   if(t.rbad>4){t.rbad=0;if(!unboxTo(u,b)){u.task=null;u.path=null}}}else t.rbad=0}
  step(u,dt)}
+function unboxTo(u,b){const nv=mvNav(u),cx=u.x|0,cy=u.y|0,c=[];
+ for(let y=cy-4;y<=cy+4;y++)for(let x=cx-4;x<=cx+4;x++){if((x===cx&&y===cy)||!passXY(x,y,u.o,u.nav))continue;c.push([Math.hypot(x-cx,y-cy),x,y])}
+ c.sort((a,b2)=>a[0]-b2[0]);
+ for(let k=0;k<Math.min(c.length,14);k++){const [,x,y]=c[k];const r=findPath(u.o,nv,x+.5,y+.5,b.x,b.y,b.x+b.w-1,b.y+b.h-1,true);
+  if(!r.partial){u.x=x+.5;u.y=y+.5;u.path=null;u.rp=0;return true}}
+ return false}
 function doHunt(u,t,dt){if(t.ph==='ret')return doReturn(u,t,dt);const a=ents.get(t.id);
  if(!a||a.dead||a.food<=0){if(u.carry>0){t.ph='ret';t.end=1;return}const n=nearestHunt(u,u.x,u.y,10);if(n){t.id=n.id;return}u.task=null;return}
  const d=Math.hypot(a.x-u.x,a.y-u.y);
