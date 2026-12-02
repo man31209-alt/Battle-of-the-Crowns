@@ -2137,7 +2137,28 @@ const ART_H={vil:29,inf:31,arc:30,mon:30,kng:33,spy:29,cav:38,trd:30,sie:42,shp:
 const ART_AH={sheep:15,deer:22,boar:16,wolf:17,bandit:30};
 const REGFB={steppe:'east',africa:'mid',norse:'west',east:'west',mid:'west'};
 function unitArtName(u){const t=u.type==='cog'?'merchant':u.type==='mangonel_'?'':u.type,civ=P[u.o]&&P[u.o].civ,reg=PEOPLE[civ]||'west';const fb=REGFB[reg];return ['u_'+t+'_'+civ,'u_'+t+'_'+reg,fb?'u_'+t+'_'+fb:null,'u_'+t].filter(Boolean)}
-function artSprite(names,o){const key=names.join(',')+'|'+o;let c=artC.get(key);if(c)return c;const [n,im]=artPick(names);if(!n||!im){if(!n)artC.set(key,null);return null}c=recolor(im,o!=null&&o>=0?PCOL[o]:null);c.bf=(typeof ARTMETA!=='undefined'&&ARTMETA[n])||1;artC.set(key,c);return c}
+function artSprite(names,o){const key=names.join(',')+'|'+o;let c=artC.get(key);if(c)return c;const [n,im]=artPick(names);if(!n||!im){if(!n)artC.set(key,null);return null}c=recolor(im,o!=null&&o>=0?PCOL[o]:null);c.bf=(typeof ARTMETA!=='undefined'&&ARTMETA[n])||1;c.lc=legCentre(c);artC.set(key,c);return c}
+function legCentre(c){try{const h=c.height,w=c.width,y0=Math.floor(h*.8),d=c.getContext('2d').getImageData(0,y0,w,h-y0).data;let sx=0,n=0;for(let y=0;y<h-y0;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>100){sx+=x;n++}return n?sx/n/w:.5}catch(_){return .5}}
+// Real walking: the legs of the painting are cut into strips and swung like pendulums from the hip,
+// the forward leg lifting as it swings; horses alternate front and back legs. Phase follows ground distance.
+function walkDraw(g,c,w,H,y0,quad,back,ph,gfx){const k=H/c.height,cw=c.width,ch=c.height,lf=(quad?.31:.47)*(c.bf||1),hy=Math.round(ch*(1-lf)),Lh=ch-hy,lc=Math.round((c.lc||.5)*cw),s=Math.sin(ph),co=Math.cos(ph);
+ const rise=Math.abs(co)*(quad?.55:.4);g.drawImage(c,0,0,cw,hy+1,-w/2,y0-rise,w,(hy+1)*k);
+ const N=gfx?8:5,A=(quad?.2:.24)*Lh,Lift=(quad?.16:.13)*Lh;
+ for(let i=0;i<N;i++){const sy=hy+Lh*i/N,sh=Lh/N+1,dm=(i+.5)/N,r=rise*(1-dm);let ox1=0,ox2=0,oy1=0,oy2=0;
+  if(!back){ox1=s*A*dm;ox2=-s*A*dm;oy1=-Math.max(0,co)*Lift*dm*dm;oy2=-Math.max(0,-co)*Lift*dm*dm}
+  else{oy1=-Math.max(0,s)*Lift*1.3*dm;oy2=-Math.max(0,-s)*Lift*1.3*dm;ox1=-s*A*.25*dm;ox2=s*A*.25*dm}
+  g.drawImage(c,0,sy,lc,sh,-w/2+ox1*k,y0+(sy+oy1)*k-r,lc*k,sh*k);g.drawImage(c,lc,sy,cw-lc,sh,-w/2+(lc+ox2)*k,y0+(sy+oy2)*k-r,(cw-lc)*k,sh*k)}}
+// Actions: the upper body pivots at the hips (riders at the waist) while the feet stay planted.
+const easeIO=x=>x<0?0:x>1?1:x*x*(3-2*x);
+function actCurve(mode,p){if(mode==='strike'){if(p<.55)return{a:-.2*easeIO(p/.55),dx:-.6*easeIO(p/.55)};if(p<.68){const k=easeIO((p-.55)/.13);return{a:-.2+.52*k,dx:-.6+2.2*k,dy:1.6*k}}const k=easeIO((p-.68)/.32);return{a:.32*(1-k),dx:1.6*(1-k),dy:1.6*(1-k)}}
+ if(mode==='gentle'){const k=.5-.5*Math.cos(p*6.2832);return{a:.13*k,dx:.6*k,dy:.8*k}}
+ if(mode==='melee'){if(p<.2){const k=easeIO(p/.2);return{a:-.16+.5*k,dx:3*k,dy:.8*k}}const k=easeIO((p-.2)/.8);return{a:.34*(1-k),dx:3*(1-k),dy:.8*(1-k)}}
+ if(mode==='shoot'){const k=Math.sin(Math.PI*Math.min(1,p*1.4));return{a:-.08*k,dx:-1*k}}return{a:0,dx:0}}
+function actDraw(g,c,w,H,y0,quad,mode,p){const k=H/c.height,cw=c.width,ch=c.height,lf=(quad?.6:.47)*(c.bf||1),hy=Math.round(ch*(1-lf)),lc=(c.lc||.5)*cw,m=actCurve(mode,p);
+ const whole=quad?m.dx*.35:0;g.drawImage(c,0,hy-1,cw,ch-hy+1,-w/2+whole,y0+(hy-1)*k,w,(ch-hy+1)*k);
+ const px=-w/2+lc*k+whole,py=y0+hy*k;g.save();g.translate(px+(m.dx||0)*(quad?.6:.5),py+(m.dy||0)*(quad?.3:.5));g.rotate(m.a*(quad?.8:1));g.drawImage(c,0,0,cw,hy+4,-lc*k,-hy*k,w,(hy+4)*k);g.restore()}
+function stepPhase(o,H,quad){if(o._wx!=null){const mx=o.x-o._wx,my=o.y-o._wy,dpx=Math.hypot((mx-my)*HW,(mx+my)*HH);if(dpx<40)o._wp=(o._wp||0)+dpx/(H*(quad?1.25:1.05))*6.2832}o._wx=o.x;o._wy=o.y;return o._wp||0}
+
 function artUnit(g,u,st,p){if(!artOn())return false;
  // which way is the unit heading on screen? remember it between frames
  if(u._ax!=null){const mx=u.x-u._ax,my=u.y-u._ay;if(Math.abs(mx)+Math.abs(my)>.002){const sx=(mx-my),sy=(mx+my);u._sf=sx<-.001?-1:sx>.001?1:(u._sf||1);u._sb=sy<-.001}}u._ax=u.x;u._ay=u.y;
@@ -2148,11 +2169,11 @@ function artUnit(g,u,st,p){if(!artOn())return false;
  if(st==='atk'){const k=clamp((u.swing||0)/.3,0,1);dx=k*2.2;tilt=k*.06}
  else if(st==='work'){const k=Math.max(0,Math.sin(u.an));tilt=k*.07}
  if(tg==='shp'){bob=Math.sin(t*1.4+u.id)*.7;tilt=Math.sin(t*1.1+u.id)*.025}
- const f=(u._sf||1)<0?-1:1;g.save();g.translate(p[0]+dx*f,p[1]-bob);if(tilt)g.rotate(tilt*f);g.scale(f,1);g.drawImage(c,-w/2,-H*(tg==='shp'?.78:.97),w,H);g.restore();
+ const f=(u._sf||1)<0?-1:1,legs=tg!=='shp'&&tg!=='sie'&&tg!=='trd',ph=legs?stepPhase(u,H*(c.bf||1),tg==='cav'):0,walking=legs&&st==='walk'&&SETS.gfx>0;if(walking)tilt=.03;const acting=legs&&!walking&&SETS.gfx>0&&(st==='atk'||st==='work');let amode='strike',aph=0;if(acting){dx=0;tilt=0;if(st==='atk'){aph=1-clamp((u.swing||0)/.3,0,1);amode=ud(u).rng>1.5&&tg!=='cav'?'shoot':'melee'}else{aph=((u.an||0)/6.2832)%1;amode=tg==='mon'||u.ct==='food'?'gentle':'strike'}}g.save();g.translate(p[0]+dx*f,p[1]-bob);if(tilt)g.rotate(tilt*f);g.scale(f,1);if(walking)walkDraw(g,c,w,H,-H*.97,tg==='cav',back,ph,SETS.gfx>1);else if(acting)actDraw(g,c,w,H,-H*.97,tg==='cav',amode,aph);else g.drawImage(c,-w/2,-H*(tg==='shp'?.78:.97),w,H);g.restore();
  if(u.carry>0&&u.ct&&tg==='vil'&&!back){const cc={wood:'#8a5c32',gold:'#f0c43c',stone:'#a9a9a9',food:'#c23a3a'}[u.ct]||'#aaa';g.fillStyle='#a88a5c';g.beginPath();g.ellipse(p[0]-f*3.5,p[1]-H*.55,2.6,3.2,0,0,7);g.fill();g.fillStyle=cc;g.beginPath();g.ellipse(p[0]-f*3.5,p[1]-H*.68,2.2,1.4,0,0,7);g.fill()}
  return true}
 function artAnimal(g,a,p){if(!artOn()||a.carc)return false;const c=artSprite(['a_'+a.type],-1);if(!c)return false;const H=(ART_AH[a.type]||16)/(c.bf||1),w=c.width*H/c.height,t=performance.now()/1000;const bob=0;const f=a.face?-1:1;
- g.save();g.translate(p[0],p[1]-bob);g.scale(f,1);g.drawImage(c,-w/2,-H*.97,w,H);g.restore();return true}
+ const ph=stepPhase(a,H*(c.bf||1)*.8,true);g.save();g.translate(p[0],p[1]-bob);g.scale(f,1);if(a.mv&&SETS.gfx>0)walkDraw(g,c,w,H,-H*.97,true,false,ph,SETS.gfx>1);else g.drawImage(c,-w/2,-H*.97,w,H);g.restore();return true}
 /* ---------- icons ---------- */
 const ICON={};
 function iconCanvas(f,bg){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');if(bg){const gr=g.createRadialGradient(28,24,4,32,32,34);gr.addColorStop(0,bg[0]);gr.addColorStop(1,bg[1]);g.fillStyle=gr;rr(g,1,1,62,62,10);g.fill()}f(g);return c.toDataURL()}
@@ -2210,7 +2231,7 @@ const toWorld=(sx,sy)=>{const px=sx/cam.z+cam.x,py=sy/cam.z+cam.y;return{x:(px/H
 const ptrs=new Map();let gest=null,lpTimer=0;
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('pointerdown',e=>{if(!S)return;cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});clearTimeout(lpTimer);
- if(ptrs.size===1){const mouse=e.pointerType==='mouse';gest={type:'pend',id:e.pointerId,sx:e.clientX,sy:e.clientY,cx:e.clientX,cy:e.clientY,mouse,btn:e.button,cam0:{x:cam.x,y:cam.y}};
+ if(ptrs.size===1){const mouse=e.pointerType==='mouse';gest={type:'pend',id:e.pointerId,sx:e.clientX,sy:e.clientY,cx:e.clientX,cy:e.clientY,mouse,btn:e.button,shift:e.shiftKey,cam0:{x:cam.x,y:cam.y}};
   if(mouse&&e.button===1)gest.type='pan';
   else if(S.editor&&!(mouse&&e.button===2)){gest.type=edTool==='start'?'pend':'paint';if(gest.type==='paint'){edStroke=new Set();edPaint(toWorld(e.clientX,e.clientY))}}
   else if(placing&&running&&(B[placing.type].wall||B[placing.type].road)&&!(mouse&&e.button===2)){gest.type='wall';setGhost(toWorld(e.clientX,e.clientY));placing.ax=placing.tx;placing.ay=placing.ty;lastSig='';panelDirty=true}
@@ -2223,7 +2244,7 @@ cv.addEventListener('pointermove',e=>{if(!S)return;const p=ptrs.get(e.pointerId)
  if(gest.id!==e.pointerId)return;gest.cx=e.clientX;gest.cy=e.clientY;const moved=Math.hypot(gest.cx-gest.sx,gest.cy-gest.sy);
  if(gest.type==='wall'){if(placing)setGhost(toWorld(e.clientX,e.clientY));return}
  if(gest.type==='paint'){edPaint(toWorld(e.clientX,e.clientY));return}
- if(gest.type==='pend'&&moved>9){clearTimeout(lpTimer);gest.type=(gest.mouse&&gest.btn===0&&!placing)||(boxMode&&!placing)?'box':gest.mouse&&gest.btn===2?'none':'pan'}
+ if(gest.type==='pend'&&moved>9){clearTimeout(lpTimer);gest.type=(gest.mouse&&gest.btn===0&&!placing&&(gest.shift||e.shiftKey))||(boxMode&&!placing)?'box':gest.mouse&&gest.btn===2?'none':'pan'}
  if(gest.type==='pan'){cam.x=gest.cam0.x-(gest.cx-gest.sx)/cam.z;cam.y=gest.cam0.y-(gest.cy-gest.sy)/cam.z;clampCam()}});
 function endPtr(e){if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);clearTimeout(lpTimer);if(!gest)return;
  if(gest.type==='pinch'){if(ptrs.size===0)gest=null;else gest={type:'none',id:-1};return}
@@ -3079,7 +3100,32 @@ function hearth(g,x,y,s,t){g.fillStyle='#5a5048';g.fillRect(x-s*1.2,y-s*1.6,s*2.
  const gl=g.createRadialGradient(x,y-s*.4,0,x,y-s*.4,s*4);gl.addColorStop(0,'rgba(255,170,80,.28)');gl.addColorStop(1,'rgba(255,170,80,0)');g.fillStyle=gl;g.fillRect(x-s*4,y-s*4.4,s*8,s*8)}
 function inBanner(g,x,y,s,col,arms,t){g.fillStyle='#3a2a18';g.fillRect(x-s*.6,y,s*1.2,s*.12);g.fillStyle=col;g.beginPath();g.moveTo(x-s*.5,y+s*.1);g.lineTo(x+s*.5,y+s*.1);g.lineTo(x+s*.5,y+s*1.6+Math.sin(t*2)*s*.03);g.lineTo(x,y+s*1.35);g.lineTo(x-s*.5,y+s*1.6);g.fill();if(arms&&typeof armsCanvas==='function')g.drawImage(armsCanvas(18,22),x-s*.3,y+s*.35,s*.6,s*.73)}
 function table(g,x,y,w,h){g.fillStyle='#6b4a2c';g.fillRect(x,y,w,h*.18);g.fillStyle='#4a3020';g.fillRect(x+w*.06,y+h*.18,w*.06,h*.82);g.fillRect(x+w*.88,y+h*.18,w*.06,h*.82)}
-function drawInside(g,w,h,b,t){g.clearRect(0,0,w,h);const col=PCOL[b.o]||'#888',mine=b.o===0,s=h/120,fy=h*.66,ty=b.type,ph=P[b.o]?P[b.o].phase:0;const stone=ph>=2||['castle','tc','temple','tower','wonder','cathedral','smith'].includes(ty);
+// Painted interiors: a painted backdrop per building, with the game's own painted people moving in it.
+const INCAST={smith:[['villager','strike',.4,.8],['manatarms','idle',.72,.84],['villager','walk',.12,.93,.88]],
+ house:[['villager','gentle',.33,.84],['villager','idle',.66,.87],['villager','walk',.2,.95,.8]],
+ tc:[['king','idle',.5,.78],['spear','idle',.2,.86],['spear','idle',.8,.86],['villager','walk',.15,.95,.85]],
+ castle:[['king','idle',.5,.76],['champ','idle',.28,.84],['champ','idle',.72,.84],['villager','walk',.2,.95,.8]],
+ wonder:[['king','walk',.6,.82,.3],['monk','gentle',.25,.86],['champ','idle',.78,.86]],
+ barracks:[['militia','melee',.4,.84],['spear','melee',.56,.84,-1],['longsword','idle',.82,.88],['manatarms','walk',.1,.95,.6]],
+ range:[['archer','shoot',.3,.84],['archer','shoot',.48,.88],['elitearcher','idle',.82,.86]],
+ stable:[['knight','walk',.2,.84,.7],['scout','idle',.75,.86],['villager','gentle',.4,.92]],
+ market:[['villager','gentle',.3,.84],['villager','idle',.62,.86],['villager','walk',.1,.94,.9]],
+ temple:[['monk','gentle',.5,.8],['villager','idle',.3,.88],['villager','idle',.7,.88]],cathedral:[['monk','gentle',.5,.8],['monk','idle',.3,.86],['villager','idle',.7,.88]],
+ farmstead:[['villager','gentle',.35,.84],['villager','walk',.15,.94,.85]],storehouse:[['villager','strike',.4,.84],['villager','walk',.15,.94,.85]],
+ dock:[['villager','gentle',.4,.84],['villager','walk',.15,.94,.8]],workshop:[['villager','strike',.35,.84],['villager','strike',.65,.86,-1]],
+ tower:[['spear','idle',.35,.84],['archer','idle',.65,.86]],sentry:[['archer','idle',.45,.84]]};
+function paintedInside(g,w,h,b,t){const ty=b.type==='cathedral'?'temple':b.type,civ=P[b.o]&&P[b.o].civ,reg=(typeof PEOPLE!=='undefined'&&PEOPLE[civ])||'west';
+ const nm=['i_'+ty+'_'+reg,'i_'+ty].find(n=>typeof ARTS!=='undefined'&&ARTS.has(n));if(!nm)return false;const bg=artImg(nm);if(!bg)return false;
+ const iw=bg.width,ih=bg.height,sc=Math.max(w/iw,h/ih);g.drawImage(bg,(w-iw*sc)/2,(h-ih*sc)/2,iw*sc,ih*sc);
+ const cast=(INCAST[b.type]||[['villager','walk',.15,.92,.85]]).map((r,k)=>{const [type,mode,x0,y,x1]=r;let x=x0,f=1,ph=0;
+  if(mode==='walk'){const span=Math.abs(x1-x0),T=span*w/(h*.3),q=((t+k*1.7)/T)%2;x=x0+(x1-x0)*(q<1?q:2-q);f=((q<1)===(x1>x0))?1:-1;ph=(t+k)*6.2832*.8}else{f=(x1===-1||x0>.55)?-1:1;ph=((t*1.1+k*.37)%1)}
+  return{type,mode,x,y,f,ph}}).sort((a,c)=>a.y-c.y);
+ for(const r of cast){const c=artSprite(unitArtName({type:r.type,o:b.o}),b.o);if(!c)continue;const H=h*.34*(r.type==='king'?1.08:1)*(ud({type:r.type}).tag==='cav'?1.25:1)*(r.y/.85),Hf=H/(c.bf||1),wd=c.width*Hf/c.height,x=r.x*w,y=r.y*h;
+  g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(x,y,wd*.32,H*.05,0,0,7);g.fill();
+  g.save();g.translate(x,y);g.scale(r.f,1);const quad=ud({type:r.type}).tag==='cav';
+  if(r.mode==='walk')walkDraw(g,c,wd,Hf,-Hf*.97,quad,false,r.ph,true);else if(r.mode==='idle')g.drawImage(c,-wd/2,-Hf*.97,wd,Hf);else actDraw(g,c,wd,Hf,-Hf*.97,quad,r.mode,r.ph);g.restore()}
+ const gl=g.createRadialGradient(w/2,h/2,h*.3,w/2,h/2,h*.95);gl.addColorStop(0,'rgba(0,0,0,0)');gl.addColorStop(1,'rgba(10,5,0,.45)');g.fillStyle=gl;g.fillRect(0,0,w,h);return true}
+function drawInside(g,w,h,b,t){g.clearRect(0,0,w,h);if(typeof SETS!=='undefined'&&paintedInside(g,w,h,b,t))return;const col=PCOL[b.o]||'#888',mine=b.o===0,s=h/120,fy=h*.66,ty=b.type,ph=P[b.o]?P[b.o].phase:0;const stone=ph>=2||['castle','tc','temple','tower','wonder','cathedral','smith'].includes(ty);
  const pal=['#c89a72','#e8c4a0','#a8784e','#8a5a3a'];const sk=k=>pal[(b.id+k)%4];const civ=P[b.o]?P[b.o].civ:'english';const tun=['#6a3a2a','#3a5a7a','#4a6a3a','#7a6a3a','#5a4a6a'];
  room(g,w,h,{wall:stone?'#8a8274':'#7a5c3c',floor:stone?'#6a6258':'#6a4a2e',stone,t});
  if(ty==='house'){hearth(g,w*.25,fy+4,s*14,t);table(g,w*.48,fy+s*2,w*.2,s*16);fig(g,w*.3,fy+s*30,s*1.05,{body:tun[1],skin:sk(0),fem:1,act:'stir',hold:'spoon',t});fig(g,w*.55,fy+s*26,s*1.1,{body:tun[0],skin:sk(1),beard:1,t});fig(g,w*.66,fy+s*32,s*.62,{body:tun[2],skin:sk(2),act:'walk',t});
@@ -3389,7 +3435,7 @@ function tick(){S.t+=DT;S.tick++;pathBudget=0;
 function defeat(p){p.alive=false;if(p.i!==0&&!S.spectate)chron(`The ${p.civN} were defeated${isEnemy(0,p.i)?'':', though they were our allies'}.`,true);for(const u of units.slice())if(u.o===p.i)kill(u,null,true);for(const b of blds.slice())if(b.o===p.i)kill(b,null,true);if(p.i!==0)toast(p.civN+' has been defeated!','good')}
 function checkEnd(){if(!running)return;for(const p of P){if(!p.alive)continue;const alive=!modeDefeat(p)&&(blds.some(b=>b.o===p.i&&(b.type==='tc'||b.type==='castle'||b.type==='wonder')&&b.built>=1)||units.some(u=>u.o===p.i&&canBuild(u)));if(!alive){if(p.i===0&&!S.spectate&&!S.hot){endGame(false);return}defeat(p);if(myTeam(p.i))toast('Your ally '+p.civN+' has fallen!','bad')}}
  if(S.hot&&hotEnd())return;
- if(!S.spectate&&P.filter(p=>isEnemy(0,p.i)).every(p=>!p.alive)){endGame(true,S.allies?'You and your allies stand victorious.':undefined);return}
+ if(!S.spectate&&P.filter(p=>p.i!==0&&!myTeam(p.i)).every(p=>!p.alive)){endGame(true,S.allies?'You and your allies stand victorious.':undefined);return}
  if(S.wonderWin)for(const b of blds){if(b.type==='wonder'&&b.built>=1&&S.t-b.wonderT>=600&&P[b.o].alive){endGame(myTeam(b.o),b.o===0?'Your Wonder stood for ten years. The crown is yours.':P[b.o].civN+' held their Wonder for ten years.');return}}}
 function endGame(win,msg){recordGame(win);if(!S.spectate)chron(win?`Victory! ${courtTitle()||'Our ruler'} triumphed${msg?': '+msg:'.'}`:`Our realm fell${msg?': '+msg:'.'}`,true);sfx(win?'win':'lose');histTick();achEnd(win);running=false;try{localStorage.removeItem('boc-save2')}catch(e){}$('#hud').hidden=true;$('#end').hidden=false;$('#endTitle').textContent=(win?'Victory':'Defeat')+(PROF.name?' for '+PROF.name:'');
  $('#endSub').textContent=msg||(win?'Every rival crown has fallen.':'Your town has fallen. Rebuild and try again.');const t=Math.floor(S.t);
@@ -3435,6 +3481,6 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&running){s
 addEventListener('pagehide',save);addEventListener('resize',resize);
 
 resize();makeResSprites();makeResSprites2();makeSway();showTitle();requestAnimationFrame(frame);
-window.__boc={get S(){return S},get P(){return P},get units(){return units},get blds(){return blds},get animals(){return animals},tick,newGame,setRun:v=>{running=v},cam,centerOn,mkUnit,mkBld,canPlace,drawUnit,
+window.__boc={setTruce:(...a)=>setTruce(...a),checkEnd:()=>checkEnd(),get running(){return running},artSprite:(...a)=>artSprite(...a),walkDraw:(...a)=>walkDraw(...a),actDraw:(...a)=>actDraw(...a),get S(){return S},get P(){return P},get units(){return units},get blds(){return blds},get animals(){return animals},tick,newGame,setRun:v=>{running=v},cam,centerOn,mkUnit,mkBld,canPlace,drawUnit,
  fast(n){for(let i=0;i<n;i++){tick();if(!running)break}},mkUnit,render,AU,SFX,musTick,bSprite,CIVS,moveTo:(us,x,y)=>{moveGroup(us,{x,y});for(let i=0;i<0;i++);},save,load,act,tap,confirmPlace,endGame,groupTask,get placing(){return placing},sel:()=>sel,setSel:a=>{sel=a;panelDirty=true},get W(){return W},ter:()=>ter,terr:()=>terr,explored:()=>explored,resT:()=>resT,get pathBudget(){return pathBudget}};
 })();
