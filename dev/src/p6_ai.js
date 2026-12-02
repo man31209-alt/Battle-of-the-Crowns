@@ -33,9 +33,16 @@ function aiAssign(p,v,home,vils){const d=ud(v);
   for(const b of drops){const j=nearestResFor(v,RT[r],9,b.x+1,b.y+1);if(j>=0){i=j;break}}
   if(i<0)i=nearestResFor(v,RT[r],r==='wood'?24:30,home.x,home.y);
   if(i>=0){v.task={k:'gather',rt:r,tx:i%W,ty:(i/W)|0};return}}}
-// isl: the island the asking unit stands on. Buildings on another island are skipped (unless the sea is frozen), so
-// land soldiers wait for a transport instead of being sent again and again at houses across the water.
-function aiNearestEnemyBld(p,home,isl){let best=null,bd=1e9;const sea=isl!=null&&isl>=0&&!(S&&S.frozen)&&typeof bIsle==='function';for(const b of blds){if(!isEnemy(p.i,b.o)||B[b.type].flat||(b.noR&&b.noR[p.i]>S.t))continue;if(sea){if(b._isl==null)b._isl=bIsle(b);if(b._isl>=0&&b._isl!==isl)continue}const d=Math.hypot(b.x-home.x,b.y-home.y)+(B[b.type].wall?25:0)+(b.type==='tc'||b.type==='castle'?-6:0);if(d<bd){bd=d;best=b}}return best}
+// Walkable regions: every tile a land unit could stand on right now (ice, floods, forests and ore piles counted;
+// buildings and walls ignored, since those are what attackers go for) is numbered by the connected piece of land it belongs to; redone every 5 s of game time. Attack waves only
+// pick targets on their own piece of land, so soldiers wait for a transport instead of being sent again and again at
+// houses or boats across the water.
+let landC=null,landCT=-99,landCFor=null;
+function landComp(){if(landC&&landCFor===S&&landC.length===N&&S.t-landCT<5)return landC;landCFor=S;landCT=S.t;if(!landC||landC.length!==N)landC=new Int16Array(N);const c=landC;c.fill(0);let id=0;const st=[];
+ const ic=typeof iceM!=='undefined'&&S.frozen&&iceM?iceM:null,fl=S.flood>S.t;const ok=i=>ter[i]!==4&&block[i]!==1&&((ter[i]!==1&&!(ter[i]===2&&fl))||(ic&&ic[i]));
+ for(let s0=0;s0<N;s0++){if(c[s0]||!ok(s0))continue;id++;c[s0]=id;st.push(s0);while(st.length){const i=st.pop(),x=i%W;if(x>0&&!c[i-1]&&ok(i-1)){c[i-1]=id;st.push(i-1)}if(x<W-1&&!c[i+1]&&ok(i+1)){c[i+1]=id;st.push(i+1)}if(i>=W&&!c[i-W]&&ok(i-W)){c[i-W]=id;st.push(i-W)}if(i<N-W&&!c[i+W]&&ok(i+W)){c[i+W]=id;st.push(i+W)}}}return c}
+function landAt(x,y){const c=landComp();x=clamp(x|0,0,W-1);y=clamp(y|0,0,H-1);return c[y*W+x]}
+function aiNearestEnemyBld(p,home,lc){let best=null,bd=1e9;const c=lc?landComp():null;for(const b of blds){if(!isEnemy(p.i,b.o)||B[b.type].flat||(b.noR&&b.noR[p.i]>S.t))continue;if(c){const q=c[b.y*W+b.x];if(q&&q!==lc)continue}const d=Math.hypot(b.x-home.x,b.y-home.y)+(B[b.type].wall?25:0)+(b.type==='tc'||b.type==='castle'?-6:0);if(d<bd){bd=d;best=b}}return best}
 function aiTick(p){const ai=p.ai,o=p.i;ai.t+=1;if(!ai.raid)ai.raid=[];if(ai.nextRaid==null)ai.nextRaid=ai.t+400;if(ai.regroup==null)ai.regroup=0;if(ai.waveN==null)ai.waveN=0;if(!ai.pers)ai.pers="balanced";
  const my=units.filter(u=>u.o===o),vils=my.filter(u=>ud(u).tag==='vil'),army=my.filter(u=>isMil(u)&&ud(u).tag!=='shp'),cits=army.filter(u=>ud(u).cit&&!ai.waves.has(u.id));
  const mb=blds.filter(b=>b.o===o);const has=(t,done)=>mb.filter(b=>b.type===t&&(!done||b.built>=1));const pending=t=>mb.some(b=>b.type===t&&b.built<1);
@@ -92,7 +99,7 @@ function aiTick(p){const ai=p.ai,o=p.i;ai.t+=1;if(!ai.raid)ai.raid=[];if(ai.next
  for(const id of [...ai.waves])if(!ents.has(id))ai.waves.delete(id);
  aiRaid(p,army,home);aiRetreat(p,home);aiBreach(p);aiMode(p,army,home);if(p.i&&myTeam(p.i))aiAlly(p,army,home);
  if(!peace()&&ai.t>=ai.nextWave&&army.length>=ai.wave&&ai.t>=ai.regroup){ai.nextWave=ai.t+ai.gap;ai.wave+=3;ai.waveN=0;let k=0;for(const u of army){if(ud(u).cit&&k>=army.length*.7)continue;if(ai.raid.includes(u.id))continue;ai.waves.add(u.id);ai.waveN++;k++;if(u.task&&u.task.k==='gather')u.carry=0;u.task=null}}
- for(const id of ai.waves){const u=ents.get(id);if(!u||u.gar)continue;if(u.task&&(u.task.k==='atk'||u.task.k==='board'||u.task.k==='dock'))continue;const t=aiNearestEnemyBld(p,{x:u.x,y:u.y},u.nav||typeof isleAt!=='function'?null:isleAt(u.x,u.y));if(t)u.task={k:'atk',id:t.id,wave:1,dmg:ud(u).tag==='sie'?1:0};else{const e=nearestEnemy(u,999,false);if(e)u.task={k:'atk',id:e.id,wave:1}}}}
+ for(const id of ai.waves){const u=ents.get(id);if(!u||u.gar)continue;if(u.task&&(u.task.k==='atk'||u.task.k==='board'||u.task.k==='dock'))continue;const lc=u.nav?0:landAt(u.x,u.y);const t=aiNearestEnemyBld(p,{x:u.x,y:u.y},lc);if(t)u.task={k:'atk',id:t.id,wave:1,dmg:ud(u).tag==='sie'?1:0};else{let e=null;if(!lc)e=nearestEnemy(u,999,false);else if(!peace()){let bd=1e9;for(const v of units){if(v.gar||v.dead||v.nav||!isEnemy(u.o,v.o)||landAt(v.x,v.y)!==lc||(v.noR&&v.noR[u.o]>S.t)||(v.type==='spy'&&!(v.exposed>S.t))||!canHitTarget(u,v))continue;const d=Math.hypot(v.x-u.x,v.y-u.y);if(d<bd){bd=d;e=v}}}if(e)u.task={k:'atk',id:e.id,wave:1}}}}
 
 /* ---------- placement ---------- */
 function swapWall(type,x,y,o){if(!B[type].gate||x<0||y<0||x>=W||y>=H)return null;const w=ents.get(occ[y*W+x]);if(!w||w.k!=='b'||w.o!==o||w.built<1)return null;const wood=type==='pgate';if(wood?w.type!=='palisade':(w.type!=='wall'&&w.type!=='palisade'))return null;return w}

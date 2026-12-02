@@ -5,7 +5,7 @@ Read `CLAUDE.md` first for layout, build, tests and the painting pipeline. This 
 ## Owner preferences (standing)
 - Send a phone notification when an update goes live.
 - He plays on his phone; desktop is secondary (left-drag scrolls the map there).
-- Bump `sw.js` cache name every release (last released: `boc-v79`).
+- Bump `sw.js` cache name every release (last released: `boc-v80`).
 - Painting budget: he has funded the Vercel AI Gateway ($120 total so far, about $111.3 spent — see `dev/art-pipeline/ledger.txt`). Warn him before spend passes what he has funded.
 - He uses the Vercel AI Gateway key he created (unlimited budget). It is **not** in the repo and must never be (the repo is public, so anyone could spend the credit). Ask him for it and keep it in `~/.secrets/aigw`. Alternatively, if the Vercel MCP connector is linked to his account (team `personal-team-63df`), paint with its `generate_ai_gateway_image` tool and check spend with `get_ai_gateway_usage` — no key needed.
 
@@ -92,6 +92,13 @@ Matthew: "with all of the changes the game runs glitchy on the phone"; he wants 
 - **Do not let Matthew upload files by hand any more**: a web upload of the old v76 files on 2 Dec rolled the live game back from v77. This session pushes directly.
 - Not traced: `ai-idle-vils` (5-8 idle AI villagers in the first ~5 game minutes) on islands and fourcorners, seen only with the tracing script `stuck.js`-style start (3 s real-time wait before autopilot), not in `node_sweep.js`/`node_rsweep.js` runs of the same maps.
 - `node_hitch.js` sometimes shows one ~4 s gap at second 0: that is the test starting a game without the loading screen, not an in-game freeze (`worstAt` shows when the worst gap happened).
+
+## boc-v80 (Claude Code cloud session, 2 Dec 2026)
+- **AI attack waves vs places they cannot walk to** (islands, fourcorners; also forest-sealed pockets): the v79 island check was not enough — it was skipped whenever `S.frozen` (winter does not freeze the whole sea), islands sealed by forest counted as joined, and with no building in reach the fallback sent the unit at any enemy *unit* on the map (a scout 31 tiles away, a fishing boat). Replaced by `landComp()` in `p6_ai.js`: connected walkable regions (ice and flood counted, trees/ore piles block, buildings and walls do not), rebuilt every 5 s of game time. `aiNearestEnemyBld(p,home,lc)` and the wave fallback only pick targets in the unit's own region; otherwise the unit stays free and `ferryTick` boards it.
+- Checked with `dev/tests/node_ferry.js`: on fourcorners AI cogs load 10, sail, land, return and reload; on islands (joined by fords) armies walk across and fight.
+- `ai-idle-vils` on island maps was **not real**: it came from tracing runs whose setup variable was missing (shell variables do not carry between commands here — put `export CFG_x=…` in the same command as `node_stuck.js`). A real islands game shows 0 idle AI villagers.
+- New `dev/tests/node_crawl.js SEED STEPS [ingame]`: taps random visible buttons/links/selects on every menu and screen and reports JS errors with the click trail. 500 steps on menus and 500 in game: no errors.
+- Sweeps on this build: 20 modes x 36 samples and 12 random setups x 40 samples, all clean.
 
 ## Open requests from Matthew
 1. Keep play-testing every mode and fixing flaws ("poke holes"). Use `t700.py` (all modes on autopilot with invariant checks), `t702.py` (save/load), `t80.py` (fuzz). Note: `t700.py` reports "stuck" ranged units that are actually firing between samples (sampling aliasing) — check before "fixing".
