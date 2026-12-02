@@ -2753,5 +2753,10 @@
 "name": "t_snow",
 "kind": "t",
 "prompt": "Seamless tileable ground texture seen from directly above, for a realistic painterly medieval strategy game: fresh snow with soft wind ripples and faint blue shadows. Flat even daylight, no strong shadows, no objects, no horizon, no perspective, the texture fills the entire image edge to edge. Painterly realistic detail. No text."
+},
+{
+"name": "e_iron",
+"kind": "e",
+"prompt": "Isometric game sprite for a realistic medieval real-time strategy game: an iron ore deposit: a pile of dark grey-black rocks streaked with rust-red and orange iron ore veins, a few reddish-brown ore chunks. Realistic painterly look, 2:1 isometric view from the south (camera about 30 degrees down), warm sunlight from the upper left. The whole object is visible and centered, filling about 85% of the image. Solid flat pure green (#00FF00) background filling the whole image, no ground plane, no cast shadow, no text, no border."
 }
 ]

@@ -530,3 +530,4 @@ u_h_malians_b raw/u_h_malians_b.png
 u_h_ethiopians raw/u_h_ethiopians.png
 i_tourney_joust raw/i_tourney_joust.jpg
 i_tourney_arch raw/i_tourney_arch.jpg
+e_iron raw/e_iron.png

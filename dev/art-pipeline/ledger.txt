@@ -1195,3 +1195,4 @@ t_cliff 0.053
 a_deer_carc 0.053
 a_boar_carc 0.053
 a_sheep_carc 0.053
+e_iron 0.053

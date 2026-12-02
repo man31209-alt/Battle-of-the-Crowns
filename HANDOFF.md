@@ -5,7 +5,7 @@ Read `CLAUDE.md` first for layout, build, tests and the painting pipeline. This 
 ## Owner preferences (standing)
 - Send a phone notification when an update goes live.
 - He plays on his phone; desktop is secondary (left-drag scrolls the map there).
-- Bump `sw.js` cache name every release (last released: `boc-v76`).
+- Bump `sw.js` cache name every release (last released: `boc-v77`).
 - Painting budget: he has funded the Vercel AI Gateway ($120 total so far, about $111.3 spent — see `dev/art-pipeline/ledger.txt`). Warn him before spend passes what he has funded.
 - He uses the Vercel AI Gateway key he created (unlimited budget). It is **not** in the repo and must never be (the repo is public, so anyone could spend the credit). Ask him for it and keep it in `~/.secrets/aigw`. Alternatively, if the Vercel MCP connector is linked to his account (team `personal-team-63df`), paint with its `generate_ai_gateway_image` tool and check spend with `get_ai_gateway_usage` — no key needed.
 
@@ -63,6 +63,14 @@ Read `CLAUDE.md` first for layout, build, tests and the painting pipeline. This 
 - Test harness `dev/tests/t700_browser.js`: extra checks (`__INV2`: units stuck inside buildings, idle AI villagers, runaway projectile/effect lists, entity leaks); waits for campaign/mission games to really start; a yield that hidden tabs don't throttle.
 - Also tested this round, all clean: 20 modes at double length (72 samples ≈ 30 game minutes each), random-input fuzz (6 modes × 500 actions + 1500 actions, ~23 kinds of button), save/load round trips in 9 modes (state identical after load). Late-game frame on desktop: ~7 ms draw, ~1.4 ms simulate (254 units).
 
+## boc-v77 (Claude Code cloud session, 2 Dec 2026)
+- This session has push access to the repo: releases are committed and pushed directly (no manual upload). It cannot open the live site (proxy), so a deploy is confirmed from the GitHub Actions "pages build and deployment" run.
+- **Iron deposits painted** (`e_iron.webp`, $0.053 via the Vercel connector): added to the `envArtTick` swap list in `p9j_art.js` next to gold/stone/berries.
+- **Save/load put units inside buildings/trees** (about 1 load in 3): positions were saved with `toFixed(2)`, so y=27.996 became 28.00 — the next tile, which could be a wall, building or tree. `sv2()` in `p11_main.js` now never rounds across a tile edge. 15/15 loads clean after (was 4 bad in 9).
+- **Units left inside a blocked tile now step out** (`freeTick` in `p3_units.js`, every second): covers soldiers standing on an enemy wall when the siege tower leaves or burns (campaign ch.5 archers sat on a wall tile for good), and old saves made before the fix above. Moves the unit to the nearest tile it can stand on (max 5 tiles).
+- Node test runners for a machine with Node + Playwright but no Python Playwright: `dev/tests/node_sweep.js CH PAR [modes]` (runs `t700_browser.js` in parallel pages), `node_fuzz.js SEED` (port of `t80.py` + invariants), `node_saveload.js modes…` (save/load, lists units inside blocked tiles). Paths inside point at `/home/user/battle-of-the-crowns`.
+- Sweeps: 20 modes x 72 samples before, 20 modes x 48 after; fuzz 5 maps x 500 actions `ERRS 0`. One `stuck: spear o2 task atk` in hill (unit was at two different places between flags) left to trace.
+
 ## Open requests from Matthew
 1. Keep play-testing every mode and fixing flaws ("poke holes"). Use `t700.py` (all modes on autopilot with invariant checks), `t702.py` (save/load), `t80.py` (fuzz). Note: `t700.py` reports "stuck" ranged units that are actually firing between samples (sampling aliasing) — check before "fixing".
 2. Everything should match the painted style. Since v74 walls/palisades/gates, roads, fields and cliffs keep their drawn shapes (they join neighbours) but are covered in painted textures; merlons (wall-top teeth) are still plain shaded blocks.
@@ -72,7 +80,5 @@ Read `CLAUDE.md` first for layout, build, tests and the painting pipeline. This 
 - Ships, siege and carts have no pose frames (intentional).
 - One `stuck: archer … atk` flag in campaign ch.5 (v73 sweep, archer not reloading) did not reproduce in 2 traced reruns.
 - v74 sweep flags were fixed in v75 (above). The `sandbox` flag (5 enemy soldiers on a `gather` task idle at 25,85) did not reproduce in 4 reruns.
-- Iron deposits (`resV[6]` in `p2b_strat.js`) are still code-drawn, not painted.
-- Rare: after a save/load, a unit was twice seen standing still on a blocked tile for a few samples (`in-block` check); did not reproduce in 4 traced reruns, and load rebuilds the block map identically.
 - Tutorial is not playable on autopilot (expected; needs a human).
 - Old tests `t1.py`, `t2.py` use a removed API (`__boc.demo`); `t22.py`, `t110.py` need arguments.
