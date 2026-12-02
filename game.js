@@ -824,7 +824,9 @@ function aiAssign(p,v,home,vils){const d=ud(v);
   for(const b of drops){const j=nearestResFor(v,RT[r],9,b.x+1,b.y+1);if(j>=0){i=j;break}}
   if(i<0)i=nearestResFor(v,RT[r],r==='wood'?24:30,home.x,home.y);
   if(i>=0){v.task={k:'gather',rt:r,tx:i%W,ty:(i/W)|0};return}}}
-function aiNearestEnemyBld(p,home){let best=null,bd=1e9;for(const b of blds){if(!isEnemy(p.i,b.o)||B[b.type].flat||(b.noR&&b.noR[p.i]>S.t))continue;const d=Math.hypot(b.x-home.x,b.y-home.y)+(B[b.type].wall?25:0)+(b.type==='tc'||b.type==='castle'?-6:0);if(d<bd){bd=d;best=b}}return best}
+// isl: the island the asking unit stands on. Buildings on another island are skipped (unless the sea is frozen), so
+// land soldiers wait for a transport instead of being sent again and again at houses across the water.
+function aiNearestEnemyBld(p,home,isl){let best=null,bd=1e9;const sea=isl!=null&&isl>=0&&!(S&&S.frozen)&&typeof bIsle==='function';for(const b of blds){if(!isEnemy(p.i,b.o)||B[b.type].flat||(b.noR&&b.noR[p.i]>S.t))continue;if(sea){if(b._isl==null)b._isl=bIsle(b);if(b._isl>=0&&b._isl!==isl)continue}const d=Math.hypot(b.x-home.x,b.y-home.y)+(B[b.type].wall?25:0)+(b.type==='tc'||b.type==='castle'?-6:0);if(d<bd){bd=d;best=b}}return best}
 function aiTick(p){const ai=p.ai,o=p.i;ai.t+=1;if(!ai.raid)ai.raid=[];if(ai.nextRaid==null)ai.nextRaid=ai.t+400;if(ai.regroup==null)ai.regroup=0;if(ai.waveN==null)ai.waveN=0;if(!ai.pers)ai.pers="balanced";
  const my=units.filter(u=>u.o===o),vils=my.filter(u=>ud(u).tag==='vil'),army=my.filter(u=>isMil(u)&&ud(u).tag!=='shp'),cits=army.filter(u=>ud(u).cit&&!ai.waves.has(u.id));
  const mb=blds.filter(b=>b.o===o);const has=(t,done)=>mb.filter(b=>b.type===t&&(!done||b.built>=1));const pending=t=>mb.some(b=>b.type===t&&b.built<1);
@@ -881,7 +883,7 @@ function aiTick(p){const ai=p.ai,o=p.i;ai.t+=1;if(!ai.raid)ai.raid=[];if(ai.next
  for(const id of [...ai.waves])if(!ents.has(id))ai.waves.delete(id);
  aiRaid(p,army,home);aiRetreat(p,home);aiBreach(p);aiMode(p,army,home);if(p.i&&myTeam(p.i))aiAlly(p,army,home);
  if(!peace()&&ai.t>=ai.nextWave&&army.length>=ai.wave&&ai.t>=ai.regroup){ai.nextWave=ai.t+ai.gap;ai.wave+=3;ai.waveN=0;let k=0;for(const u of army){if(ud(u).cit&&k>=army.length*.7)continue;if(ai.raid.includes(u.id))continue;ai.waves.add(u.id);ai.waveN++;k++;if(u.task&&u.task.k==='gather')u.carry=0;u.task=null}}
- for(const id of ai.waves){const u=ents.get(id);if(!u||u.gar)continue;if(u.task&&(u.task.k==='atk'||u.task.k==='board'||u.task.k==='dock'))continue;const t=aiNearestEnemyBld(p,{x:u.x,y:u.y});if(t)u.task={k:'atk',id:t.id,wave:1,dmg:ud(u).tag==='sie'?1:0};else{const e=nearestEnemy(u,999,false);if(e)u.task={k:'atk',id:e.id,wave:1}}}}
+ for(const id of ai.waves){const u=ents.get(id);if(!u||u.gar)continue;if(u.task&&(u.task.k==='atk'||u.task.k==='board'||u.task.k==='dock'))continue;const t=aiNearestEnemyBld(p,{x:u.x,y:u.y},u.nav||typeof isleAt!=='function'?null:isleAt(u.x,u.y));if(t)u.task={k:'atk',id:t.id,wave:1,dmg:ud(u).tag==='sie'?1:0};else{const e=nearestEnemy(u,999,false);if(e)u.task={k:'atk',id:e.id,wave:1}}}}
 
 /* ---------- placement ---------- */
 function swapWall(type,x,y,o){if(!B[type].gate||x<0||y<0||x>=W||y>=H)return null;const w=ents.get(occ[y*W+x]);if(!w||w.k!=='b'||w.o!==o||w.built<1)return null;const wood=type==='pgate';if(wood?w.type!=='palisade':(w.type!=='wall'&&w.type!=='palisade'))return null;return w}
@@ -2220,7 +2222,8 @@ function GROUNDDETAIL(){if(typeof SETS!=='undefined'&&SETS.gfx<2||cam.z<.62)retu
 const ARTS=new Set(typeof ARTLIST!=='undefined'?ARTLIST:[]);const ARTI={};const artC=new Map();
 const PEOPLE={english:'west',french:'west',germans:'west',castilians:'west',poles:'west',vikings:'norse',celts:'norse',scots:'norse',rus:'norse',japanese:'east',chinese:'east',koreans:'east',mongols:'steppe',byzantines:'mid',saracens:'mid',ottomans:'mid',persians:'mid',malians:'africa',ethiopians:'africa'};
 const artOn=()=>typeof SETS==='undefined'||SETS.art!==0;
-function artImg(n){if(!ARTS.has(n))return null;let a=ARTI[n];if(!a){a=ARTI[n]={ok:false};const im=new Image();im.onload=()=>{a.ok=true;a.im=im;for(const k of [...sprC.keys()])if(sprC.get(k)&&sprC.get(k).artMiss)sprC.delete(k);for(const k of [...artC.keys()])if(k.startsWith('miss|'))artC.delete(k);if(/^t_(wall|pal|cob|field|cliff|grass|sand|snow)/.test(n))ptexReset()};im.onerror=()=>{ARTS.delete(n)};im.src='art/'+n+'.webp'}return a.ok?a.im:null}
+// a painting counts as ready only once it is decoded (in the background), so its first draw does not stall a frame
+function artImg(n){if(!ARTS.has(n))return null;let a=ARTI[n];if(!a){a=ARTI[n]={ok:false};const im=new Image();const fin=()=>{if(a.ok)return;a.ok=true;a.im=im;for(const k of [...sprC.keys()])if(sprC.get(k)&&sprC.get(k).artMiss)sprC.delete(k);for(const k of [...artC.keys()])if(k.startsWith('miss|'))artC.delete(k);if(/^t_(wall|pal|cob|field|cliff|grass|sand|snow)/.test(n))ptexReset()};im.onload=()=>{if(im.decode)im.decode().then(fin,fin);else fin()};im.onerror=()=>{ARTS.delete(n)};im.src='art/'+n+'.webp'}return a.ok?a.im:null}
 // painted surface textures for pieces that join their neighbours (walls, palisades, roads, fields); when one arrives, the drawn copies are rebuilt
 function ptexImg(n){if(!artOn()||!ARTS.has(n))return null;return artImg(n)}
 function ptexReset(){for(const k of [...sprC.keys()]){const t=k.split('|')[0];if(B[t]&&B[t].wall)sprC.delete(k)}if(typeof roadC!=='undefined')for(const k in roadC)delete roadC[k];if(typeof farmC!=='undefined')farmC.clear();if(typeof cliffC!=='undefined')for(const k in cliffC)delete cliffC[k]}

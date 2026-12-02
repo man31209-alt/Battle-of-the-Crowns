@@ -5,7 +5,7 @@ Read `CLAUDE.md` first for layout, build, tests and the painting pipeline. This 
 ## Owner preferences (standing)
 - Send a phone notification when an update goes live.
 - He plays on his phone; desktop is secondary (left-drag scrolls the map there).
-- Bump `sw.js` cache name every release (last released: `boc-v78`).
+- Bump `sw.js` cache name every release (last released: `boc-v79`).
 - Painting budget: he has funded the Vercel AI Gateway ($120 total so far, about $111.3 spent — see `dev/art-pipeline/ledger.txt`). Warn him before spend passes what he has funded.
 - He uses the Vercel AI Gateway key he created (unlimited budget). It is **not** in the repo and must never be (the repo is public, so anyone could spend the credit). Ask him for it and keep it in `~/.secrets/aigw`. Alternatively, if the Vercel MCP connector is linked to his account (team `personal-team-63df`), paint with its `generate_ai_gateway_image` tool and check spend with `get_ai_gateway_usage` — no key needed.
 
@@ -82,6 +82,14 @@ Matthew: "with all of the changes the game runs glitchy on the phone"; he wants 
 - Measured (headless, 2x CPU slowdown, first 90 s of a game): freezes over 250 ms 14 -> 1, worst 617-867 -> 300 ms, total stutter time 7.5 s -> 1.2 s.
 - **Measuring notes**: this container has no GPU, so frame cost here is dominated by pixel fill and does not show draw-call savings; trust stutter counts and call counts, not ms. Per-call timings taken under CDP CPU throttling are wrong (the throttle's pauses land on whatever small call is running — it made the unit shadow and `drawFolk` look expensive; they are not). Tools: `dev/tests/node_bench.js` (fixed saved scene from `node_mkstate.js`), `node_hitch.js` (live stutter count + busy stretches), `node_rsweep.js` (random setups).
 - Still open from the random-setup sweep (not yet traced): `stuck … task atk` flags — scots/islands/regicide (4 of the player's units at 57,50), rus/lakes (an AI villager with an attack task), saracens/nordic (a lightcav).
+
+## boc-v79 (Claude Code cloud session, 2 Dec 2026)
+- Matthew's phone on v78: "62 frames a second, detail 100%, 2.3 stutters a minute" — full speed, auto detail never engaged.
+- **AI land waves on island maps**: `aiTick` gave wave units the nearest enemy building even across the sea; they gave up after 5 failed paths, the building was marked `noR`, and they were handed the next one (dozens of houses). `aiNearestEnemyBld(p,home,isl)` now skips buildings on another island (`bIsle`, cached in `b._isl`) unless the sea is frozen, so the units stay free for `ferryTick` to board them.
+- **Paintings are decoded before use** (`artImg` waits for `im.decode()`), so a painting's first draw does not stall a frame.
+- Test harness: `t700_browser.js` no longer flags a melee unit that is between swings (`cd>0`) as stuck.
+- **Do not let Matthew upload files by hand any more**: a web upload of the old v76 files on 2 Dec rolled the live game back from v77. This session pushes directly.
+- Not traced: islands map (scots, regicide, size m) reported `ai-idle-vils` 5-8 once early on.
 
 ## Open requests from Matthew
 1. Keep play-testing every mode and fixing flaws ("poke holes"). Use `t700.py` (all modes on autopilot with invariant checks), `t702.py` (save/load), `t80.py` (fuzz). Note: `t700.py` reports "stuck" ranged units that are actually firing between samples (sampling aliasing) — check before "fixing".
