@@ -33,8 +33,7 @@ bw=Image.open(f'/home/claude/battle-of-the-crowns/art/{base}.webp');k=bw.height/
 sm=o.resize((max(1,round(o.width*k)),max(1,round(o.height*k))),Image.LANCZOS);sm.save(f'/home/claude/battle-of-the-crowns/art/{out}.webp','WEBP',quality=88,method=6)
 # offset of the frame's top-left from the base sprite's top-left, in base webp pixels; plus base size for sanity
 dx=(bb[0]-x0*f)*k;dy=(bb[1]-y0*f)*k
-fm='/home/claude/v2/framemeta.json';M=json.load(open(fm)) if os.path.exists(fm) else {}
-M[out]=[round(dx,1),round(dy,1)]
+fm='/home/claude/v2/framemeta.json';M={out:[round(dx,1),round(dy,1)]}
 import fcntl
 with open(fm+'.lock','w') as L:
   fcntl.flock(L,fcntl.LOCK_EX);M2=json.load(open(fm)) if os.path.exists(fm) else {};M2[out]=M[out];json.dump(M2,open(fm,'w'))
