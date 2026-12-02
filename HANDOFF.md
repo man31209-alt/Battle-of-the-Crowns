@@ -5,7 +5,7 @@ Read `CLAUDE.md` first for layout, build, tests and the painting pipeline. This 
 ## Owner preferences (standing)
 - Send a phone notification when an update goes live.
 - He plays on his phone; desktop is secondary (left-drag scrolls the map there).
-- Bump `sw.js` cache name every release (last released: `boc-v74`).
+- Bump `sw.js` cache name every release (last released: `boc-v75`).
 - Painting budget: he has funded the Vercel AI Gateway ($120 total so far, about $111.3 spent — see `dev/art-pipeline/ledger.txt`). Warn him before spend passes what he has funded.
 - He uses the Vercel AI Gateway key he created (unlimited budget). It is **not** in the repo and must never be (the repo is public, so anyone could spend the credit). Ask him for it and keep it in `~/.secrets/aigw`. Alternatively, if the Vercel MCP connector is linked to his account (team `personal-team-63df`), paint with its `generate_ai_gateway_image` tool and check spend with `get_ai_gateway_usage` — no key needed.
 
@@ -50,6 +50,11 @@ Read `CLAUDE.md` first for layout, build, tests and the painting pipeline. This 
   - 12 paintings, ~$0.64. Made through the Vercel MCP connector's `generate_ai_gateway_image` (billed to the same AI Gateway credit, so no key is needed on this PC). Raw images are in `dev/art-pipeline/raw/` (not uploaded); processing (mirror-tiling textures to 512 px, green-keying sprites, WebP encoding) was done in the browser because this PC has no Python.
 - Sweep after the art change: all 20 modes, no JS errors.
 
+## boc-v75 (Claude Code, 2 Dec 2026)
+- **AI defenders stood still** (mission `hold`, also seen in sandbox/hill): when an enemy came within 19 tiles of an AI's home, `aiTick` (`p6_ai.js`) ordered the whole army to attack it as an "auto" target, but `doAttack` drops auto targets more than sight+6 tiles away. Units far from the threat dropped the order at once and got it again next AI tick, so they never moved. These orders are now tagged `def:1` and are not dropped for distance (they still give up after 6 s if they can't get closer). Same tag on AI warship targets (`galley`), which also now skip targets marked unreachable (`noR`) — fixes the galley cycling inland targets.
+- **AI attack waves re-sent at an unreachable building** (campaign ch.4: spearmen vs a dock across water): after 5 failed paths the unit dropped the order, and the wave code gave it the same building a second later. The give-up now marks the building unreachable for that player for 45 s (`noR`), and `aiNearestEnemyBld` skips such buildings.
+- Hold mission: defenders now fight (held 690 s on autopilot vs 485 s before).
+
 ## Open requests from Matthew
 1. Keep play-testing every mode and fixing flaws ("poke holes"). Use `t700.py` (all modes on autopilot with invariant checks), `t702.py` (save/load), `t80.py` (fuzz). Note: `t700.py` reports "stuck" ranged units that are actually firing between samples (sampling aliasing) — check before "fixing".
 2. Everything should match the painted style. Since v74 walls/palisades/gates, roads, fields and cliffs keep their drawn shapes (they join neighbours) but are covered in painted textures; merlons (wall-top teeth) are still plain shaded blocks.
@@ -57,8 +62,7 @@ Read `CLAUDE.md` first for layout, build, tests and the painting pipeline. This 
 ## Known minor things not yet looked at
 - Back views have no pose frames (a unit fighting while seen from behind uses the front frames — `poseFrame` skips back views by design via `st==='atk'` forcing front).
 - Ships, siege and carts have no pose frames (intentional).
-- AI warships (seen: galley in campaign ch.5) on auto-attack can sit offshore cycling through land units far inland they can never reach (each one gives up after 6 s, then the next unreachable one is picked). Harmless but wasteful; fix would be to only auto-target units within range of water for `nav` units.
 - One `stuck: archer … atk` flag in campaign ch.5 (v73 sweep, archer not reloading) did not reproduce in 2 traced reruns.
-- v74 sweep flagged, not yet traced: 14 defenders in mission `hold` with `atk` tasks standing still (possibly `hold` stance keeping a manual attack order on an out-of-range target, see `doAttack`: `if(u.stance==='hold'){if(t.auto)u.task=null;return}`); in `sandbox` 5 enemy (o1) soldiers with a `gather` task idle at 25,85; one landsknecht `atk` in `hill`.
+- v74 sweep flags were fixed in v75 (above). The `sandbox` flag (5 enemy soldiers on a `gather` task idle at 25,85) did not reproduce in 4 reruns.
 - Tutorial is not playable on autopilot (expected; needs a human).
 - Old tests `t1.py`, `t2.py` use a removed API (`__boc.demo`); `t22.py`, `t110.py` need arguments.
