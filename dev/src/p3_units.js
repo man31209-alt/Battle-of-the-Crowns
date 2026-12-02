@@ -133,12 +133,6 @@ function doReturn(u,t,dt){let b=t.drop&&ents.get(t.drop);
    // boxed in (a new building sealed a pocket of trees, etc.): hop to the nearest spot that can reach the drop, or give up
    if(t.rbad>4){t.rbad=0;if(!unboxTo(u,b)){u.task=null;u.path=null}}}else t.rbad=0}
  step(u,dt)}
-// A unit left standing inside a wall, building or tree it cannot walk on (a siege tower left or was burnt while
-// soldiers were up on the wall, or a game was loaded while they were) steps out to the nearest open ground.
-function freeTick(){for(const u of units){if(u.dead||u.gar||u.cargoIn||u.nav)continue;const i=(u.y|0)*W+(u.x|0);
- if(!block[i]||pass(i,u.o,mvNav(u))){u._blk=0;continue}if((u._blk=(u._blk||0)+1)<2)continue;
- const cx=u.x|0,cy=u.y|0;let best=null,bd=1e9;for(let r=1;r<=5&&!best;r++)for(let y=cy-r;y<=cy+r;y++)for(let x=cx-r;x<=cx+r;x++){if(Math.max(Math.abs(x-cx),Math.abs(y-cy))!==r||!passXY(x,y,u.o,mvNav(u)))continue;const d=Math.hypot(x+.5-u.x,y+.5-u.y);if(d<bd){bd=d;best={x:x+.5,y:y+.5}}}
- if(best){u.x=best.x;u.y=best.y;u.path=null;u.mv=0;u._blk=0}}}
 function unboxTo(u,b){const nv=mvNav(u),cx=u.x|0,cy=u.y|0,c=[];
  for(let y=cy-4;y<=cy+4;y++)for(let x=cx-4;x<=cx+4;x++){if((x===cx&&y===cy)||!passXY(x,y,u.o,u.nav))continue;c.push([Math.hypot(x-cx,y-cy),x,y])}
  c.sort((a,b2)=>a[0]-b2[0]);
