@@ -5,7 +5,7 @@ Read `CLAUDE.md` first for layout, build, tests and the painting pipeline. This 
 ## Owner preferences (standing)
 - Send a phone notification when an update goes live.
 - He plays on his phone; desktop is secondary (left-drag scrolls the map there).
-- Bump `sw.js` cache name every release (last released: `boc-v72`).
+- Bump `sw.js` cache name every release (last released: `boc-v73`).
 - Painting budget: he has funded the Vercel AI Gateway ($120 total so far, about $112 spent — see `dev/art-pipeline/ledger.txt`). Warn him before spend passes what he has funded.
 - He uses the Vercel AI Gateway key he created (unlimited budget). It is **not** in the repo; ask him for it and keep it in `~/.secrets/aigw`.
 
@@ -31,8 +31,12 @@ Read `CLAUDE.md` first for layout, build, tests and the painting pipeline. This 
 - **Fishing boat loop fixed** (naval map): the AI kept re-sending a boat to a fish it could not reach. Units now remember unreachable resource tiles for 90 s (`noReach` / `nearestResFor` in `p3_units.js`; AI boat assignment in `p6_ai.js` uses it).
 - **Boxed-in returners fixed**: a villager walled in by trees + a newly placed building could never get back to drop off, and retried forever. `doReturn` now counts failures and `unboxTo()` hops the unit (max 4 tiles) to the nearest spot that can reach the drop, or drops the task.
 - New `dev/tests/t700_browser.js`: the t700 sweep run inside the browser (no Python/Playwright). Load it from the console on a local server, then `await __runAll()`.
-- Sweep after the fix (25 runs, all 19 modes + repeats of castle/hill/conquest/naval): no JS errors; no boat or returner stalls. Left: 2 ranged `atk` "stuck" flags (longbow in canyon mission, janissaries in conquest; likely the known sampling aliasing) and one sandbox villager on a `hunt` task, not investigated yet.
+- Sweep after the fix (25 runs, all 19 modes + repeats of castle/hill/conquest/naval): no JS errors; no boat or returner stalls. Left flags were investigated and resolved in v73 (below).
 - This PC has no bash/python/node: `build.sh` was replaced by a PowerShell port that produces byte-identical output.
+
+## boc-v73 (Claude Code, 2 Dec 2026)
+- **Hunter dead zone fixed**: a villager that stopped 0.75–0.8 tiles from a live animal (animal on a tile it can't step onto) was too far to strike but too close for the 6 s give-up check, so it could wait forever. `doHunt` now measures "reached" as striking range for live animals, so it gives up and picks another animal. Verified: pinned test villager now retargets in ~6 s (old code sat 15–20 s).
+- **Ranged "stuck" flags were false alarms**: traced every flagged longbow/crossbow in the canyon mission; each fired 170–315 arrows while flagged. `t700.py` and `t700_browser.js` no longer flag a ranged attacker that is reloading (`cd>0`).
 
 ## Open requests from Matthew
 1. Keep play-testing every mode and fixing flaws ("poke holes"). Use `t700.py` (all modes on autopilot with invariant checks), `t702.py` (save/load), `t80.py` (fuzz). Note: `t700.py` reports "stuck" ranged units that are actually firing between samples (sampling aliasing) — check before "fixing".
@@ -42,5 +46,7 @@ Read `CLAUDE.md` first for layout, build, tests and the painting pipeline. This 
 - Back views have no pose frames (a unit fighting while seen from behind uses the front frames — `poseFrame` skips back views by design via `st==='atk'` forcing front).
 - Ships, siege and carts have no pose frames (intentional).
 - Chickens near houses are still small drawn sprites.
+- AI warships (seen: galley in campaign ch.5) on auto-attack can sit offshore cycling through land units far inland they can never reach (each one gives up after 6 s, then the next unreachable one is picked). Harmless but wasteful; fix would be to only auto-target units within range of water for `nav` units.
+- One `stuck: archer … atk` flag in campaign ch.5 (v73 sweep, archer not reloading) did not reproduce in 2 traced reruns.
 - Tutorial is not playable on autopilot (expected; needs a human).
 - Old tests `t1.py`, `t2.py` use a removed API (`__boc.demo`); `t22.py`, `t110.py` need arguments.

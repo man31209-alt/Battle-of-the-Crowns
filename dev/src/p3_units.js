@@ -142,7 +142,8 @@ function doHunt(u,t,dt){if(t.ph==='ret')return doReturn(u,t,dt);const a=ents.get
  if(!a||a.dead||a.food<=0){if(u.carry>0){t.ph='ret';t.end=1;return}const n=nearestHunt(u,u.x,u.y,10);if(n){t.id=n.id;return}u.task=null;return}
  const d=Math.hypot(a.x-u.x,a.y-u.y);
  // can't reach it (cliff, crowd, water)? after a while give up on this animal and look for another
- if(d>.8&&stalled(u,'h',dt,6)){a.noR=a.noR||{};a.noR[u.o]=S.t+120;const n=nearestHunt(u,u.x,u.y,10);u.path=null;if(n){t.id=n.id}else if(u.carry>0){t.ph='ret';t.end=1}else u.task=null;return}
+ // (live animal: "reached" means in striking range, so a villager parked just outside it on a blocked tile also gives up)
+ if(d>(a.carc?.8:(uRng(u)>0?uRng(u):.75))&&stalled(u,'h',dt,6)){a.noR=a.noR||{};a.noR[u.o]=S.t+120;const n=nearestHunt(u,u.x,u.y,10);u.path=null;if(n){t.id=n.id}else if(u.carry>0){t.ph='ret';t.end=1}else u.task=null;return}
  if(!a.carc){const rng=uRng(u);if(d<=(rng>0?rng:.75)){u.path=null;u.face=a.x<u.x?-1:1;if(u.cd<=0){u.cd=Math.max(1,uRate(u)*.8);u.swing=.3;const dm=Math.max(4,uAtk(u));if(rng>0)shoot(u.x,u.y-.35,a,dm,u.o,u.id,'arrow');else hitAnimal(a,dm,u.id)}return}
   if(!u.path||!u.path.length||u.rp<=0){if(u.rp<=0&&!pathBusy(u)){u.rp=.5;goPoint(u,a.x,a.y)}}step(u,dt);return}
  if(d<=.8){u.path=null;u.face=a.x<u.x?-1:1;if(u.ct!=='food'){u.carry=0;u.ct='food'}const am=Math.min(gRate(u,'hunt')*dt,a.food);u.carry+=am;a.food-=am;u.work=1;u.an+=dt*7;
