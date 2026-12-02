@@ -30,9 +30,18 @@ let FNS=false;const flen=(a,c)=>Math.hypot((c[0]-a[0])*ZS,(c[1]-a[1])*ZS,c[2]-a[
 function face(g,p,col,tex,c,o){if(p.length===3)p=[p[0],p[1],p[2],p[2]];const n=fnorm(p,c);if(n[0]*VV[0]+n[1]*VV[1]+n[2]*VV[2]<=.002&&!(o&&o.force))return false;
  const b=.52+.55*Math.max(0,n[0]*LV[0]+n[1]*LV[1]+n[2]*LV[2]);const s=p.map(q=>PJ(q[0],q[1],q[2]));
  g.beginPath();g.moveTo(s[0][0],s[0][1]);for(let i=1;i<4;i++)g.lineTo(s[i][0],s[i][1]);g.closePath();g.fillStyle=mul(col,b);g.fill();
- if(tex){g.save();g.clip();texture(g,p,tex,col,b);g.restore()}
+ if(tex){g.save();g.clip();const pt=PTX[tex];if(!(pt&&ptexFace(g,p,pt[0],b,pt[1]))){const fb=pt?pt[2]:tex;if(fb)texture(g,p,fb,col,b)}g.restore()}
  if(!(o&&o.ns)&&!FNS){g.beginPath();g.moveTo(s[0][0],s[0][1]);for(let i=1;i<4;i++)g.lineTo(s[i][0],s[i][1]);g.closePath();g.strokeStyle=mul(col,b*.5);g.lineWidth=.7;g.stroke()}
  return true}
+/* painted surfaces for pieces that must join their neighbours (walls, palisades): [painting, screen px per texture tile, drawn fallback] */
+const PTX={pstone:['t_wallstone',210,'stone'],psand:['t_wallsand',210,'sand'],pwood:['t_palwood',150,null]};
+// fill the current (clipped) path with a painted texture laid along the face's own axes, then shade it like the drawn faces
+function ptexFace(g,p,n,b,ts){const im=typeof ptexImg==='function'?ptexImg(n):null;if(!im)return false;const s=p.map(q=>PJ(q[0],q[1],q[2]));
+ const Lu=Math.hypot(s[1][0]-s[0][0],s[1][1]-s[0][1])||1,Lv=Math.hypot(s[3][0]-s[0][0],s[3][1]-s[0][1])||1;ptexFill(g,im,s[0],s[1],s[3],Lu/ts,Lv/ts);
+ if(b<1){g.fillStyle=`rgba(20,14,8,${Math.min(.6,(1-b)*.9)})`;g.fill()}else if(b>1){g.fillStyle=`rgba(255,240,210,${Math.min(.25,(b-1)*.7)})`;g.fill()}return true}
+function ptexFill(g,im,a,b,d,ru,rv){const pat=g.createPattern(im,'repeat');if(!pat)return;const W=im.width,H=im.height;
+ // ru/rv = how many copies of the painting fit along each edge
+ pat.setTransform(new DOMMatrix([(b[0]-a[0])/(ru*W),(b[1]-a[1])/(ru*W),(d[0]-a[0])/(rv*H),(d[1]-a[1])/(rv*H),a[0],a[1]]));g.fillStyle=pat;g.fill()}
 function texture(g,p,k,col,b){const Lu=flen(p[0],p[1]),Lv=Math.max(flen(p[0],p[3]),flen(p[1],p[2]));const dark=mul(col,b*.6),lite=mul(col,Math.min(1.4,b*1.22));g.lineWidth=.7;
  if(k==='stone'){const rows=Math.max(2,Math.round(Lv/5.5)),cols=Math.max(2,Math.round(Lu/9));{let sd=Math.round(Lu*13+Lv*7)+1;const rn=()=>{sd=(sd*9301+49297)%233280;return sd/233280};for(let r=0;r<rows;r++)for(let c=0;c<=cols;c++){const v=rn();const s0=(c-(r%2?.5:0))/cols;g.fillStyle=v<.5?`rgba(0,0,0,${.03+v*.16})`:`rgba(255,248,230,${(v-.5)*.2})`;sub(g,p,Math.max(0,s0),Math.min(1,s0+1/cols),r/rows,(r+1)/rows);g.fill();if(r>=rows-2&&rn()<.25){g.fillStyle='rgba(70,100,40,.22)';sub(g,p,Math.max(0,s0),Math.min(1,s0+.6/cols),(r+.5)/rows,(r+1)/rows);g.fill()}}}g.fillStyle='rgba(255,255,255,.08)';for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)if((r*7+c*13)%4===0){sub(g,p,(c+(r%2?.5:0))/cols,(c+.9+(r%2?.5:0))/cols,r/rows,(r+.9)/rows);g.fill()}
   g.fillStyle='rgba(0,0,0,.07)';for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)if((r*5+c*3)%5===0){sub(g,p,c/cols,(c+.9)/cols,r/rows,(r+.9)/rows);g.fill()}
@@ -145,7 +154,7 @@ case 'storehouse':{shadow3(g,.25,.25,1.5,1.1,40);for(const [a,b] of [[.3,.3],[1.
   else{box3(g,.18,.18,0,.64,.64,50,st.big,'plank',null,null,{y:f=>win(g,f,.5,3,.6,.8)});hip(g,.18,.18,50,.64,.64,28,.08,st.roof,'thatch')}
   banner(g,.5,.5,sk==='east'?70:sk==='mid'?68:sk==='norse'?78:76,col,14);break}
  case 'palisade':{shadow3(g,.1,.1,.8,.8,24);const ps=[];for(const a of [.14,.38,.62,.86])for(const b of [.14,.38,.62,.86])ps.push([a,b]);FNS=true;ps.sort((p,q)=>p[0]+p[1]-q[0]-q[1]);
-  for(const [a,b] of ps){const hh=22+Math.round((a*31+b*17)%3)*2;box3(g,a-.1,b-.1,0,.2,.2,hh,'#8a6239',null,null);hip(g,a-.1,b-.1,hh,.2,.2,7,0,'#a07648',null)}FNS=false;break}
+  for(const [a,b] of ps){const hh=22+Math.round((a*31+b*17)%3)*2;box3(g,a-.1,b-.1,0,.2,.2,hh,'#8a6239','pwood',null);hip(g,a-.1,b-.1,hh,.2,.2,7,0,'#a07648',null)}FNS=false;break}
  case 'wall':{shadow3(g,0,0,1,1,30);box3(g,0,0,0,1,1,26,st.stone,sk==='mid'?'sand':'stone',shade(st.stone,.1));merlons(g,0,0,26,1,1,st.stone);break}
  case 'gate':{shadow3(g,0,0,1,1,36);box3(g,0,0,0,1,1,30,st.stone,sk==='mid'?'sand':'stone',shade(st.stone,.1),null,{x:f=>door(g,f,.5,.7,.5,col),y:f=>door(g,f,.5,.7,.5,col)});merlons(g,0,0,30,1,1,st.stone);banner(g,.5,.5,35,col,12);break}
 
@@ -314,11 +323,11 @@ function crenel(g,x,y,z,w,d,axis,col){const m=.13;FNS=true;const L=[];if(axis===
 function wallModel(g,type,sk,col,tier,m){const st=tierStyle(sk,tier);const N=m&1,E=m&2,S=m&4,Wm=m&8;
  if(type==='palisade'||type==='pgate'){const pts=[[.5,.5]];if(N)pts.push([.5,.28],[.5,.07]);if(S)pts.push([.5,.72],[.5,.93]);if(Wm)pts.push([.28,.5],[.07,.5]);if(E)pts.push([.72,.5],[.93,.5]);
   if(!m)pts.push([.3,.3],[.7,.3],[.3,.7],[.7,.7]);if(type==='pgate'){const ax=E||Wm||!(N||S)?'x':'y';const ps=ax==='x'?[[.08,.5],[.92,.5]]:[[.5,.08],[.5,.92]];FNS=true;
-   for(const [a,b] of ps){box3(g,a-.1,b-.1,0,.2,.2,38,'#6e4a2a',null,null);hip(g,a-.1,b-.1,38,.2,.2,7,0,'#8a6239',null)}
-   if(ax==='x')box3(g,.12,.42,30,.76,.16,4,'#6e4a2a',null,'#7a5636');else box3(g,.42,.12,30,.16,.76,4,'#6e4a2a',null,'#7a5636');
+   for(const [a,b] of ps){box3(g,a-.1,b-.1,0,.2,.2,38,'#6e4a2a','pwood',null);hip(g,a-.1,b-.1,38,.2,.2,7,0,'#8a6239',null)}
+   if(ax==='x')box3(g,.12,.42,30,.76,.16,4,'#6e4a2a','pwood','#7a5636');else box3(g,.42,.12,30,.16,.76,4,'#6e4a2a','pwood','#7a5636');
    FNS=false;const p=PJ(.5,.5,40);g.fillStyle=col;g.fillRect(p[0]-5,p[1]-3,10,5);return}
-  shadow3(g,.3,.3,.4,.4,20);FNS=true;pts.sort((p,q)=>p[0]+p[1]-q[0]-q[1]);for(const [a,b] of pts){const hh=22+Math.round((a*31+b*17)%3)*2;box3(g,a-.1,b-.1,0,.2,.2,hh,'#8a6239',null,null);hip(g,a-.1,b-.1,hh,.2,.2,7,0,'#a07648',null)}FNS=false;return}
- const sc=st.stone,tex=sk==='mid'?'sand':'stone',top=shade(sc,.1);const hw=26,t0=.27,tw=.46;
+  shadow3(g,.3,.3,.4,.4,20);FNS=true;pts.sort((p,q)=>p[0]+p[1]-q[0]-q[1]);for(const [a,b] of pts){const hh=22+Math.round((a*31+b*17)%3)*2;box3(g,a-.1,b-.1,0,.2,.2,hh,'#8a6239','pwood',null);hip(g,a-.1,b-.1,hh,.2,.2,7,0,'#a07648',null)}FNS=false;return}
+ const sc=st.stone,tex=sk==='mid'?'psand':'pstone',top=shade(sc,.1);const hw=26,t0=.27,tw=.46;
  if(type==='gate'){const ax=E||Wm||!(N||S)?'x':'y';shadow3(g,0,0,1,1,34);
   const T=.2,G0=t0-.1,GW=tw+.2,TH=50,MH=42;
   if(ax==='x'){box3(g,0,G0-.04,0,T,GW+.08,TH,sc,tex,top);box3(g,T,G0,0,1-2*T,GW,MH,shade(sc,-.04),tex,top);box3(g,1-T,G0-.04,0,T,GW+.08,TH,sc,tex,top);crenel(g,0,G0-.04,TH,T,GW+.08,'x',sc);crenel(g,1-T,G0-.04,TH,T,GW+.08,'x',sc);crenel(g,T,G0,MH,1-2*T,GW,'x',sc)}
@@ -363,8 +372,10 @@ function roadSprite(m){const key=(S&&S.biome||'temp')+m;if(roadC[key])return roa
  if(n>0&&n<3){if(m&1)parts.push([e,0,1-e,e]);if(m&4)parts.push([e,1-e,1-e,1]);if(m&8)parts.push([0,e,e,1-e]);if(m&2)parts.push([1-e,e,1,1-e])}
  if(n===2){if((m&1)&&(m&2))parts.push([1-e,0,1,e]);if((m&2)&&(m&4))parts.push([1-e,1-e,1,1]);if((m&4)&&(m&8))parts.push([0,1-e,e,1]);if((m&8)&&(m&1))parts.push([0,0,e,e])}
  g.save();g.beginPath();for(const [x0,y0,x1,y1] of parts){const a=P2(x0,y0),b=P2(x1,y0),cc=P2(x1,y1),d=P2(x0,y1);g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.lineTo(cc[0],cc[1]);g.lineTo(d[0],d[1]);g.closePath()}g.clip();
- g.fillStyle=`rgb(${base[0]-62},${base[1]-62},${base[2]-60})`;g.fillRect(-HW,0,HW*2,HH*2);
- for(let yy=0;yy<1;yy+=.17)for(let xx=-.05+(Math.round(yy/.17)%2)*.09;xx<1.05;xx+=.18){const w=.14+r()*.03,h=.13+r()*.02,sh=(r()-.5)*28;const cx=xx+w/2,cy=yy+h/2;
+ const rim=typeof ptexImg==='function'?ptexImg('t_cobble'):null;
+ if(rim){g.beginPath();g.rect(-HW,0,HW*2,HH*2);ptexFill(g,rim,P2(0,0),P2(1,0),P2(0,1),.22,.22);const tint=S&&S.biome==='desert'?'rgba(214,180,120,.28)':S&&S.biome==='snow'?'rgba(236,240,248,.32)':null;if(tint){g.fillStyle=tint;g.fill()}}
+ else{g.fillStyle=`rgb(${base[0]-62},${base[1]-62},${base[2]-60})`;g.fillRect(-HW,0,HW*2,HH*2);}
+ if(!rim)for(let yy=0;yy<1;yy+=.17)for(let xx=-.05+(Math.round(yy/.17)%2)*.09;xx<1.05;xx+=.18){const w=.14+r()*.03,h=.13+r()*.02,sh=(r()-.5)*28;const cx=xx+w/2,cy=yy+h/2;
   const pts=[P2(cx-w/2,cy-h/2),P2(cx+w/2,cy-h/2),P2(cx+w/2,cy+h/2),P2(cx-w/2,cy+h/2)];g.fillStyle=`rgb(${base[0]+18+sh|0},${base[1]+18+sh|0},${base[2]+18+sh|0})`;g.beginPath();g.moveTo(pts[0][0],pts[0][1]-.6);for(const q of pts)g.lineTo(q[0],q[1]-.6);g.closePath();g.fill();
   g.strokeStyle='rgba(255,255,255,.18)';g.lineWidth=.5;g.beginPath();g.moveTo(pts[0][0],pts[0][1]-.6);g.lineTo(pts[1][0],pts[1][1]-.6);g.stroke()}
  g.restore();g.strokeStyle='rgba(44,34,24,.85)';g.lineWidth=1.5;const ln=(a,b)=>{const A=P2(a[0],a[1]),Bp=P2(b[0],b[1]);g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(Bp[0],Bp[1]);g.stroke()};
@@ -411,6 +422,13 @@ function cliffSprite(v){const key=S.biome+v;if(cliffC[key])return cliffC[key];co
  const cx=35,by=h-10,hh=20+r()*6;const P=(x,y)=>[cx+(x-y)*32*.5,by-16+(x+y)*16*.5];
  g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(cx,by,30,9,0,0,7);g.fill();
  const L=[cx-32,by-16],R=[cx+32,by-16],F=[cx,by],T=[cx,by-32];
+ // painted rock faces and a painted ground top when the textures are in
+ const rk=typeof ptexImg==='function'?ptexImg('t_cliff'):null,tg=rk?ptexImg(S.biome==='snow'?'t_snow':S.biome==='desert'?'t_sand':'t_grass'):null;
+ if(rk){const tint=S.biome==='desert'?'rgba(190,110,60,.28)':S.biome==='snow'?'rgba(200,210,235,.25)':null;
+  const fc=(A,Bp,sh)=>{g.beginPath();g.moveTo(A[0],A[1]-hh);g.lineTo(Bp[0],Bp[1]-hh);g.lineTo(Bp[0],Bp[1]);g.lineTo(A[0],A[1]);g.closePath();ptexFill(g,rk,[A[0],A[1]-hh],[Bp[0],Bp[1]-hh],[A[0],A[1]],Math.hypot(Bp[0]-A[0],Bp[1]-A[1])/60,hh/60);if(tint){g.fillStyle=tint;g.fill()}g.fillStyle=`rgba(20,14,8,${sh})`;g.fill()};
+  fc(L,F,.08);fc(F,R,.34);
+  g.beginPath();g.moveTo(L[0],L[1]-hh);g.lineTo(T[0],T[1]-hh);g.lineTo(R[0],R[1]-hh);g.lineTo(F[0],F[1]-hh);g.closePath();if(tg)ptexFill(g,tg,[T[0],T[1]-hh],[R[0],R[1]-hh],[L[0],L[1]-hh],.35,.35);else{g.fillStyle=top;g.fill()}g.strokeStyle='rgba(0,0,0,.3)';g.lineWidth=.8;g.stroke();
+  c.w=w;c.h=h;const out=defineEdges(c,2,'#221a12');cliffC[key]=out;return out}
  g.fillStyle=pal[0];g.beginPath();g.moveTo(L[0],L[1]-hh);g.lineTo(F[0],F[1]-hh);g.lineTo(F[0],F[1]);g.lineTo(L[0],L[1]);g.closePath();g.fill();
  g.fillStyle=pal[1];g.beginPath();g.moveTo(F[0],F[1]-hh);g.lineTo(R[0],R[1]-hh);g.lineTo(R[0],R[1]);g.lineTo(F[0],F[1]);g.closePath();g.fill();
  g.strokeStyle='rgba(0,0,0,.28)';g.lineWidth=.8;for(let k=1;k<4;k++){const yy=hh*k/4;g.beginPath();g.moveTo(L[0],L[1]-yy+(r()-.5)*2);g.lineTo(F[0],F[1]-yy+(r()-.5)*2);g.lineTo(R[0],R[1]-yy+(r()-.5)*2);g.stroke()}

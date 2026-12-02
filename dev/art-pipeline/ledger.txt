@@ -1183,3 +1183,15 @@ u_shotel__atk2 0.065
 u_spy__atk2 0.065
 u_woad__atk1 0.065
 u_woad__atk2 0.065
+t_cobble 0.053
+t_wallstone 0.053
+t_wallsand 0.053
+t_palwood 0.053
+t_field0 0.053
+t_field1 0.053
+t_field2 0.053
+a_chicken 0.053
+t_cliff 0.053
+a_deer_carc 0.053
+a_boar_carc 0.053
+a_sheep_carc 0.053

@@ -4,13 +4,16 @@ function drawFarmAt(g,x,y,w,h,frac,o,icon){g.fillStyle='#6b4a2a';g.fillRect(x,y,
  g.strokeStyle='#3a2410';g.lineWidth=1.5;g.strokeRect(x+.5,y+.5,w-1,h-1)}
 function footprint(g,x,y,w,h){const a=PJ(x,y,0),b=PJ(x+w,y,0),c=PJ(x+w,y+h,0),d=PJ(x,y+h,0);g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.lineTo(c[0],c[1]);g.lineTo(d[0],d[1]);g.closePath()}
 const farmC=new Map();
-function farmSprite(w,h,q,built){const k=w+'x'+h+q+built;let c=farmC.get(k);if(c)return c;const pad=6,sc=2.5;c=document.createElement('canvas');c.width=((w+h)*HW+pad*2)*sc;c.height=((w+h)*HH+pad*2+8)*sc;
+function farmSprite(w,h,q,built,stage){const k=w+'x'+h+q+built+'s'+(stage||0);let c=farmC.get(k);if(c)return c;const pad=6,sc=2.5;c=document.createElement('canvas');c.width=((w+h)*HW+pad*2)*sc;c.height=((w+h)*HH+pad*2+8)*sc;
  const g=c.getContext('2d');g.scale(sc,sc);c.ox=h*HW+pad;c.oy=pad+8;c.w=c.width/sc;c.h=c.height/sc;g.translate(c.ox,c.oy);
  footprint(g,.04,.04,w-.08,h-.08);g.fillStyle=built?'#6e4b2a':'#8a6a44';g.fill();g.strokeStyle='#3e2814';g.lineWidth=1.2;g.stroke();
  footprint(g,.14,.14,w-.28,h-.28);g.fillStyle=built?'#5e3f22':'#7a5c3a';g.fill();
- const R=9;for(let r=0;r<R;r++){const t=.2+(h-.4)*(r+.5)/R;const a=PJ(.18,t,0),b=PJ(w-.18,t,0);g.strokeStyle='#4a2f17';g.lineWidth=1.3;g.beginPath();g.moveTo(a[0],a[1]+1);g.lineTo(b[0],b[1]+1);g.stroke();g.strokeStyle='#86603a';g.lineWidth=.7;g.beginPath();g.moveTo(a[0],a[1]-.4);g.lineTo(b[0],b[1]-.4);g.stroke();
+ // painted crops: ploughed soil while it is laid out, then green shoots and ripe wheat in turn
+ const fim=typeof ptexImg==='function'?ptexImg('t_field'+(built?(stage||1):0)):null;
+ if(fim){ptexFill(g,fim,PJ(0,0,0),PJ(w,0,0),PJ(0,h,0),w*.35,h*.35);if(!built){g.fillStyle='rgba(150,120,80,.3)';g.fill()}else if((stage||1)===1){g.save();g.globalCompositeOperation='screen';g.fillStyle='rgba(70,90,30,.55)';g.fill();g.restore()}footprint(g,.14,.14,w-.28,h-.28);g.strokeStyle='rgba(40,26,12,.55)';g.lineWidth=1;g.stroke()}
+ else{const R=9;for(let r=0;r<R;r++){const t=.2+(h-.4)*(r+.5)/R;const a=PJ(.18,t,0),b=PJ(w-.18,t,0);g.strokeStyle='#4a2f17';g.lineWidth=1.3;g.beginPath();g.moveTo(a[0],a[1]+1);g.lineTo(b[0],b[1]+1);g.stroke();g.strokeStyle='#86603a';g.lineWidth=.7;g.beginPath();g.moveTo(a[0],a[1]-.4);g.lineTo(b[0],b[1]-.4);g.stroke();
   if(built&&q>0){const cols=['#c8a050','#b9b046','#9fb544','#86ad3c','#7aa83a'];for(let s=.24;s<w-.22;s+=.13){const p=PJ(s,t,0);const hgt=2+q*1.1;g.strokeStyle=cols[Math.min(4,q-1)];g.lineWidth=1.3;g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(p[0]-.6,p[1]-hgt);g.moveTo(p[0],p[1]);g.lineTo(p[0]+1.2,p[1]-hgt*.8);g.stroke();if(q<=2){g.fillStyle='#e0c060';g.fillRect(p[0]-.8,p[1]-hgt-1.2,1.6,1.6)}}}}
- farmC.set(k,c);return c}
+ }farmC.set(k,c);return c}
 // Construction: a timber outline of the building, then scaffolding that climbs as the walls rise.
 function bldSil(c){if(c._sil)return c._sil;const q=document.createElement('canvas');q.width=c.width;q.height=c.height;const g=q.getContext('2d');g.drawImage(c,0,0);g.globalCompositeOperation='source-atop';g.fillStyle='#6b4a2a';g.fillRect(0,0,q.width,q.height);
  g.globalCompositeOperation='destination-out';g.fillStyle='rgba(0,0,0,.35)';for(let y=0;y<q.height;y+=Math.max(6,q.height/22))g.fillRect(0,y,q.width,Math.max(2,q.height/60));q.sc=c.sc;c._sil=q;return q}
@@ -44,7 +47,7 @@ function render(){const z=cam.z;TT=performance.now()/1000;ctx.setTransform(DPR,0
  for(const r of rubble){const c=PJ(r.x+r.w/2,r.y+r.h/2,0);if(!cull(c[0],c[1],0))continue;drawRubble(r)}AFTERMATH(cull);
  for(const b of blds){if(!B[b.type].flat)continue;const c=PJ(b.x+b.w/2,b.y+b.h/2,0);if(!cull(c[0],c[1],0))continue;if(!showAll&&b.o!==0&&!explored[b.y*W+b.x])continue;
   if(B[b.type].road){const sp=roadSprite(roadMask(b));const p=PJ(b.x,b.y,0);ctx.globalAlpha=b.built<1?.25+.6*b.built:1;ctx.drawImage(sp,p[0]-sp.ox,p[1]-sp.oy,sp.w,sp.h);ctx.globalAlpha=1;continue}
-  const q=b.built<1?0:4;const sp=farmSprite(b.w,b.h,q,b.built>=1);const p=PJ(b.x,b.y,0);ctx.drawImage(sp,p[0]-sp.ox,p[1]-sp.oy,sp.w,sp.h)}
+  const q=b.built<1?0:4;const sp=farmSprite(b.w,b.h,q,b.built>=1,1+((Math.floor(S.t/90)+b.id)%2));const p=PJ(b.x,b.y,0);ctx.drawImage(sp,p[0]-sp.ox,p[1]-sp.oy,sp.w,sp.h)}
  DETAIL(x0,x1,y0,y1,cull,showAll);HILL(cull);RELICS(cull);
 
  const selSet=new Set(sel);

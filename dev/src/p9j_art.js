@@ -2,7 +2,10 @@
 const ARTS=new Set(typeof ARTLIST!=='undefined'?ARTLIST:[]);const ARTI={};const artC=new Map();
 const PEOPLE={english:'west',french:'west',germans:'west',castilians:'west',poles:'west',vikings:'norse',celts:'norse',scots:'norse',rus:'norse',japanese:'east',chinese:'east',koreans:'east',mongols:'steppe',byzantines:'mid',saracens:'mid',ottomans:'mid',persians:'mid',malians:'africa',ethiopians:'africa'};
 const artOn=()=>typeof SETS==='undefined'||SETS.art!==0;
-function artImg(n){if(!ARTS.has(n))return null;let a=ARTI[n];if(!a){a=ARTI[n]={ok:false};const im=new Image();im.onload=()=>{a.ok=true;a.im=im;for(const k of [...sprC.keys()])if(sprC.get(k)&&sprC.get(k).artMiss)sprC.delete(k);for(const k of [...artC.keys()])if(k.startsWith('miss|'))artC.delete(k)};im.onerror=()=>{ARTS.delete(n)};im.src='art/'+n+'.webp'}return a.ok?a.im:null}
+function artImg(n){if(!ARTS.has(n))return null;let a=ARTI[n];if(!a){a=ARTI[n]={ok:false};const im=new Image();im.onload=()=>{a.ok=true;a.im=im;for(const k of [...sprC.keys()])if(sprC.get(k)&&sprC.get(k).artMiss)sprC.delete(k);for(const k of [...artC.keys()])if(k.startsWith('miss|'))artC.delete(k);if(/^t_(wall|pal|cob|field|cliff|grass|sand|snow)/.test(n))ptexReset()};im.onerror=()=>{ARTS.delete(n)};im.src='art/'+n+'.webp'}return a.ok?a.im:null}
+// painted surface textures for pieces that join their neighbours (walls, palisades, roads, fields); when one arrives, the drawn copies are rebuilt
+function ptexImg(n){if(!artOn()||!ARTS.has(n))return null;return artImg(n)}
+function ptexReset(){for(const k of [...sprC.keys()]){const t=k.split('|')[0];if(B[t]&&B[t].wall)sprC.delete(k)}if(typeof roadC!=='undefined')for(const k in roadC)delete roadC[k];if(typeof farmC!=='undefined')farmC.clear();if(typeof cliffC!=='undefined')for(const k in cliffC)delete cliffC[k]}
 function artPick(list){for(const n of list){if(ARTS.has(n)){const im=artImg(n);return im?[n,im]:[n,null]}}return [null,null]}
 function hexHsl(h){const n=parseInt(h.slice(1),16);let r=(n>>16)/255,g=(n>>8&255)/255,b=(n&255)/255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b);let H=0,S=0;const L=(mx+mn)/2;if(mx!==mn){const d=mx-mn;S=L>.5?d/(2-mx-mn):d/(mx+mn);H=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;H/=6}return [H,S,L]}
 /* team colour: shift the painted royal-blue cloth to the player's colour */
@@ -81,7 +84,11 @@ function artUnit(g,u,st,p){if(!artOn())return false;
  if(S.t-(u.dmgT||-9)<.12&&!u.dead){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.35;g.translate(p[0],p[1]);g.scale(f,1);g.drawImage(c,-w/2,-H*.97,w,H);g.restore()}
  if(u.carry>0&&u.ct&&tg==='vil'&&!back){const cc={wood:'#8a5c32',gold:'#f0c43c',stone:'#a9a9a9',food:'#c23a3a'}[u.ct]||'#aaa';g.fillStyle='#a88a5c';g.beginPath();g.ellipse(p[0]-f*3.5,p[1]-H*.55,2.6,3.2,0,0,7);g.fill();g.fillStyle=cc;g.beginPath();g.ellipse(p[0]-f*3.5,p[1]-H*.68,2.2,1.4,0,0,7);g.fill()}
  return true}
-function artAnimal(g,a,p){if(!artOn()||a.carc)return false;const c=artSprite(['a_'+a.type],-1);if(!c)return false;const H=(ART_AH[a.type]||16)/(c.bf||1),w=c.width*H/c.height,t=performance.now()/1000;const bob=0;
+function artAnimal(g,a,p){if(!artOn())return false;
+ // a carcass: painted lying-down animal; it shrinks a little as it is butchered
+ if(a.carc){const k=artSprite(['a_'+a.type+'_carc'],-1);if(!k)return false;const f0=a.food0||(a.food0=Math.max(a.food,1)),left=Math.max(.55,Math.min(1,a.food/f0)),w=(ART_AH[a.type]||16)*1.75*(.85+.15*left),h=k.height*w/k.width,f=a._sf2||(a.face?-1:1);
+  g.save();g.translate(p[0],p[1]);g.scale(f,1);g.drawImage(k,-w/2,-h*.8,w,h);g.restore();return true}
+ const c=artSprite(['a_'+a.type],-1);if(!c)return false;const H=(ART_AH[a.type]||16)/(c.bf||1),w=c.width*H/c.height,t=performance.now()/1000;const bob=0;
  // facing and walking come from how the animal actually moves on screen
  const now=performance.now();if(a._lx!=null){const mx=a.x-a._lx,my=a.y-a._ly,sx=mx-my;if(Math.abs(mx)+Math.abs(my)>.0004){a._mvT=now;if(Math.abs(sx)>.0003)a._sf2=sx<0?-1:1}}a._lx=a.x;a._ly=a.y;const moving=now-(a._mvT||0)<250;const f=a._sf2||(a.face?-1:1);
  const ph=stepPhase(a,H*(c.bf||1)*.8,true);g.save();g.translate(p[0],p[1]-bob);g.scale(f,1);if(moving&&SETS.gfx>0)walkDraw(g,c,w,H,-H*.97,true,false,ph,SETS.gfx>1);else g.drawImage(c,-w/2,-H*.97,w,H);g.restore();return true}
