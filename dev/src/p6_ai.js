@@ -1,0 +1,136 @@
+
+/* ---------- fog ---------- */
+function computeFog(){if(S&&S.spectate){vis.fill(1);explored.fill(1);return}vis.fill(0);const mark=(cx,cy,r)=>{const r2=r*r+r;const x0=Math.max(0,Math.floor(cx-r)),x1=Math.min(W-1,Math.ceil(cx+r)),y0=Math.max(0,Math.floor(cy-r)),y1=Math.min(H-1,Math.ceil(cy+r));
+ for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const dx=x+.5-cx,dy=y+.5-cy;if(dx*dx+dy*dy<=r2){const i=y*W+x;vis[i]=1;explored[i]=1}}};
+ const nl=1-.2*nightF();for(const u of units)if(myTeam(u.o)&&!u.gar)mark(u.x,u.y,ud(u).los*nl*(S.wx&&S.wx.k==='fog'?.6:1));
+ for(const b of blds)if(myTeam(b.o))mark(b.x+b.w/2,b.y+b.h/2,(B[b.type].los+Math.max(b.w,b.h)/2)*(S.wx&&S.wx.k==='fog'?.7:1));
+ for(const a of animals)if(a.o===0)mark(a.x,a.y,3);
+ const d=fogImg.data;for(let i=0;i<N;i++){d[i*4+3]=vis[i]?0:explored[i]?118:255}fogCtx.putImageData(fogImg,0,0)}
+
+/* ---------- AI ---------- */
+const AIPERS={balanced:{n:'Balanced',w:1,g:1,s:1,v:1},rusher:{n:'Aggressive',w:.6,g:.8,s:.7,v:.85},boomer:{n:'Builder',w:1.35,g:1,s:1.3,v:1.25},turtle:{n:'Defender',w:1.45,g:1.15,s:1.2,v:1.05}};
+function aiInit(p,diff){const pk=Object.keys(AIPERS);const pers=pk[Math.floor(Math.random()*pk.length)],q=AIPERS[pers];
+ p.ai={diff,pers,t:0,nextWave:S.peace+Math.round([900,620,430,330][diff]*q.w),gap:Math.round([360,250,180,140][diff]*q.g),wave:Math.round([5,8,11,14][diff]*q.s),vilT:Math.round([22,34,46,55][diff]*q.v),bonus:[.85,1.05,1.3,1.6][diff],waves:new Set(),saving:false,target:-1,
+  autoRep0:p.autoRep=true,nextRaid:diff?S.peace+[0,520,380,300][diff]*(pers==='rusher'?.7:pers==='turtle'?1.6:1)+Math.random()*90:1e9,raid:[],raidT:0,waveN:0,regroup:0}}
+function aiSpot(o,type,cx,cy,r0,r1){const d=B[type];for(let r=r0;r<=r1;r++){const cand=[];const X=Math.round(cx),Y=Math.round(cy);for(let y=Y-r;y<=Y+r;y++)for(let x=X-r;x<=X+r;x++){if(Math.max(Math.abs(x-X),Math.abs(y-Y))!==r)continue;cand.push([x-(d.w>>1),y-(d.h>>1)])}
+ for(let k=cand.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));const t=cand[k];cand[k]=cand[j];cand[j]=t}
+ for(const [x,y] of cand)if(canPlace(type,x,y,o,!d.flat&&!d.water))return[x,y]}return null}
+function aiBuild(p,type,cx,cy,r0,r1){const c=B[type].cost;if(!afford(p,c))return false;if(p.ai&&p.ai.saving&&!['house','farmstead','storehouse','field','tc','dock'].includes(type)){const np=['town','city','kingdom'][p.phase],pc=np&&TECH[np].cost;if(pc&&R4.some(r=>(c[r]||0)>0&&p.res[r]-(c[r]||0)<(pc[r]||0)))return false}const s=aiSpot(p.i,type,cx,cy,r0,r1);if(!s)return false;
+ const ws=units.filter(u=>u.o===p.i&&canBuild(u)&&!u.gar&&(!u.task||u.task.k!=='build')&&!p.ai.waves.has(u.id));if(!ws.length)return false;
+ ws.sort((a,b)=>Math.hypot(a.x-s[0],a.y-s[1])-Math.hypot(b.x-s[0],b.y-s[1]));const v=ws.find(u=>ud(u).tag==='vil'&&(!u.task||u.task.k==='gather'&&u.task.rt!=='gold'))||ws[0];
+ pay(p,c);const b=mkBld(type,p.i,s[0],s[1],false);const prev=v.task&&v.task.k!=='build'?v.task:null;if(prev&&prev.ph!=='ret')prev.ph=null;v.task={k:'build',id:b.id,q:[],prev};v.path=null;
+ if(B[type].w>=3){const helper=ws.find(u=>u!==v&&ud(u).tag==='vil'&&Math.hypot(u.x-s[0],u.y-s[1])<14);if(helper){const pv=helper.task&&helper.task.k!=='build'?helper.task:null;helper.task={k:'build',id:b.id,q:[],prev:pv};helper.path=null}}return b}
+function aiAssign(p,v,home,vils){const d=ud(v);
+ const cnt={food:0,wood:0,gold:0,stone:0};for(const u of vils){const t=u.task;if(!t)continue;const tt=t.k==='build'&&t.prev?t.prev:t;if(tt.k==='gather')cnt[tt.rt==='fish'?'food':tt.rt]++;else if(tt.k==='field'||tt.k==='hunt')cnt.food++}
+ const ratio=p.phase===0?{food:.47,wood:.43,gold:.05,stone:.05}:p.phase===1?{food:.38,wood:.37,gold:.17,stone:.08}:{food:.34,wood:.32,gold:.26,stone:.08};
+ const n=Math.max(1,vils.length),R=p.res,adj=r=>cnt[r]-ratio[r]*n+(R[r]>900?3:0)-(R[r]<100?2:0);let order=R4.slice().sort((a,b)=>adj(a)-adj(b));
+ if(d.tag!=='vil'){order=order.filter(r=>r!=='food');if(d.hunter){const a=nearestHunt(v,home.x,home.y,20);if(a){v.task={k:'hunt',id:a.id};return}return}}
+ for(const r of order){if(r==='food'){const f=freeField(p.i,home.x,home.y);if(f&&f.built>=1){v.task={k:'field',id:f.id};return}
+   const bi=nearestRes(4,home.x,home.y,15,false,false);if(bi>=0){v.task={k:'gather',rt:'food',tx:bi%W,ty:(bi/W)|0};return}
+   const a=nearestHunt(v,home.x,home.y,15);if(a){v.task={k:'hunt',id:a.id};return}
+   if(f&&f.built<1){v.task={k:'build',id:f.id,q:[]};return}continue}
+  const drops=blds.filter(b=>b.o===p.i&&b.built>=1&&b.type==='storehouse');let i=-1;
+  for(const b of drops){const j=nearestRes(RT[r],b.x+1,b.y+1,9,false,false);if(j>=0){i=j;break}}
+  if(i<0)i=nearestRes(RT[r],home.x,home.y,r==='wood'?24:30,false,false);
+  if(i>=0){v.task={k:'gather',rt:r,tx:i%W,ty:(i/W)|0};return}}}
+function aiNearestEnemyBld(p,home){let best=null,bd=1e9;for(const b of blds){if(!isEnemy(p.i,b.o)||B[b.type].flat)continue;const d=Math.hypot(b.x-home.x,b.y-home.y)+(B[b.type].wall?25:0)+(b.type==='tc'||b.type==='castle'?-6:0);if(d<bd){bd=d;best=b}}return best}
+function aiTick(p){const ai=p.ai,o=p.i;ai.t+=1;if(!ai.raid)ai.raid=[];if(ai.nextRaid==null)ai.nextRaid=ai.t+400;if(ai.regroup==null)ai.regroup=0;if(ai.waveN==null)ai.waveN=0;if(!ai.pers)ai.pers="balanced";
+ const my=units.filter(u=>u.o===o),vils=my.filter(u=>ud(u).tag==='vil'),army=my.filter(u=>isMil(u)&&ud(u).tag!=='shp'),cits=army.filter(u=>ud(u).cit&&!ai.waves.has(u.id));
+ const mb=blds.filter(b=>b.o===o);const has=(t,done)=>mb.filter(b=>b.type===t&&(!done||b.built>=1));const pending=t=>mb.some(b=>b.type===t&&b.built<1);
+ const tcs=has('tc',1);const anchor=tcs[0]||has('castle',1)[0]||mb.find(b=>!B[b.type].wall);
+ const home=anchor?{x:anchor.x+anchor.w/2,y:anchor.y+anchor.h/2}:vils[0]?{x:vils[0].x,y:vils[0].y}:null;if(!home)return;
+ const R=p.res;const nextPh=['town','city','kingdom'][p.phase];const gatherers=vils.length+cits.length;const phT=[16,26,40][p.phase]||999;
+ const phQ=nextPh&&inQueue(o,nextPh);ai.saving=!!nextPh&&!phQ&&gatherers>=phT-3;
+ if(!tcs.length&&vils.length&&afford(p,B.tc.cost)&&!pending('tc'))aiBuild(p,'tc',home.x,home.y,0,10);
+ if(nextPh&&!phQ&&gatherers>=phT&&phaseReady(p,nextPh)&&tcs.length){const c=costOf(p,TECH[nextPh].cost,'t');if(afford(p,c)){pay(p,c);tcs[0].queue.push({t:nextPh,p:0})}}
+ if(vils.length<ai.vilT)for(const tc of tcs){if(tc.queue.length<2&&!(phQ&&tc.queue.length)){const c=costOf(p,U.villager.cost,'u','villager');if(afford(p,c)&&!(ai.saving&&R.food<c.food+TECH[nextPh].cost.food*.5)){pay(p,c);tc.queue.push({u:'villager',p:0})}}}
+ const queued=mb.reduce((a,b)=>a+b.queue.filter(q=>q.u).reduce((s,q)=>s+(q.n||1),0),0);const room=p.popCap-p.pop-queued;
+ if(room<=5+(p.pop>40?5:0)&&p.popCap<S.popMax&&mb.filter(b=>b.type==='house'&&b.built<1).length<(p.pop>30?2:1))aiBuild(p,'house',home.x,home.y,4,15);
+ if(gatherers>=4&&!pending('storehouse')){for(const r of ['wood','gold','stone']){if(r!=='wood'&&gatherers<(r==='gold'?10:13))continue;const ri2=nearestRes(RT[r],home.x,home.y,24,false,false);if(ri2<0)continue;const rx=ri2%W,ry=(ri2/W)|0;
+  if(!mb.some(b=>B[b.type].drop&&B[b.type].drop.indexOf(r)>=0&&rectDist(rx+.5,ry+.5,b.x,b.y,b.w,b.h)<6)){if(aiBuild(p,'storehouse',rx,ry,1,5))break}}}
+ if(gatherers>=5&&!pending('farmstead')&&!has('farmstead').length){const bi=nearestRes(4,home.x,home.y,14,false,false);if(bi>=0)aiBuild(p,'farmstead',bi%W,(bi/W)|0,1,4);else if(gatherers>=8)aiBuild(p,'farmstead',home.x,home.y,4,9)}
+ const fields=has('field');const berries=nearestRes(4,home.x,home.y,14,false,false)>=0;const hunt=nearestHunt({o},home.x,home.y,14);const foodV=vils.filter(u=>u.task&&(u.task.k==='field'||u.task.k==='hunt'||u.task.rt==='food')).length;
+ const fieldCap=fields.length*5;if(gatherers>=7&&!pending('field')&&fields.length<Math.ceil(ai.vilT*.5/5)+1&&(fieldCap<foodV-6||(!berries&&!hunt&&fieldCap<foodV+3))&&R.wood>=(ai.saving?100:150)){const fs=has('farmstead',1)[0];const near=fs&&fields.length>=2?{x:fs.x+1,y:fs.y+1}:home;aiBuild(p,'field',near.x,near.y,3,9)}
+ const wi=ai.dockWater??(ai.dockWater=(()=>{for(let r=4;r<=34;r++)for(let k=0;k<48;k++){const a=k/48*6.28;const x=Math.round(home.x+Math.cos(a)*r),y=Math.round(home.y+Math.sin(a)*r);if(x>=0&&y>=0&&x<W&&y<H&&ter[y*W+x]===1)return[x,y]}return null})());
+ if(wi&&gatherers>=12&&!has('dock').length&&!pending('dock'))aiBuild(p,'dock',wi[0],wi[1],0,6);
+ const docks=has('dock',1);if(docks.length){const boats=my.filter(u=>u.type==='fishboat').length,gal=my.filter(u=>u.type==='galley'||u.type==='fireship').length;const dk=docks[0];
+  if(!dk.queue.length&&boats<(ai.diff?5:3)){const c=costOf(p,U.fishboat.cost,'u','fishboat');if(afford(p,c)&&room>0){pay(p,c);dk.queue.push({u:'fishboat',p:0})}}
+  else if(!dk.queue.length&&p.phase>=1&&gal<ai.diff+1&&!ai.saving){const st=Math.random()<.35?'fireship':'galley';const c=costOf(p,U[st].cost,'u',st);if(afford(p,c)&&room>0){pay(p,c);dk.queue.push({u:st,p:0})}}}
+ if(!ai.saving||R.wood>600){
+  if(gatherers>=10&&!has('barracks').length)aiBuild(p,'barracks',home.x,home.y,6,14);
+  if(gatherers>=14&&!has('range').length)aiBuild(p,'range',home.x,home.y,6,15);
+  if(gatherers>=17&&!has('stable').length)aiBuild(p,'stable',home.x,home.y,6,15);
+  if(ai.pers==='rusher'&&gatherers>=7&&!has('barracks').length)aiBuild(p,'barracks',home.x,home.y,6,14);
+  if(ai.pers==='turtle'&&gatherers>=9&&has('sentry').length<2+ai.diff&&R.wood>150)aiBuild(p,'sentry',home.x+(Math.random()-.5)*16,home.y+(Math.random()-.5)*16,6,10);
+  if(gatherers>=12&&has('sentry').length<ai.diff&&R.wood>250)aiBuild(p,'sentry',home.x+(Math.random()-.5)*14,home.y+(Math.random()-.5)*14,5,10);
+  if(p.phase>=1){for(const [t,g] of [['smith',20],['temple',24],['market',26],['workshop',28]]){if(gatherers>=g&&!has(t).length&&!pending(t)){aiBuild(p,t,home.x,home.y,6,16);break}}
+   if(ai.diff>0&&!has('castle').length&&!pending('castle')&&R.stone>=700)aiBuild(p,'castle',home.x,home.y,7,15);
+   if(ai.pers==='turtle'&&has('tower').length<2+ai.diff*2&&R.stone>=250)aiBuild(p,'tower',home.x+(Math.random()-.5)*18,home.y+(Math.random()-.5)*18,6,12);
+   if(ai.diff>=2&&has('tower').length<3&&R.stone>=300)aiBuild(p,'tower',home.x+(Math.random()-.5)*16,home.y+(Math.random()-.5)*16,5,11);
+   if(has('barracks').length<2&&R.wood>700)aiBuild(p,'barracks',home.x,home.y,7,17)}
+  if(p.phase>=2&&ai.diff>=2&&S.wonderWin&&!has('wonder').length&&R.wood>1300&&R.stone>1200&&R.gold>1200)aiBuild(p,'wonder',home.x,home.y,6,16)}
+ if(!ai.saving){for(const tid of ['loom','gather','axe','collar','stonem','goldm','treadmill','wheel','forge','fletch','scale','saw','plow','goldm2','nets','masonry','iron','bodkin','chain','barding','herbal','conscript','architecture','ladders','shipwright','caravan','blast','plate','bracer','crop','twoman','deepmine','hoardings','royal','banking','spikes','boil','murder','t_pike','t_maa','t_earcher','t_lightcav','t_long','t_cavalier','t_eliteuu','t_halberd','t_paladin']){
+  const t=TECH[tid];if(!techOk(p,tid))continue;if((tid==='loom'||tid==='treadmill')&&gatherers<12)continue;const bt=Object.keys(B).find(k=>B[k].tech&&B[k].tech.indexOf(tid)>=0);
+  const b=has(bt,1).find(x=>!x.queue.length);if(!b)continue;const c=costOf(p,t.cost,'t');if(R4.every(r=>(R[r]||0)>=(c[r]||0)*1.3)){pay(p,c);b.queue.push({t:tid,p:0});break}}}
+ if(!ai.saving||army.length<6||R.food>1000){const prod=mb.filter(b=>b.built>=1&&B[b.type].train&&b.type!=='corral'&&b.type!=='dock'&&b.type!=='market'&&b.type!=='temple'&&b.queue.length<1);let rm=room;
+  for(const b of prod){if(rm<=0)break;let opts=trainList(b).filter(t=>unitOk(p,t,b)&&t!=='villager');if(!opts.length)continue;
+   let pick=aiCounterPick(p,opts,b)||opts[Math.floor(Math.random()*opts.length)];if(b.type==='tc'){if(vils.length<ai.vilT*.6)continue;pick=Math.random()<.5?'spear':'archer'}
+   if(b.type==='workshop'&&army.filter(u=>ud(u).tag==='sie').length>=3)continue;if(b.type==='castle'){const h=opts.find(t=>isHero(t));pick=h&&Math.random()<.4?h:opts.find(t=>U[t].uu)||pick}
+   const n=ai.diff>0&&U[pick].tag!=='sie'&&!isHero(pick)&&rm>=5&&R.food>600?5:1;const c0=costOf(p,U[pick].cost,'u',pick);const c={};for(const r in c0)c[r]=c0[r]*n;if(afford(p,c)&&!(ai.saving&&army.length>=6&&nextPh&&R4.some(r=>(c[r]||0)>0&&R[r]-c[r]<(TECH[nextPh].cost[r]||0)))){pay(p,c);b.queue.push({u:pick,p:0,n});rm-=n}}}
+ if(ai.t%12===0){const rich=R4.filter(r=>r!=='gold'&&R[r]>1400).sort((a,b)=>R[b]-R[a])[0],poor=R4.filter(r=>r!=='gold'&&R[r]<150)[0];const mk=has('market',1)[0];if(mk){if(rich)barter(p,rich,false);if(poor&&R.gold>500)barter(p,poor,true)}
+  const rr=R4.filter(r=>R[r]>1000).sort((a,b)=>R[b]-R[a])[0],pr=R4.filter(r=>R[r]<150)[0];if(rr&&pr){let k=0;for(const v of vils){if(k>=2)break;const t=v.task;if(t&&((t.k==='gather'&&t.rt===rr)||(rr==='food'&&(t.k==='field'||t.k==='hunt')))&&t.ph!=='ret'){v.task=null;v.path=null;k++}}}}
+ let threat=null,td=19;for(const e of units){if(!isEnemy(o,e.o)||e.gar||!isMil(e))continue;const d=Math.hypot(e.x-home.x,e.y-home.y);if(d<td){td=d;threat=e}}
+ for(const b of mb)if(b.capT&&S.t-b.capT<2){let bd2=9;for(const e of units){if(!isEnemy(o,e.o)||e.gar)continue;const d=rectDist(e.x,e.y,b.x,b.y,b.w,b.h);if(d<bd2){bd2=d;threat=e;td=0}}}
+ if(threat&&!peace()){for(const u of army){if(ai.waves.has(u.id)&&td>8)continue;if(!u.task||u.task.auto||u.task.k==='move'||u.task.k==='gather'||u.task.k==='hunt'){if(u.task&&u.task.k==='gather')u.carry=0;u.task={k:'atk',id:threat.id,auto:1}}}}
+ if(ai.diff>0&&threat&&!p.bell&&units.filter(e=>isEnemy(o,e.o)&&isMil(e)&&Math.hypot(e.x-home.x,e.y-home.y)<12).length>=6&&tcs.length)ringBell(o,true);
+ if(p.bell&&(!threat||td>16))ringBell(o,false);
+ const all=[...vils,...cits];for(const v of all)if(!v.task&&!v.gar&&!ai.waves.has(v.id))aiAssign(p,v,home,all);
+ for(const bt of my.filter(u=>u.type==='fishboat'&&!u.task)){const i=nearestRes(5,bt.x,bt.y,30,false,true);if(i>=0)bt.task={k:'gather',rt:'fish',tx:i%W,ty:(i/W)|0}}
+ for(const g of my.filter(u=>u.type==='galley'&&!u.task)){const e=nearestEnemy(g,25,true);if(e)g.task={k:'atk',id:e.id,auto:1}}
+ for(const id of [...ai.waves])if(!ents.has(id))ai.waves.delete(id);
+ aiRaid(p,army,home);aiRetreat(p,home);aiBreach(p);aiMode(p,army,home);if(p.i&&myTeam(p.i))aiAlly(p,army,home);
+ if(!peace()&&ai.t>=ai.nextWave&&army.length>=ai.wave&&ai.t>=ai.regroup){ai.nextWave=ai.t+ai.gap;ai.wave+=3;ai.waveN=0;let k=0;for(const u of army){if(ud(u).cit&&k>=army.length*.7)continue;if(ai.raid.includes(u.id))continue;ai.waves.add(u.id);ai.waveN++;k++;if(u.task&&u.task.k==='gather')u.carry=0;u.task=null}}
+ for(const id of ai.waves){const u=ents.get(id);if(!u||u.gar)continue;if(u.task&&(u.task.k==='atk'||u.task.k==='board'||u.task.k==='dock'))continue;const t=aiNearestEnemyBld(p,{x:u.x,y:u.y});if(t)u.task={k:'atk',id:t.id,wave:1,dmg:ud(u).tag==='sie'?1:0};else{const e=nearestEnemy(u,999,false);if(e)u.task={k:'atk',id:e.id,wave:1}}}}
+
+/* ---------- placement ---------- */
+function swapWall(type,x,y,o){if(!B[type].gate||x<0||y<0||x>=W||y>=H)return null;const w=ents.get(occ[y*W+x]);if(!w||w.k!=='b'||w.o!==o||w.built<1)return null;const wood=type==='pgate';if(wood?w.type!=='palisade':(w.type!=='wall'&&w.type!=='palisade'))return null;return w}
+function canPlace(type,x,y,o,margin){const d=B[type];if(x<0||y<0||x+d.w>W||y+d.h>H)return false;if(swapWall(type,x,y,o))return true;let landN=0;
+ for(let yy=y;yy<y+d.h;yy++)for(let xx=x;xx<x+d.w;xx++){const i=yy*W+xx;if(block[i]||occ[i])return false;if(d.water?ter[i]!==1:ter[i]===1)return false;if(ter[i]===4)return false;if(o===0&&!explored[i])return false;if(!d.any&&o!==0&&terr[i]!==o+1)return false}
+ if(d.water){for(let yy=y-1;yy<=y+d.h;yy++)for(let xx=x-1;xx<=x+d.w;xx++){if(xx<0||yy<0||xx>=W||yy>=H)continue;const i=yy*W+xx;if(ter[i]!==1&&!block[i])landN++}if(!landN)return false}
+ if(margin){for(let yy=y-1;yy<=y+d.h;yy++)for(let xx=x-1;xx<=x+d.w;xx++){if(xx<0||yy<0||xx>=W||yy>=H)return false;if(yy>=y&&yy<y+d.h&&xx>=x&&xx<x+d.w)continue;const i=yy*W+xx;if(block[i]>=2)return false;if(occ[i]&&!B[ents.get(occ[i]).type].flat)return false}}
+ for(const u of units)if(u.o!==o&&!u.gar&&u.x>x&&u.x<x+d.w&&u.y>y&&u.y<y+d.h)return false;
+ return true}
+function wallLine(ax,ay,bx,by){const out=[[ax,ay]];let x=ax,y=ay;const dx=Math.abs(bx-ax),dy=-Math.abs(by-ay),sx=Math.sign(bx-ax),sy=Math.sign(by-ay);let err=dx+dy,n=0;
+ while((x!==bx||y!==by)&&n++<300){const e2=2*err;let mx=false,my=false;if(e2>=dy){err+=dy;mx=true}if(e2<=dx){err+=dx;my=true}if(mx&&my)out.push([x+sx,y]);if(mx)x+=sx;if(my)y+=sy;out.push([x,y])}
+ return out}
+function selWorkers(){return sel.map(id=>ents.get(id)).filter(u=>u&&u.k==='u'&&u.o===0&&canBuild(u))}
+function assignBuild(ws,ids){if(!ids.length)return;for(const v of ws){if(v.task&&v.task.k==='build'&&ents.has(v.task.id)){const q=v.task.q||(v.task.q=[]);for(const id of ids)if(id!==v.task.id&&!q.includes(id))q.push(id);continue}const prev=v.task&&(v.task.k==='gather'||v.task.k==='field'||v.task.k==='hunt')?v.task:null;if(prev&&prev.ph!=='ret')prev.ph=null;
+ let best=ids[0],bd=1e9;for(const id of ids){const e=ents.get(id);const d=rectDist(v.x,v.y,e.x,e.y,e.w,e.h);if(d<bd){bd=d;best=id}}
+ v.task={k:'build',id:best,q:ids.filter(i=>i!==best),prev};v.path=null}}
+function placeWhy(type,x,y){const d=B[type];for(let yy=y;yy<y+d.h;yy++)for(let xx=x;xx<x+d.w;xx++){if(xx<0||yy<0||xx>=W||yy>=H)return'off the map';const i=yy*W+xx;if(!explored[i])return'unexplored ground';if(d.water&&ter[i]!==1)return'docks go on water next to the shore';if(!d.water&&ter[i]===1)return'water';if(ter[i]===4)return'rocky mountain';if(block[i]||occ[i])return'something is in the way';}return'something is in the way'}
+function confirmPlace(){if(!placing||placing.tx==null)return;const p=P[0],d=B[placing.type];const ws=selWorkers();
+ if(d.wall||d.road){if(placing.ax==null){placing.ax=placing.tx;placing.ay=placing.ty}
+  const tiles=wallLine(placing.ax,placing.ay,placing.tx,placing.ty);const ids=[];
+  for(const [x,y] of tiles){if(!canPlace(placing.type,x,y,0,false))continue;if(!afford(p,d.cost)){toast('Not enough '+Object.keys(d.cost)[0]+' for the whole '+(d.road?'road':'wall'),'bad');break}pay(p,d.cost);const sw=swapWall(placing.type,x,y,0);if(sw)kill(sw,0,true);ids.push(mkBld(placing.type,0,x,y,false).id)}
+  if(!ids.length){toast("Can't build there",'bad');placing.ax=placing.ay=null;lastSig='';return}assignBuild(ws,ids);placing=null;panelDirty=true;return}
+ if(!canPlace(placing.type,placing.tx,placing.ty,0,false)){toast("Can't build there: "+placeWhy(placing.type,placing.tx,placing.ty),'bad');return}
+ if(!afford(p,d.cost)){toast('Need '+need(p,d.cost),'bad');return}
+ pay(p,d.cost);const b=mkBld(placing.type,0,placing.tx,placing.ty,false);assignBuild(ws,[b.id]);
+ fx.push({k:'ring',x:b.x+b.w/2,y:b.y+b.h/2,t:0,life:.6,c:'#7fe06a'});placing=null;panelDirty=true}
+
+/* raids on villagers, retreats when a wave is beaten, and breaching walls */
+function aiRaid(p,army,home){const ai=p.ai;ai.raid=ai.raid.filter(id=>ents.has(id));
+ if(!ai.raid.length&&!peace()&&ai.t>=ai.nextRaid){ai.nextRaid=ai.t+[0,300,200,150][ai.diff]*(ai.pers==='rusher'?.7:1)+Math.random()*80;
+  const fast=army.filter(u=>!ai.waves.has(u.id)&&!ud(u).cit&&ud(u).tag!=='sie'&&!u.gar&&(ud(u).tag==='cav'||uRng(u)>0)).sort((a,b)=>uSpd(b)-uSpd(a)).slice(0,3+ai.diff);
+  if(fast.length>=3){let best=null,bs=-1;for(const v of units){if(!isEnemy(p.i,v.o)||ud(v).tag!=='vil'||v.gar)continue;let dt=1e9;for(const b of blds)if(b.o===v.o&&(b.type==='tc'||b.type==='castle'||b.type==='tower'))dt=Math.min(dt,Math.hypot(b.x-v.x,b.y-v.y));
+    const sc=Math.min(dt,25)-Math.hypot(v.x-home.x,v.y-home.y)*.15;if(sc>bs){bs=sc;best=v}}
+   if(best){ai.raid=fast.map(u=>u.id);ai.raidT=ai.t;for(const u of fast){u.task={k:'atk',id:best.id,raid:1};u.path=null}}}}
+ if(!ai.raid.length)return;const rs=ai.raid.map(id=>ents.get(id));let avgHp=0;for(const u of rs)avgHp+=u.hp/uMaxHp(u);avgHp/=rs.length;
+ const over=ai.t-ai.raidT>75||avgHp<.45;for(const u of rs){if(over){if(!u.task||u.task.k!=='move'){u.task={k:'move',x:home.x+(Math.random()-.5)*4,y:home.y+(Math.random()-.5)*4};u.path=null}continue}
+  if(!u.task||u.task.k!=='atk'){let tv=null,td=14;for(const v of units){if(!isEnemy(p.i,v.o)||v.gar||ud(v).tag!=='vil')continue;const d=Math.hypot(v.x-u.x,v.y-u.y);if(d<td){td=d;tv=v}}if(tv){u.task={k:'atk',id:tv.id,raid:1};u.path=null}}}
+ if(over&&rs.every(u=>Math.hypot(u.x-home.x,u.y-home.y)<6||!u.task))ai.raid=[]}
+function aiRetreat(p,home){const ai=p.ai;if(!ai.waves.size||ai.waveN<6)return;const ws=[...ai.waves].map(id=>ents.get(id)).filter(Boolean);
+ if(ws.length>=ai.waveN*.35)return;let cx=0,cy=0;for(const u of ws){cx+=u.x;cy+=u.y}cx/=ws.length;cy/=ws.length;let foe=0;for(const e of units)if(isEnemy(p.i,e.o)&&isMil(e)&&!e.gar&&Math.hypot(e.x-cx,e.y-cy)<10)foe++;
+ if(foe<ws.length*1.5)return;for(const u of ws){u.task={k:'move',x:home.x+(Math.random()-.5)*5,y:home.y+(Math.random()-.5)*5};u.path=null}ai.waves.clear();ai.waveN=0;ai.regroup=ai.t+90}
+function aiBreach(p){const ai=p.ai;if(!ai.waves.size||ai.t%3)return;for(const id of ai.waves){const u=ents.get(id);if(!u||!u.task||u.task.k!=='atk'||!u.partial)continue;const cur=ents.get(u.task.id);if(cur&&cur.k==='b'&&B[cur.type].wall)continue;
+ let wb=null,wd=14;for(const b of blds){if(!isEnemy(p.i,b.o)||!B[b.type].wall)continue;const d=rectDist(u.x,u.y,b.x,b.y,b.w,b.h)+(b.type==='gate'?-3:0);if(d<wd){wd=d;wb=b}}if(wb){u.task={k:'atk',id:wb.id,wave:1,breach:1};u.path=null}}}

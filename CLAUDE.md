@@ -1,0 +1,44 @@
+# Battle of the Crowns — notes for Claude Code
+
+Matthew's Age of Empires-style real-time strategy game for his phone. Plain HTML/JS, no framework, no bundler.
+Live at https://man31209-alt.github.io/Battle-of-the-Crowns/ (GitHub Pages serves this repo's root).
+
+## Layout
+- `index.html` — all screens, HUD and CSS.
+- `game.js` — **built file, do not edit by hand.** It is the source parts in `dev/src/` joined in order.
+- `sw.js` — service worker. **Bump the cache name (`boc-vNN`) on every release** or phones keep the old version.
+- `art/` — every painting as `.webp` (units `u_*`, buildings `b_*`, animals `a_*`, nature `e_*`, ground textures `t_*`, interiors `i_*`).
+  Unit pose frames are `u_<unit>__<pose>.webp` (`chop1/2`, `mine1/2`, `build1/2`, `farm1/2`, `atk1/2`, `draw`, `heal1`); back views end in `_b`.
+- `dev/src/` — the source parts (`p1_data.js` … `p11_main.js`), plus `artmeta.json` (body-height fraction per unit painting) and `framemeta.json` (pose-frame offsets).
+- `dev/tests/` — Playwright test scripts (they assume a local server on port 8765 and Chrome at `/usr/bin/google-chrome`; paths inside say `/home/claude/...`, adjust to the repo).
+- `dev/art-pipeline/` — scripts that made the paintings (see below).
+
+## Build and release
+```
+bash dev/build.sh                      # rebuilds game.js and checks syntax
+python3 -m http.server 8765            # from the repo root, then open http://localhost:8765
+```
+Release: edit `dev/src/*`, build, bump `sw.js` cache name, commit, push. Matthew likes a phone notification when an update is live.
+
+## Key source files
+- `p1_data.js` civs (`CIVS`), units (`U`), buildings (`B`), techs.
+- `p2_core.js` core helpers (`pay`, `refund`, `kill`, `isEnemy`, `calcPop`).
+- `p3_units.js` unit behaviour (gather, hunt, farm, build, attack). Has a `stalled()` helper so units that can't reach a target give up after ~6 s.
+- `p6_ai.js`, `p6d_ai2.js` computer players.
+- `p9_render.js` main renderer; `p9j_art.js` painted art: walking (`walkDraw`, four-beat `horseWalk`), pose frames (`poseFrame`), portraits, painted nature, ground textures.
+- `p10_ui.js` panel and input; `p10_input_base.js` camera (left-drag scrolls on desktop, Shift+drag box-selects).
+- `p11_main.js` game loop, save/load, end checks, and `window.__boc` test hooks (`__boc.X(code)` evaluates inside the game closure).
+
+## Tests that matter
+- `t80.py` fuzz test (expect `ERRS 0`).
+- `t700.py [modes…]` plays every mode on autopilot and checks invariants (NaN, negative resources, units in water, stuck units). `CH=48` sets length.
+- `t702.py` save/load round trip. `t512.py` villager build menu. `t501.py` touch play.
+
+## Painting pipeline (`dev/art-pipeline/`)
+Uses the Vercel AI Gateway (`openai/gpt-image-2`, quality medium, ~$0.05 per image, ~$0.065 per edit). Key goes in `~/.secrets/aigw` (never commit it).
+- `gen.py NAME [PROMPT]` new painting → `raw/`; `run.sh NAME` paints + processes from `manifest.json`.
+- `proc.py SRC NAME KIND` removes the green background, writes `masters/NAME.png` and `art/NAME.webp` (KIND `u` unit, `b` building, `i` interior, `t` texture).
+- `edit.py NAME PROMPT` edits an existing painting (used to stand horses square). `frame.py BASE OUT PROMPT` makes a pose frame at the base painting's scale and records its offset in `framemeta.json`.
+- `meta.py` recomputes `artmeta.json`. `flip.py` mirrors a painting. `ledger.txt` logs spend.
+- The full-size `masters/` (~1 GB) are not in the repo; to edit an existing painting, rebuild a master from `art/NAME.webp` (upscale it) first.
+- Conventions: green `#00FF00` background, royal-blue cloth (recoloured to team colour in game), front views face lower-right, back views head upper-right.

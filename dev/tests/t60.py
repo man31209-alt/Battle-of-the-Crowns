@@ -1,0 +1,13 @@
+from playwright.sync_api import sync_playwright
+with sync_playwright() as p:
+    b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
+    pg=b.new_page(viewport={'width':844,'height':390},device_scale_factor=2)
+    pg.on('pageerror',lambda e:print('PAGEERR',e))
+    pg.goto('http://localhost:8765/index.html');pg.wait_for_timeout(1200)
+    base="{civ:'english',map:'mainland',size:'m',rivals:1,diff:0,peace:0,res:'high',pop:200,seasons:1"
+    print('regicide',pg.evaluate("()=>{const B=__boc;B.newGame("+base+",vmode:'regicide'},false);document.getElementById('title').style.display='none';B.setRun(true);const k=B.P[1].king;const ku=B.units.find(u=>u.id===k);ku.hp=0.1;ku.hp=-1;B.fast(1);B.units.includes(ku)&&(ku.dead=false);return 'king exists '+!!ku+' type '+ku.type}"))
+    print(' ->',pg.evaluate("()=>{const B=__boc;const ku=B.units.find(u=>u.id===B.P[1].king);if(ku){ku.hp=1;const s=B.mkUnit('champ',0,ku.x+.5,ku.y);s.hp=200;s.task={k:'atk',id:ku.id}}B.fast(400);return 'p1 alive '+B.P[1].alive+' running '+B.running+' end '+document.getElementById('endTitle').textContent+' hidden '+document.getElementById('end').hidden}"))
+    print('castle',pg.evaluate("()=>{const B=__boc;B.newGame("+base+",vmode:'castle'},false);document.getElementById('title').style.display='none';B.setRun(true);const cs=B.blds.filter(b=>b.type==='castle').map(b=>b.o);const c1=B.blds.find(b=>b.type==='castle'&&b.o===1);c1.hp=1;const s=B.mkUnit('treb',0,c1.x+6,c1.y+2);s.hp=900;s.task={k:'atk',id:c1.id};B.fast(1200);return 'castles '+cs.join()+' p1 alive '+B.P[1].alive+' end '+document.getElementById('endTitle').textContent}"))
+    print('hill',pg.evaluate("()=>{const B=__boc;B.newGame("+base+",vmode:'hill'},false);document.getElementById('title').style.display='none';B.setRun(true);const h=B.S.hill;for(let k=0;k<6;k++){const s=B.mkUnit('champ',0,h.x+(k%3)-1,h.y+(k/3|0));s.hp=400;s.stance='hold'}B.fast(6300);return 'hill '+JSON.stringify(h)+' end '+document.getElementById('endTitle').textContent+' '+document.getElementById('endSub').textContent}"))
+    print('relic',pg.evaluate("()=>{const B=__boc;B.newGame("+base+",vmode:'conquest'},false);document.getElementById('title').style.display='none';B.setRun(true);const tc=B.blds.find(b=>b.o===0&&b.type==='tc');const tp=B.mkBld('temple',0,tc.x+6,tc.y,true);const r=B.S.relics[0];const mk=B.mkUnit('monk',0,r.x+1,r.y);mk.hp=40;mk.task={k:'relic',rid:r.id};const g0=B.P[0].res.gold;let n=0;while(!r.t&&n<6000){B.fast(100);n+=100}const g1=B.P[0].res.gold;B.fast(1200);return 'relics '+B.S.relics.length+' delivered '+!!r.t+' after ticks '+n+' gold/min '+((B.P[0].res.gold-g1)).toFixed(0)}"))
+    b.close()

@@ -1,0 +1,38 @@
+
+/* ---------- building upgrades ---------- */
+const UPG={house:{n:'Manor',cost:{wood:100,stone:50},ph:1,tm:25,hp:.5,pop:5,d:'+5 population, +50% health'},
+ sentry:{n:'Fortified Watchtower',cost:{stone:100},ph:1,tm:25,hp:.5,arr:1,rng:1,d:'+1 arrow, +1 range, +50% health'},
+ tower:{n:'Fortified Tower',cost:{stone:150,gold:50},ph:2,tm:35,hp:.5,arr:2,rng:1,d:'+2 arrows, +1 range, +50% health'},
+ tc:{n:'Keep',cost:{stone:200,gold:100},ph:2,tm:45,hp:.3,arr:2,d:'+2 arrows, +30% health'},
+ storehouse:{n:'Guild Hall',cost:{wood:150,gold:50},ph:1,tm:30,guild:1,d:'Villagers working within 8 tiles gather 10% faster'},
+ farmstead:{n:'Granary Guild',cost:{wood:150,gold:50},ph:1,tm:30,guild:1,d:'Villagers working within 8 tiles gather 10% faster'},
+ barracks:{n:'Drill Yard',cost:{food:150,gold:100},ph:2,tm:35,train:1.25,d:'Trains units 25% faster'},range:{n:'Drill Yard',cost:{food:150,gold:100},ph:2,tm:35,train:1.25,d:'Trains units 25% faster'},stable:{n:'Drill Yard',cost:{food:150,gold:100},ph:2,tm:35,train:1.25,d:'Trains units 25% faster'},
+ market:{n:'Grand Bazaar',cost:{wood:200,gold:100},ph:2,tm:40,trick:50,d:'+50 gold every minute'}};
+const upgN=b=>b.lvl&&UPG[b.type]?UPG[b.type].n:B[b.type].n;
+function bupgAct(b){const u=UPG[b.type],p=P[b.o];if(!u||b.lvl||b.upgT)return;if(p.phase<u.ph){toast(`Needs the ${PHASE[u.ph]} Phase.`,'bad');return}if(!afford(p,u.cost)){toast('Not enough resources.','bad');return}pay(p,u.cost);b.upgT=S.t+u.tm;panelDirty=true;lastSig='';if(b.o===0){toast(`Upgrading to ${u.n}...`);sfx('hammer',b.x,b.y)}}
+function upgTick(){if(!S)return;for(const b of blds){if(b.upgT&&S.t>=b.upgT&&!b.dead){const f=b.hp/bMaxHp(b);b.upgT=0;b.lvl=1;b.hp=f*bMaxHp(b);calcPop(P[b.o]);if(b.o===0){sfx('built',b.x,b.y);panelDirty=true;lastSig='';if(typeof chron==='function'&&(b.type==='tc'||b.type==='tower'||b.type==='market'))chron(`Our ${B[b.type].n.toLowerCase()} was rebuilt as a ${UPG[b.type].n}.`)}}
+  if(b.lvl&&UPG[b.type]&&UPG[b.type].trick&&S.tick%1200===0)P[b.o].res.gold+=UPG[b.type].trick}
+ if(S.tick%1200===600)for(const p of P){if(!p.ai||p.alive===false||p.phase<1)continue;const cand=blds.filter(b=>b.o===p.i&&b.built>=1&&!b.lvl&&!b.upgT&&UPG[b.type]&&p.phase>=UPG[b.type].ph);if(!cand.length)continue;const b=cand[(Math.random()*cand.length)|0];const c=UPG[b.type].cost;if(R4.every(r=>(p.res[r]||0)>=(c[r]||0)*2.5)){pay(p,c);b.upgT=S.t+UPG[b.type].tm}}}
+function guildNear(o,x,y){for(const b of blds)if(b.o===o&&b.lvl&&UPG[b.type]&&UPG[b.type].guild&&Math.abs(b.x+1-x)<9&&Math.abs(b.y+1-y)<9)return 1.1;return 1}
+function upgFx(g,b){if(!b.lvl&&!b.upgT)return;const p=PJ(b.x+b.w,b.y+b.h,0);if(b.upgT){const f=1-(b.upgT-S.t)/UPG[b.type].tm;g.fillStyle='rgba(0,0,0,.55)';g.fillRect(p[0]-22,p[1]-8,44,6);g.fillStyle='#f2cf6a';g.fillRect(p[0]-21,p[1]-7,42*clamp(f,0,1),4);return}
+ footprint(g,b.x-.06,b.y-.06,b.w+.12,b.h+.12);g.strokeStyle='rgba(200,190,170,.85)';g.lineWidth=2.4;g.stroke();const q=PJ(b.x+b.w-.2,b.y+b.h-.2,0);g.strokeStyle='#3a2a18';g.lineWidth=1.4;g.beginPath();g.moveTo(q[0],q[1]);g.lineTo(q[0],q[1]-28);g.stroke();g.fillStyle='#f2cf6a';g.beginPath();g.moveTo(q[0],q[1]-28);g.lineTo(q[0]+9,q[1]-25);g.lineTo(q[0],q[1]-22);g.fill()}
+/* ---------- prisoners and ransom ---------- */
+function tryCapture(e,by){if(e.k!=='u'||by==null||by<0||by===e.o||!P[by]||!isEnemy(by,e.o))return false;const d=ud(e);if(!(d.hero||(e.rank||0)>=3)||d.tag==='kng'||e.nav)return false;if(Math.random()>.6)return false;
+ const p=P[by];p.prisoners=p.prisoners||[];p.prisoners.push({type:e.type,o:e.o,vn:e.vn||d.n,rank:e.rank||0,ve:e.ve,kills:e.kills||0,t:S.t});const nm=e.vn&&!d.hero?vetName(e):d.n;
+ if(by===0){toast(`${nm} of the ${P[e.o].civN} has been taken prisoner! Ransom him from the 🤝 screen.`,'good',{x:e.x,y:e.y});if(typeof chron==='function')chron(`We captured ${nm} of the ${P[e.o].civN} in battle.`)}
+ else if(e.o===0){toast(`${nm} has been captured by the ${p.civN}! You can pay his ransom from the 🤝 screen.`,'bad',{x:e.x,y:e.y});if(typeof chron==='function')chron(`${nm} was taken prisoner by the ${p.civN}.`)}return true}
+const ransomOf=pr=>U[pr.type]&&U[pr.type].hero?300:200+pr.kills*5;
+function freePrisoner(holder,k,gold){const pr=P[holder].prisoners[k];if(!pr)return;P[holder].prisoners.splice(k,1);const home=blds.find(b=>b.o===pr.o&&(b.type==='tc'||b.type==='castle'));if(!home||P[pr.o].alive===false)return;const q=freeAround(home);const u=mkUnit(pr.type,pr.o,q.x,q.y);u.vn=U[pr.type].hero?null:pr.vn;u.rank=pr.rank;u.xp=RANKXP[pr.rank]||0;u.ve=pr.ve;u.kills=pr.kills;u.hp=uMaxHp(u);calcPop(P[pr.o])}
+function prisonSection(){const me=P[0];let h='';const mine=me.prisoners||[];
+ if(mine.length)h+='<h3>Your prisoners</h3>'+mine.map((pr,k)=>{const foe=P[pr.o];const nm=U[pr.type].hero?U[pr.type].n:RANKS[pr.rank]+' '+pr.vn;return `<div class="ach got"><b>⛓ ${nm}</b><span>of the ${foe.civN} · ransom ${ransomOf(pr)} gold</span><div class="row"><button class="seg1 on" data-ransom="${k}">Demand ransom</button><button class="seg1" data-release="${k}">Release for a truce</button></div></div>`}).join('');
+ const held=[];for(const p of P)if(p.i&&p.prisoners)p.prisoners.forEach((pr,k)=>{if(pr.o===0)held.push([p,pr,k])});
+ if(held.length)h+='<h3>Held by rivals</h3>'+held.map(([p,pr,k])=>{const nm=U[pr.type].hero?U[pr.type].n:RANKS[pr.rank]+' '+pr.vn;return `<div class="ach"><b>⛓ ${nm}</b><span>held by the ${p.civN}</span><div class="row"><button class="seg1 on" data-payr="${p.i}:${k}">Pay ${ransomOf(pr)} gold</button></div></div>`}).join('');return h}
+function bindPrison(){const L=$('#allyList');L.querySelectorAll('[data-ransom]').forEach(b=>b.onclick=()=>{const k=+b.dataset.ransom,pr=P[0].prisoners[k],foe=P[pr.o],g=ransomOf(pr);if(foe.alive===false){toast('That kingdom has fallen; no one will pay.','bad');return}
+  if(foe.res.gold>=g){foe.res.gold-=g;P[0].res.gold+=g;toast(`The ${foe.civN} paid ${g} gold for their man.`,'good');if(typeof chron==='function')chron(`The ${foe.civN} paid us ${g} gold in ransom.`);freePrisoner(0,k)}else toast(`The ${foe.civN} cannot pay ${g} gold right now.`,'bad');showAllies()});
+ L.querySelectorAll('[data-release]').forEach(b=>b.onclick=()=>{const k=+b.dataset.release,pr=P[0].prisoners[k];setTruce(0,pr.o,180);toast(`You release your prisoner. The ${P[pr.o].civN} agree to a 3-minute truce.`,'good');freePrisoner(0,k);showAllies()});
+ L.querySelectorAll('[data-payr]').forEach(b=>{b.onclick=()=>{const [i,k]=b.dataset.payr.split(':').map(Number);const pr=P[i].prisoners[k],g=ransomOf(pr);if(P[0].res.gold<g){toast('Not enough gold.','bad');return}P[0].res.gold-=g;P[i].res.gold+=g;freePrisoner(i,k);toast('Your champion returns home!','good');showAllies()}})}
+function prisonAITick(){if(!S||S.spectate)return;for(const p of P){if(!p.ai||!p.prisoners)continue;
+  for(let k=p.prisoners.length-1;k>=0;k--){const pr=p.prisoners[k];if(pr.o===0||S.t-pr.t<120)continue;const owner=P[pr.o];if(owner&&owner.ai&&owner.res.gold>ransomOf(pr)+300){owner.res.gold-=ransomOf(pr);p.res.gold+=ransomOf(pr);freePrisoner(p.i,k)}}
+  for(const q of P){if(q.i===p.i||!q.ai)continue}}
+ const mine=P[0].prisoners||[];for(let k=0;k<mine.length;k++){const pr=mine[k];if(S.t-pr.t<90||pr.asked||!P[pr.o].ai||P[pr.o].alive===false)continue;const foe=P[pr.o],g=Math.round(ransomOf(pr)*1.2);if(foe.res.gold<g)continue;pr.asked=1;
+  if($('#dipScr').hidden)dipAsk(foe,`“Return ${U[pr.type].hero?U[pr.type].n:pr.vn} to us and we will pay you ${g} gold.”`,()=>{const i=(P[0].prisoners||[]).indexOf(pr);if(i<0)return;if(foe.res.gold<g){toast(`The ${foe.civN} can no longer pay the ransom.`,'bad');return}foe.res.gold-=g;P[0].res.gold+=g;freePrisoner(0,i);toast(`+${g} gold ransom.`,'good')},()=>toast('You keep your prisoner.'),`Accept ${g} gold`,'Keep him');break}}

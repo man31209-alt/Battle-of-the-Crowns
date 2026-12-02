@@ -1,0 +1,215 @@
+/* Battle of the Crowns v2: a medieval real-time strategy game for phones.
+   All original code and art (drawn in code). Game systems inspired by the open-source game 0 A.D.:
+   three phases, citizen soldiers, territory, capturing, fields, trade, heroes, ranks and navies. */
+'use strict';
+(function(){
+let W=128,H=128,N=W*H;const DT=0.05;
+const $=s=>document.querySelector(s);
+const cv=$('#game'),ctx=cv.getContext('2d');
+let DPR=1,VW=1,VH=1;
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const R4=['food','wood','stone','gold'];
+const PHASE=['Village','Town','City','Kingdom'];
+const PCOL=['#2f6fe0','#d6392b','#3a9a46','#d9a521'];
+const PNAME=['You','Red','Green','Gold'];
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+let rnd=Math.random;
+const ri=n=>Math.floor(rnd()*n);
+const DX=[1,-1,0,0,1,1,-1,-1],DY=[0,0,1,-1,1,-1,1,-1];
+
+/* ---------- civilizations ---------- */
+// mods: applied to a player's modifier set at game start. uu = unique unit (trained at the castle), hero = trained at the castle in the City phase.
+const CIVS={
+ english:{n:'English',style:'west',bonus:'Archers +1 range. Longbowmen outrange everyone.',mods:m=>{m.arcRng+=1},uu:'longbow',hero:'h_english'},
+ french:{n:'French',style:'west',bonus:'Cavalry +20% health. Gendarmes crush lines.',mods:m=>{m.hp.cav+=.2},uu:'gendarme',hero:'h_french'},
+ germans:{n:'Holy Roman Empire',style:'west',bonus:'Buildings +15% health, towers fire +1 arrow.',mods:m=>{m.bhp+=.15;m.towerArr+=1},uu:'landsknecht',hero:'h_germans'},
+ castilians:{n:'Castilians',style:'west',bonus:'Builders work 25% faster.',mods:m=>{m.build+=.25},uu:'jinete',hero:'h_castilians'},
+ byzantines:{n:'Byzantines',style:'mid',bonus:'Spearmen and archers cost 20% less.',mods:m=>{m.cost.spear=.8;m.cost.archer=.8},uu:'cataphract',hero:'h_byzantines'},
+ saracens:{n:'Saracens',style:'mid',bonus:'Trade carts earn 30% more; better barter prices.',mods:m=>{m.trade+=.3;m.barter=.5},uu:'mameluke',hero:'h_saracens'},
+ vikings:{n:'Vikings',style:'norse',bonus:'Soldiers gather 25% faster; ships cost 20% less.',mods:m=>{m.citGather+=.25;m.shipCost=.8},uu:'berserker',hero:'h_vikings'},
+ celts:{n:'Celts',style:'norse',bonus:'Woodcutting +15%, infantry move 10% faster.',mods:m=>{m.rate.wood+=.15;m.spd.inf+=.1},uu:'woad',hero:'h_celts'},
+ japanese:{n:'Japanese',style:'east',bonus:'Infantry attack 20% faster; fishing +25%.',mods:m=>{m.infRate=.8;m.rate.fish+=.25},uu:'samurai',hero:'h_japanese'},
+ chinese:{n:'Chinese',style:'east',bonus:'Start with 3 more villagers; upgrades cost 15% less.',mods:m=>{m.techCost=.85;m.extraVil=3},uu:'chukonu',hero:'h_chinese'},
+ mongols:{n:'Mongols',style:'east',bonus:'Cavalry 15% faster; hunting +40%.',mods:m=>{m.spd.cav+=.15;m.rate.hunt+=.4},uu:'mangudai',hero:'h_mongols'},
+ scots:{n:'Scots',style:'norse',bonus:'Infantry +15% health; builders work 15% faster.',mods:m=>{m.hp.inf=(m.hp.inf||0)+.15;m.build+=.15},uu:'highlander',hero:'h_scots'},
+ poles:{n:'Poles',style:'west',bonus:'Knights cost 15% less; gold mining +15%.',mods:m=>{m.cost.knight=.85;m.rate.gold+=.15},uu:'hussar',hero:'h_poles'},
+ rus:{n:'Rus',style:'norse',bonus:'Hunting +30%; woodcutting +10%; buildings +10% health.',mods:m=>{m.rate.hunt+=.3;m.rate.wood+=.1;m.bhp+=.1},uu:'druzhina',hero:'h_rus'},
+ ottomans:{n:'Ottomans',style:'mid',bonus:'Siege +25% health; units train 10% faster.',mods:m=>{m.hp.sie=(m.hp.sie||0)+.25;m.train+=.1},uu:'janissary',hero:'h_ottomans'},
+ persians:{n:'Persians',style:'mid',bonus:'Fields +15%; cavalry +10% health.',mods:m=>{m.rate.farm+=.15;m.hp.cav+=.1},uu:'savaran',hero:'h_persians'},
+ koreans:{n:'Koreans',style:'east',bonus:'Towers reach 2 tiles farther; stone mining +20%.',mods:m=>{m.towerRng=(m.towerRng||0)+2;m.rate.stone+=.2},uu:'hwarang',hero:'h_koreans'},
+ malians:{n:'Malians',style:'mid',bonus:'Gold mining +25%; trade carts earn 15% more.',mods:m=>{m.rate.gold+=.25;m.trade+=.15},uu:'gbeto',hero:'h_malians'},
+ ethiopians:{n:'Ethiopians',style:'mid',bonus:'Ranged units +1 attack; fields +10%.',mods:m=>{m.atk.p+=1;m.rate.farm+=.1},uu:'shotel',hero:'h_ethiopians'}
+};
+const CKEYS=Object.keys(CIVS);
+
+/* ---------- units ---------- */
+// tag: vil villager, inf infantry, arc ranged foot, cav cavalry, sie siege, shp ship, mon monk, trd trader, her hero
+// cit: citizen soldier (can gather and build), look: drawing template
+const U={
+ villager:{n:'Villager',hp:30,atk:3,at:'m',rng:0,arm:[0,0],spd:1.35,los:5,cost:{food:50},tm:12,ph:0,tag:'vil',rate:1.6,look:'villager',d:'Gathers, builds and repairs.'},
+ spear:{n:'Spearman',hp:50,atk:4,at:'m',rng:0,arm:[1,1],spd:1.3,los:5,cost:{food:50,wood:40},tm:12,ph:0,tag:'inf',rate:1.8,bon:{cav:12},cit:1,look:'spear',d:'Citizen soldier. Strong against cavalry. Can gather and build.'},
+ archer:{n:'Archer',hp:35,atk:4,at:'p',rng:5,arm:[0,0],spd:1.3,los:7,cost:{food:50,wood:50},tm:12,ph:0,tag:'arc',rate:1.8,bon:{inf:2},cit:1,look:'archer',d:'Citizen soldier. Good against infantry. Can gather and build.'},
+ scout:{n:'Scout Rider',hp:70,atk:4,at:'m',rng:0,arm:[1,2],spd:2.2,los:9,cost:{food:100},tm:14,ph:0,tag:'cav',rate:1.6,bon:{arc:4,sie:6},hunter:1,look:'scout',d:'Fast rider. Good against archers and siege. Hunts quickly.'},
+ militia:{n:'Swordsman',hp:65,atk:7,at:'m',rng:0,arm:[2,1],spd:1.3,los:5,cost:{food:60,gold:30},tm:14,ph:1,tag:'inf',rate:1.6,bon:{inf:2},cit:1,look:'militia',d:'Citizen soldier. Good against infantry and buildings.'},
+ xbow:{n:'Crossbowman',hp:40,atk:6,at:'p',rng:6,arm:[1,1],spd:1.25,los:8,cost:{wood:50,gold:40},tm:14,ph:1,tag:'arc',rate:2.2,bon:{cav:2,inf:2},cit:1,look:'xbow',d:'Citizen soldier. Hits hard, pierces armor.'},
+ knight:{n:'Knight',hp:130,atk:11,at:'m',rng:0,arm:[3,3],spd:1.9,los:6,cost:{food:100,gold:80},tm:20,ph:2,tag:'cav',rate:1.8,look:'knight',d:'Heavy cavalry. Strong against archers and infantry.'},
+ pikeman:{n:'Pikeman',hp:65,atk:5,at:'m',rng:0,arm:[1,2],spd:1.3,los:5,cost:{food:50,wood:40},tm:12,ph:1,tag:'inf',rate:1.8,bon:{cav:15},cit:1,look:'pikeman',d:'Upgraded spearman. Stops cavalry cold.'},
+ halberd:{n:'Halberdier',hp:80,atk:6,at:'m',rng:0,arm:[1,3],spd:1.3,los:5,cost:{food:50,wood:40},tm:12,ph:3,tag:'inf',rate:1.8,bon:{cav:20},cit:1,look:'halberd',d:'Best spearman.'},
+ manatarms:{n:'Man-at-Arms',hp:80,atk:9,at:'m',rng:0,arm:[2,2],spd:1.3,los:5,cost:{food:60,gold:30},tm:14,ph:1,tag:'inf',rate:1.6,bon:{inf:3},cit:1,look:'manatarms',d:'Upgraded swordsman.'},
+ longsword:{n:'Long Swordsman',hp:100,atk:11,at:'m',rng:0,arm:[3,2],spd:1.3,los:5,cost:{food:60,gold:30},tm:14,ph:2,tag:'inf',rate:1.6,bon:{inf:4},cit:1,look:'longsword',d:'Veteran swordsman.'},
+ elitearcher:{n:'Elite Archer',hp:45,atk:5,at:'p',rng:6,arm:[0,1],spd:1.3,los:8,cost:{food:50,wood:50},tm:12,ph:2,tag:'arc',rate:1.7,bon:{inf:3},cit:1,look:'elitearcher',d:'Upgraded archer with more range.'},
+ lightcav:{n:'Light Cavalry',hp:95,atk:7,at:'m',rng:0,arm:[1,3],spd:2.3,los:10,cost:{food:100},tm:14,ph:1,tag:'cav',rate:1.5,bon:{arc:5,sie:8},hunter:1,look:'lightcav',d:'Upgraded scout rider.'},
+ cavalier:{n:'Cavalier',hp:155,atk:13,at:'m',rng:0,arm:[3,4],spd:1.95,los:6,cost:{food:100,gold:80},tm:20,ph:2,tag:'cav',rate:1.8,look:'cavalier',d:'Upgraded knight.'},
+ paladin:{n:'Paladin',hp:185,atk:15,at:'m',rng:0,arm:[4,5],spd:2,los:7,cost:{food:100,gold:80},tm:20,ph:3,tag:'cav',rate:1.8,look:'paladin',d:'The finest knight.'},
+ champ:{n:'Champion',hp:100,atk:13,at:'m',rng:0,arm:[3,2],spd:1.3,los:6,cost:{food:80,gold:60},tm:18,ph:2,tag:'inf',rate:1.7,bon:{inf:3},look:'champ',d:'Elite infantry. Cannot gather.'},
+ king:{n:'King',hp:300,atk:7,at:'m',rng:0,arm:[3,3],spd:1.15,los:8,cost:{food:1},tm:1,ph:9,tag:'kng',rate:1.5,look:'king',d:'Your King. If he dies, you lose (Regicide).'},
+ monk:{n:'Monk',hp:40,atk:0,at:'m',rng:0,arm:[0,0],spd:1.2,los:8,cost:{gold:100},tm:16,ph:1,tag:'mon',rate:1,heal:3,look:'monk',d:'Heals nearby wounded units. Tap a relic to carry it to a monastery for steady gold.'},
+ spy:{n:'Spy',hp:45,atk:3,at:'m',rng:0,arm:[0,1],spd:1.5,los:11,cost:{gold:120,food:30},tm:22,ph:1,tag:'spy',rate:1,look:'spy',d:'Hidden from enemy soldiers unless they get very close. Tap an enemy town center, market or castle to steal gold, or any other building to set it on fire (once a minute; the spy is exposed for a while afterwards).'},
+ wagon:{n:'Supply Wagon',hp:140,atk:0,at:'m',rng:0,arm:[0,4],spd:1.1,los:6,cost:{food:120,wood:80},tm:20,ph:1,tag:'trd',rate:1,d:'Keeps soldiers within 12 tiles supplied far from home.'},
+ trader:{n:'Trade Cart',hp:80,atk:0,at:'m',rng:0,arm:[0,2],spd:1.4,los:6,cost:{food:100,gold:80},tm:16,ph:1,tag:'trd',rate:1,look:'trader',d:'Carries goods between two of your markets for gold.'},
+ ram:{n:'Battering Ram',hp:260,atk:2,at:'m',rng:0,arm:[-3,150],spd:.8,los:4,cost:{wood:250,gold:100},tm:26,ph:1,tag:'sie',rate:3,bon:{bld:130},look:'ram',d:'Smashes buildings. Weak to melee.'},
+ mangonel:{n:'Mangonel',hp:120,atk:14,at:'p',rng:8,arm:[0,10],spd:.75,los:9,cost:{wood:250,gold:150},tm:28,ph:2,tag:'sie',rate:5,bon:{bld:30},splash:1.2,look:'mangonel',d:'Hurls stones that hit groups of units.'},
+ stower:{n:'Siege Tower',hp:320,atk:0,at:'m',rng:0,arm:[1,10],spd:.7,los:6,cost:{wood:260,gold:60},tm:32,ph:2,tag:'sie',rate:1,d:'Tap an enemy wall: the tower rolls up and docks, and your soldiers can climb over that stretch of wall.'},
+ treb:{n:'Trebuchet',hp:180,atk:2,at:'p',rng:12,arm:[1,150],spd:.65,los:12,cost:{wood:300,gold:250},tm:34,ph:2,tag:'sie',rate:8,bon:{bld:260},look:'treb',d:'Huge range. Destroys walls and castles.'},
+ sheep:{n:'Sheep',hp:10,atk:0,at:'m',rng:0,arm:[0,0],spd:.8,los:3,cost:{food:50},tm:8,ph:0,tag:'ani',rate:1,look:'sheep',d:'Fattened at the corral. Hunt it for 100 food.'},
+ fishboat:{n:'Fishing Boat',hp:80,atk:0,at:'m',rng:0,arm:[0,2],spd:1.6,los:7,cost:{wood:80},tm:14,ph:0,tag:'shp',rate:1,nav:1,look:'fishboat',d:'Catches fish and brings it to the dock.'},
+ merchant:{n:'Merchant Ship',hp:180,atk:0,at:'m',rng:0,arm:[1,3],spd:1.7,los:6,cost:{wood:110,gold:60},tm:20,ph:1,tag:'shp',rate:1,nav:1,look:'cog',d:'Sails on its own between your dock and the farthest other dock, yours or an ally’s, for gold. Allied docks pay 40% more.'},
+ cog:{n:'Transport Cog',hp:220,atk:0,at:'m',rng:0,arm:[1,4],spd:1.6,los:7,cost:{wood:125},tm:18,ph:0,tag:'shp',rate:1,nav:1,cap:10,look:'cog',d:'Carries up to 10 land units. Select land units and tap the cog to board; select the cog and tap the shore to land them.'},
+ fireship:{n:'Fire Ship',hp:170,atk:3,at:'p',rng:2.5,arm:[0,3],spd:1.8,los:7,cost:{wood:90,gold:40},tm:18,ph:1,tag:'shp',rate:.45,bon:{shp:7},nav:1,look:'fireship',d:'Sprays fire at close range. Burns other ships fast.'},
+ demoship:{n:'Demolition Ship',hp:70,atk:140,at:'m',rng:0,arm:[0,2],spd:2,los:6,cost:{wood:70,gold:50},tm:14,ph:1,tag:'shp',rate:1,demo:1,nav:1,look:'demoship',d:'Rams a ship or shore building and blows up, hurting everything close by.'},
+ galley:{n:'War Galley',hp:220,atk:7,at:'p',rng:7,arm:[1,3],spd:1.7,los:9,cost:{wood:160,gold:60},tm:20,ph:1,tag:'shp',rate:2,bon:{shp:4,bld:6},nav:1,look:'galley',d:'Warship with archers. Rules the water.'},
+ // unique units
+ longbow:{n:'Longbowman',hp:40,atk:6,at:'p',rng:7,arm:[0,1],spd:1.3,los:9,cost:{wood:60,gold:40},tm:14,ph:1,tag:'arc',rate:2,bon:{inf:3},look:'longbow',uu:1,d:'English unique archer with great range.'},
+ gendarme:{n:'Gendarme',hp:150,atk:13,at:'m',rng:0,arm:[4,4],spd:1.8,los:6,cost:{food:110,gold:90},tm:20,ph:1,tag:'cav',rate:1.9,look:'gendarme',uu:1,d:'French unique armored cavalry.'},
+ landsknecht:{n:'Landsknecht',hp:95,atk:14,at:'m',rng:0,arm:[1,1],spd:1.35,los:6,cost:{food:80,gold:50},tm:16,ph:1,tag:'inf',rate:2,bon:{inf:4,cav:4},look:'landsknecht',uu:1,d:'Two-handed sword mercenary.'},
+ jinete:{n:'Jinete',hp:80,atk:5,at:'p',rng:4,arm:[1,2],spd:2.2,los:8,cost:{food:90,wood:40},tm:16,ph:1,tag:'cav',rate:1.8,bon:{cav:3},look:'jinete',uu:1,d:'Castilian javelin rider.'},
+ cataphract:{n:'Cataphract',hp:140,atk:11,at:'m',rng:0,arm:[4,3],spd:1.7,los:6,cost:{food:110,gold:90},tm:20,ph:1,tag:'cav',rate:1.8,bon:{inf:5},look:'cataphract',uu:1,d:'Byzantine armored cavalry that tramples infantry.'},
+ mameluke:{n:'Camel Rider',hp:110,atk:9,at:'m',rng:0,arm:[1,2],spd:2,los:6,cost:{food:90,gold:60},tm:18,ph:1,tag:'cav',rate:1.8,bon:{cav:9},look:'mameluke',uu:1,d:'Saracen camel rider. Horses fear it.'},
+ berserker:{n:'Berserker',hp:85,atk:11,at:'m',rng:0,arm:[1,1],spd:1.45,los:6,cost:{food:70,gold:40},tm:15,ph:1,tag:'inf',rate:1.6,regen:1,look:'berserker',uu:1,d:'Viking warrior that heals over time.'},
+ woad:{n:'Woad Raider',hp:80,atk:10,at:'m',rng:0,arm:[0,1],spd:1.75,los:6,cost:{food:65,gold:35},tm:14,ph:1,tag:'inf',rate:1.5,look:'woad',uu:1,d:'Fast Celtic raider.'},
+ samurai:{n:'Samurai',hp:90,atk:12,at:'m',rng:0,arm:[2,1],spd:1.4,los:6,cost:{food:70,gold:50},tm:15,ph:1,tag:'inf',rate:1.4,bon:{inf:4},look:'samurai',uu:1,d:'Japanese swordsman with lightning strikes.'},
+ chukonu:{n:'Chu Ko Nu',hp:45,atk:4,at:'p',rng:5,arm:[0,1],spd:1.3,los:7,cost:{wood:50,gold:40},tm:14,ph:1,tag:'arc',rate:2,multi:3,look:'chukonu',uu:1,d:'Chinese repeating crossbow, fires three bolts.'},
+ mangudai:{n:'Horse Archer',hp:75,atk:5,at:'p',rng:5,arm:[0,1],spd:2.2,los:8,cost:{food:80,wood:50},tm:16,ph:1,tag:'cav',rate:1.9,bon:{sie:4},look:'mangudai',uu:1,d:'Mongol mounted archer.'},
+ // heroes
+ highlander:{n:'Highlander',hp:90,atk:13,at:'m',rng:0,arm:[1,1],spd:1.45,los:6,cost:{food:70,gold:40},tm:15,ph:1,tag:'inf',rate:1.8,bon:{inf:2},look:'highlander',uu:1,d:'Scottish claymore warrior.'},
+ hussar:{n:'Winged Hussar',hp:120,atk:11,at:'m',rng:0,arm:[2,2],spd:2.1,los:7,cost:{food:90,gold:60},tm:18,ph:1,tag:'cav',rate:1.7,bon:{arc:4,sie:4},look:'hussar',uu:1,d:'Polish lancer with feathered wings.'},
+ druzhina:{n:'Druzhina',hp:100,atk:12,at:'m',rng:0,arm:[2,2],spd:1.3,los:6,cost:{food:70,gold:45},tm:15,ph:1,tag:'inf',rate:1.6,bon:{cav:3},look:'druzhina',uu:1,d:'Rus axe-and-shield retainer.'},
+ janissary:{n:'Janissary',hp:50,atk:10,at:'p',rng:6,arm:[1,0],spd:1.25,los:8,cost:{food:50,gold:60},tm:16,ph:1,tag:'arc',rate:3,bon:{inf:3,cav:3},look:'janissary',uu:1,d:'Ottoman handgunner. Slow to reload, hits very hard.'},
+ savaran:{n:'Savaran',hp:140,atk:12,at:'m',rng:0,arm:[3,2],spd:1.85,los:7,cost:{food:100,gold:70},tm:20,ph:1,tag:'cav',rate:1.8,look:'savaran',uu:1,d:'Persian armored cavalry.'},
+ hwarang:{n:'Hwarang',hp:50,atk:6,at:'p',rng:7,arm:[1,1],spd:1.35,los:9,cost:{wood:50,gold:45},tm:14,ph:1,tag:'arc',rate:1.8,bon:{inf:2},look:'hwarang',uu:1,d:'Korean elite archer.'},
+ gbeto:{n:'Gbeto',hp:55,atk:11,at:'m',rng:0,arm:[0,0],spd:1.7,los:6,cost:{food:50,gold:40},tm:12,ph:1,tag:'inf',rate:1.3,look:'gbeto',uu:1,d:'Fast West African warrior.'},
+ shotel:{n:'Shotel Warrior',hp:70,atk:15,at:'m',rng:0,arm:[0,0],spd:1.6,los:6,cost:{food:50,gold:45},tm:10,ph:1,tag:'inf',rate:1.4,look:'shotel',uu:1,d:'Ethiopian swordsman with a curved blade. Trains fast.'},
+ h_scots:{n:'Robert the Bruce',hp:400,atk:17,at:'m',rng:0,arm:[4,4],spd:1.5,los:8,cost:{food:200,gold:300},tm:30,ph:2,tag:'inf',rate:1.5,look:'heroinf',hero:'arm',d:'Hero. Nearby soldiers gain +2 armor.'},
+ h_poles:{n:'Jadwiga',hp:340,atk:12,at:'m',rng:0,arm:[5,5],spd:1.9,los:8,cost:{food:200,gold:300},tm:30,ph:2,tag:'cav',rate:1.6,look:'herocav',hero:'heal',d:'Hero. Nearby soldiers slowly heal.'},
+ h_rus:{n:'Alexander Nevsky',hp:400,atk:16,at:'m',rng:0,arm:[5,4],spd:1.8,los:8,cost:{food:200,gold:300},tm:30,ph:2,tag:'cav',rate:1.6,look:'herocav',hero:'atk',d:'Hero. Nearby soldiers deal 20% more damage.'},
+ h_ottomans:{n:'Mehmed the Conqueror',hp:380,atk:15,at:'m',rng:0,arm:[5,4],spd:1.8,los:8,cost:{food:200,gold:300},tm:30,ph:2,tag:'cav',rate:1.6,look:'herocav',hero:'spd',d:'Hero. Nearby soldiers move 15% faster.'},
+ h_persians:{n:'Shah Ismail',hp:360,atk:14,at:'m',rng:0,arm:[5,5],spd:1.9,los:8,cost:{food:200,gold:300},tm:30,ph:2,tag:'cav',rate:1.6,look:'herocav',hero:'atk',d:'Hero. Nearby soldiers deal 20% more damage.'},
+ h_koreans:{n:'Yi Sun-sin',hp:380,atk:15,at:'m',rng:0,arm:[5,5],spd:1.45,los:8,cost:{food:200,gold:300},tm:30,ph:2,tag:'inf',rate:1.5,look:'heroinf',hero:'arm',d:'Hero. Nearby soldiers gain +2 armor.'},
+ h_malians:{n:'Sundiata Keita',hp:380,atk:15,at:'m',rng:0,arm:[4,4],spd:1.9,los:8,cost:{food:200,gold:300},tm:30,ph:2,tag:'cav',rate:1.6,look:'herocav',hero:'spd',d:'Hero. Nearby soldiers move 15% faster.'},
+ h_ethiopians:{n:'Lalibela',hp:360,atk:14,at:'m',rng:0,arm:[4,4],spd:1.5,los:8,cost:{food:200,gold:300},tm:30,ph:2,tag:'inf',rate:1.5,look:'heroinf',hero:'heal',d:'Hero. Nearby soldiers slowly heal.'},
+ h_english:{n:'Richard the Lionheart',hp:400,atk:16,at:'m',rng:0,arm:[5,5],spd:1.8,los:8,cost:{food:200,gold:300},tm:30,ph:2,tag:'cav',rate:1.6,look:'herocav',hero:'atk',d:'Hero. Nearby soldiers deal 20% more damage.'},
+ h_french:{n:'Joan of Arc',hp:350,atk:12,at:'m',rng:0,arm:[5,5],spd:1.8,los:8,cost:{food:200,gold:300},tm:30,ph:2,tag:'cav',rate:1.6,look:'herocav',hero:'arm',d:'Hero. Nearby soldiers gain +2 armor.'},
+ h_germans:{n:'Frederick Barbarossa',hp:380,atk:15,at:'m',rng:0,arm:[5,4],spd:1.8,los:8,cost:{food:200,gold:300},tm:30,ph:2,tag:'cav',rate:1.6,look:'herocav',hero:'spd',d:'Hero. Nearby soldiers move 15% faster.'},
+ h_castilians:{n:'El Cid',hp:380,atk:15,at:'m',rng:0,arm:[5,4],spd:1.9,los:8,cost:{food:200,gold:300},tm:30,ph:2,tag:'cav',rate:1.6,look:'herocav',hero:'atk',d:'Hero. Nearby soldiers deal 20% more damage.'},
+ h_byzantines:{n:'Belisarius',hp:360,atk:14,at:'m',rng:0,arm:[6,5],spd:1.8,los:8,cost:{food:200,gold:300},tm:30,ph:2,tag:'cav',rate:1.6,look:'herocav',hero:'arm',d:'Hero. Nearby soldiers gain +2 armor.'},
+ h_saracens:{n:'Saladin',hp:360,atk:14,at:'m',rng:0,arm:[5,5],spd:1.9,los:8,cost:{food:200,gold:300},tm:30,ph:2,tag:'cav',rate:1.6,look:'herocav',hero:'heal',d:'Hero. Nearby soldiers slowly heal.'},
+ h_vikings:{n:'Harald Hardrada',hp:420,atk:17,at:'m',rng:0,arm:[4,4],spd:1.4,los:8,cost:{food:200,gold:300},tm:30,ph:2,tag:'inf',rate:1.5,look:'heroinf',hero:'atk',d:'Hero. Nearby soldiers deal 20% more damage.'},
+ h_celts:{n:'William Wallace',hp:400,atk:17,at:'m',rng:0,arm:[4,3],spd:1.45,los:8,cost:{food:200,gold:300},tm:30,ph:2,tag:'inf',rate:1.5,look:'heroinf',hero:'spd',d:'Hero. Nearby soldiers move 15% faster.'},
+ h_japanese:{n:'Minamoto Yoshitsune',hp:380,atk:18,at:'m',rng:0,arm:[4,3],spd:1.5,los:8,cost:{food:200,gold:300},tm:30,ph:2,tag:'inf',rate:1.3,look:'heroinf',hero:'atk',d:'Hero. Nearby soldiers deal 20% more damage.'},
+ h_chinese:{n:'Yue Fei',hp:400,atk:16,at:'m',rng:0,arm:[5,4],spd:1.45,los:8,cost:{food:200,gold:300},tm:30,ph:2,tag:'inf',rate:1.5,look:'heroinf',hero:'arm',d:'Hero. Nearby soldiers gain +2 armor.'},
+ h_mongols:{n:'Subutai',hp:360,atk:12,at:'p',rng:6,arm:[4,4],spd:2.2,los:9,cost:{food:200,gold:300},tm:30,ph:2,tag:'cav',rate:1.6,look:'heroarc',hero:'spd',d:'Hero. Nearby soldiers move 15% faster.'}
+};
+for(const k in U){const u=U[k];if(k.startsWith('h_'))u.tag2='her'}
+const RAD={vil:.26,inf:.28,arc:.27,cav:.42,sie:.5,mon:.27,trd:.45,shp:.7,ani:.3};
+const isHero=t=>t.startsWith('h_');
+
+/* ---------- buildings ---------- */
+// terr: territory radius when this building is a territory root. any: may be built outside your territory. gar: garrison slots.
+const B={
+ tc:{n:'Town Center',w:4,h:4,hp:3000,cost:{wood:300,stone:300,gold:200},tm:120,ph:1,pop:20,drop:['food','wood','stone','gold','iron','horse'],los:10,arr:{n:3,r:7,a:6},train:['villager','spear','archer','wagon'],tech:['loom','treadmill','wheel','masonry','conscript','architecture','town','city','kingdom','royal','hoardings','spikes'],gar:20,terr:16,d:'Center of your town. Trains villagers. Claims territory.'},
+ well:{n:'Well',w:1,h:1,hp:400,cost:{wood:30,stone:30},tm:10,ph:0,los:3,d:'Buildings within 7 tiles never catch fire, and fields nearby work 10% faster.'},
+ house:{n:'House',w:2,h:2,hp:600,cost:{wood:60},tm:16,ph:0,pop:10,los:4,d:'+10 population.'},
+ farmstead:{n:'Farmstead',w:2,h:2,hp:700,cost:{wood:100},tm:20,ph:0,drop:['food','horse'],los:6,tech:['gather','collar','plow','crop'],d:'Drop off food. Farming upgrades.'},
+ storehouse:{n:'Storehouse',w:2,h:2,hp:700,cost:{wood:100},tm:20,ph:0,drop:['wood','stone','gold','iron'],los:6,tech:['axe','saw','stonem','goldm','goldm2','twoman','deepmine'],d:'Drop off wood, stone and gold. Gathering upgrades.'},
+ field:{n:'Field',w:3,h:3,hp:300,cost:{wood:100},tm:14,ph:0,los:2,flat:1,slots:5,d:'Never runs out. Up to 5 farmers.'},
+ corral:{n:'Corral',w:2,h:2,hp:500,cost:{wood:100},tm:16,ph:0,los:4,train:['sheep'],d:'Raises sheep. Send up to 3 villagers here to herd and butcher for steady food, or train sheep to hunt.'},
+ dock:{n:'Dock',w:2,h:2,hp:1000,cost:{wood:150},tm:24,ph:0,drop:['food','wood'],los:7,train:['fishboat','merchant','cog','galley','fireship','demoship'],tech:['nets','shipwright'],water:1,any:1,d:'Build on the shore. Fishing boats and warships.'},
+ barracks:{n:'Barracks',w:3,h:3,hp:1500,cost:{wood:200},tm:30,ph:0,los:6,train:['spear','militia','champ'],tech:['t_pike','t_halberd','t_maa','t_long','ladders'],gar:10,d:'Trains infantry.'},
+ range:{n:'Archery Range',w:3,h:3,hp:1500,cost:{wood:200},tm:30,ph:0,los:6,train:['archer','xbow'],tech:['t_earcher'],d:'Trains archers.'},
+ stable:{n:'Stable',w:3,h:3,hp:1500,cost:{wood:200},tm:30,ph:0,los:6,train:['scout','knight'],tech:['t_lightcav','t_cavalier','t_paladin'],d:'Trains cavalry.'},
+ sentry:{n:'Sentry Tower',w:1,h:1,hp:500,cost:{wood:100},tm:20,ph:0,los:10,arr:{n:1,r:6,a:4},gar:3,d:'Cheap lookout tower.'},
+ outpost:{n:'Outpost',w:1,h:1,hp:300,cost:{wood:40},tm:10,ph:0,los:14,any:1,d:'Sees far. Can be built outside your territory.'},
+ road:{n:'Stone Road',w:1,h:1,hp:250,cost:{stone:3},tm:3,ph:0,los:0,flat:1,road:1,any:1,nocap:1,d:'Units move 35% faster on roads, and pick roads when finding their way. Drag to lay a road.'},
+ pgate:{n:'Palisade Gate',w:1,h:1,hp:500,cost:{wood:25},tm:8,ph:0,los:3,wall:1,gate:1,any:1,nocap:1,d:'Wooden gate. Your units pass, enemies cannot. Build it on top of a palisade to swap a piece out.'},
+ palisade:{n:'Palisade',w:1,h:1,hp:350,cost:{wood:3},tm:4,ph:0,los:2,wall:1,any:1,nocap:1,d:'Wooden wall.'},
+ smith:{n:'Blacksmith',w:3,h:3,hp:1500,cost:{wood:200},tm:30,ph:1,los:6,tech:['forge','iron','fletch','bodkin','scale','chain','barding','plate','blast','bracer'],d:'Attack and armor upgrades.'},
+ market:{n:'Market',w:3,h:3,hp:1500,cost:{wood:300},tm:40,ph:1,los:6,train:['trader','spy'],tech:['caravan','guilds','banking'],market:1,d:'Barter goods. Trade carts run between markets.'},
+ temple:{n:'Monastery',w:3,h:3,hp:2000,cost:{stone:300},tm:40,ph:1,los:7,train:['monk'],tech:['herbal'],gar:10,heal:3,d:'Trains monks. Heals units inside.'},
+ workshop:{n:'Siege Workshop',w:3,h:3,hp:1500,cost:{wood:300},tm:40,ph:1,los:6,train:['ram','stower','mangonel','treb'],d:'Builds siege weapons.'},
+ tower:{n:'Stone Tower',w:1,h:1,hp:1600,cost:{wood:100,stone:150},tm:40,ph:1,los:11,arr:{n:2,r:8,a:7},gar:5,d:'Strong tower. Garrison adds arrows.'},
+ wall:{n:'Stone Wall',gar:2,arr:{n:0,r:6,a:6},w:1,h:1,hp:2200,cost:{stone:6},tm:6,ph:1,los:2,wall:1,any:1,nocap:1,d:'Thick stone wall.'},
+ gate:{n:'Gate',gar:2,arr:{n:0,r:6,a:6},w:1,h:1,hp:2200,cost:{stone:30},tm:12,ph:1,los:3,wall:1,gate:1,any:1,nocap:1,d:'Your units can pass, enemies cannot. Build it on top of a wall to swap a piece out.'},
+ castle:{n:'Castle',w:4,h:4,hp:5000,cost:{stone:700},tm:150,ph:1,pop:20,los:12,arr:{n:4,r:9,a:9},train:['UU','HERO','treb','spy'],tech:['boil','murder','t_eliteuu'],gar:20,terr:12,d:'Fortress. Unique units and heroes. Claims territory.'},
+ wonder:{n:'Wonder',w:5,h:5,hp:6000,cost:{wood:1000,stone:1000,gold:1000},tm:300,ph:2,los:10,d:'A marvel of your age. Can win the game.'}
+};
+const BUILD_TABS={eco:['house','farmstead','storehouse','field','road','corral','well','dock','market','tc','wonder'],mil:['barracks','range','stable','smith','temple','workshop','castle'],def:['palisade','pgate','sentry','outpost','wall','gate','tower']};
+
+/* ---------- technologies ---------- */
+const TECH={
+ town:{n:'Town Phase',ph:0,cost:{food:500,wood:400},tm:60,up:1,need:5,d:'Needs 5 buildings. Unlocks smiths, markets, monasteries, castles, siege and stone walls.'},
+ city:{n:'City Phase',ph:1,cost:{stone:600,gold:600},tm:80,up:2,need:4,d:'Needs 4 Town-phase buildings. Unlocks knights, champions, heroes and wonders. Stone buildings, +10% building health.'},
+ kingdom:{n:'Kingdom Phase',ph:2,cost:{food:1200,stone:800,gold:1000},tm:100,up:3,need:8,d:'Needs 8 Town-phase buildings. Grand architecture, +15% more building health and the best upgrades.'},
+ loom:{n:'Loom',ph:0,cost:{gold:50},tm:20,ic:'shield',d:'Villagers +20 health and +1/+2 armor.',fx:m=>{m.vhp+=20;m.varm[0]+=1;m.varm[1]+=2}},
+ treadmill:{n:'Treadmill Crane',ph:0,cost:{wood:200},tm:30,ic:'brick',d:'Everyone builds 20% faster.',fx:m=>{m.build+=.2}},
+ wheel:{n:'Wheelbarrow',ph:1,cost:{food:200,wood:100},tm:40,ic:'wheel',d:'Villagers 10% faster, carry +5.',fx:m=>{m.vspd+=.1;m.carry+=5}},
+ masonry:{n:'Masonry',ph:1,cost:{wood:200,stone:200},tm:40,ic:'brick',d:'Buildings +20% health.',fx:m=>{m.bhp+=.2}},
+ conscript:{n:'Conscription',ph:2,cost:{food:500,gold:300},tm:60,ic:'sword',d:'Units train 25% faster.',fx:m=>{m.train+=.25}},
+ architecture:{n:'Architecture',ph:2,cost:{wood:400,stone:300},tm:60,ic:'brick',req:'masonry',d:'Buildings +20% more health.',fx:m=>{m.bhp+=.2}},
+ gather:{n:'Wicker Baskets',ph:0,cost:{food:100,wood:100},tm:20,ic:'wheat',d:'Berries and hunting +25%.',fx:m=>{m.rate.berry+=.25;m.rate.hunt+=.25}},
+ collar:{n:'Horse Collar',ph:0,cost:{food:200,wood:100},tm:30,ic:'wheat',d:'Fields +20%.',fx:m=>{m.rate.farm+=.2}},
+ plow:{n:'Heavy Plow',ph:1,cost:{food:300,wood:200},tm:40,ic:'wheat',req:'collar',d:'Fields +25%.',fx:m=>{m.rate.farm+=.25}},
+ axe:{n:'Double-Bit Axe',ph:0,cost:{food:150,wood:100},tm:25,ic:'axe',d:'Wood +25%.',fx:m=>{m.rate.wood+=.25}},
+ saw:{n:'Bow Saw',ph:1,cost:{food:300,wood:200},tm:40,ic:'axe',req:'axe',d:'Wood +25%.',fx:m=>{m.rate.wood+=.25}},
+ stonem:{n:'Stone Mining',ph:0,cost:{food:150,wood:100},tm:25,ic:'picks',d:'Stone +25%.',fx:m=>{m.rate.stone+=.25}},
+ goldm:{n:'Gold Mining',ph:0,cost:{food:150,wood:100},tm:25,ic:'pickg',d:'Gold +25%.',fx:m=>{m.rate.gold+=.25}},
+ goldm2:{n:'Shaft Mining',ph:1,cost:{food:300,wood:200},tm:40,ic:'pickg',req:'goldm',d:'Gold and stone +25%.',fx:m=>{m.rate.gold+=.25;m.rate.stone+=.25}},
+ nets:{n:'Fishing Nets',ph:0,cost:{food:100,wood:150},tm:25,ic:'wheat',d:'Fishing +30%.',fx:m=>{m.rate.fish+=.3}},
+ shipwright:{n:'Shipwright',ph:1,cost:{wood:300,gold:100},tm:40,ic:'wheel',d:'Ships +25% health and +1 armor.',fx:m=>{m.hp.shp+=.25;m.armT.shp+=1}},
+ forge:{n:'Forging',ph:1,cost:{food:200,gold:100},tm:30,ic:'sword',d:'Melee units +1 attack.',fx:m=>{m.atk.m+=1}},
+ iron:{n:'Iron Casting',ph:2,cost:{food:300,gold:200},tm:45,ic:'sword',req:'forge',d:'Melee units +2 attack.',fx:m=>{m.atk.m+=2}},
+ fletch:{n:'Fletching',ph:1,cost:{food:200,gold:100},tm:30,ic:'arrow',d:'Archers, towers and ships +1 attack, +1 range.',fx:m=>{m.atk.p+=1;m.rng+=1}},
+ bodkin:{n:'Bodkin Arrow',ph:2,cost:{food:300,gold:200},tm:45,ic:'arrow',req:'fletch',d:'Ranged +2 attack.',fx:m=>{m.atk.p+=2}},
+ scale:{n:'Scale Armor',ph:1,cost:{food:200,gold:100},tm:30,ic:'shield',d:'Soldiers +1/+1 armor.',fx:m=>{m.arm[0]++;m.arm[1]++}},
+ chain:{n:'Chain Mail',ph:2,cost:{food:300,gold:200},tm:45,ic:'shield',req:'scale',d:'Soldiers +2/+2 armor.',fx:m=>{m.arm[0]+=2;m.arm[1]+=2}},
+ barding:{n:'Horse Barding',ph:2,cost:{food:300,gold:250},tm:45,ic:'shield',d:'Cavalry +25% health.',fx:m=>{m.hp.cav+=.25}},
+ caravan:{n:'Caravan',ph:1,cost:{food:200,gold:150},tm:30,ic:'wheel',d:'Trade carts +25% gold and faster.',fx:m=>{m.trade+=.25;m.spd.trd+=.25}},
+ guilds:{n:'Guilds',ph:2,cost:{food:300,gold:200},tm:40,ic:'brick',d:'Better barter prices.',fx:m=>{m.barter*=.5}},
+ royal:{n:'Royal Treasury',ph:3,cost:{food:600,gold:600},tm:60,ic:'pickg',d:'Units cost 10% less and train 15% faster.',fx:m=>{m.train+=.15;m.cost.all=(m.cost.all||1)*.9}},
+ hoardings:{n:'Hoardings',ph:3,cost:{wood:500,stone:400},tm:60,ic:'brick',req:'architecture',d:'Buildings +25% health. Towers and castles shoot 1 more arrow.',fx:m=>{m.bhp+=.25;m.towerArr+=1}},
+ ladders:{n:'Siege Ladders',ph:2,cost:{food:200,wood:150},tm:40,ic:'brick',d:'Your foot soldiers can climb enemy walls with ladders (slowly).',fx:m=>{m.ladders=1}},
+ plate:{n:'Plate Armor',ph:3,cost:{food:400,gold:350},tm:60,ic:'shield',req:'chain',d:'Soldiers +2/+3 armor.',fx:m=>{m.arm[0]+=2;m.arm[1]+=3}},
+ blast:{n:'Blast Furnace',ph:3,cost:{food:400,gold:300},tm:60,ic:'sword',req:'iron',d:'Melee units +2 attack.',fx:m=>{m.atk.m+=2}},
+ bracer:{n:'Bracer',ph:3,cost:{food:400,gold:300},tm:60,ic:'arrow',req:'bodkin',d:'Ranged +1 attack and +1 range.',fx:m=>{m.atk.p+=1;m.rng+=1}},
+ crop:{n:'Crop Rotation',ph:3,cost:{food:400,wood:300},tm:50,ic:'wheat',req:'plow',d:'Fields +25%.',fx:m=>{m.rate.farm+=.25}},
+ twoman:{n:'Two-Man Saw',ph:3,cost:{food:400,wood:300},tm:50,ic:'axe',req:'saw',d:'Wood +25%.',fx:m=>{m.rate.wood+=.25}},
+ deepmine:{n:'Deep Mining',ph:3,cost:{food:400,wood:300},tm:50,ic:'picks',req:'goldm2',d:'Gold and stone +25%.',fx:m=>{m.rate.gold+=.25;m.rate.stone+=.25}},
+ banking:{n:'Banking',ph:3,cost:{food:400,gold:300},tm:50,ic:'wheel',req:'caravan',d:'Trade carts +30% gold.',fx:m=>{m.trade+=.3}},
+ spikes:{n:'Spiked Palisades',ph:1,cost:{wood:250,gold:50},tm:30,ic:'shield',d:'Enemies right next to your walls, palisades and gates take damage over time.',fx:m=>{m.spikes=1}},
+ boil:{n:'Boiling Oil',ph:1,cost:{wood:200,gold:200},tm:40,ic:'shield',d:'Towers, castles and gates scald enemies right next to them.',fx:m=>{m.boil=1}},
+ murder:{n:'Murder Holes',ph:2,cost:{stone:200,gold:200},tm:45,ic:'arrow',d:'Towers and castles shoot 1 more arrow and reach 2 tiles farther.',fx:m=>{m.towerArr+=1;m.towerRng=(m.towerRng||0)+2}},
+ t_pike:{n:'Pikeman',ph:1,cost:{food:160,wood:90},tm:35,ic:'shield',upg:{from:'spear',to:'pikeman'},d:'Spearmen become Pikemen: more health, armor and bonus against cavalry.'},
+ t_halberd:{n:'Halberdier',ph:3,cost:{food:300,wood:200},tm:45,ic:'shield',req:'t_pike',upg:{from:'pikeman',to:'halberd'},d:'Pikemen become Halberdiers.'},
+ t_maa:{n:'Man-at-Arms',ph:1,cost:{food:100,gold:40},tm:30,ic:'sword',upg:{from:'militia',to:'manatarms'},d:'Swordsmen become Men-at-Arms.'},
+ t_long:{n:'Long Swordsman',ph:2,cost:{food:200,gold:65},tm:40,ic:'sword',req:'t_maa',upg:{from:'manatarms',to:'longsword'},d:'Men-at-Arms become Long Swordsmen.'},
+ t_earcher:{n:'Elite Archer',ph:2,cost:{food:180,gold:100},tm:40,ic:'arrow',upg:{from:'archer',to:'elitearcher'},d:'Archers become Elite Archers: more range and attack.'},
+ t_lightcav:{n:'Light Cavalry',ph:1,cost:{food:150,gold:50},tm:30,ic:'sword',upg:{from:'scout',to:'lightcav'},d:'Scout Riders become Light Cavalry.'},
+ t_cavalier:{n:'Cavalier',ph:2,cost:{food:300,gold:300},tm:45,ic:'shield',upg:{from:'knight',to:'cavalier'},d:'Knights become Cavaliers.'},
+ t_paladin:{n:'Paladin',ph:3,cost:{food:600,gold:500},tm:55,ic:'shield',req:'t_cavalier',upg:{from:'cavalier',to:'paladin'},d:'Cavaliers become Paladins.'},
+ t_eliteuu:{n:'Elite Unique Unit',ph:2,cost:{food:600,gold:450},tm:50,ic:'shield',d:'Your unique unit gets 25% more health and attack.',fx:m=>{m.eliteUU=1}},
+ herbal:{n:'Herbal Medicine',ph:1,cost:{gold:200},tm:30,ic:'wheat',d:'Monks and buildings heal 50% faster.',fx:m=>{m.heal+=.5}}
+};
+const RATE={berry:.55,farm:.45,wood:.6,gold:.45,stone:.45,hunt:1.2,fish:.6,iron:.36,horse:.3};
+const RT={wood:1,gold:2,stone:3,food:4,fish:5,iron:6,horse:7},RTN=['','wood','gold','stone','food','food','iron','horse'];
+const RAMT=[0,200,500,400,200,400,320,140];
+const newMods=()=>({vhp:0,varm:[0,0],vspd:0,carry:10,bhp:1,build:1,train:1,rate:{berry:0,farm:0,wood:0,gold:0,stone:0,hunt:0,fish:0},atk:{m:0,p:0},rng:0,arcRng:0,arm:[0,0],armT:{shp:0},
+ hp:{cav:0,shp:0},spd:{inf:0,cav:0,trd:0},citGather:0,cost:{},shipCost:1,techCost:1,trade:1,barter:1,heal:1,towerArr:0,infRate:1,extraVil:0});

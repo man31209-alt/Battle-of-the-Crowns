@@ -1,0 +1,31 @@
+from playwright.sync_api import sync_playwright
+with sync_playwright() as p:
+    b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
+    pg=b.new_page(viewport={'width':844,'height':390},device_scale_factor=2,has_touch=True,is_mobile=True)
+    errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
+    pg.goto('http://localhost:8765/');pg.wait_for_timeout(1200)
+    pg.tap('#setupBtn');pg.wait_for_timeout(200);pg.tap('#newBtn');pg.wait_for_timeout(2500)
+    pg.evaluate("document.querySelector('#toasts').innerHTML=''")
+    def scr(x,y): return pg.evaluate(f"(()=>{{const c=__boc.cam;return [((({x})-({y}))*32-c.x)*c.z,((({x})+({y}))*16-c.y)*c.z]}})()")
+    v=pg.evaluate("(()=>{const u=__boc.units.find(u=>u.o===0&&u.type==='villager'&&!u.task);const B=__boc;B.cam.z=1.2;B.centerOn(u.x,u.y);return [u.x,u.y,u.id]})()")
+    pg.wait_for_timeout(300);v=pg.evaluate(f"(()=>{{const u=__boc.units.find(u=>u.id==={v[2]});return [u.x,u.y,u.id]}})()")
+    sx,sy=scr(v[0],v[1]);pg.touchscreen.tap(sx,sy-14);pg.wait_for_timeout(300)
+    print('selected villager',pg.evaluate("__boc.sel()"),v[2])
+    tabs=pg.evaluate("[...document.querySelectorAll('#panel [data-a]')].map(b=>b.dataset.a).slice(0,12)");print('panel',tabs)
+    pg.tap('[data-a="tab:eco"]');pg.wait_for_timeout(200);pg.tap('[data-a="build:house"]');pg.wait_for_timeout(300)
+    tc=pg.evaluate("(()=>{const t=__boc.blds.find(b=>b.o===0&&b.type==='tc');return [t.x,t.y]})()")
+    spot=pg.evaluate(f"(()=>{{const B=__boc;for(let r=4;r<9;r++)for(let k=0;k<24;k++){{const a=k/24*6.28;const x=Math.round({tc[0]}+2+Math.cos(a)*r),y=Math.round({tc[1]}+2+Math.sin(a)*r);if(B.canPlace('house',x,y,0,true))return [x,y]}}return null}})()")
+    print('spot',spot);pg.evaluate(f'__boc.centerOn({spot[0]+1},{spot[1]+1})');pg.wait_for_timeout(200);hx,hy=scr(spot[0]+1,spot[1]+1);pg.touchscreen.tap(hx,hy);pg.wait_for_timeout(300);pg.screenshot(path='shots/touch_place.png');print('pok',pg.evaluate("[...document.querySelectorAll('[data-a=pok]')].map(b=>b.className)"))
+    pg.screenshot(path='shots/touch_place.png')
+    pg.tap('[data-a="pok"]');pg.wait_for_timeout(300)
+    print('foundation',pg.evaluate("__boc.blds.filter(b=>b.o===0&&b.type==='house').map(b=>b.built.toFixed(2))"))
+    pg.evaluate("__boc.fast(1200)");print('house built',pg.evaluate("__boc.blds.filter(b=>b.o===0&&b.type==='house').map(b=>b.built)"))
+    # tap TC and train villager by button
+    pg.evaluate(f"(()=>{{const B=__boc;B.centerOn({tc[0]+2},{tc[1]+2})}})()");pg.wait_for_timeout(300)
+    tx,ty=scr(tc[0]+2,tc[1]+2);pg.touchscreen.tap(tx,ty-20);pg.wait_for_timeout(300)
+    print('tc sel',pg.evaluate("document.querySelector('#info h4')&&document.querySelector('#info h4').textContent"))
+    n0=pg.evaluate("__boc.units.filter(u=>u.o===0).length");pg.tap('[data-a="train:villager"]');pg.wait_for_timeout(200);pg.evaluate("__boc.fast(500)")
+    print('trained',n0,'->',pg.evaluate("__boc.units.filter(u=>u.o===0).length"))
+    # menu: pause, speed, save via menu
+    pg.tap('#speed button[data-s="2"]') if pg.query_selector('#speed button[data-s="2"]') else None
+    print('ERR',errs[:4]);b.close()
