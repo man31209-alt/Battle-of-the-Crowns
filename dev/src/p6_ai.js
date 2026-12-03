@@ -1,6 +1,6 @@
 
 /* ---------- fog ---------- */
-function computeFog(){if(S&&S.spectate){vis.fill(1);explored.fill(1);return}vis.fill(0);const mark=(cx,cy,r)=>{const r2=r*r+r;const x0=Math.max(0,Math.floor(cx-r)),x1=Math.min(W-1,Math.ceil(cx+r)),y0=Math.max(0,Math.floor(cy-r)),y1=Math.min(H-1,Math.ceil(cy+r));
+function computeFog(){if(S&&(S.spectate||(S.opts&&S.opts.nofog&&!S.hot))){vis.fill(1);explored.fill(1);return}if(S&&S.opts&&S.opts.reveal&&!S.hot)explored.fill(1);vis.fill(0);const mark=(cx,cy,r)=>{const r2=r*r+r;const x0=Math.max(0,Math.floor(cx-r)),x1=Math.min(W-1,Math.ceil(cx+r)),y0=Math.max(0,Math.floor(cy-r)),y1=Math.min(H-1,Math.ceil(cy+r));
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const dx=x+.5-cx,dy=y+.5-cy;if(dx*dx+dy*dy<=r2){const i=y*W+x;vis[i]=1;explored[i]=1}}};
  const nl=1-.2*nightF();for(const u of units)if(myTeam(u.o)&&!u.gar)mark(u.x,u.y,ud(u).los*nl*(S.wx&&S.wx.k==='fog'?.6:1));
  for(const b of blds)if(myTeam(b.o))mark(b.x+b.w/2,b.y+b.h/2,(B[b.type].los+Math.max(b.w,b.h)/2)*(S.wx&&S.wx.k==='fog'?.7:1));
