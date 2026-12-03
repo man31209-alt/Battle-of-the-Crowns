@@ -80,7 +80,7 @@ function dmgTo(atk,at,bon,t){
  if(t.k==='a')return atk;
  let d=Math.max(1,atk-uArm(t,at));if(bon){const tg=ud(t).tag;if(bon[tg])d+=bon[tg];if(bon.inf&&tg==='her'&&0)d+=bon.inf}return d}
 const BOOM={fieldgun:.7,artillery:.9,howitzer:1.3,spg:1.35,rocket:1.6,bomber:1.8,tank:.8,mtank:.9,mbt:1.05,bazooka:.8,ifv:.5,heli:.7,jet:.75,fighter:.4,destroyer:1.2,dreadnought:1.35,ironclad:.8,carrier:.4,submarine:1,bombard:.6,armcar:.35};
-function shoot(x,y,t,d,o,aid,kind,splash){sfx(kind==='rock'?'sling':kind==='shot'?'gun':kind==='ball'?'cannon':'bow',x,y);if(kind==='shot'||kind==='ball')fx.push({k:'smoke',x,y:y+.3,t:0,life:kind==='ball'?1.6:1,s:kind==='ball'?1:.45});const c=ec(t);const dist=Math.hypot(c.x-x,c.y-y);const sh=aid&&ents.get(aid);projs.push({boom:sh&&sh.k==='u'?BOOM[sh.type]||0:sh&&sh.k==='b'&&(sh.type==='sam'||sh.type==='bunker')?.6:0,x0:x,y0:y,tid:t.id,tx:c.x,ty:c.y,d,o,aid,kind,t:0,dur:Math.max(.12,dist/(kind==='rock'?7:kind==='shot'?30:kind==='ball'?16:12)),splash})}
+function shoot(x,y,t,d,o,aid,kind,splash){sfx(kind==='rock'?'sling':kind==='shot'?'gun':kind==='ball'?'cannon':'bow',x,y);if(kind==='shot'||kind==='ball')fx.push({k:'smoke',x,y:y+.3,t:0,life:kind==='ball'?1.6:1,s:kind==='ball'?1:.45});const c=ec(t);const dist=Math.hypot(c.x-x,c.y-y);const sh=aid&&ents.get(aid);const shell=kind==='ball'&&sh&&(sh.k==='u'?U[sh.type].ph>=7:P[sh.o]&&P[sh.o].phase>=7)?1:0;projs.push({shell,boom:sh&&sh.k==='u'?BOOM[sh.type]||0:sh&&sh.k==='b'&&(sh.type==='sam'||sh.type==='bunker')?.6:0,x0:x,y0:y,tid:t.id,tx:c.x,ty:c.y,d,o,aid,kind,t:0,dur:Math.max(.12,dist/(kind==='rock'?7:kind==='shot'?30:kind==='ball'?(shell?24:16):12)),splash})}
 
 /* ---------- pathfinding (land and water) ---------- */
 let stampN=1;const hp_=[],hf_=[];

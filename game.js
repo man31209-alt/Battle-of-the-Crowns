@@ -420,7 +420,7 @@ function dmgTo(atk,at,bon,t){
  if(t.k==='a')return atk;
  let d=Math.max(1,atk-uArm(t,at));if(bon){const tg=ud(t).tag;if(bon[tg])d+=bon[tg];if(bon.inf&&tg==='her'&&0)d+=bon.inf}return d}
 const BOOM={fieldgun:.7,artillery:.9,howitzer:1.3,spg:1.35,rocket:1.6,bomber:1.8,tank:.8,mtank:.9,mbt:1.05,bazooka:.8,ifv:.5,heli:.7,jet:.75,fighter:.4,destroyer:1.2,dreadnought:1.35,ironclad:.8,carrier:.4,submarine:1,bombard:.6,armcar:.35};
-function shoot(x,y,t,d,o,aid,kind,splash){sfx(kind==='rock'?'sling':kind==='shot'?'gun':kind==='ball'?'cannon':'bow',x,y);if(kind==='shot'||kind==='ball')fx.push({k:'smoke',x,y:y+.3,t:0,life:kind==='ball'?1.6:1,s:kind==='ball'?1:.45});const c=ec(t);const dist=Math.hypot(c.x-x,c.y-y);const sh=aid&&ents.get(aid);projs.push({boom:sh&&sh.k==='u'?BOOM[sh.type]||0:sh&&sh.k==='b'&&(sh.type==='sam'||sh.type==='bunker')?.6:0,x0:x,y0:y,tid:t.id,tx:c.x,ty:c.y,d,o,aid,kind,t:0,dur:Math.max(.12,dist/(kind==='rock'?7:kind==='shot'?30:kind==='ball'?16:12)),splash})}
+function shoot(x,y,t,d,o,aid,kind,splash){sfx(kind==='rock'?'sling':kind==='shot'?'gun':kind==='ball'?'cannon':'bow',x,y);if(kind==='shot'||kind==='ball')fx.push({k:'smoke',x,y:y+.3,t:0,life:kind==='ball'?1.6:1,s:kind==='ball'?1:.45});const c=ec(t);const dist=Math.hypot(c.x-x,c.y-y);const sh=aid&&ents.get(aid);const shell=kind==='ball'&&sh&&(sh.k==='u'?U[sh.type].ph>=7:P[sh.o]&&P[sh.o].phase>=7)?1:0;projs.push({shell,boom:sh&&sh.k==='u'?BOOM[sh.type]||0:sh&&sh.k==='b'&&(sh.type==='sam'||sh.type==='bunker')?.6:0,x0:x,y0:y,tid:t.id,tx:c.x,ty:c.y,d,o,aid,kind,t:0,dur:Math.max(.12,dist/(kind==='rock'?7:kind==='shot'?30:kind==='ball'?(shell?24:16):12)),splash})}
 
 /* ---------- pathfinding (land and water) ---------- */
 let stampN=1;const hp_=[],hf_=[];
@@ -1956,6 +1956,7 @@ function render(){const z=cam.z;TT=performance.now()/1000;ctx.setTransform(DPR,0
  SMOKEFX(cull);FIREFX(cull);ARMSFX();STUCKDRAW(cull);PFXDRAW(running&&!paused?Math.min(.05,(S.speed||1)/60):0);
  for(const pr of projs){const f=Math.min(1,pr.t/pr.dur);const x=pr.x0+(pr.tx-pr.x0)*f,y=pr.y0+(pr.ty-pr.y0)*f;const arc=pr.kind==='rock'?70:pr.kind==='shot'?0:pr.kind==='ball'?10:14+Math.min(30,Math.hypot(pr.tx-pr.x0,pr.ty-pr.y0)*4);const zz=16+Math.sin(f*Math.PI)*arc;const p=PJ(x,y,zz);
   if(pr.kind==='rock'){ctx.fillStyle='#4a4038';ctx.beginPath();ctx.arc(p[0],p[1],4.5,0,7);ctx.fill();ctx.strokeStyle='#1a140e';ctx.lineWidth=1;ctx.stroke()}
+  else if(pr.kind==='ball'&&pr.shell){/* a modern shell: a short bright streak along its flight, not a round cannonball */const q=PJ(pr.x0+(pr.tx-pr.x0)*Math.max(0,f-.07),pr.y0+(pr.ty-pr.y0)*Math.max(0,f-.07),zz);ctx.lineCap='round';ctx.strokeStyle='rgba(255,214,130,.55)';ctx.lineWidth=3.4;ctx.beginPath();ctx.moveTo(q[0],q[1]);ctx.lineTo(p[0],p[1]);ctx.stroke();ctx.strokeStyle='#fff3cf';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo((q[0]+p[0])/2,(q[1]+p[1])/2);ctx.lineTo(p[0],p[1]);ctx.stroke();ctx.lineCap='butt'}
   else if(pr.kind==='ball'){ctx.fillStyle='#1c1a18';ctx.beginPath();ctx.arc(p[0],p[1],3.2,0,7);ctx.fill()}
   else if(pr.kind==='shot'){const q=PJ(pr.x0+(pr.tx-pr.x0)*Math.max(0,f-.12),pr.y0+(pr.ty-pr.y0)*Math.max(0,f-.12),16);ctx.strokeStyle='rgba(255,236,170,.8)';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(q[0],q[1]);ctx.lineTo(p[0],p[1]);ctx.stroke()}
   else{const f2=Math.min(1,f+.05);const q=PJ(pr.x0+(pr.tx-pr.x0)*f2,pr.y0+(pr.ty-pr.y0)*f2,16+Math.sin(f2*Math.PI)*arc);const a=Math.atan2(q[1]-p[1],q[0]-p[0]);ctx.strokeStyle='#4a3018';ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(p[0]-Math.cos(a)*10,p[1]-Math.sin(a)*10);ctx.stroke();ctx.strokeStyle='#e8e0cc';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p[0]-Math.cos(a)*8,p[1]-Math.sin(a)*8);ctx.lineTo(p[0]-Math.cos(a)*10.5,p[1]-Math.sin(a)*10.5);ctx.stroke();ctx.fillStyle='#b8b8c0';ctx.fillRect(p[0]-.8,p[1]-.8,1.6,1.6);if(f>=.97&&!pr._st&&Math.random()<.55){pr._st=1;const e=PJ(pr.tx+(Math.random()-.5)*.5,pr.ty+(Math.random()-.5)*.5,0);stickArrow(e[0],e[1],a)}}}
@@ -3288,11 +3289,13 @@ const VNAMES={english:['Aldric','Edmund','Godwin','Osric','Wystan','Leofric','Hu
  persians:['Rostam','Kaveh','Arash','Bahram','Darius','Kourosh','Babak','Mehrdad'],koreans:['Gwanggaeto','Eulji','Yi Sun','Gang Gam','Kim Yu','Seo Hui','Choe Young','Gyebaek'],malians:['Sundiata','Mansa','Fakoli','Tiramakhan','Kankan','Sumanguru','Bala','Sakura'],
  ethiopians:['Yekuno','Amda','Zara','Gebre','Tewodros','Lalibela','Dawit','Yohannes']};
 const VEPI=['the Bold','the Unbroken','Ironhand','the Fearless','Lionheart','the Grim','Stormblade','the Wall','Oathkeeper','the Red'];
+const VEPI2=['the Bold','the Unbroken','Ironside','the Fearless','Lionheart','the Grim','the Steady','the Wall','Old Reliable','the Ace'];
 const RANKS=['','Veteran','Elite','Champion'],RANKXP=[0,60,160,320];
 function vetName(u){if(!u.vn)return '';return RANKS[u.rank||1]+' '+u.vn+(u.rank>=3&&u.ve?' '+u.ve:'')}
-function promote(u,r){if(!u.vn){const pool=VNAMES[P[u.o].civ]||VNAMES.english;u.vn=pool[(u.id*7+r)%pool.length]}if(r>=3&&!u.ve)u.ve=VEPI[(u.id*3)%VEPI.length];
- if(u.o===0){toast(`${U[u.type].n} ${u.vn} is promoted to ${RANKS[r]}${r>=3?': '+vetName(u)+'!':'.'}`,'good',{x:u.x,y:u.y});sfx('fanfare')}}
-function vetDeath(u){if(!u.vn||u.o!==0)return;toast(`${vetName(u)} has fallen after ${u.kills||0} kill${u.kills===1?'':'s'}.`,'bad',{x:u.x,y:u.y});if(typeof chron==='function')chron(`${vetName(u)} fell in battle after ${u.kills||0} kills.`)}
+function promote(u,r){if(!u.vn){const pool=VNAMES[P[u.o].civ]||VNAMES.english;u.vn=pool[(u.id*7+r)%pool.length]}if(r>=3&&!u.ve){const ep=P[u.o].phase>=6?VEPI2:VEPI;u.ve=ep[(u.id*3)%ep.length]}
+ /* at most one promotion notice every few seconds (champions always announce), so a big battle does not bury the screen */
+ if(u.o===0&&(r>=3||!(promote.t>S.t)||promote.t>S.t+30)){promote.t=S.t+6;const d=U[u.type],veh=d.tag==='sie'||d.air||d.nav;toast(veh?`${d.n} crew under ${u.vn} is promoted to ${RANKS[r]}${r>=3?': '+vetName(u)+'!':'.'}`:`${d.n} ${u.vn} is promoted to ${RANKS[r]}${r>=3?': '+vetName(u)+'!':'.'}`,'good',{x:u.x,y:u.y});sfx('fanfare')}}
+function vetDeath(u){if(!u.vn||u.o!==0)return;if((u.rank||1)>=3||!(vetDeath.t>S.t)||vetDeath.t>S.t+30){vetDeath.t=S.t+8;toast(`${vetName(u)} has fallen${u.kills>0?' after '+u.kills+' kill'+(u.kills===1?'':'s'):''}.`,'bad',{x:u.x,y:u.y})}if(typeof chron==='function')chron(`${vetName(u)} fell in battle after ${u.kills||0} kills.`)}
 function noteKill(a){if(!a||a.k!=='u')return;a.kills=(a.kills||0)+1;if(a.o===0&&a.vn&&(!CAREER.champ||a.kills>CAREER.champ.k)){CAREER.champ={n:vetName(a),k:a.kills,u:U[a.type].n,civ:P[0].civN}}}
 
 /* ---------- kingdom chronicle ---------- */
