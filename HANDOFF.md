@@ -4,8 +4,8 @@ Read `CLAUDE.md` first for layout, build, tests and the painting pipeline. This 
 
 ## Owner preferences (standing)
 - Send a phone notification when an update goes live.
-- He plays on his phone; desktop is secondary (left-drag scrolls the map there).
-- Bump `sw.js` cache name every release (last released: `boc-v92`).
+- He plays on his phone; desktop is secondary (left-drag box-selects, right- or middle-drag scrolls).
+- Bump `sw.js` cache name every release (last released: `boc-v93`).
 - Painting budget: he has funded the Vercel AI Gateway ($170 total so far, about $121.7 spent — see `dev/art-pipeline/ledger.txt`). Warn him before spend passes what he has funded.
 - He uses the Vercel AI Gateway key he created (unlimited budget). It is **not** in the repo and must never be (the repo is public, so anyone could spend the credit). Ask him for it and keep it in `~/.secrets/aigw`. Alternatively, if the Vercel MCP connector is linked to his account (team `personal-team-63df`), paint with its `generate_ai_gateway_image` tool and check spend with `get_ai_gateway_usage` — no key needed.
 
@@ -250,3 +250,17 @@ Matthew's calls: keep heroes but change who they are as the ages pass; big explo
 - v74 sweep flags were fixed in v75 (above). The `sandbox` flag (5 enemy soldiers on a `gather` task idle at 25,85) did not reproduce in 4 reruns.
 - Tutorial is not playable on autopilot (expected; needs a human).
 - Old tests `t1.py`, `t2.py` use a removed API (`__boc.demo`); `t22.py`, `t110.py` need arguments.
+
+## boc-v93 — the twelve recommendations (Claude Code cloud session, 3 Dec 2026)
+Matthew approved all twelve recommendations. Done in this release (ten of twelve, plus two extras):
+- **Later-age sound and music** (`p9d_audio.js`): engines, propellers, jets, machine guns, shells, rockets, explosions, air-raid siren, whistle; music instruments change by era.
+- **Oil** (`p2b_strat.js`): refineries pump oil from the Great War on; motor units cost oil to build and burn it when moving; out of oil = 25% slower. `#r-oil` pill replaces iron at phase 7+.
+- **Air war**: aircraft have fuel (`AIRFUEL` in `p10n_abil.js`) and fly home to refuel; new `transport` plane drops five paratroopers (`paradrop` ability).
+- **Quick battle** (`p10s_fun.js` `quickTown`, title-screen button): a built town and army at a chosen age.
+- **Nation names by age** (`CIV_ERA` in `p4_bld.js`), **veteran ranks by era** (`p10j_vets.js`), **tech names by era** (`ERA_NAME.t`), **foreign volunteers** instead of mercenaries (`p6b_wild.js`).
+- **Barbed wire, trenches, minefields** (`wire`, `trench`, `minefield` in the Defence tab; `mineTick`).
+- **Space Programme**: the wonder at phase 8+ (`b_wonder_e3`).
+- **Railway track** (`rail` building, Economy tab, needs the Railways research via `tq`): `roadM` value 2, units move 1.9x on it; drawn by `railSprite` in `p7_art.js`. Buildings can now name a required tech with `tq`.
+- **Desktop mouse**: plain left-drag box-selects (Shift adds), right- or middle-drag scrolls. Touch is unchanged.
+- **AI age-up fix** (`p6_ai.js`): the AI used to stall at Kingdom/Imperial; villager thresholds are capped and it builds the buildings the next age needs.
+Still to do: campaign missions for the later ages (#11); AI using wire/trench/mines and railways; AI is still slow (gold-limited) to reach the last three ages; `manifest.json` entries for `b_trench`, `u_transport`, `u_transport_b`, `b_wonder_e3`.

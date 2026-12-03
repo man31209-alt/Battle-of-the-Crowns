@@ -11,7 +11,7 @@ const groundCv=document.createElement('canvas'),fogCv=document.createElement('ca
 
 /* ---------- helpers ---------- */
 const costOf=(p,c,kind,key)=>{const o={};let f=1;if(kind==='u'){const d=U[key];f=(p.m.cost[key]||1)*(p.m.cost.all||1);if(d.tag==='shp'&&!d.air)f*=p.m.shipCost}else if(kind==='t')f=p.m.techCost;for(const r in c)o[r]=Math.round(c[r]*f);return stratCost(p,o,kind,key)};
-const afford=(p,c)=>R4.every(r=>(p.res[r]||0)>=(c[r]||0))&&(!c.iron||(p.res.iron||0)>=c.iron)&&(!c.horse||(p.res.horse||0)>=c.horse);
+const afford=(p,c)=>R4.every(r=>(p.res[r]||0)>=(c[r]||0))&&(!c.iron||(p.res.iron||0)>=c.iron)&&(!c.horse||(p.res.horse||0)>=c.horse)&&(!c.oil||(p.res.oil||0)>=c.oil);
 const pay=(p,c)=>{for(const r in c)p.res[r]-=c[r]};
 const refund=(p,c,f=1)=>{for(const r in c)p.res[r]+=Math.floor(c[r]*f)};
 const ec=e=>e.k==='b'?{x:e.x+e.w/2,y:e.y+e.h/2}:{x:e.x,y:e.y};
@@ -31,7 +31,7 @@ const cpMax=b=>Math.round(B[b.type].hp*.5);
 function uAtk(u){const d=ud(u),m=P[u.o].m;let a=d.atk*(d.hero?1+.35*heroEra(u):1)+(d.tag==='vil'||d.tag==='sie'?0:m.atk[d.at])+(d.gun?m.gunAtk||0:0);if(d.uu&&m.eliteUU)a*=1.25;a*=rankMul(u);if(u.aura==='atk')a*=1.2;if(u.insp>S.t)a*=1.2;if(u.hungry>=3)a*=.85;if(blessOn(u.o))a*=1.15;if(u.ab&&u.ab.until>S.t){if(u.ab.k==='charge')a*=1.5;else if(u.ab.k==='digin')a*=1.4;else if(u.ab.k==='volley')a*=1.4}return a}
 function uArm(u,k){const d=ud(u),m=P[u.o].m,i=k==='m'?0:1;let a=d.arm[i];if(d.tag==='vil')a+=m.varm[i];else if(d.tag!=='sie'&&d.tag!=='shp'&&d.tag!=='trd')a+=m.arm[i];if(d.tag==='shp')a+=m.armT.shp;a+=u.rank||0;if(u.aura==='arm')a+=2;if(u.ab&&u.ab.until>S.t){if(u.ab.k==='wall')a+=k==='m'?4:6;else if(u.ab.k==='cover'||u.ab.k==='digin')a+=k==='m'?3:6}return a}
 function uRng(u){const d=ud(u),m=P[u.o].m;if(d.hero&&heroEra(u)>=3)return 7;if(!d.rng)return 0;return d.rng+(d.at==='p'&&d.tag!=='sie'?m.rng:0)+(d.tag==='arc'?m.arcRng:0)+(d.gun?m.gunRng||0:0)+(u.ab&&u.ab.k==='brace'&&u.ab.until>S.t?3:0)}
-function uSpd(u){const d=ud(u),m=P[u.o].m;let s=d.spd;if(S&&S.wx&&S.wx.k!=='clear'){if(d.tag==='shp'){if(S.wx.k==='storm')s*=.7}else s*=.9}if(u.flee>S.t)s*=1.1;if(d.tag==='vil')s*=1+m.vspd;if(m.spd[d.tag])s*=1+m.spd[d.tag];if(u.aura==='spd')s*=1.15;if(u.ab&&u.ab.until>S.t){if(u.ab.k==='charge')s*=1.6;else if(u.ab.k==='wall'||u.ab.k==='cover')s*=.5;else if(u.ab.k==='brace'||u.ab.k==='digin')s=0}if(u.slow>S.t)s*=.55;return s}
+function uSpd(u){const d=ud(u),m=P[u.o].m;let s=d.spd;if(P[u.o].dry&&isMotor(u.type))s*=.75;if(S&&S.wx&&S.wx.k!=='clear'){if(d.tag==='shp'){if(S.wx.k==='storm')s*=.7}else s*=.9}if(u.flee>S.t)s*=1.1;if(d.tag==='vil')s*=1+m.vspd;if(m.spd[d.tag])s*=1+m.spd[d.tag];if(u.aura==='spd')s*=1.15;if(u.ab&&u.ab.until>S.t){if(u.ab.k==='charge')s*=1.6;else if(u.ab.k==='wall'||u.ab.k==='cover')s*=.5;else if(u.ab.k==='brace'||u.ab.k==='digin')s=0}if(u.slow>S.t)s*=.55;return s}
 function uRate(u){const d=ud(u);return d.rate*(d.tag==='inf'?P[u.o].m.infRate:1)*(d.gun===1?P[u.o].m.gunRate||1:1)}
 function gRate(u,k){const p=P[u.o],m=p.m;let r=RATE[k]*(1+(m.rate[k]||0))*seasonRate(k)*festMul(u.o);const d=ud(u);
  if(d.tag==='vil'){}else if(d.cit){r*=(k==='berry'||k==='farm'?.5:.75)*(1+m.citGather)}else if(d.hunter&&k==='hunt')r*=1.6;else if(d.tag==='shp')r*=1;else r*=.5;
@@ -49,26 +49,26 @@ const passXY=(x,y,o,nav)=>x>=0&&y>=0&&x<W&&y<H&&pass(y*W+x,o,nav);
 function mkUnit(type,o,x,y){const d=U[type];const u={id:S.nid++,k:'u',type,o,x,y,hp:1,path:null,task:null,carry:0,ct:null,cd:0,face:1,an:0,gar:0,th:Math.random(),rp:0,r:RAD[d.tag]||.3,swing:0,work:0,xp:0,rank:0,stance:d.tag==='sie'||d.tag==='mon'||d.tag==='trd'?'def':'agg',nav:d.nav?1:0,air:d.air?1:0,aura:null};
  u.hp=uMaxHp(u);units.push(u);ents.set(u.id,u);P[o].pop++;if(d.hero)P[o].hero=u.id;return u}
 function mkAnimal(type,x,y,o=-1){const a={id:S.nid++,k:'a',type,o,x,y,hp:type==='bandit'?60:type==='wolf'?45:type==='boar'?60:type==='deer'?20:12,food:type==='wolf'||type==='bandit'?0:type==='boar'?300:type==='deer'?150:100,carc:false,face:1,an:0,path:null,cd:0,th:Math.random()*3,r:.32,fl:0,hx:x,hy:y};animals.push(a);ents.set(a.id,a);return a}
-let roadM=null,roadDirty=true;function roadSync(){roadDirty=false;if(!roadM||roadM.length!==N)roadM=new Uint8Array(N);else roadM.fill(0);for(const b of blds)if(b.type==='road'&&b.built>=1)roadM[b.y*W+b.x]=1}
+let roadM=null,roadDirty=true;function roadSync(){roadDirty=false;if(!roadM||roadM.length!==N)roadM=new Uint8Array(N);else roadM.fill(0);for(const b of blds)if(B[b.type].road&&b.built>=1)roadM[b.y*W+b.x]=b.type==='rail'?2:1}
 function stampB(b,on){const d=B[b.type];if(d.road)roadDirty=true;for(let y=b.y;y<b.y+b.h;y++)for(let x=b.x;x<b.x+b.w;x++){const i=y*W+x;occ[i]=on?b.id:0;if(!d.flat)block[i]=on?(d.gate?3:2):0}}
 function mkBld(type,o,x,y,done){const d=B[type];const b={id:S.nid++,k:'b',type,o,x,y,w:d.w,h:d.h,hp:1,built:done?1:0,queue:[],rally:null,gar:[],cd:Math.random(),started:0,dmgT:0,cp:0,slots:[],wonderT:0};
  blds.push(b);ents.set(b.id,b);stampB(b,true);b.cp=cpMax(b);if(done){b.hp=bMaxHp(b);onBuilt(b,true)}terrDirty=true;return b}
 function calcPop(p){let c=0;for(const b of blds)if(b.o===p.i&&b.built>=1&&B[b.type].pop)c+=B[b.type].pop+(b.lvl&&UPG[b.type]&&UPG[b.type].pop||0);p.popCap=Math.min(S.popMax,c);p.pop=units.filter(u=>u.o===p.i).length}
 function onBuilt(b,silent){b.built=1;if(b.o===0&&!silent&&['castle','wonder','temple','market','dock'].includes(b.type)&&S&&S.t>5&&!(P[0].st['b_'+b.type]))chron(`The first ${B[b.type].n.toLowerCase()} of our realm was raised ${where(b.x+b.w/2,b.y+b.h/2)}.`);if(b.o===0&&S&&P[0])P[0].st['b_'+b.type]=1;if(B[b.type].road)roadDirty=true;if(B[b.type].wall)P[b.o].st.walls=(P[b.o].st.walls||0)+1;b.hp=Math.max(b.hp,1);calcPop(P[b.o]);terrDirty=true;if(!silent&&b.o===0&&!B[b.type].wall)sfx('built');
- if(b.type==='wonder'){b.wonderT=S.t;if(!silent)toast((b.o===0?'Your':P[b.o].civN+'’s')+' Wonder is complete!'+(S.wonderWin?' Hold it for 10 minutes to win.':''),b.o===0?'good':'bad')}
+ if(b.type==='wonder'){b.wonderT=S.t;if(!silent)toast(P[b.o].phase>=8?(b.o===0?'Your':'The '+P[b.o].civN+'’s')+' rocket is on the pad!'+(S.wonderWin?(b.o===0?' Defend it for 10 minutes until launch to win.':' Destroy it within 10 minutes or they win the space race.'):''):(b.o===0?'Your':P[b.o].civN+'’s')+' Wonder is complete!'+(S.wonderWin?' Hold it for 10 minutes to win.':''),b.o===0?'good':'bad')}
  }
 function evict(b){if(B[b.type].flat)return;for(const u of units){if(u.gar||u.nav)continue;if(u.x>b.x-.1&&u.x<b.x+b.w+.1&&u.y>b.y-.1&&u.y<b.y+b.h+.1){const p=freeAround(b,u.x,u.y,false);u.x=p.x;u.y=p.y;u.path=null}}}
 function freeAround(b,px,py,nav){let best=null,bd=1e9;for(let r=0;r<7&&!best;r++){for(let y=b.y-1-r;y<=b.y+b.h+r;y++)for(let x=b.x-1-r;x<=b.x+b.w+r;x++){if(x>b.x-1-r&&x<b.x+b.w+r&&y>b.y-1-r&&y<b.y+b.h+r)continue;if(!passXY(x,y,b.o,nav))continue;const d=Math.hypot(x+.5-(px??b.x+b.w/2),y+.5-(py??b.y+b.h+1));if(d<bd){bd=d;best={x:x+.5,y:y+.5}}}}
  return best?{x:best.x+(Math.random()-.5)*.3,y:best.y+(Math.random()-.5)*.3}:{x:b.x+b.w/2,y:b.y+b.h+.5}}
 function gainXp(u,v){if(!u||u.k!=='u'||!isMil(u)||ud(u).hero)return;u.xp+=v;const r=u.xp>=RANKXP[3]?3:u.xp>=RANKXP[2]?2:u.xp>=RANKXP[1]?1:0;if(r>(u.rank||0)){const f=u.hp/uMaxHp(u);u.rank=r;u.hp=f*uMaxHp(u);promote(u,r);if(u.o===0)fx.push({k:'promo',x:u.x,y:u.y,t:0,life:1.2})}}
-function hit(t,d,ao,aid){if(t.dead)return;if(ao>=0)noteHit(t);if(t.k==='a')return hitAnimal(t,d,aid);noteP0Hit(t,ao);t.hp-=d;t.dmgT=S.t;const a=aid&&ents.get(aid);if(a)gainXp(a,d*.3);
+function hit(t,d,ao,aid){if(t.dead)return;if(ao>=0)noteHit(t);if(t.k==='a')return hitAnimal(t,d,aid);noteP0Hit(t,ao);if(t.k==='b'&&t.type==='wire'){const a0=aid&&ents.get(aid);if(a0&&a0.k==='u'&&isMotor(a0.type))d*=8}t.hp-=d;t.dmgT=S.t;const a=aid&&ents.get(aid);if(a)gainXp(a,d*.3);
  if(t.o===0&&ao!==0&&ao>=0)alertAttack(t);
  if(t.k==='u'&&t.hp>0&&a&&a.k==='u'&&canFight(t)&&ud(t).tag!=='sie'&&t.stance!=='pas'&&(!t.task||t.task.auto)&&!(a.nav&&!uRng(t))&&canHitTarget(t,a))t.task={k:'atk',id:aid,auto:1};
  if(t.hp<=0){if(a){gainXp(a,12);noteKill(a)}kill(t,ao)}}
 function kill(e,by,silent){if(e.dead)return;e.dead=true;ents.delete(e.id);if(!silent)noteAIKill(e,by);if(e.k==='u'){const cap=!silent&&tryCapture(e,by);if(e.vn&&!cap)vetDeath(e);noteDeath(e);noteFallen(e)}
  if(e.k==='u'){units.splice(units.indexOf(e),1);P[e.o].pop--;P[e.o].st.lost++;if(by!=null&&by>=0&&P[by])P[by].st.kills++;if(P[e.o].hero===e.id)P[e.o].hero=0;
   if(e.gar){const b=ents.get(e.gar);if(b)b.gar=b.gar.filter(i=>i!==e.id)}
-  if(e.cargo)for(const id of e.cargo){const c=ents.get(id);if(c){c.gar=0;kill(c,by,true)}}if(e.k==='u'&&(e.air||(ud(e).tag==='sie'&&ud(e).ph>=7)))fx.push({k:'boom',x:e.x,y:e.y,t:0,life:.8,s:1.3,air:e.air?1:0});fx.push({k:e.nav&&!e.air?'sink':'die',x:e.x,y:e.y,t:0,life:e.nav&&!e.air?2:1.2,c:PCOL[e.o]});if(!silent)sfx('die',e.x,e.y)}
+  if(e.cargo)for(const id of e.cargo){const c=ents.get(id);if(c){c.gar=0;kill(c,by,true)}}if(e.k==='u'&&(e.air||(ud(e).tag==='sie'&&ud(e).ph>=7))){fx.push({k:'boom',x:e.x,y:e.y,t:0,life:.8,s:1.3,air:e.air?1:0});sfx('boom',e.x,e.y)}fx.push({k:e.nav&&!e.air?'sink':'die',x:e.x,y:e.y,t:0,life:e.nav&&!e.air?2:1.2,c:PCOL[e.o]});if(!silent)sfx('die',e.x,e.y)}
  else if(e.k==='b'){blds.splice(blds.indexOf(e),1);stampB(e,false);ejectAll(e);
   if(!B[e.type].flat){if(!silent){sfx('crash',e.x+e.w/2,e.y+e.h/2);impact(e.x+e.w/2,e.y+e.h/2,B[e.type].wall?4:7,B[e.type].wall?8:18,debCol(e),e.o===0?45:0);if(e.o===0&&['tc','castle','wonder','market','temple'].includes(e.type))chron(`Our ${B[e.type].n.toLowerCase()} ${where(e.x+e.w/2,e.y+e.h/2)} was destroyed${by!=null&&P[by]?' by the '+P[by].civN:''}.`);else if(e.o!==0&&by===0&&['tc','castle','wonder'].includes(e.type))chron(`Our army destroyed the ${P[e.o].civN} ${B[e.type].n.toLowerCase()} ${where(e.x+e.w/2,e.y+e.h/2)}.`)}rubble.push({x:e.x,y:e.y,w:e.w,h:e.h,t:0});fx.push({k:'dust',x:e.x+e.w/2,y:e.y+e.h/2,t:0,life:1.4,s:e.w})}
   if(by!=null&&by>=0&&P[by]&&by!==e.o)P[by].st.razed++;if(!silent&&by!==e.o)P[e.o].st.blost=(P[e.o].st.blost||0)+1;
@@ -80,7 +80,7 @@ function dmgTo(atk,at,bon,t){
  if(t.k==='a')return atk;
  let d=Math.max(1,atk-uArm(t,at));if(bon){const tg=ud(t).tag;if(bon[tg])d+=bon[tg];if(bon.inf&&tg==='her'&&0)d+=bon.inf}return d}
 const BOOM={fieldgun:.7,artillery:.9,howitzer:1.3,spg:1.35,rocket:1.6,bomber:1.8,tank:.8,mtank:.9,mbt:1.05,bazooka:.8,ifv:.5,heli:.7,jet:.75,fighter:.4,destroyer:1.2,dreadnought:1.35,ironclad:.8,carrier:.4,submarine:1,bombard:.6,armcar:.35};
-function shoot(x,y,t,d,o,aid,kind,splash){sfx(kind==='rock'?'sling':kind==='shot'?'gun':kind==='ball'?'cannon':'bow',x,y);if(kind==='shot'||kind==='ball')fx.push({k:'smoke',x,y:y+.3,t:0,life:kind==='ball'?1.6:1,s:kind==='ball'?1:.45});const c=ec(t);const dist=Math.hypot(c.x-x,c.y-y);const sh=aid&&ents.get(aid);const shell=kind==='ball'&&sh&&(sh.k==='u'?U[sh.type].ph>=7:P[sh.o]&&P[sh.o].phase>=7)?1:0;projs.push({shell,boom:sh&&sh.k==='u'?BOOM[sh.type]||0:sh&&sh.k==='b'&&(sh.type==='sam'||sh.type==='bunker')?.6:0,x0:x,y0:y,tid:t.id,tx:c.x,ty:c.y,d,o,aid,kind,t:0,dur:Math.max(.12,dist/(kind==='rock'?7:kind==='shot'?30:kind==='ball'?(shell?24:16):12)),splash})}
+function shoot(x,y,t,d,o,aid,kind,splash){{const s0=aid&&ents.get(aid),ty=s0&&s0.k==='u'?s0.type:'',mod=s0&&(s0.k==='u'?U[ty].ph>=7:P[s0.o]&&P[s0.o].phase>=7);sfx(kind==='rock'?'sling':kind==='shot'?(ty==='mgun'||ty==='gatling'||ty==='smg'||ty==='armcar'||ty==='fighter'||ty==='biplane'||(s0&&s0.k==='b'&&mod)?'mg':'gun'):kind==='ball'?(ty==='bazooka'||ty==='rocket'||ty==='heli'||ty==='bomber'||(s0&&s0.type==='sam')?'rocket':mod?'shell':'cannon'):'bow',x,y)}if(kind==='shot'||kind==='ball')fx.push({k:'smoke',x,y:y+.3,t:0,life:kind==='ball'?1.6:1,s:kind==='ball'?1:.45});const c=ec(t);const dist=Math.hypot(c.x-x,c.y-y);const sh=aid&&ents.get(aid);const shell=kind==='ball'&&sh&&(sh.k==='u'?U[sh.type].ph>=7:P[sh.o]&&P[sh.o].phase>=7)?1:0;projs.push({shell,boom:sh&&sh.k==='u'?BOOM[sh.type]||0:sh&&sh.k==='b'&&(sh.type==='sam'||sh.type==='bunker')?.6:0,x0:x,y0:y,tid:t.id,tx:c.x,ty:c.y,d,o,aid,kind,t:0,dur:Math.max(.12,dist/(kind==='rock'?7:kind==='shot'?30:kind==='ball'?(shell?24:16):12)),splash})}
 
 /* ---------- pathfinding (land and water) ---------- */
 let stampN=1;const hp_=[],hf_=[];
@@ -97,7 +97,7 @@ function findPath(o,nav,sx,sy,gx0,gy0,gx1,gy1,adj){
   const h0=hh(cx,cy);if(h0<bestH){bestH=h0;best=c}
   for(let k=0;k<8;k++){const dx=DX[k],dy=DY[k],nx=cx+dx,ny=cy+dy;if(nx<0||ny<0||nx>=W||ny>=H)continue;const ni=ny*W+nx;if(closed[ni]===stampN||!pass(ni,o,nav))continue;
    if(dx&&dy&&(!pass(cy*W+nx,o,nav)||!pass(ny*W+cx,o,nav)))continue;
-   const g=gS[c]+(dx&&dy?1.414:1)*(!nav&&roadM&&roadM[ni]?.7:1)+(nav===2&&block[ni]?6:overM&&overM[ni]?2:0);if(seen[ni]!==stampN||g<gS[ni]){seen[ni]=stampN;gS[ni]=g;par[ni]=c;hpush(ni,g+hh(nx,ny)*1.05)}}}
+   const g=gS[c]+(dx&&dy?1.414:1)*(!nav&&roadM&&roadM[ni]?(roadM[ni]===2?.5:.7):1)+(nav===2&&block[ni]?6:overM&&overM[ni]?2:0);if(seen[ni]!==stampN||g<gS[ni]){seen[ni]=stampN;gS[ni]=g;par[ni]=c;hpush(ni,g+hh(nx,ny)*1.05)}}}
  pathBudget+=it;
  const end=found>=0?found:best;const pts=[];let c=end;while(c!==-1&&c!==s){pts.push({x:c%W+.5,y:((c/W)|0)+.5});c=par[c]}pts.reverse();
  return{pts,partial:found<0}}
@@ -108,7 +108,7 @@ function pathRect(u,x0,y0,x1,y1,adj){const nv=mvNav(u);const r=findPath(u.o,nv,u
  if(!u.path.length&&!r.partial){const cx=Math.floor(u.x)+.5,cy=Math.floor(u.y)+.5;if(Math.hypot(cx-u.x,cy-u.y)>.05)u.path=[{x:cx,y:cy}]}}
 function goPoint(u,x,y){const tx=clamp(x|0,0,W-1),ty=clamp(y|0,0,H-1);if(passXY(tx,ty,u.o,mvNav(u))){pathRect(u,tx,ty,tx,ty,false);if(!u.partial){if(u.path.length)u.path[u.path.length-1]={x,y};else u.path=[{x,y}]}}else pathRect(u,tx,ty,tx,ty,true)}
 function pathToEnt(u,e){if(e.k!=='b'){const tx=e.x|0,ty=e.y|0;pathRect(u,tx,ty,tx,ty,true);if(!u.partial)u.path.push({x:e.x,y:e.y})}else pathRect(u,e.x,e.y,e.x+e.w-1,e.y+e.h-1,true)}
-function step(u,dt){if(!u.path||!u.path.length)return true;const p=u.path[0];const _gs=u.task&&u.task.gs;const dx=p.x-u.x,dy=p.y-u.y,d=Math.hypot(dx,dy),s=(_gs?Math.min(uSpd(u),_gs):uSpd(u))*(!u.nav&&roadM&&roadM[(u.y|0)*W+(u.x|0)]?1.35:1)*(!u.nav&&block[(u.y|0)*W+(u.x|0)]?.4:1)*dt;
+function step(u,dt){if(!u.path||!u.path.length)return true;const p=u.path[0];const _gs=u.task&&u.task.gs;const dx=p.x-u.x,dy=p.y-u.y,d=Math.hypot(dx,dy),s=(_gs?Math.min(uSpd(u),_gs):uSpd(u))*(!u.nav&&roadM&&roadM[(u.y|0)*W+(u.x|0)]?(roadM[(u.y|0)*W+(u.x|0)]===2?1.9:1.35):1)*(!u.nav&&block[(u.y|0)*W+(u.x|0)]?.4:1)*dt;
  if(Math.abs(dx)>.04)u.face=dx<0?-1:1;u.an+=dt*uSpd(u)*5;u.mv=1;
  if(d<=s){u.x=p.x;u.y=p.y;u.path.shift();return !u.path.length}
  const nx=u.x+dx/d*s,ny=u.y+dy/d*s;

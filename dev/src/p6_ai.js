@@ -48,9 +48,12 @@ function aiTick(p){const ai=p.ai,o=p.i;ai.t+=1;if(!ai.raid)ai.raid=[];if(ai.next
  const mb=blds.filter(b=>b.o===o);const has=(t,done)=>mb.filter(b=>b.type===t&&(!done||b.built>=1));const pending=t=>mb.some(b=>b.type===t&&b.built<1);
  const tcs=has('tc',1);const anchor=tcs[0]||has('castle',1)[0]||mb.find(b=>!B[b.type].wall);
  const home=anchor?{x:anchor.x+anchor.w/2,y:anchor.y+anchor.h/2}:vils[0]?{x:vils[0].x,y:vils[0].y}:null;if(!home)return;
- const R=p.res;const nextPh=PHASE_UP[p.phase];const gatherers=vils.length+cits.length;const phT=p.phase>=3?Math.min([48,54,58,62,66,70][p.phase-3]||999,ai.vilT+(p.phase-2)*6):[16,26,40][p.phase];
+ const R=p.res;const nextPh=PHASE_UP[p.phase];const gatherers=vils.length+cits.length;let phT=p.phase>=3?Math.min([46,50,52,54,56,58][p.phase-3]||999,ai.vilT-1):Math.min([16,26,40][p.phase],ai.vilT-1);/* a full population of soldiers must not block the next age */if(p.pop>=(S.popMax||200)-8&&gatherers>=26)phT=Math.min(phT,gatherers);
  const phQ=nextPh&&inQueue(o,nextPh);ai.saving=!!nextPh&&!phQ&&gatherers>=phT-3;
  if(!tcs.length&&vils.length&&afford(p,B.tc.cost)&&!pending('tc'))aiBuild(p,'tc',home.x,home.y,0,10);
+ /* the next age needs a number of buildings: put them up even while saving, or the age-up never comes */
+ if(nextPh&&!phQ&&TECH[nextPh].need&&home&&ai.t%3===0&&gatherers>=phT-8){const have=phaseCount(p,TECH[nextPh].ph),bld=mb.filter(b=>b.built<1&&!B[b.type].wall&&!B[b.type].flat&&b.type!=='outpost'&&(p.phase===0||B[b.type].ph>=1)).length;
+  if(have+bld<TECH[nextPh].need&&bld<2){const sv=ai.saving;ai.saving=false;const ft=p.phase<1?'house':['smith','market','temple','workshop'].find(t=>B[t].ph<=p.phase&&!has(t).length&&!pending(t)&&afford(p,B[t].cost))||'tower';aiBuild(p,ft,home.x,home.y,6,22);ai.saving=sv}}
  if(nextPh&&!phQ&&gatherers>=phT&&phaseReady(p,nextPh)&&tcs.length){const c=costOf(p,TECH[nextPh].cost,'t');if(afford(p,c)){pay(p,c);tcs[0].queue.push({t:nextPh,p:0})}}
  if(vils.length<ai.vilT)for(const tc of tcs){if(tc.queue.length<2&&!(phQ&&tc.queue.length)){const c=costOf(p,U.villager.cost,'u','villager');if(afford(p,c)&&!(ai.saving&&R.food<c.food+TECH[nextPh].cost.food*.5)){pay(p,c);tc.queue.push({u:'villager',p:0})}}}
  const queued=mb.reduce((a,b)=>a+b.queue.filter(q=>q.u).reduce((s,q)=>s+(q.n||1),0),0);const room=p.popCap-p.pop-queued;
@@ -78,9 +81,10 @@ function aiTick(p){const ai=p.ai,o=p.i;ai.t+=1;if(!ai.raid)ai.raid=[];if(ai.next
    if(ai.pers==='turtle'&&has('tower').length<2+ai.diff*2&&R.stone>=250)aiBuild(p,'tower',home.x+(Math.random()-.5)*18,home.y+(Math.random()-.5)*18,6,12);
    if(ai.diff>=2&&has('tower').length<3&&R.stone>=300)aiBuild(p,'tower',home.x+(Math.random()-.5)*16,home.y+(Math.random()-.5)*16,5,11);
    if(has('barracks').length<2&&R.wood>700)aiBuild(p,'barracks',home.x,home.y,7,17)}
-  if(p.phase>=7&&!has('refinery').length&&!pending('refinery')&&R.wood>=400&&R.stone>=400&&R.gold>=400)aiBuild(p,'refinery',home.x,home.y,7,18);
+  if(p.phase>=7&&!pending('refinery')&&(!has('refinery').length||(has('refinery').length<3&&(p.res.oil||0)<60&&S.t-(p.ai.refT||0)>90))&&R.wood>=400&&R.stone>=400&&R.gold>=400){p.ai.refT=S.t;aiBuild(p,'refinery',home.x,home.y,7,18)}
   if(p.phase>=8&&!has('powerplant').length&&!pending('powerplant')&&R.stone>=600&&R.gold>=600)aiBuild(p,'powerplant',home.x,home.y,7,18);
-  if(p.phase>=7&&has('bunker').length<2+ai.diff&&!pending('bunker')&&R.stone>=350&&R.gold>=250)aiBuild(p,'bunker',home.x,home.y,4,11);
+  if(p.phase>=8&&has('airfield',1).length&&my.filter(u=>u.type==='transport').length<1&&ai.diff>=1&&R.gold>1400&&R.wood>500&&p.pop<p.popCap-6){const af=has('airfield',1).find(b=>!b.queue.length);const c=costOf(p,U.transport.cost,'u','transport');if(af&&afford(p,c)){pay(p,c);af.queue.push({u:'transport',p:0})}}
+   if(p.phase>=7&&has('bunker').length<2+ai.diff&&!pending('bunker')&&R.stone>=350&&R.gold>=250)aiBuild(p,'bunker',home.x,home.y,4,11);
   if(p.phase>=9&&has('sam').length<1+ai.diff&&!pending('sam')&&R.stone>=350&&R.gold>=450)aiBuild(p,'sam',home.x,home.y,4,12);
   if(p.phase>=8&&!has('radar').length&&!pending('radar')&&R.wood>=300&&R.stone>=250&&R.gold>=350)aiBuild(p,'radar',home.x,home.y,5,14);
   if(p.phase>=7&&!has('airfield').length&&!pending('airfield')&&R.wood>=450&&R.gold>=300)aiBuild(p,'airfield',home.x,home.y,7,18);
