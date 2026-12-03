@@ -5,7 +5,7 @@ Read `CLAUDE.md` first for layout, build, tests and the painting pipeline. This 
 ## Owner preferences (standing)
 - Send a phone notification when an update goes live.
 - He plays on his phone; desktop is secondary (left-drag box-selects, right- or middle-drag scrolls).
-- Bump `sw.js` cache name every release (last released: `boc-v94`).
+- Bump `sw.js` cache name every release (last released: `boc-v95`).
 - Painting budget: he has funded the Vercel AI Gateway ($170 total so far, about $121.7 spent — see `dev/art-pipeline/ledger.txt`). Warn him before spend passes what he has funded.
 - He uses the Vercel AI Gateway key he created (unlimited budget). It is **not** in the repo and must never be (the repo is public, so anyone could spend the credit). Ask him for it and keep it in `~/.secrets/aigw`. Alternatively, if the Vercel MCP connector is linked to his account (team `personal-team-63df`), paint with its `generate_ai_gateway_image` tool and check spend with `get_ai_gateway_usage` — no key needed.
 
@@ -271,3 +271,10 @@ Still to do: campaign missions for the later ages (#11); AI using wire/trench/mi
 - **New-player pass**: Tutorial is the first button after New game; title labels fit on narrow phones; the build menu hides buildings more than one age ahead; tutorial wording adapts to mouse (`FINE`); toasts no longer cover the objective bar (`body.hasObj`).
 - Matthew's goal (3 Dec): "as user friendly and an enjoyable experience for any who decide to play". He asked about selling it later (itch.io / Play Store / Steam were explained; not now). Unreal Engine was discussed and ruled out.
 Ideas not done: AI using wire/trench/mines/railways; AI slow to reach the last three ages; manifest entries for the four v93 paintings.
+
+## boc-v95 — challenge-test fixes (Claude Code cloud session, 3 Dec 2026)
+Found by long random games, late-age save/load and stuck-unit traces (`dev/tests/node_stuck_trace.js`, `node_saveload_late.js`):
+- **Units frozen with an attack order**: a bandit, wolf or enemy across a cliff or water kept being re-targeted every few seconds (`wolfTick` in `p6b_wild.js` and `nearestEnemy` in `p3_units.js` ignored the `noR` "can't reach" mark). Both now skip marked targets unless already in weapon range, and a villager pulled off work to fight goes back to its job (`task.resume`).
+- **Save/load**: nation names by age (`civEra`) and aircraft fuel are restored on load.
+- **Guide**: search box in How to play, text updated for ten ages, railways, trenches, paratroopers, missions, messages. First-time players see the Tutorial button glow (`.hint`, until any achievement or career record exists).
+Known, minor: two villagers can idle on one field late in long games (rare `stuck: villager task field` flag).
