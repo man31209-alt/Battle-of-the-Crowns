@@ -78,7 +78,7 @@ function aiTick(p){const ai=p.ai,o=p.i;ai.t+=1;if(!ai.raid)ai.raid=[];if(ai.next
    if(ai.pers==='turtle'&&has('tower').length<2+ai.diff*2&&R.stone>=250)aiBuild(p,'tower',home.x+(Math.random()-.5)*18,home.y+(Math.random()-.5)*18,6,12);
    if(ai.diff>=2&&has('tower').length<3&&R.stone>=300)aiBuild(p,'tower',home.x+(Math.random()-.5)*16,home.y+(Math.random()-.5)*16,5,11);
    if(has('barracks').length<2&&R.wood>700)aiBuild(p,'barracks',home.x,home.y,7,17)}
-  if(p.phase>=7&&!has('refinery').length&&!pending('refinery')&&R.wood>=400&&R.stone>=400&&R.gold>=400)aiBuild(p,'refinery',home.x,home.y,7,18);
+  if(p.phase>=7&&!pending('refinery')&&(!has('refinery').length||(has('refinery').length<3&&(p.res.oil||0)<60&&S.t-(p.ai.refT||0)>90))&&R.wood>=400&&R.stone>=400&&R.gold>=400){p.ai.refT=S.t;aiBuild(p,'refinery',home.x,home.y,7,18)}
   if(p.phase>=8&&!has('powerplant').length&&!pending('powerplant')&&R.stone>=600&&R.gold>=600)aiBuild(p,'powerplant',home.x,home.y,7,18);
   if(p.phase>=7&&has('bunker').length<2+ai.diff&&!pending('bunker')&&R.stone>=350&&R.gold>=250)aiBuild(p,'bunker',home.x,home.y,4,11);
   if(p.phase>=9&&has('sam').length<1+ai.diff&&!pending('sam')&&R.stone>=350&&R.gold>=450)aiBuild(p,'sam',home.x,home.y,4,12);

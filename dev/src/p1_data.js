@@ -199,7 +199,7 @@ const B={
  airfield:{n:'Airfield',w:3,h:3,hp:1800,cost:{wood:350,gold:200},tm:50,ph:7,los:8,train:['biplane','bomber','heli'],tech:['t_fighter','t_jet'],d:'Hangars and a grass strip. Builds aircraft, which fly over everything.'},
  sam:{n:'Missile Battery',w:2,h:2,hp:1800,cost:{stone:250,gold:350},tm:50,ph:9,los:14,arr:{n:1,r:13,a:75,kind:'shot',cd:2.5,fix:1,air:1},d:'Surface-to-air missiles. Shoots down aircraft from far away; it cannot fire at anything on the ground.'},
  bunker:{n:'Bunker',w:1,h:1,hp:2800,cost:{stone:250,gold:150},tm:45,ph:7,los:10,arr:{n:3,r:8,a:15,kind:'shot',cd:.7,fix:1},d:'A concrete machine-gun pillbox. Shreds soldiers who come near; tanks and artillery are needed to crack it.'},
- refinery:{n:'Oil Refinery',w:3,h:3,hp:2200,cost:{wood:300,stone:300,gold:300},tm:60,ph:7,los:6,income:.9,d:'Oil is the new gold: a steady income, shared with your factories (each extra one adds a little less).'},
+ refinery:{n:'Oil Refinery',w:3,h:3,hp:2200,cost:{wood:300,stone:300,gold:300},tm:60,ph:7,los:6,income:.5,d:'Pumps oil for your tanks, aircraft and warships, and earns a little gold. Without oil, engines cost extra gold to build and your vehicles slow down.'},
  powerplant:{n:'Power Station',w:3,h:3,hp:2400,cost:{stone:500,gold:500},tm:70,ph:8,los:6,tech:['grid','nuclear'],d:'Electricity for the whole realm. Research the Electric Grid and Nuclear Power here.'},
  radar:{n:'Radar Station',w:2,h:2,hp:1200,cost:{wood:200,stone:150,gold:250},tm:45,ph:8,los:22,d:'Sees a very long way in every direction, so nothing reaches you unannounced.'},
  wonder:{n:'Wonder',w:5,h:5,hp:6000,cost:{wood:1000,stone:1000,gold:1000},tm:300,ph:2,los:10,d:'A marvel of your age. Can win the game.'}

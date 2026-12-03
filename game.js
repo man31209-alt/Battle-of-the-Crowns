@@ -202,7 +202,7 @@ const B={
  airfield:{n:'Airfield',w:3,h:3,hp:1800,cost:{wood:350,gold:200},tm:50,ph:7,los:8,train:['biplane','bomber','heli'],tech:['t_fighter','t_jet'],d:'Hangars and a grass strip. Builds aircraft, which fly over everything.'},
  sam:{n:'Missile Battery',w:2,h:2,hp:1800,cost:{stone:250,gold:350},tm:50,ph:9,los:14,arr:{n:1,r:13,a:75,kind:'shot',cd:2.5,fix:1,air:1},d:'Surface-to-air missiles. Shoots down aircraft from far away; it cannot fire at anything on the ground.'},
  bunker:{n:'Bunker',w:1,h:1,hp:2800,cost:{stone:250,gold:150},tm:45,ph:7,los:10,arr:{n:3,r:8,a:15,kind:'shot',cd:.7,fix:1},d:'A concrete machine-gun pillbox. Shreds soldiers who come near; tanks and artillery are needed to crack it.'},
- refinery:{n:'Oil Refinery',w:3,h:3,hp:2200,cost:{wood:300,stone:300,gold:300},tm:60,ph:7,los:6,income:.9,d:'Oil is the new gold: a steady income, shared with your factories (each extra one adds a little less).'},
+ refinery:{n:'Oil Refinery',w:3,h:3,hp:2200,cost:{wood:300,stone:300,gold:300},tm:60,ph:7,los:6,income:.5,d:'Pumps oil for your tanks, aircraft and warships, and earns a little gold. Without oil, engines cost extra gold to build and your vehicles slow down.'},
  powerplant:{n:'Power Station',w:3,h:3,hp:2400,cost:{stone:500,gold:500},tm:70,ph:8,los:6,tech:['grid','nuclear'],d:'Electricity for the whole realm. Research the Electric Grid and Nuclear Power here.'},
  radar:{n:'Radar Station',w:2,h:2,hp:1200,cost:{wood:200,stone:150,gold:250},tm:45,ph:8,los:22,d:'Sees a very long way in every direction, so nothing reaches you unannounced.'},
  wonder:{n:'Wonder',w:5,h:5,hp:6000,cost:{wood:1000,stone:1000,gold:1000},tm:300,ph:2,los:10,d:'A marvel of your age. Can win the game.'}
@@ -351,7 +351,7 @@ const groundCv=document.createElement('canvas'),fogCv=document.createElement('ca
 
 /* ---------- helpers ---------- */
 const costOf=(p,c,kind,key)=>{const o={};let f=1;if(kind==='u'){const d=U[key];f=(p.m.cost[key]||1)*(p.m.cost.all||1);if(d.tag==='shp'&&!d.air)f*=p.m.shipCost}else if(kind==='t')f=p.m.techCost;for(const r in c)o[r]=Math.round(c[r]*f);return stratCost(p,o,kind,key)};
-const afford=(p,c)=>R4.every(r=>(p.res[r]||0)>=(c[r]||0))&&(!c.iron||(p.res.iron||0)>=c.iron)&&(!c.horse||(p.res.horse||0)>=c.horse);
+const afford=(p,c)=>R4.every(r=>(p.res[r]||0)>=(c[r]||0))&&(!c.iron||(p.res.iron||0)>=c.iron)&&(!c.horse||(p.res.horse||0)>=c.horse)&&(!c.oil||(p.res.oil||0)>=c.oil);
 const pay=(p,c)=>{for(const r in c)p.res[r]-=c[r]};
 const refund=(p,c,f=1)=>{for(const r in c)p.res[r]+=Math.floor(c[r]*f)};
 const ec=e=>e.k==='b'?{x:e.x+e.w/2,y:e.y+e.h/2}:{x:e.x,y:e.y};
@@ -371,7 +371,7 @@ const cpMax=b=>Math.round(B[b.type].hp*.5);
 function uAtk(u){const d=ud(u),m=P[u.o].m;let a=d.atk*(d.hero?1+.35*heroEra(u):1)+(d.tag==='vil'||d.tag==='sie'?0:m.atk[d.at])+(d.gun?m.gunAtk||0:0);if(d.uu&&m.eliteUU)a*=1.25;a*=rankMul(u);if(u.aura==='atk')a*=1.2;if(u.insp>S.t)a*=1.2;if(u.hungry>=3)a*=.85;if(blessOn(u.o))a*=1.15;if(u.ab&&u.ab.until>S.t){if(u.ab.k==='charge')a*=1.5;else if(u.ab.k==='digin')a*=1.4;else if(u.ab.k==='volley')a*=1.4}return a}
 function uArm(u,k){const d=ud(u),m=P[u.o].m,i=k==='m'?0:1;let a=d.arm[i];if(d.tag==='vil')a+=m.varm[i];else if(d.tag!=='sie'&&d.tag!=='shp'&&d.tag!=='trd')a+=m.arm[i];if(d.tag==='shp')a+=m.armT.shp;a+=u.rank||0;if(u.aura==='arm')a+=2;if(u.ab&&u.ab.until>S.t){if(u.ab.k==='wall')a+=k==='m'?4:6;else if(u.ab.k==='cover'||u.ab.k==='digin')a+=k==='m'?3:6}return a}
 function uRng(u){const d=ud(u),m=P[u.o].m;if(d.hero&&heroEra(u)>=3)return 7;if(!d.rng)return 0;return d.rng+(d.at==='p'&&d.tag!=='sie'?m.rng:0)+(d.tag==='arc'?m.arcRng:0)+(d.gun?m.gunRng||0:0)+(u.ab&&u.ab.k==='brace'&&u.ab.until>S.t?3:0)}
-function uSpd(u){const d=ud(u),m=P[u.o].m;let s=d.spd;if(S&&S.wx&&S.wx.k!=='clear'){if(d.tag==='shp'){if(S.wx.k==='storm')s*=.7}else s*=.9}if(u.flee>S.t)s*=1.1;if(d.tag==='vil')s*=1+m.vspd;if(m.spd[d.tag])s*=1+m.spd[d.tag];if(u.aura==='spd')s*=1.15;if(u.ab&&u.ab.until>S.t){if(u.ab.k==='charge')s*=1.6;else if(u.ab.k==='wall'||u.ab.k==='cover')s*=.5;else if(u.ab.k==='brace'||u.ab.k==='digin')s=0}if(u.slow>S.t)s*=.55;return s}
+function uSpd(u){const d=ud(u),m=P[u.o].m;let s=d.spd;if(P[u.o].dry&&isMotor(u.type))s*=.75;if(S&&S.wx&&S.wx.k!=='clear'){if(d.tag==='shp'){if(S.wx.k==='storm')s*=.7}else s*=.9}if(u.flee>S.t)s*=1.1;if(d.tag==='vil')s*=1+m.vspd;if(m.spd[d.tag])s*=1+m.spd[d.tag];if(u.aura==='spd')s*=1.15;if(u.ab&&u.ab.until>S.t){if(u.ab.k==='charge')s*=1.6;else if(u.ab.k==='wall'||u.ab.k==='cover')s*=.5;else if(u.ab.k==='brace'||u.ab.k==='digin')s=0}if(u.slow>S.t)s*=.55;return s}
 function uRate(u){const d=ud(u);return d.rate*(d.tag==='inf'?P[u.o].m.infRate:1)*(d.gun===1?P[u.o].m.gunRate||1:1)}
 function gRate(u,k){const p=P[u.o],m=p.m;let r=RATE[k]*(1+(m.rate[k]||0))*seasonRate(k)*festMul(u.o);const d=ud(u);
  if(d.tag==='vil'){}else if(d.cit){r*=(k==='berry'||k==='farm'?.5:.75)*(1+m.citGather)}else if(d.hunter&&k==='hunt')r*=1.6;else if(d.tag==='shp')r*=1;else r*=.5;
@@ -457,8 +457,17 @@ function step(u,dt){if(!u.path||!u.path.length)return true;const p=u.path[0];con
 
 /* ---------- strategic resources: iron and horses ---------- */
 // horse herds were removed from the maps (v76): cavalry always pays the gold equivalent (5 gold per horse)
-const STRAT=['iron'],STRATG={iron:4,horse:5};
-function stratReq(kind,key){if(kind==='u'){const d=U[key];if(!d||d.hero)return null;const o={};if(d.tag==='cav')o.horse=(d.cost.gold||0)>=60?20:10;
+const STRAT=['iron','oil'],STRATG={iron:4,horse:5,oil:5};
+/* oil (Great War on): refineries pump it; engines are built with it and burn a little on the move. Without oil a
+   vehicle costs gold instead (5 per barrel) and a dry army crawls at three-quarter speed. */
+const NOMOTOR={mgun:1,howitzer:1,aagun:1,gatling:1,artillery:1,fieldgun:1};
+function isMotor(key){const d=U[key];return !!d&&d.ph>=7&&!NOMOTOR[key]&&(!!d.air||d.tag==='sie'||key==='armcar'||(d.tag==='shp'&&key!=='fishboat'&&key!=='merchant'&&key!=='cog'))}
+function oilCap(p){return 300+200*(p._refN||0)}
+function oilTick(dt){for(const p of P){if(p.alive===false||p.phase<7)continue;if(p.res.oil==null)p.res.oil=0;let n=0,mv=0;for(const u of units)if(u.o===p.i&&isMotor(u.type)){n++;if(u.mv)mv++}
+  p._refN=blds.filter(b=>b.o===p.i&&b.type==='refinery'&&b.built>=1).length;p.res.oil=Math.max(0,Math.min(Math.max(p.res.oil,oilCap(p)),p.res.oil+(p._refN*.9-mv*.05)*dt));
+  const dry=p.res.oil<=0&&n>0;if(dry&&!p.dry&&p.i===0&&S.t>5)toast(p._refN?'Out of oil! Your vehicles are slowing down. Build more refineries.':'No oil! Build an Oil Refinery to fuel your vehicles.','bad');p.dry=dry}}
+
+function stratReq(kind,key){if(kind==='u'){const d=U[key];if(!d||d.hero)return null;const o={};if(isMotor(key)){o.oil=d.air?40:d.tag==='shp'?60:30;return o}if(d.ph>=6)return null;if(d.tag==='cav')o.horse=(d.cost.gold||0)>=60?20:10;
   if((d.tag==='inf'||d.tag==='cav')&&d.arm&&d.arm[0]>=2)o.iron=d.tag==='cav'?10:15;if(key==='ram'||key==='treb')o.iron=20;return Object.keys(o).length?o:null}
  if(kind==='t'){const t=TECH[key];if(!t||t.up||t.upg)return null;if(t.ic==='shield')return {iron:(t.ph||1)*25};if(/barding|paladin|cavalier|lightcav/.test(key))return {horse:30};return null}return null}
 function stratCost(p,o,kind,key){const req=stratReq(kind,key);if(!req)return o;for(const r in req){const n=req[r];if(r!=='horse'&&(p.res[r]||0)>=n)o[r]=n;else o.gold=(o.gold||0)+n*STRATG[r]}return o}
@@ -473,7 +482,8 @@ function makeStratSprites(mk,rock){resV[6]=[];resV[7]=[];for(let v=0;v<3;v++){re
  resV[7].push(mk(34,30,g=>{g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(17,25,14,4.5,0,0,7);g.fill();g.fillStyle='#7aa04a';g.beginPath();g.ellipse(17,24,14,5,0,0,7);g.fill();
   const hs=[[10,20,v%2?'#6a4428':'#d8d0c0',1],[22,22,'#4a3020',-1],[17,16,v===2?'#9a6a3a':'#2a2220',1]];for(const [x,y,c,f] of hs){g.save();g.translate(x,y);g.scale(f*.55,.55);g.fillStyle=c;g.beginPath();g.ellipse(0,-8,7,3.6,0,0,7);g.fill();g.beginPath();g.moveTo(5,-10);g.lineTo(10,-16);g.lineTo(12,-14);g.lineTo(8,-8);g.fill();g.fillRect(-6,-6,1.6,7);g.fillRect(-3,-6,1.6,7);g.fillRect(3,-6,1.6,7);g.fillRect(5.4,-6,1.6,7);g.fillStyle='#1a1410';g.beginPath();g.moveTo(-7,-9);g.quadraticCurveTo(-11,-6,-9,-1);g.lineTo(-7.5,-7);g.fill();g.restore()}},'#1e2a10'))}}
 function stratIcon(r){const c=document.createElement('canvas');c.width=c.height=48;const g=c.getContext('2d');g.scale(2,2);
- if(r==='iron'){g.fillStyle='#5a5652';g.beginPath();g.moveTo(3,18);g.lineTo(6,8);g.lineTo(13,4);g.lineTo(20,9);g.lineTo(21,18);g.closePath();g.fill();g.fillStyle='#8a8580';g.beginPath();g.moveTo(6,8);g.lineTo(13,4);g.lineTo(14,11);g.lineTo(8,13);g.fill();g.fillStyle='#c0602a';g.fillRect(9,10,3,2);g.fillRect(15,13,3,2);g.fillRect(6,15,2,2)}
+ if(r==='oil'){g.fillStyle='#55606c';g.beginPath();g.moveTo(5,5);g.lineTo(19,5);g.lineTo(19,20);g.quadraticCurveTo(12,23,5,20);g.closePath();g.fill();g.fillStyle='#7d8a98';g.beginPath();g.ellipse(12,5,7,2.2,0,0,7);g.fill();g.fillStyle='#8f9cab';g.fillRect(5,9.4,14,1.5);g.fillRect(5,15.6,14,1.5);g.fillStyle='#1a1614';g.beginPath();g.ellipse(12,5,3,.9,0,0,7);g.fill();g.fillStyle='#f0c050';g.beginPath();g.moveTo(12,10.6);g.quadraticCurveTo(15.6,15,12,17);g.quadraticCurveTo(8.4,15,12,10.6);g.fill()}
+ else if(r==='iron'){g.fillStyle='#5a5652';g.beginPath();g.moveTo(3,18);g.lineTo(6,8);g.lineTo(13,4);g.lineTo(20,9);g.lineTo(21,18);g.closePath();g.fill();g.fillStyle='#8a8580';g.beginPath();g.moveTo(6,8);g.lineTo(13,4);g.lineTo(14,11);g.lineTo(8,13);g.fill();g.fillStyle='#c0602a';g.fillRect(9,10,3,2);g.fillRect(15,13,3,2);g.fillRect(6,15,2,2)}
  else{g.fillStyle='#7a4a28';g.beginPath();g.ellipse(11,13,7,4,0,0,7);g.fill();g.beginPath();g.moveTo(16,11);g.lineTo(20,4);g.lineTo(22,6);g.lineTo(19,13);g.fill();g.fillRect(5,15,2,6);g.fillRect(8,15,2,6);g.fillRect(13,15,2,6);g.fillRect(16,15,2,6);g.fillStyle='#2a1a10';g.beginPath();g.moveTo(4,11);g.quadraticCurveTo(0,14,2,19);g.lineTo(5,13);g.fill()}
  return c.toDataURL()}
 // a unit that has stayed within half a tile of one spot for `lim` seconds while not working or swinging is stuck
@@ -1011,7 +1021,7 @@ function aiTick(p){const ai=p.ai,o=p.i;ai.t+=1;if(!ai.raid)ai.raid=[];if(ai.next
    if(ai.pers==='turtle'&&has('tower').length<2+ai.diff*2&&R.stone>=250)aiBuild(p,'tower',home.x+(Math.random()-.5)*18,home.y+(Math.random()-.5)*18,6,12);
    if(ai.diff>=2&&has('tower').length<3&&R.stone>=300)aiBuild(p,'tower',home.x+(Math.random()-.5)*16,home.y+(Math.random()-.5)*16,5,11);
    if(has('barracks').length<2&&R.wood>700)aiBuild(p,'barracks',home.x,home.y,7,17)}
-  if(p.phase>=7&&!has('refinery').length&&!pending('refinery')&&R.wood>=400&&R.stone>=400&&R.gold>=400)aiBuild(p,'refinery',home.x,home.y,7,18);
+  if(p.phase>=7&&!pending('refinery')&&(!has('refinery').length||(has('refinery').length<3&&(p.res.oil||0)<60&&S.t-(p.ai.refT||0)>90))&&R.wood>=400&&R.stone>=400&&R.gold>=400){p.ai.refT=S.t;aiBuild(p,'refinery',home.x,home.y,7,18)}
   if(p.phase>=8&&!has('powerplant').length&&!pending('powerplant')&&R.stone>=600&&R.gold>=600)aiBuild(p,'powerplant',home.x,home.y,7,18);
   if(p.phase>=7&&has('bunker').length<2+ai.diff&&!pending('bunker')&&R.stone>=350&&R.gold>=250)aiBuild(p,'bunker',home.x,home.y,4,11);
   if(p.phase>=9&&has('sam').length<1+ai.diff&&!pending('sam')&&R.stone>=350&&R.gold>=450)aiBuild(p,'sam',home.x,home.y,4,12);
@@ -2838,7 +2848,7 @@ function act(a){if(S&&S.spectate){toast('Spectating: the computer plays every ki
  if(k==='autorep'){p.autoRep=!p.autoRep;lastSig='';toast(p.autoRep?'Auto-repair on: nearby villagers fix damaged buildings once the fighting stops there. Repairs cost a little of the building\'s price.':'Auto-repair off');return}
  if(k==='buy'||k==='sell'){if(!barter(p,v,k==='buy'))toast(k==='buy'?'Not enough gold':'Need 100 '+v,'bad');lastSig='';return}}
 panel.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;act(t.dataset.a);renderPanel()});
-function updTop(){const p=P[0];for(const r of R4.concat(STRAT)){const el=$('#r-'+r+' b');if(!el)continue;const v=Math.floor(p.res[r]||0);if(el.textContent!==String(v))el.textContent=v}
+function updTop(){const p=P[0];{const mo=p.phase>=7,eo=$('#r-oil'),ei=$('#r-iron');if(eo&&eo.hidden===mo){eo.hidden=!mo;if(ei)ei.hidden=mo}if(eo)eo.classList.toggle('low',!!p.dry)}for(const r of R4.concat(STRAT)){const el=$('#r-'+r+' b');if(!el)continue;const v=Math.floor(p.res[r]||0);if(el.textContent!==String(v))el.textContent=v}
  $('#r-pop b').textContent=p.pop+'/'+p.popCap;$('#r-pop').classList.toggle('warn',p.pop>=p.popCap);
  let ag=PHASE[p.phase]+' Phase';for(const b of blds)if(b.o===0&&b.queue.length&&b.queue[0].t&&TECH[b.queue[0].t].up){ag=`${PHASE[p.phase+1]} ${Math.floor(b.queue[0].p/TECH[b.queue[0].t].tm*100)}%`}
  $('#age b').textContent=ag;const t=Math.floor(S.t);const pc=peace()?' · Peace '+Math.floor((S.peace-S.t)/60)+':'+String(Math.floor((S.peace-S.t)%60)).padStart(2,'0'):'';$('#age small').textContent=(seasonsOn()?SEAS[seasonIx()]+(nightF()>.3?' night':'')+(wxWet()?(S.wx.k==='storm'?' storm':' rain'):'')+' · ':'')+Math.floor(t/60)+':'+String(t%60).padStart(2,'0')+pc;
@@ -3846,7 +3856,7 @@ setTimeout(warmArt,300);setInterval(()=>{try{if(picQ||(performance.now()/100|0)%
 
 /* ---------- game setup ---------- */
 const STARTRES={low:{food:200,wood:200,stone:100,gold:100},std:{food:300,wood:300,stone:200,gold:200},high:{food:1000,wood:1000,stone:1000,gold:1000}};
-function newPlayer(i,civ,rl){const p={i,civ,civN:CIVS[civ].n,style:CIVS[civ].style,res:Object.assign({iron:0,horse:0},STARTRES[rl]||STARTRES.std),phase:0,techs:[],m:null,pop:0,popCap:0,ai:null,bell:false,hero:0,alive:true,barter:{food:100,wood:100,stone:100},st:{trained:0,kills:0,lost:0,razed:0,gath:0,captured:0}};recomputeMods(p);return p}
+function newPlayer(i,civ,rl){const p={i,civ,civN:CIVS[civ].n,style:CIVS[civ].style,res:Object.assign({iron:0,horse:0,oil:0},STARTRES[rl]||STARTRES.std),phase:0,techs:[],m:null,pop:0,popCap:0,ai:null,bell:false,hero:0,alive:true,barter:{food:100,wood:100,stone:100},st:{trained:0,kills:0,lost:0,razed:0,gath:0,captured:0}};recomputeMods(p);return p}
 function newGame(o,demo){const seed=o.seed!=null?o.seed:(Math.random()*1e9)|0;units=[];blds=[];animals=[];ents=new Map();projs=[];fx=[];rubble=[];sel=[];placing=null;cmdMode=null;pings=[];uC.clear();lastSig='';
  applyColors(o);const nAl=demo?0:Math.min(2,o.allies||0);const nRv=Math.max(1,Math.min(3-nAl,o.rivals||1));const np=1+nAl+nRv;S={t:0,tick:0,nid:1,seed,speed:1.5,diff:o.diff,peace:(o.peace||0)*60,vmode:demo?'conquest':(o.vmode||(o.wonder?'wonder':'conquest')),demo:!!demo,hist:[],tut:!!o.tut,popMax:o.pop||200,size:o.size,opts:o};
  const civs=[o.civ];const pool=CKEYS.filter(k=>k!==o.civ);for(let i=1;i<np;i++){const want=o.rcivs&&o.rcivs[i-1];const wi=want?pool.indexOf(want):-1;civs.push(pool.splice(wi>=0?wi:Math.floor(Math.random()*pool.length),1)[0])}
@@ -3854,7 +3864,7 @@ function newGame(o,demo){const seed=o.seed!=null?o.seed:(Math.random()*1e9)|0;un
  const mt=o.map==='random'?MKEYS[Math.floor(Math.random()*MKEYS.length)]:o.map;S.mapType=mt;
  const starts=genMap(seed,mt,o.size,np);rnd=Math.random;
  starts.forEach((s,i)=>{const tc=mkBld('tc',i,s[0],s[1],true);const nv=5+P[i].m.extraVil;for(let k=0;k<nv;k++){const p=freeAround(tc);mkUnit('villager',i,p.x,p.y)}for(let k=0;k<2;k++){const p=freeAround(tc);mkUnit('spear',i,p.x,p.y)}const p=freeAround(tc);mkUnit('scout',i,p.x,p.y);calcPop(P[i])});
- if(o.startAge>0){for(const p of P){const k=p.phase=Math.max(0,Math.min(PHASE.length-1,o.startAge|0));recomputeMods(p);p.res.food+=k*300;p.res.wood+=k*300;p.res.gold+=k*300;p.res.stone+=k*150;eraShift(p)}for(const b of blds)b.hp=bMaxHp(b);for(const u of units)u.hp=uMaxHp(u)}
+ if(o.startAge>0){for(const p of P){const k=p.phase=Math.max(0,Math.min(PHASE.length-1,o.startAge|0));recomputeMods(p);p.res.food+=k*300;p.res.wood+=k*300;p.res.gold+=k*300;p.res.stone+=k*150;if(k>=7)p.res.oil=150;eraShift(p)}for(const b of blds)b.hp=bMaxHp(b);for(const u of units)u.hp=uMaxHp(u)}
 if(mt==='fortress')for(const tc of blds.filter(b=>b.type==='tc'))fortressWalls(tc);S.wonderWin=S.vmode==='wonder';setupMode(starts);if(o.wild!==false)placeSites(starts);
  computeTerritory();renderGround(seed);computeFog();const tc=blds.find(b=>b.o===0);cam.z=Math.min(VW,VH)<500?(VW>VH?.62:.78):1;centerOn(tc.x+2,tc.y+3);makeIcons(P[0].style);setupHudIcons()}
 function setupHudIcons(){for(const r of R4)$('#r-'+r+' img').src=ICON[r];for(const r of STRAT){ICON[r]=ICON[r]||stratIcon(r);const im=$('#r-'+r+' img');if(im)im.src=ICON[r]}$('#r-pop img').src=ICON.pop;$('#bIdle img').src=ICON.u_villager;$('#bArmy img').src=ICON.army;$('#bBox img').src=ICON.box;$('#bHome img').src=ICON.b_tc}
@@ -3871,7 +3881,7 @@ function save(key='boc-save2'){if(!running||!S||S.editor)return false;try{const 
 function hasSave(){try{return !!localStorage.getItem('boc-save2')}catch(e){return false}}
 function load(key='boc-save2'){let d;try{d=JSON.parse(localStorage.getItem(key))}catch(e){return false}if(!d||d.v!==2)return false;
  applyColors(d.S.opts);alloc(d.W,d.H);units=[];blds=[];animals=[];ents=new Map();projs=[];fx=[];rubble=[];sel=[];placing=null;cmdMode=null;pings=[];uC.clear();lastSig='';S=Object.assign({},d.S);
- P=d.P.map(q=>{const p=newPlayer(q.i,q.civ,'std');Object.assign(p,{res:Object.assign({iron:0,horse:0},q.res),phase:q.phase,techs:q.techs,bell:q.bell,autoRep:q.autoRep,king:q.king,team:q.team,upg:q.upg,st:q.st,barter:q.barter,hero:q.hero,alive:q.alive,prisoners:q.prisoners,faith:q.faith||0,unrest:q.unrest||0,wed:q.wed});if(q.ai)p.ai=Object.assign({},q.ai,{waves:new Set(q.ai.waves)});recomputeMods(p);return p});
+ P=d.P.map(q=>{const p=newPlayer(q.i,q.civ,'std');Object.assign(p,{res:Object.assign({iron:0,horse:0,oil:0},q.res),phase:q.phase,techs:q.techs,bell:q.bell,autoRep:q.autoRep,king:q.king,team:q.team,upg:q.upg,st:q.st,barter:q.barter,hero:q.hero,alive:q.alive,prisoners:q.prisoners,faith:q.faith||0,unrest:q.unrest||0,wed:q.wed});if(q.ai)p.ai=Object.assign({},q.ai,{waves:new Set(q.ai.waves)});recomputeMods(p);return p});
  for(let i=0;i<N;i++){if(d.el){elevL[i]=+d.el[i];cliffM[i]=+d.cl[i]}ter[i]=parseInt(d.ter[i],36);resT[i]=parseInt(d.rt[i],36);treeK[i]=parseInt(d.tk[i],36);explored[i]=+d.ex[i];resA[i]=d.ra[i];if(resT[i]===7){resT[i]=0;resA[i]=0}block[i]=resT[i]?1:0}
  for(const q of d.B){const b=Object.assign({k:'b',w:B[q.type].w,h:B[q.type].h,cd:Math.random(),dmgT:0},q);blds.push(b);ents.set(b.id,b);stampB(b,true)}
  for(const q of d.U){const u=Object.assign({k:'u',path:null,cd:0,an:0,th:Math.random(),rp:0,r:RAD[U[q.type].tag]||.3,swing:0,work:0,nav:U[q.type].nav?1:0,air:U[q.type].air?1:0,aura:null},q);units.push(u);ents.set(u.id,u)}
@@ -3887,7 +3897,7 @@ function tick(){S.t+=DT;S.tick++;pathBudget=0;
  for(const a of animals.slice())if(!a.dead)updAnimal(a,DT);
  if(roadDirty)roadSync();cargoFollow();
  if(S.tick%2===0)separate();
- if(S.tick%20===3){eraTick();hillTick();relicTick();moraleTick();weatherTick();wildTick();spectTick();iceTick();siegeTick();afterTick();wxEventTick();routTick();upgTick();faithTick();sandboxTick();tournTick();if(S.tick%100===43)unrestTick();if(S.tick%200===123)marriageTick();if(S.tick%400===201)prisonAITick();if(S.tick%100===63)supplyTick();if(S.tick%600===301)aiSpyTick();if(!S.court&&!S.editor&&!S.spectate)courtInit();battleTick();eventTick();eventEffects();courtTick();if(S.tick%100===7)adviseTick();if(S.tick%200===3)dipTick()}if(S.tick%40===9)seaTradeTick();if(S.tick%10===5)wolfTick();if(S.tick%20===13)ferryTick();if(S.tick%10===0)abilTick();if(S.tick%40===21){aiSiegeTick();tauntTick()}if(S.tick%600===37)stratAITick();if(S.tick%600===0)histTick();if(S.tick%40===0)achTick();
+ if(S.tick%20===3){eraTick();hillTick();relicTick();moraleTick();weatherTick();wildTick();spectTick();iceTick();siegeTick();afterTick();wxEventTick();routTick();upgTick();faithTick();sandboxTick();tournTick();if(S.tick%100===43)unrestTick();if(S.tick%200===123)marriageTick();if(S.tick%400===201)prisonAITick();if(S.tick%100===63)supplyTick();if(S.tick%600===301)aiSpyTick();if(!S.court&&!S.editor&&!S.spectate)courtInit();battleTick();eventTick();eventEffects();courtTick();if(S.tick%100===7)adviseTick();if(S.tick%200===3)dipTick()}if(S.tick%40===9)seaTradeTick();if(S.tick%10===5)wolfTick();if(S.tick%20===13)ferryTick();if(S.tick%10===0)abilTick();if(S.tick%20===7)oilTick(DT*20);if(S.tick%40===21){aiSiegeTick();tauntTick()}if(S.tick%600===37)stratAITick();if(S.tick%600===0)histTick();if(S.tick%40===0)achTick();
  if(S.tick%20===7)for(const p of P)if(p.alive)autoRepair(p);
  if(S.tick%20===11)freeTick();
  for(const p of projs){p.t+=DT;if(p.t>=p.dur){const t=ents.get(p.tid);if(p.boom)sfx('boom',p.tx,p.ty);if(p.boom)fx.push({k:'boom',x:p.tx,y:p.ty,t:0,life:.55+p.boom*.15,s:p.boom,air:t&&t.air?1:0});if(t&&!t.dead&&!(t.k==='u'&&t.gar)){hit(t,p.d,p.o,p.aid);if(p.kind==='rock'||p.kind==='ball')impact(p.tx,p.ty,t.k==='b'?3:1.5,t.k==='b'?5:0,t.k==='b'?debCol(t):DEBC_STONE,t.o===0&&t.k==='b'?18:0)}

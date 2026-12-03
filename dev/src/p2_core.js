@@ -11,7 +11,7 @@ const groundCv=document.createElement('canvas'),fogCv=document.createElement('ca
 
 /* ---------- helpers ---------- */
 const costOf=(p,c,kind,key)=>{const o={};let f=1;if(kind==='u'){const d=U[key];f=(p.m.cost[key]||1)*(p.m.cost.all||1);if(d.tag==='shp'&&!d.air)f*=p.m.shipCost}else if(kind==='t')f=p.m.techCost;for(const r in c)o[r]=Math.round(c[r]*f);return stratCost(p,o,kind,key)};
-const afford=(p,c)=>R4.every(r=>(p.res[r]||0)>=(c[r]||0))&&(!c.iron||(p.res.iron||0)>=c.iron)&&(!c.horse||(p.res.horse||0)>=c.horse);
+const afford=(p,c)=>R4.every(r=>(p.res[r]||0)>=(c[r]||0))&&(!c.iron||(p.res.iron||0)>=c.iron)&&(!c.horse||(p.res.horse||0)>=c.horse)&&(!c.oil||(p.res.oil||0)>=c.oil);
 const pay=(p,c)=>{for(const r in c)p.res[r]-=c[r]};
 const refund=(p,c,f=1)=>{for(const r in c)p.res[r]+=Math.floor(c[r]*f)};
 const ec=e=>e.k==='b'?{x:e.x+e.w/2,y:e.y+e.h/2}:{x:e.x,y:e.y};
@@ -31,7 +31,7 @@ const cpMax=b=>Math.round(B[b.type].hp*.5);
 function uAtk(u){const d=ud(u),m=P[u.o].m;let a=d.atk*(d.hero?1+.35*heroEra(u):1)+(d.tag==='vil'||d.tag==='sie'?0:m.atk[d.at])+(d.gun?m.gunAtk||0:0);if(d.uu&&m.eliteUU)a*=1.25;a*=rankMul(u);if(u.aura==='atk')a*=1.2;if(u.insp>S.t)a*=1.2;if(u.hungry>=3)a*=.85;if(blessOn(u.o))a*=1.15;if(u.ab&&u.ab.until>S.t){if(u.ab.k==='charge')a*=1.5;else if(u.ab.k==='digin')a*=1.4;else if(u.ab.k==='volley')a*=1.4}return a}
 function uArm(u,k){const d=ud(u),m=P[u.o].m,i=k==='m'?0:1;let a=d.arm[i];if(d.tag==='vil')a+=m.varm[i];else if(d.tag!=='sie'&&d.tag!=='shp'&&d.tag!=='trd')a+=m.arm[i];if(d.tag==='shp')a+=m.armT.shp;a+=u.rank||0;if(u.aura==='arm')a+=2;if(u.ab&&u.ab.until>S.t){if(u.ab.k==='wall')a+=k==='m'?4:6;else if(u.ab.k==='cover'||u.ab.k==='digin')a+=k==='m'?3:6}return a}
 function uRng(u){const d=ud(u),m=P[u.o].m;if(d.hero&&heroEra(u)>=3)return 7;if(!d.rng)return 0;return d.rng+(d.at==='p'&&d.tag!=='sie'?m.rng:0)+(d.tag==='arc'?m.arcRng:0)+(d.gun?m.gunRng||0:0)+(u.ab&&u.ab.k==='brace'&&u.ab.until>S.t?3:0)}
-function uSpd(u){const d=ud(u),m=P[u.o].m;let s=d.spd;if(S&&S.wx&&S.wx.k!=='clear'){if(d.tag==='shp'){if(S.wx.k==='storm')s*=.7}else s*=.9}if(u.flee>S.t)s*=1.1;if(d.tag==='vil')s*=1+m.vspd;if(m.spd[d.tag])s*=1+m.spd[d.tag];if(u.aura==='spd')s*=1.15;if(u.ab&&u.ab.until>S.t){if(u.ab.k==='charge')s*=1.6;else if(u.ab.k==='wall'||u.ab.k==='cover')s*=.5;else if(u.ab.k==='brace'||u.ab.k==='digin')s=0}if(u.slow>S.t)s*=.55;return s}
+function uSpd(u){const d=ud(u),m=P[u.o].m;let s=d.spd;if(P[u.o].dry&&isMotor(u.type))s*=.75;if(S&&S.wx&&S.wx.k!=='clear'){if(d.tag==='shp'){if(S.wx.k==='storm')s*=.7}else s*=.9}if(u.flee>S.t)s*=1.1;if(d.tag==='vil')s*=1+m.vspd;if(m.spd[d.tag])s*=1+m.spd[d.tag];if(u.aura==='spd')s*=1.15;if(u.ab&&u.ab.until>S.t){if(u.ab.k==='charge')s*=1.6;else if(u.ab.k==='wall'||u.ab.k==='cover')s*=.5;else if(u.ab.k==='brace'||u.ab.k==='digin')s=0}if(u.slow>S.t)s*=.55;return s}
 function uRate(u){const d=ud(u);return d.rate*(d.tag==='inf'?P[u.o].m.infRate:1)*(d.gun===1?P[u.o].m.gunRate||1:1)}
 function gRate(u,k){const p=P[u.o],m=p.m;let r=RATE[k]*(1+(m.rate[k]||0))*seasonRate(k)*festMul(u.o);const d=ud(u);
  if(d.tag==='vil'){}else if(d.cit){r*=(k==='berry'||k==='farm'?.5:.75)*(1+m.citGather)}else if(d.hunter&&k==='hunt')r*=1.6;else if(d.tag==='shp')r*=1;else r*=.5;
