@@ -184,6 +184,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 @media (max-width:400px){.res.pop{display:none}#age small{display:none}}
 @media (max-height:460px){#groups{top:calc(var(--sat) + 122px)}.gb{height:30px;width:40px}#alertBtn{top:calc(var(--sat) + 158px)}#side{gap:5px}.rb{width:42px;height:42px}.rb img{width:28px;height:28px}#mini{width:120px;height:60px}#acts{max-height:118px}#info{flex-basis:200px}
  .ab{width:58px;min-width:0;height:54px}.ab img{width:24px;height:24px}.tabs button{height:26px}#toasts{top:calc(var(--sat) + 60px)}body.hasObj #toasts{top:calc(var(--sat) + 134px)}#panel{padding-top:6px}}
+body.msgS #toasts{top:auto!important;bottom:var(--tb,8px);left:calc(var(--sal) + 76px);transform:none;align-items:flex-start;width:auto;max-width:min(60vw,330px);gap:3px}
+body.msgS.lefty #toasts{left:calc(var(--sal) + 8px)}
+body.msgS .toast{background:#1b120bd0;border:0;border-left:3px solid var(--edge);border-radius:5px;padding:3px 8px;font-weight:600;font-size:12px;line-height:1.25;text-align:left;box-shadow:none}
+body.msgS .toast.bad{border-left-color:var(--red)}body.msgS .toast.good{border-left-color:var(--gold)}body.msgS .toast.chat{border-left-color:#c0603a}body.msgS .toast.adv{border-left-color:#8a7ab0}
+@media (max-width:480px){.hmain .big.alt{font-size:12.5px;letter-spacing:0;padding:0 3px}}
 @media (prefers-reduced-motion:reduce){.toast{animation:none}}
 body.lefty #side{left:auto;right:calc(var(--sar) + 8px)}body.lefty #mini,body.lefty #groups,body.lefty #alertBtn,body.lefty #allyBtn{right:auto;left:calc(var(--sal) + 8px)}@media (min-width:641px){body.lefty #panel{flex-direction:row-reverse}}
 body.bigui .ab{width:76px;height:80px}body.bigui .rb{width:58px;height:58px}body.bigui .gb{width:52px;height:40px}body.bigui .tb{transform:scale(1.15)}
@@ -259,6 +264,7 @@ body.bigui .ab{width:76px;height:80px}body.bigui .rb{width:58px;height:58px}body
   <div class="hmain">
    <button class="big alt" id="contBtn" hidden>Continue</button>
    <button class="big" id="setupBtn">New game</button>
+   <button class="big alt" id="tutBtn">Tutorial</button>
    <button class="big alt" id="quickBtn">Quick battle</button>
    <button class="big alt" id="campBtn">Campaign</button>
    <button class="big alt" id="cqBtn">Conquest</button>
@@ -266,10 +272,9 @@ body.bigui .ab{width:76px;height:80px}body.bigui .rb{width:58px;height:58px}body
    <button class="big alt" id="loadBtn">Load game</button>
    <button class="big alt" id="missBtn">Missions</button>
    <button class="big alt" id="watchBtn">Watch a battle</button>
-   <button class="big alt" id="sandBtn">Sandbox (kids)</button>
+   <button class="big alt" id="sandBtn">Kids sandbox</button>
    <button class="big alt" id="csBtn">Soldier designer</button>
    <button class="big alt" id="edBtn">Map editor</button>
-   <button class="big alt" id="tutBtn">Tutorial</button>
    <button class="big alt kgb" id="kgBtn"><canvas id="kgMini" width="44" height="54"></canvas><span id="kgLbl">Your kingdom</span></button>
   </div>
   <div class="hfoot"><button class="seg1" data-snd="sfx">Sound: On</button><button class="seg1" data-snd="music">Music: On</button><button class="link" id="helpBtn">How to play</button><button class="link" id="achBtn">Achievements</button><button class="link" id="setBtn">Settings</button><button class="link" id="encBtn">Encyclopedia</button><button class="link" id="treeBtn2">Tech tree</button></div>
