@@ -1204,3 +1204,13 @@ u_carrack 0.053
 u_carrack_b 0.053
 b_btower 0.053
 u_arquebus__draw 0.065
+u_musketeer 0.053
+u_musketeer_b 0.053
+u_dragoon 0.053
+u_dragoon_b 0.053
+u_fieldgun 0.053
+u_fieldgun_b 0.053
+u_shipline 0.053
+u_shipline_b 0.053
+u_shipline_v1(redone:cream sails) 0.053
+u_musketeer__draw 0.065
