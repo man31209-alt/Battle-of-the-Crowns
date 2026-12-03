@@ -539,3 +539,12 @@ u_carrack raw/u_carrack.png
 u_carrack_b raw/u_carrack_b.png
 b_btower raw/b_btower.png
 u_arquebus__draw raw3/u_arquebus__draw.png
+u_musketeer raw/u_musketeer.png
+u_musketeer_b raw/u_musketeer_b.png
+u_dragoon raw/u_dragoon.png
+u_dragoon_b raw/u_dragoon_b.png
+u_fieldgun raw/u_fieldgun.png
+u_fieldgun_b raw/u_fieldgun_b.png
+u_shipline raw/u_shipline.png
+u_shipline_b raw/u_shipline_b.png
+u_musketeer__draw raw3/u_musketeer__draw.png

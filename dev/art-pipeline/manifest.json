@@ -2793,5 +2793,45 @@
   "name": "b_btower",
   "kind": "b",
   "prompt": "Isometric building sprite for a realistic historical real-time strategy game: a Renaissance artillery tower of about 1500: a squat, thick, round stone gun tower with sloping lower walls, wide cannon embrasures with the muzzle of a bronze cannon showing, and a low parapet on top. Tan limestone. Detailed realistic painterly 3D-rendered look with rich textures, 2:1 isometric view from the south (camera about 30 degrees down), warm sunlight from the upper left. A small royal blue flag on top. The whole building is visible and centered with a small margin. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border."
+},
+{
+  "name": "u_musketeer",
+  "kind": "u",
+  "prompt": "Unit sprite for a realistic historical real-time strategy game: a line infantry musketeer of about 1750: a foot soldier in a long royal blue uniform coat with white crossbelts, white breeches and gaiters, a black tricorne hat, holding a long flintlock musket with a fixed bayonet upright against the shoulder, a cartridge box at the hip. Full body in a natural standing pose, seen from an isometric three-quarter view from above (camera about 30 degrees down), facing toward the lower right. Realistic proportions and realistic painterly detail, warm sunlight from the upper left. Centered, filling about 80% of the image height. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border."
+},
+{
+  "name": "u_musketeer_b",
+  "kind": "u",
+  "prompt": "Unit sprite for a realistic historical real-time strategy game: a line infantry musketeer of about 1750: a foot soldier in a long royal blue uniform coat with white crossbelts, white breeches and gaiters, a black tricorne hat, holding a long flintlock musket with a fixed bayonet upright against the shoulder, a cartridge box at the hip. Full body in a natural standing pose, seen from an isometric three-quarter view from above (camera about 30 degrees down), facing away from the camera toward the upper right, so we see the back three-quarter view. Realistic proportions and realistic painterly detail, warm sunlight from the upper left. Centered, filling about 80% of the image height. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border."
+},
+{
+  "name": "u_dragoon",
+  "kind": "u",
+  "prompt": "Unit sprite for a realistic historical real-time strategy game: a dragoon cavalryman of about 1750: a soldier in a royal blue uniform coat, tall black riding boots and a black tricorne hat, riding a brown horse standing square on all four legs, holding a short flintlock carbine across the saddle, a straight sword at the hip, a royal blue saddle cloth. Horse and rider fully visible, seen from an isometric three-quarter view from above (camera about 30 degrees down), facing toward the lower right. Realistic proportions and realistic painterly detail, warm sunlight from the upper left. Centered, filling about 80% of the image height. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border."
+},
+{
+  "name": "u_dragoon_b",
+  "kind": "u",
+  "prompt": "Unit sprite for a realistic historical real-time strategy game: a dragoon cavalryman of about 1750: a soldier in a royal blue uniform coat, tall black riding boots and a black tricorne hat, riding a brown horse standing square on all four legs, holding a short flintlock carbine across the saddle, a straight sword at the hip, a royal blue saddle cloth. Horse and rider fully visible, seen from an isometric three-quarter view from above (camera about 30 degrees down), facing away from the camera toward the upper right, so we see the back three-quarter view. Realistic proportions and realistic painterly detail, warm sunlight from the upper left. Centered, filling about 80% of the image height. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border."
+},
+{
+  "name": "u_fieldgun",
+  "kind": "u",
+  "prompt": "Unit sprite for a realistic historical real-time strategy game: an 18th century field gun of about 1760: a slender polished bronze cannon barrel on a two-wheeled wooden field carriage with large spoked wheels and a long trail resting on the ground, a bucket and a rammer beside it. No people. The whole field gun, seen from an isometric three-quarter view from above (camera about 30 degrees down), facing toward the lower right. Realistic proportions and realistic painterly detail, warm sunlight from the upper left. Team colour: a small royal blue pennant on the carriage. Centered, filling about 80% of the image height. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border."
+},
+{
+  "name": "u_fieldgun_b",
+  "kind": "u",
+  "prompt": "Unit sprite for a realistic historical real-time strategy game: an 18th century field gun of about 1760: a slender polished bronze cannon barrel on a two-wheeled wooden field carriage with large spoked wheels and a long trail resting on the ground, a bucket and a rammer beside it. No people. The whole field gun, seen from an isometric three-quarter view from above (camera about 30 degrees down), facing away from the camera toward the upper right, so we see the back three-quarter view. Realistic proportions and realistic painterly detail, warm sunlight from the upper left. Team colour: a small royal blue pennant on the carriage. Centered, filling about 80% of the image height. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border."
+},
+{
+  "name": "u_shipline",
+  "kind": "u",
+  "prompt": "Unit sprite for a realistic historical real-time strategy game: a ship of the line of about 1760: a very large three-masted wooden sailing warship with two full gun decks showing rows of open gunports along a hull painted in black and ochre stripes, full square sails on all masts, a bowsprit with jib sails, a decorated stern. No oars. The whole ship, seen from an isometric three-quarter view from above (camera about 30 degrees down), facing toward the lower right. Realistic proportions and realistic painterly detail, warm sunlight from the upper left. Team colour: every sail is solid royal blue cloth, and the flags are royal blue. Centered, filling about 80% of the image height. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border."
+},
+{
+  "name": "u_shipline_b",
+  "kind": "u",
+  "prompt": "Unit sprite for a realistic historical real-time strategy game: a ship of the line of about 1760: a very large three-masted wooden sailing warship with two full gun decks showing rows of open gunports along a hull painted in black and ochre stripes, full square sails on all masts, a bowsprit with jib sails, a decorated stern. No oars. The whole ship, seen from an isometric three-quarter view from above (camera about 30 degrees down), facing away from the camera toward the upper right, so we see the back three-quarter view. Realistic proportions and realistic painterly detail, warm sunlight from the upper left. Team colour: the sails and flags are royal blue. Centered, filling about 80% of the image height. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border."
 }
 ]

@@ -5,8 +5,8 @@ Read `CLAUDE.md` first for layout, build, tests and the painting pipeline. This 
 ## Owner preferences (standing)
 - Send a phone notification when an update goes live.
 - He plays on his phone; desktop is secondary (left-drag scrolls the map there).
-- Bump `sw.js` cache name every release (last released: `boc-v81`).
-- Painting budget: he has funded the Vercel AI Gateway ($120 total so far, about $111.75 spent — see `dev/art-pipeline/ledger.txt`). Warn him before spend passes what he has funded.
+- Bump `sw.js` cache name every release (last released: `boc-v82`).
+- Painting budget: he has funded the Vercel AI Gateway ($120 total so far, about $112.35 spent — see `dev/art-pipeline/ledger.txt`). Warn him before spend passes what he has funded.
 - He uses the Vercel AI Gateway key he created (unlimited budget). It is **not** in the repo and must never be (the repo is public, so anyone could spend the credit). Ask him for it and keep it in `~/.secrets/aigw`. Alternatively, if the Vercel MCP connector is linked to his account (team `personal-team-63df`), paint with its `generate_ai_gateway_image` tool and check spend with `get_ai_gateway_usage` — no key needed.
 
 ## Done and live
@@ -121,8 +121,16 @@ What v81 added (all data-driven in `p1_data.js`; `PHASE` now has 5 entries and `
 - Tests: `dev/tests/node_ren.js` (advance, units, techs), `node_carshot.js` (sea fight + save/load), `node_aiage.js CHUNKS MAP [DIFF]` (do AIs reach the new age), `node_renui.js DIR` (phone screenshots of the buttons).
 - Seen once, not traced: on Four Corners at 38 minutes, AI soldiers flagged `stuck … task board` waiting at the shore for a transport.
 
+## boc-v82 — the Imperial phase, 1600-1780 (Claude Code cloud session, 3 Dec 2026)
+Second step of the ages ladder (see v81). `PHASE[5]='Imperial'`, tech `imperial` at the Town Center (from Renaissance; 2200 food, 800 stone, 2200 gold; 12 Town-phase buildings). Buildings +45% health.
+- Units (`ph:5`): `musketeer` (reached by the Archery Range upgrade `t_musket`, which turns arquebusiers into musketeers; bayonet = +9 against cavalry), `dragoon` (Stable; mounted carbine, ranged cavalry), `fieldgun` (Siege Workshop; mobile anti-soldier cannon with splash), `shipline` (Dock; `multi:2` broadside).
+- Techs: `flintlock` (Blacksmith; guns 15% faster, +1 range, mod `gunRng`), `drill` (Town Center; training +20%, infantry +10% speed), `enclosure` (Farmstead, needs Crop Rotation; fields +25%), `jointstock` (Market, needs Banking; trade +30%).
+- AI: phase-up thresholds for the late ages are capped by its villager target (`phT` in `p6_ai.js`), so easier AIs can advance too; favours `ph>=5` units; builds ships of the line.
+- Paintings (9 + 1 redo, $0.60): `u_musketeer`, `_b`, `__draw`, `u_dragoon`, `_b`, `u_fieldgun`, `_b`, `u_shipline`, `_b`. The first ship painting came back with cream sails (team colour needs blue cloth), so it was redone.
+- Test: `dev/tests/node_imp.js` (advance, upgrade, fight, save/load).
+
 ## Open requests from Matthew
-0. **Keep advancing the ages toward modern civilization, one accurate step per release** (see the v81 section for the ladder; next is the Age of Empires, 1600-1780). He was told about $20-25 more painting budget would allow period buildings and villagers per age; not yet funded.
+0. **Keep advancing the ages toward modern civilization, one accurate step per release** (see the v81 section for the ladder; Renaissance and Imperial are done; next is the Industrial age, 1780-1900). He was told about $20-25 more painting budget would allow period buildings and villagers per age; not yet funded.
 1. Keep play-testing every mode and fixing flaws ("poke holes"). Use `t700.py` (all modes on autopilot with invariant checks), `t702.py` (save/load), `t80.py` (fuzz). Note: `t700.py` reports "stuck" ranged units that are actually firing between samples (sampling aliasing) — check before "fixing".
 2. Everything should match the painted style. Since v74 walls/palisades/gates, roads, fields and cliffs keep their drawn shapes (they join neighbours) but are covered in painted textures; merlons (wall-top teeth) are still plain shaded blocks.
 
