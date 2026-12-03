@@ -205,6 +205,15 @@ Matthew: "as they progress i want the buildings and the units to change and matc
   - `demo` (commando: 650 damage to an adjacent enemy building), `digin` (anti-tank team: no movement, +3/+6 armour, +40% attack), `cover` (infantry/assault/modern infantry/rifleman: +3/+6 armour, half speed). Machine guns set `e.slow` (speed x0.55 for 2.5 s) on what they hit.
 - **Aircraft carrier** (`carrier`, Dock, World War): abilities `sortie` (launches the current fighter line via `planeOf`) and `strike` (bomber), each paying the plane's price, separate cooldowns `abCd` / `abCd2`. AI keeps up to 3 planes per carrier and builds one carrier.
 - Paintings: 13 new + 6 frames, about $1.08.
+- **Adversarial playtest** (`dev/tests/node_tear.js`: every unit through every age for three civs, every train list at every age, ability misuse, save/load, panel screenshots). Found and fixed:
+  - Commando demolition worked during a ceasefire; hidden enemy snipers still cast a shadow and could be tapped.
+  - Icons stayed medieval: `paintIcon` (`p10s_fun.js`) now tries the era painting first and the icon set is rebuilt when the human player's era changes.
+  - Medieval techs (Loom, Barrow, ...) were still on sale in the Modern age: `eraShift` now grants, free, every ordinary tech at least four ages old ("common knowledge"), refunding any that were queued. Tournament, building upgrades (Manor/Keep) and "Look inside" (medieval interiors) are hidden from the Industrial age.
+  - Long era names were cut off on buttons: `nmSpan()` + `.ab .nm.lg` wrap them onto two small lines.
+  - Big ships sat outside their selection ring: `BIGSHIP` in `p9j_art.js` lowers the sprite and widens the ring.
+  - The AI built nothing but commandos from its base: specialists (commando, sniper, anti-tank, AA gun) are capped at 3 + 2 x difficulty.
+  - A unit ordered by hand to attack something it cannot reach now gives up after three tries (this was the recurring "stuck ... task atk" flag in the sweeps).
+  - Modern soldiers drop rifles and helmets, not swords and shields; Great War-and-later vehicles get a team-colour disc on the ground.
 
 ## Open requests from Matthew
 0. **Keep advancing the ages toward modern civilization, one accurate step per release** (see the v81 section for the ladder; Renaissance, Imperial, Industrial and Great War (1900-1925) and World War (1935-1950) are done; the Modern age finished the ladder in v86. Next ideas are in the v86 section. Matthew said to keep going without stopping and to tell him if painting funds run out). He was told about $20-25 more painting budget would allow period buildings and villagers per age; not yet funded.
