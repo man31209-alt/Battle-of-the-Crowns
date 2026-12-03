@@ -530,7 +530,7 @@ function updAnimal(a,dt){if(a.carc||a.dead)return;a.mv=0;if(a.cd>0)a.cd-=dt;
 
 /* ---------- targeting ---------- */
 function canHitTarget(u,e){if(e.k==='u'&&e.air){const d=ud(u);return !!uRng(u)&&d.gun!==2&&(d.tag!=='sie'||d.gun===1)}if(e.k==='u'&&e.nav&&!uRng(u)&&!u.nav)return false;if(u.nav&&e.k==='u'&&!e.nav&&!uRng(u))return false;return true}
-function nearestEnemy(u,r,withBld){if(peace())return null;let best=null,bd=r;for(const e of units){if(!isEnemy(u.o,e.o)||e.gar)continue;if(e.type==='spy'&&!(e.exposed>S.t)&&Math.abs(e.x-u.x)+Math.abs(e.y-u.y)>2)continue;if(e.type==='sniper'&&camoOn(e))continue;if(!canHitTarget(u,e))continue;const dx=e.x-u.x;if(dx>bd||dx<-bd)continue;const d=Math.hypot(dx,e.y-u.y);if(d<bd){bd=d;best=e}}if(best)return best;
+function nearestEnemy(u,r,withBld){if(peace())return null;let best=null,bd=r;const rr=uRng(u)+1;for(const e of units){if(!isEnemy(u.o,e.o)||e.gar)continue;if(e.type==='spy'&&!(e.exposed>S.t)&&Math.abs(e.x-u.x)+Math.abs(e.y-u.y)>2)continue;if(e.type==='sniper'&&camoOn(e))continue;if(!canHitTarget(u,e))continue;const dx=e.x-u.x;if(dx>bd||dx<-bd)continue;const d=Math.hypot(dx,e.y-u.y);if(d<bd){if(d>rr&&e.noR&&e.noR[u.o]>S.t)continue;bd=d;best=e}}if(best)return best;
  if(!withBld)return null;for(const b of blds){if(!isEnemy(u.o,b.o)||B[b.type].flat||B[b.type].wall)continue;const d=rectDist(u.x,u.y,b.x,b.y,b.w,b.h);if(d<bd){bd=d;best=b}}return best}
 function nearestEnemyBld(u,r){let best=null,bd=r;for(const b of blds){if(!isEnemy(u.o,b.o)||B[b.type].flat)continue;const d=rectDist(u.x,u.y,b.x,b.y,b.w,b.h);if(d<bd){bd=d;best=b}}return best}
 const capturer=u=>{const t=ud(u).tag;return (t==='inf'||t==='cav')&&!uRng(u)};
@@ -589,7 +589,7 @@ function doAttack(u,t,dt){const e=ents.get(t.id);if(e&&e.type==='sniper'&&e.o!==
  const hg=hiGround(u,e);const rng=uRng(u)+(uRng(u)>0&&hg>0?1:0),d=edist(u,e),reach=(rng>0?rng:.35)+u.r*.8;const D=ud(u);
  // out of reach and not getting any closer for a while (target behind walls, on a cliff, across water)? pick something reachable instead
  if(d>reach){if(stalled(u,'a',dt,t.auto||t.wave?6:12)){{e.noR=e.noR||{};e.noR[u.o]=S.t+45;
-   if(t.auto||t.wave){const n=nearestEnemy(u,D.los+3,true);u.path=null;if(n&&n!==e&&!(n.noR&&n.noR[u.o]>S.t)){u.task={k:'atk',id:n.id,auto:1,wave:t.wave};return}u.task=null;return}
+   if(t.auto||t.wave){const n=nearestEnemy(u,D.los+3,true);u.path=null;if(n&&n!==e&&!(n.noR&&n.noR[u.o]>S.t)){u.task={k:'atk',id:n.id,auto:1,wave:t.wave,resume:t.resume};return}u.task=t.resume||null;if(t.resume)t.resume.n=0;return}
    u.path=null;u.rp=0;t.st=(t.st||0)+1;if(t.st>=3||P[u.o].ai){u.task=null;return}}}}
  if(d<=reach){u.path=null;const c=ec(e);u.face=c.x<u.x?-1:1;
   if(u.cd<=0){u.cd=uRate(u);u.swing=.3;
@@ -1159,7 +1159,7 @@ const sideOfS=o=>o<0?'none':P[o].team!=null?'t'+P[o].team:'p'+o;
 function nearWell(b){if(b.wellT>S.t)return b.well;b.wellT=S.t+5;b.well=blds.some(w=>w.type==='well'&&w.built>=1&&!isEnemy(w.o,b.o)&&rectDist(w.x+.5,w.y+.5,b.x,b.y,b.w,b.h)<=7);return b.well}
 /* wolves: soldiers nearby help out */
 function wolfTick(){for(const a of animals){if((a.type!=='wolf'&&a.type!=='bandit')||a.carc||!a.tgt)continue;const t=ents.get(a.tgt);if(!t)continue;
- for(const u of units){if(u.gar||!canFight(u)||ud(u).tag==='shp'||ud(u).tag==='sie')continue;if(Math.abs(u.x-a.x)>6||Math.abs(u.y-a.y)>6)continue;if(u.task&&!u.task.auto&&!(u===t))continue;if(myTeamOf(u.o,t.o))u.task={k:'atk',id:a.id,auto:1}}}
+ for(const u of units){if(u.gar||!canFight(u)||ud(u).tag==='shp'||ud(u).tag==='sie')continue;if(Math.abs(u.x-a.x)>6||Math.abs(u.y-a.y)>6)continue;if(u.task&&!u.task.auto&&!(u===t))continue;if(a.noR&&a.noR[u.o]>S.t)continue;if(u.task&&u.task.k==='atk'&&u.task.id===a.id)continue;if(myTeamOf(u.o,t.o)){const keep=u.task&&!u.task.auto&&u.task.k!=='atk'?u.task:null;u.task={k:'atk',id:a.id,auto:1};if(keep)u.task.resume=keep;u.path=null}}}
  for(let i=animals.length-1;i>=0;i--){const a=animals[i];if((a.type==='wolf'||a.type==='bandit')&&a.carc){if(a.type==='bandit'&&units.some(u=>u.o===0&&Math.hypot(u.x-a.x,u.y-a.y)<6)){P[0].res.gold+=20;fx.push({k:'ring',x:a.x,y:a.y,t:0,life:.8,c:'#f2cf6a'})}a.dead=true;ents.delete(a.id);animals.splice(i,1)}}}
 const myTeamOf=(a,b)=>a===b||!isEnemy(a,b);
 /* drawing */
@@ -3961,7 +3961,7 @@ const enc=a=>{let s='';for(let i=0;i<a.length;i++)s+=a[i].toString(36);return s}
 function sv2(v){const r=+v.toFixed(2);return Math.floor(r)===Math.floor(v)?r:Math.floor(v)+.99}
 function save(key='boc-save2'){if(!running||!S||S.editor)return false;try{const data={v:2,meta:{civ:P[0].civN,map:(MAPS[S.mapType]||{}).n||S.mapType||'',t:Math.floor(S.t),when:Date.now(),phase:PHASE[P[0].phase]},S:Object.assign({},S),W,H,
  P:P.map(p=>({i:p.i,civ:p.civ,res:p.res,phase:p.phase,techs:p.techs,bell:p.bell,autoRep:p.autoRep,king:p.king,prisoners:p.prisoners,faith:p.faith,unrest:p.unrest,wed:p.wed,team:p.team,upg:p.upg,st:p.st,barter:p.barter,hero:p.hero,alive:p.alive,ai:p.ai?Object.assign({},p.ai,{waves:[...p.ai.waves]}):null})),
- U:units.map(u=>({id:u.id,type:u.type,o:u.o,x:sv2(u.x),y:sv2(u.y),hp:u.hp,carry:u.carry,ct:u.ct,gar:u.gar,cargo:u.cargo,face:u.face,task:u.task,xp:u.xp,rank:u.rank,hungry:u.hungry,spyCd:u.spyCd,exposed:u.exposed,ab:u.ab,abCd:u.abCd,abCd2:u.abCd2,insp:u.insp,kills:u.kills,vn:u.vn,ve:u.ve,stance:u.stance,home:u.home})),
+ U:units.map(u=>({id:u.id,type:u.type,o:u.o,x:sv2(u.x),y:sv2(u.y),hp:u.hp,carry:u.carry,ct:u.ct,gar:u.gar,cargo:u.cargo,face:u.face,task:u.task,xp:u.xp,rank:u.rank,hungry:u.hungry,spyCd:u.spyCd,exposed:u.exposed,ab:u.ab,abCd:u.abCd,abCd2:u.abCd2,insp:u.insp,kills:u.kills,vn:u.vn,ve:u.ve,stance:u.stance,home:u.home,fuel:u.fuel,back:u.back})),
  B:blds.map(b=>({id:b.id,type:b.type,o:b.o,x:b.x,y:b.y,hp:b.hp,built:b.built,queue:b.queue,rally:b.rally,gar:b.gar,started:b.started,cp:b.cp,slots:b.slots,wonderT:b.wonderT,locked:b.locked,lvl:b.lvl,upgT:b.upgT,burn:b.burn})),
  A:animals.map(a=>({id:a.id,type:a.type,o:a.o,x:sv2(a.x),y:sv2(a.y),hp:a.hp,food:a.food,carc:a.carc,hx:a.hx,hy:a.hy})),
  ter:enc(ter),el:enc(elevL),cl:enc(cliffM),rt:enc(resT),tk:enc(treeK),ex:enc(explored),ra:Array.from(resA,v=>Math.round(v)),cam:{x:cam.x,y:cam.y,z:cam.z}};
@@ -3969,7 +3969,7 @@ function save(key='boc-save2'){if(!running||!S||S.editor)return false;try{const 
 function hasSave(){try{return !!localStorage.getItem('boc-save2')}catch(e){return false}}
 function load(key='boc-save2'){let d;try{d=JSON.parse(localStorage.getItem(key))}catch(e){return false}if(!d||d.v!==2)return false;
  applyColors(d.S.opts);alloc(d.W,d.H);units=[];blds=[];animals=[];ents=new Map();projs=[];fx=[];rubble=[];sel=[];placing=null;cmdMode=null;pings=[];uC.clear();lastSig='';S=Object.assign({},d.S);
- P=d.P.map(q=>{const p=newPlayer(q.i,q.civ,'std');Object.assign(p,{res:Object.assign({iron:0,horse:0,oil:0},q.res),phase:q.phase,techs:q.techs,bell:q.bell,autoRep:q.autoRep,king:q.king,team:q.team,upg:q.upg,st:q.st,barter:q.barter,hero:q.hero,alive:q.alive,prisoners:q.prisoners,faith:q.faith||0,unrest:q.unrest||0,wed:q.wed});if(q.ai)p.ai=Object.assign({},q.ai,{waves:new Set(q.ai.waves)});recomputeMods(p);return p});
+ P=d.P.map(q=>{const p=newPlayer(q.i,q.civ,'std');Object.assign(p,{res:Object.assign({iron:0,horse:0,oil:0},q.res),phase:q.phase,techs:q.techs,bell:q.bell,autoRep:q.autoRep,king:q.king,team:q.team,upg:q.upg,st:q.st,barter:q.barter,hero:q.hero,alive:q.alive,prisoners:q.prisoners,faith:q.faith||0,unrest:q.unrest||0,wed:q.wed});if(q.ai)p.ai=Object.assign({},q.ai,{waves:new Set(q.ai.waves)});recomputeMods(p);civEra(p);return p});
  for(let i=0;i<N;i++){if(d.el){elevL[i]=+d.el[i];cliffM[i]=+d.cl[i]}ter[i]=parseInt(d.ter[i],36);resT[i]=parseInt(d.rt[i],36);treeK[i]=parseInt(d.tk[i],36);explored[i]=+d.ex[i];resA[i]=d.ra[i];if(resT[i]===7){resT[i]=0;resA[i]=0}block[i]=resT[i]?1:0}
  for(const q of d.B){const b=Object.assign({k:'b',w:B[q.type].w,h:B[q.type].h,cd:Math.random(),dmgT:0},q);blds.push(b);ents.set(b.id,b);stampB(b,true)}
  for(const q of d.U){const u=Object.assign({k:'u',path:null,cd:0,an:0,th:Math.random(),rp:0,r:RAD[U[q.type].tag]||.3,swing:0,work:0,nav:U[q.type].nav?1:0,air:U[q.type].air?1:0,aura:null},q);units.push(u);ents.set(u.id,u)}

@@ -45,7 +45,7 @@ const sideOfS=o=>o<0?'none':P[o].team!=null?'t'+P[o].team:'p'+o;
 function nearWell(b){if(b.wellT>S.t)return b.well;b.wellT=S.t+5;b.well=blds.some(w=>w.type==='well'&&w.built>=1&&!isEnemy(w.o,b.o)&&rectDist(w.x+.5,w.y+.5,b.x,b.y,b.w,b.h)<=7);return b.well}
 /* wolves: soldiers nearby help out */
 function wolfTick(){for(const a of animals){if((a.type!=='wolf'&&a.type!=='bandit')||a.carc||!a.tgt)continue;const t=ents.get(a.tgt);if(!t)continue;
- for(const u of units){if(u.gar||!canFight(u)||ud(u).tag==='shp'||ud(u).tag==='sie')continue;if(Math.abs(u.x-a.x)>6||Math.abs(u.y-a.y)>6)continue;if(u.task&&!u.task.auto&&!(u===t))continue;if(myTeamOf(u.o,t.o))u.task={k:'atk',id:a.id,auto:1}}}
+ for(const u of units){if(u.gar||!canFight(u)||ud(u).tag==='shp'||ud(u).tag==='sie')continue;if(Math.abs(u.x-a.x)>6||Math.abs(u.y-a.y)>6)continue;if(u.task&&!u.task.auto&&!(u===t))continue;if(a.noR&&a.noR[u.o]>S.t)continue;if(u.task&&u.task.k==='atk'&&u.task.id===a.id)continue;if(myTeamOf(u.o,t.o)){const keep=u.task&&!u.task.auto&&u.task.k!=='atk'?u.task:null;u.task={k:'atk',id:a.id,auto:1};if(keep)u.task.resume=keep;u.path=null}}}
  for(let i=animals.length-1;i>=0;i--){const a=animals[i];if((a.type==='wolf'||a.type==='bandit')&&a.carc){if(a.type==='bandit'&&units.some(u=>u.o===0&&Math.hypot(u.x-a.x,u.y-a.y)<6)){P[0].res.gold+=20;fx.push({k:'ring',x:a.x,y:a.y,t:0,life:.8,c:'#f2cf6a'})}a.dead=true;ents.delete(a.id);animals.splice(i,1)}}}
 const myTeamOf=(a,b)=>a===b||!isEnemy(a,b);
 /* drawing */

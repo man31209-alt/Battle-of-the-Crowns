@@ -35,7 +35,7 @@ function updAnimal(a,dt){if(a.carc||a.dead)return;a.mv=0;if(a.cd>0)a.cd-=dt;
 
 /* ---------- targeting ---------- */
 function canHitTarget(u,e){if(e.k==='u'&&e.air){const d=ud(u);return !!uRng(u)&&d.gun!==2&&(d.tag!=='sie'||d.gun===1)}if(e.k==='u'&&e.nav&&!uRng(u)&&!u.nav)return false;if(u.nav&&e.k==='u'&&!e.nav&&!uRng(u))return false;return true}
-function nearestEnemy(u,r,withBld){if(peace())return null;let best=null,bd=r;for(const e of units){if(!isEnemy(u.o,e.o)||e.gar)continue;if(e.type==='spy'&&!(e.exposed>S.t)&&Math.abs(e.x-u.x)+Math.abs(e.y-u.y)>2)continue;if(e.type==='sniper'&&camoOn(e))continue;if(!canHitTarget(u,e))continue;const dx=e.x-u.x;if(dx>bd||dx<-bd)continue;const d=Math.hypot(dx,e.y-u.y);if(d<bd){bd=d;best=e}}if(best)return best;
+function nearestEnemy(u,r,withBld){if(peace())return null;let best=null,bd=r;const rr=uRng(u)+1;for(const e of units){if(!isEnemy(u.o,e.o)||e.gar)continue;if(e.type==='spy'&&!(e.exposed>S.t)&&Math.abs(e.x-u.x)+Math.abs(e.y-u.y)>2)continue;if(e.type==='sniper'&&camoOn(e))continue;if(!canHitTarget(u,e))continue;const dx=e.x-u.x;if(dx>bd||dx<-bd)continue;const d=Math.hypot(dx,e.y-u.y);if(d<bd){if(d>rr&&e.noR&&e.noR[u.o]>S.t)continue;bd=d;best=e}}if(best)return best;
  if(!withBld)return null;for(const b of blds){if(!isEnemy(u.o,b.o)||B[b.type].flat||B[b.type].wall)continue;const d=rectDist(u.x,u.y,b.x,b.y,b.w,b.h);if(d<bd){bd=d;best=b}}return best}
 function nearestEnemyBld(u,r){let best=null,bd=r;for(const b of blds){if(!isEnemy(u.o,b.o)||B[b.type].flat)continue;const d=rectDist(u.x,u.y,b.x,b.y,b.w,b.h);if(d<bd){bd=d;best=b}}return best}
 const capturer=u=>{const t=ud(u).tag;return (t==='inf'||t==='cav')&&!uRng(u)};
@@ -94,7 +94,7 @@ function doAttack(u,t,dt){const e=ents.get(t.id);if(e&&e.type==='sniper'&&e.o!==
  const hg=hiGround(u,e);const rng=uRng(u)+(uRng(u)>0&&hg>0?1:0),d=edist(u,e),reach=(rng>0?rng:.35)+u.r*.8;const D=ud(u);
  // out of reach and not getting any closer for a while (target behind walls, on a cliff, across water)? pick something reachable instead
  if(d>reach){if(stalled(u,'a',dt,t.auto||t.wave?6:12)){{e.noR=e.noR||{};e.noR[u.o]=S.t+45;
-   if(t.auto||t.wave){const n=nearestEnemy(u,D.los+3,true);u.path=null;if(n&&n!==e&&!(n.noR&&n.noR[u.o]>S.t)){u.task={k:'atk',id:n.id,auto:1,wave:t.wave};return}u.task=null;return}
+   if(t.auto||t.wave){const n=nearestEnemy(u,D.los+3,true);u.path=null;if(n&&n!==e&&!(n.noR&&n.noR[u.o]>S.t)){u.task={k:'atk',id:n.id,auto:1,wave:t.wave,resume:t.resume};return}u.task=t.resume||null;if(t.resume)t.resume.n=0;return}
    u.path=null;u.rp=0;t.st=(t.st||0)+1;if(t.st>=3||P[u.o].ai){u.task=null;return}}}}
  if(d<=reach){u.path=null;const c=ec(e);u.face=c.x<u.x?-1:1;
   if(u.cd<=0){u.cd=uRate(u);u.swing=.3;
