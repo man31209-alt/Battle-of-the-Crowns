@@ -5,7 +5,7 @@ Read `CLAUDE.md` first for layout, build, tests and the painting pipeline. This 
 ## Owner preferences (standing)
 - Send a phone notification when an update goes live.
 - He plays on his phone; desktop is secondary (left-drag box-selects, right- or middle-drag scrolls).
-- Bump `sw.js` cache name every release (last released: `boc-v95`).
+- Bump `sw.js` cache name every release (last released: `boc-v96`).
 - Painting budget: he has funded the Vercel AI Gateway ($170 total so far, about $121.7 spent — see `dev/art-pipeline/ledger.txt`). Warn him before spend passes what he has funded.
 - He uses the Vercel AI Gateway key he created (unlimited budget). It is **not** in the repo and must never be (the repo is public, so anyone could spend the credit). Ask him for it and keep it in `~/.secrets/aigw`. Alternatively, if the Vercel MCP connector is linked to his account (team `personal-team-63df`), paint with its `generate_ai_gateway_image` tool and check spend with `get_ai_gateway_usage` — no key needed.
 
@@ -278,3 +278,9 @@ Found by long random games, late-age save/load and stuck-unit traces (`dev/tests
 - **Save/load**: nation names by age (`civEra`) and aircraft fuel are restored on load.
 - **Guide**: search box in How to play, text updated for ten ages, railways, trenches, paratroopers, missions, messages. First-time players see the Tutorial button glow (`.hint`, until any achievement or career record exists).
 Known, minor: two villagers can idle on one field late in long games (rare `stuck: villager task field` flag).
+
+## boc-v96 — more stuck-unit fixes (Claude Code cloud session, 3 Dec 2026)
+- Soldiers told by the AI ferry to board a transport they cannot reach were re-ordered forever (`ferryTick`); a failed boarding now sets `u.noFer` for 60 s and `doBoard` gives up after 12 s without progress.
+- A unit hit by an attacker it cannot reach no longer re-targets it on every hit (`hit()` in `p2_core.js` respects `noR` and keeps the current task counters).
+- Units of an already-defeated player are removed every few seconds (a stray one could be left frozen).
+Matthew said testing stops after 4 pm on 3 Dec; the last full regression before that was clean.

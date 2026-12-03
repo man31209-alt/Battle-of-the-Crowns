@@ -9,7 +9,8 @@ function unloadShip(s){const ids=(s.cargo||[]).filter(id=>ents.has(id));const sp
 function doBoard(u,t,dt){const s=ents.get(t.id);if(!s||s.dead||s.o!==u.o||(s.cargo||[]).length>=U[s.type].cap){u.task=null;return}
  // within 2 tiles boards at once; a unit that has walked as close as the shore allows (a ship moored a little off the beach) boards from up to 3.3
  {const bd=Math.hypot(s.x-u.x,s.y-u.y);if(bd<2||(bd<3.3&&(t.n||0)>=2&&(!u.path||!u.path.length))){(s.cargo||(s.cargo=[])).push(u.id);u.gar=s.id;u.task=null;u.path=null;if(s.o===0)panelDirty=true;return}}
- if(!u.path||!u.path.length){if(u.rp>0||pathBusy(u))return;t.n=(t.n||0)+1;if(t.n>6){if(u.o===0)toastOnce('board','Some units cannot reach the transport. Move it next to the shore near them.');u.task=null;return}u.rp=.6;goPoint(u,s.x,s.y)}step(u,dt)}
+ if(!u.path||!u.path.length){if(u.rp>0||pathBusy(u))return;t.n=(t.n||0)+1;if(t.n>6){if(u.o===0)toastOnce('board','Some units cannot reach the transport. Move it next to the shore near them.');u.noFer=S.t+60;u.task=null;return}u.rp=.6;goPoint(u,s.x,s.y)}
+ if(stalled(u,'bd',dt,12)){u.noFer=S.t+60;u.task=null;u.path=null;return}step(u,dt)}
 function doLand(u,t,dt){if(!t.sx){const sp=shoreNear(t.x,t.y);if(!sp){if(u.o===0)toast('No shore near there to land.','bad');u.task=null;return}t.sx=sp.x;t.sy=sp.y}
  if(Math.hypot(t.sx-u.x,t.sy-u.y)<.9){u.path=null;u.task=null;unloadShip(u);return}
  if(!u.path||!u.path.length){if(u.rp>0||pathBusy(u))return;t.n=(t.n||0)+1;if(t.n>5){u.task=null;unloadShip(u);return}u.rp=.5;goPoint(u,t.sx,t.sy)}step(u,dt)}
