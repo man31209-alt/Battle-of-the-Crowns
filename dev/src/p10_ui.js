@@ -135,7 +135,7 @@ function renderPanel(){if(!S)return;const s=selection(),p=P[0];
    const n=batch5&&!isHero(t)?5:1;const c0=costOf(p,ud2.cost,'u',t),c={};for(const r in c0)c[r]=c0[r]*n;const ok=afford(p,c)&&b.queue.length<5&&unitOk(p,t,b);sig+=ok?1:0;html+=btn('train:'+t,'u_'+t,ud2.n,c,ok)}
   if(tl.length&&tl.some(t=>!isHero(t)))html+=btn('batch',batch5?'batch':'batch1',batch5?'Batch ×5':'Batch ×1',null,true,batch5?'ok':'');
   for(const t of d.tech||[]){if(!techOk(p,t))continue;const tc=TECH[t];const c=costOf(p,tc.cost,'t');let ok=afford(p,c)&&b.queue.length<5;let sub=null;if(tc.up){const n=phaseCount(p,tc.ph);ok=ok&&n>=tc.need;sig+=n;if(n<tc.need){html+=btn('tech:'+t,'t_'+t,tc.n,null,false,'',`${n}/${tc.need} bldgs`);continue}}sig+=ok?1:0;html+=btn('tech:'+t,'t_'+t,tc.n,c,ok)}
-  if(b.type==='tc')html+=p.bell?btn('clear','clear','All clear',null,true):btn('bell','bell','Ring bell',null,true);
+  if(b.type==='tc')html+=p.bell?btn('clear','clear','All clear',null,true):btn('bell','bell',p.phase>=7?'Sound siren':p.phase>=6?'Sound alarm':'Ring bell',null,true);
   if(d.gar&&b.gar.length)html+=btn('unload','unload','Unload all',null,true);
   if(d.gate){html+=btn('lock','lock',b.locked?'Unlock gate':'Lock gate',null,true,b.locked?'ok':'');sig+=b.locked?'L':''}
   if(UPG[b.type]&&b.o===0&&b.built>=1&&!b.lvl&&(p.phase<6||b.upgT)){const U2=UPG[b.type];html+=btn('bupg','b_'+b.type,b.upgT?'Upgrading…':U2.n,b.upgT?null:U2.cost,!b.upgT&&p.phase>=U2.ph&&afford(p,U2.cost),'',p.phase<U2.ph?PHASE[U2.ph]:null);sig+=b.upgT?'U':'u'}

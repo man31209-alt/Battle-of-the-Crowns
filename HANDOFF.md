@@ -5,7 +5,7 @@ Read `CLAUDE.md` first for layout, build, tests and the painting pipeline. This 
 ## Owner preferences (standing)
 - Send a phone notification when an update goes live.
 - He plays on his phone; desktop is secondary (left-drag scrolls the map there).
-- Bump `sw.js` cache name every release (last released: `boc-v89`).
+- Bump `sw.js` cache name every release (last released: `boc-v92`).
 - Painting budget: he has funded the Vercel AI Gateway ($170 total so far, about $121.7 spent — see `dev/art-pipeline/ledger.txt`). Warn him before spend passes what he has funded.
 - He uses the Vercel AI Gateway key he created (unlimited budget). It is **not** in the repo and must never be (the repo is public, so anyone could spend the credit). Ask him for it and keep it in `~/.secrets/aigw`. Alternatively, if the Vercel MCP connector is linked to his account (team `personal-team-63df`), paint with its `generate_ai_gateway_image` tool and check spend with `get_ai_gateway_usage` — no key needed.
 
@@ -228,6 +228,15 @@ Matthew's calls: keep heroes but change who they are as the ages pass; big explo
 - **"Look inside" removed** at Matthew's request: the button is gone from the building panel and the help page. `p10o_interior.js` and the `i_*` paintings are still in the repo but nothing opens them.
 - Mercenary camps hire out the unit of the hirer's age: `eraType(p,t)` in `p4_bld.js` follows `ERA_CONV` (crossbowmen become arquebusiers, then musketeers, then assault troopers).
 - Later-age wording for events: bandits become raiders, the caravan a trade convoy, rebel peasants strikers, the royal wedding a treaty of alliance (all on `viewPhase()>=6`); the Tournament needs phase < 6.
+
+## boc-v92 — playtest fixes for later-age starts (Claude Code cloud session, 3 Dec 2026)
+- Starting in a later age no longer unlocks the "reach this age" achievements (`achTick` in `p10c_modes.js` compares with `S.opts.startAge`). Spectator games honour `startAge`.
+- Modern guns (`ph>=7`, kind `ball`) fire a tracer shell (`pr.shell`, set in `shoot`, drawn in `p9_render.js`) instead of a black cannonball.
+- Promotion and "has fallen" toasts are throttled (`promote.t`, `vetDeath.t` in `p10j_vets.js`); vehicles say "crew under NAME"; later-age epithets `VEPI2`.
+- Town Center bell button reads "Sound alarm" (Industrial) / "Sound siren" (Great War on).
+- AI units drop an unreachable attack target after the first stall instead of the third.
+- Tests: `node_startopts.js` (options across save/load, spectate, sandbox, tutorial), `node_rsweep.js` with `SA=1` gives the random games later starting ages.
+- Ideas offered to Matthew, not yet chosen: later-age sounds and music, oil/fuel for vehicles, deeper air war, quick battle mode, era nation names (wording uses "the "+civN in many messages, so needs care), era veteran names/ranks, trenches/wire/mines, modern endgame project, railways as track.
 
 ## Open requests from Matthew
 0. **Keep advancing the ages toward modern civilization, one accurate step per release** (see the v81 section for the ladder; Renaissance, Imperial, Industrial and Great War (1900-1925) and World War (1935-1950) are done; the Modern age finished the ladder in v86. Next ideas are in the v86 section. Matthew said to keep going without stopping and to tell him if painting funds run out). He was told about $20-25 more painting budget would allow period buildings and villagers per age; not yet funded.
