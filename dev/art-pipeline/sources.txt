@@ -548,3 +548,15 @@ u_fieldgun_b raw/u_fieldgun_b.png
 u_shipline raw/u_shipline.png
 u_shipline_b raw/u_shipline_b.png
 u_musketeer__draw raw3/u_musketeer__draw.png
+u_rifleman raw/u_rifleman.png
+u_rifleman_b raw/u_rifleman_b.png
+u_cuirassier raw/u_cuirassier.png
+u_cuirassier_b raw/u_cuirassier_b.png
+u_artillery raw/u_artillery.png
+u_artillery_b raw/u_artillery_b.png
+u_gatling raw/u_gatling.png
+u_gatling_b raw/u_gatling_b.png
+u_ironclad raw/u_ironclad.png
+u_ironclad_b raw/u_ironclad_b.png
+b_factory raw/b_factory.png
+u_rifleman__draw raw3/u_rifleman__draw.png
