@@ -59,7 +59,7 @@ function autoRepair(p){if(!p.autoRep||peace()&&false)return;let n=0;for(const b 
  const on=units.filter(u=>u.o===p.i&&u.task&&u.task.k==='build'&&u.task.id===b.id).length;if(on>=(b.w>=3?3:1))continue;let best=null,bd=18;
  for(const u of units){if(u.o!==p.i||u.gar||ud(u).tag!=='vil')continue;const t=u.task;if(t&&!(t.k==='gather'||t.k==='field'))continue;const d=rectDist(u.x,u.y,b.x,b.y,b.w,b.h);if(d<bd){bd=d;best=u}}
  if(best){assignBuild([best],[b.id]);n++}}}
-function ringBell(o,on){const p=P[o];p.bell=on;
+function ringBell(o,on){const p=P[o];p.bell=on;if(on&&o===0)sfx(p.phase>=7?'siren':'alarm');
  if(on){const tcs=blds.filter(b=>b.o===o&&(b.type==='tc'||b.type==='castle'||b.type==='tower')&&b.built>=1);if(!tcs.length)return;
   for(const u of units){if(u.o!==o||ud(u).tag!=='vil'||u.gar)continue;let best=null,bd=20;for(const b of tcs){if(b.gar.length+units.filter(x=>x.task&&x.task.k==='gar'&&x.task.id===b.id).length>=(B[b.type].gar||0))continue;const d=rectDist(u.x,u.y,b.x,b.y,b.w,b.h);if(d<bd){bd=d;best=b}}
    if(best){const prev=u.task&&u.task.k!=='gar'?u.task:null;if(prev)prev.ph=null;u.task={k:'gar',id:best.id,prev};u.path=null}}
