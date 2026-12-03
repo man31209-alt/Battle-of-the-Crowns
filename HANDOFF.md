@@ -5,8 +5,8 @@ Read `CLAUDE.md` first for layout, build, tests and the painting pipeline. This 
 ## Owner preferences (standing)
 - Send a phone notification when an update goes live.
 - He plays on his phone; desktop is secondary (left-drag scrolls the map there).
-- Bump `sw.js` cache name every release (last released: `boc-v87`).
-- Painting budget: he has funded the Vercel AI Gateway ($170 total so far, about $117.7 spent — see `dev/art-pipeline/ledger.txt`). Warn him before spend passes what he has funded.
+- Bump `sw.js` cache name every release (last released: `boc-v88`).
+- Painting budget: he has funded the Vercel AI Gateway ($170 total so far, about $120.6 spent — see `dev/art-pipeline/ledger.txt`). Warn him before spend passes what he has funded.
 - He uses the Vercel AI Gateway key he created (unlimited budget). It is **not** in the repo and must never be (the repo is public, so anyone could spend the credit). Ask him for it and keep it in `~/.secrets/aigw`. Alternatively, if the Vercel MCP connector is linked to his account (team `personal-team-63df`), paint with its `generate_ai_gateway_image` tool and check spend with `get_ai_gateway_usage` — no key needed.
 
 ## Done and live
@@ -175,6 +175,12 @@ Matthew added $50 to the painting fund ($170 funded in total) so the towns stop 
 - Prompts are in `dev/art-pipeline/mk87.py` / `man87.json`; `gen87.sh` paints them 8 at a time.
 - Still medieval in every age: villagers, monks, traders, scouts, kings, walls/gates (code-drawn), sentry/outpost, wonders, fishing boats, cogs, merchant ships, and the old military units a player has not upgraded.
 - Test: `dev/tests/node_eras.js PREFIX` screenshots a town at phases 3, 4, 6, 8.
+
+## boc-v88 — period villagers and civilians (Claude Code cloud session, 3 Dec 2026)
+- 48 paintings: villagers `u_villager_e1|e2|e3` (front, back and the eight work frames each), medics `u_monk_e2|e3` (front, back, `__heal1`), trade vehicles `u_trader_e2|e3` (motor lorry, box truck), `u_fishboat_e2|e3` (steam and modern trawler), `u_merchant_e2|e3` (steam cargo ship, container ship; the transport cog uses the merchant art too).
+- Code: `unitArtName` (`p9j_art.js`) puts `u_<type>_<era>` first when `eraOf(owner)` is set, so any unit type can get an era look just by adding a painting with that name. There is no `e1` monk, trader or boat: the Renaissance keeps the medieval ones.
+- Frame prompts: `dev/art-pipeline/jobs_e88.json`; base prompts `gen88.sh`.
+- Still medieval in every age: scouts, kings, walls/gates, sentry/outpost, wonders, townsfolk, and old military units a player has not upgraded.
 
 ## Open requests from Matthew
 0. **Keep advancing the ages toward modern civilization, one accurate step per release** (see the v81 section for the ladder; Renaissance, Imperial, Industrial and Great War (1900-1925) and World War (1935-1950) are done; the Modern age finished the ladder in v86. Next ideas are in the v86 section. Matthew said to keep going without stopping and to tell him if painting funds run out). He was told about $20-25 more painting budget would allow period buildings and villagers per age; not yet funded.
