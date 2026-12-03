@@ -1239,3 +1239,16 @@ u_biplane_b 0.053
 u_dreadnought 0.053
 u_dreadnought_b 0.053
 b_airfield 0.053
+u_smg 0.053
+u_smg_b 0.053
+u_mtank 0.053
+u_mtank_b 0.053
+u_aagun 0.053
+u_aagun_b 0.053
+u_fighter 0.053
+u_fighter_b 0.053
+u_bomber 0.053
+u_bomber_b 0.053
+u_submarine 0.053
+u_submarine_b 0.053
+b_radar 0.053

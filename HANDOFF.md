@@ -5,8 +5,8 @@ Read `CLAUDE.md` first for layout, build, tests and the painting pipeline. This 
 ## Owner preferences (standing)
 - Send a phone notification when an update goes live.
 - He plays on his phone; desktop is secondary (left-drag scrolls the map there).
-- Bump `sw.js` cache name every release (last released: `boc-v84`).
-- Painting budget: he has funded the Vercel AI Gateway ($120 total so far, about $113.7 spent — see `dev/art-pipeline/ledger.txt`). Warn him before spend passes what he has funded.
+- Bump `sw.js` cache name every release (last released: `boc-v85`).
+- Painting budget: he has funded the Vercel AI Gateway ($120 total so far, about $114.4 spent — see `dev/art-pipeline/ledger.txt`). Warn him before spend passes what he has funded.
 - He uses the Vercel AI Gateway key he created (unlimited budget). It is **not** in the repo and must never be (the repo is public, so anyone could spend the credit). Ask him for it and keep it in `~/.secrets/aigw`. Alternatively, if the Vercel MCP connector is linked to his account (team `personal-team-63df`), paint with its `generate_ai_gateway_image` tool and check spend with `get_ai_gateway_usage` — no key needed.
 
 ## Done and live
@@ -149,8 +149,17 @@ Fourth step of the ages ladder. `PHASE[7]='Great War'`, tech `greatwar` at the T
 - Paintings (13, $0.70): `u_infantry`, `u_mgun`, `u_howitzer`, `u_tank`, `u_biplane`, `u_dreadnought` (each with `_b`), `b_airfield`. Infantry coats were blueified.
 - Tests: `dev/tests/node_gw.js` (advance, upgrades, tank and biplane training, flying over water, who can hit aircraft, fight, save/load).
 
+## boc-v85 — the World War phase, 1935-1950 (Claude Code cloud session, 3 Dec 2026)
+Fifth step of the ages ladder. `PHASE[8]='World War'`, tech `worldwar` at the Town Center (from Great War; 4000 food, 1500 stone, 4000 gold; 18 Town-phase buildings). Buildings +75% health.
+- Units (`ph:8`): `smg` Assault Trooper (Archery Range upgrade `t_assault` from infantry), `mtank` Medium Tank (Factory upgrade `t_mtank` from tank), `fighter` (Airfield upgrade `t_fighter` from biplane), `bomber` (Airfield; flies, `gun:2` bombs with splash, huge bonus against buildings, cannot hit aircraft), `aagun` (Siege Workshop; bonus against the `shp` tag, which aircraft carry), `submarine` (Dock; +110 against ships).
+- Building `radar` (Defence tab): 2x2, line of sight 22.
+- Techs: `massprod` (factory; train +25%, factories +20%), `tractors` (fields +30%), `penicillin` (healing +50%).
+- AI: builds a radar station, researches the upgrades, sends bombers at the nearest enemy building, builds submarines.
+- Paintings (13, $0.69): `u_smg`, `u_mtank`, `u_aagun`, `u_fighter`, `u_bomber`, `u_submarine` (each with `_b`), `b_radar`. Trooper uniforms were blueified.
+- Tests: `dev/tests/node_ww.js`.
+
 ## Open requests from Matthew
-0. **Keep advancing the ages toward modern civilization, one accurate step per release** (see the v81 section for the ladder; Renaissance, Imperial, Industrial and Great War (1900-1925) are done; next is the World War era (1935-1950: monoplane fighters, bombers, medium tanks, submarines, carriers), then Cold War / Modern. Matthew said to keep going without stopping and to tell him if painting funds run out). He was told about $20-25 more painting budget would allow period buildings and villagers per age; not yet funded.
+0. **Keep advancing the ages toward modern civilization, one accurate step per release** (see the v81 section for the ladder; Renaissance, Imperial, Industrial and Great War (1900-1925) and World War (1935-1950) are done; next is the Cold War / Modern age (jets, helicopters, missiles, main battle tanks), which finishes the ladder. Matthew said to keep going without stopping and to tell him if painting funds run out). He was told about $20-25 more painting budget would allow period buildings and villagers per age; not yet funded.
 1. Keep play-testing every mode and fixing flaws ("poke holes"). Use `t700.py` (all modes on autopilot with invariant checks), `t702.py` (save/load), `t80.py` (fuzz). Note: `t700.py` reports "stuck" ranged units that are actually firing between samples (sampling aliasing) — check before "fixing".
 2. Everything should match the painted style. Since v74 walls/palisades/gates, roads, fields and cliffs keep their drawn shapes (they join neighbours) but are covered in painted textures; merlons (wall-top teeth) are still plain shaded blocks.
 
