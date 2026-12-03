@@ -1,6 +1,19 @@
 
 /* ---------- buildings ---------- */
-function trainList(b){const d=B[b.type];if(!d.train)return[];const p=P[b.o],civ=CIVS[p.civ];return d.train.map(t=>{t=t==='UU'?civ.uu:t==='HERO'?civ.hero:t;let n=0;while(p.upg&&p.upg[t]&&n++<12)t=p.upg[t];return t}).filter(t=>!(U[t]&&U[t].custom&&P[b.o].ai))}
+function eraOut(p,t){for(const [ph,from] of ERA_CONV)if(p.phase>=ph&&(from.indexOf(t)>=0||(U[t]&&U[t].uu&&from.indexOf(U[t].tag==='cav'?'UUC':'UUF')>=0)))return true;return false}
+function trainList(b){const d=B[b.type];if(!d.train)return[];const p=P[b.o],civ=CIVS[p.civ];const tl=eraPick(ERA_TRAIN[b.type],p.phase)||d.train.filter(t=>t==='UU'||t==='HERO'||!eraOut(p,t));return [...new Set(tl.map(t=>{t=t==='UU'?civ.uu:t==='HERO'?civ.hero:t;let n=0;while(p.upg&&p.upg[t]&&n++<12)t=p.upg[t];return t}))].filter(t=>U[t]&&!(U[t].custom&&P[b.o].ai)&&!(U[t].hero&&p.phase>=6))}
+/* era shift: runs whenever a player's phase is not the one we last handled (age-up, load, scenarios, test hooks) */
+function eraShift(p){if(!p||p._era===p.phase)return;const first=p._era==null;p._era=p.phase;if(p.phase<4)return;let nU=0,nB=0;
+ // free line upgrades from the age before last
+ for(let k=0;k<6;k++){let any=0;for(const id in TECH){const t=TECH[id];if(!t.upg||t.ph<5||t.ph>p.phase-1||p.techs.indexOf(id)>=0||(t.req&&p.techs.indexOf(t.req)<0))continue;p.techs.push(id);p.upg=p.upg||{};p.upg[t.upg.from]=t.upg.to;for(const u of units)if(u.o===p.i&&u.type===t.upg.from){const f=u.hp/uMaxHp(u);u.type=t.upg.to;u._sp=null;u.hp=f*uMaxHp(u)}for(const b of blds)if(b.o===p.i)for(const q of b.queue)if(q.u===t.upg.from)q.u=t.upg.to;for(const b of blds)if(b.o===p.i)b.queue=b.queue.filter(q=>q.t!==id);any=1}if(!any)break}
+ const res=t=>{let n=0;while(p.upg&&p.upg[t]&&n++<12)t=p.upg[t];return t};
+ for(const [ph,from,to0] of ERA_CONV){if(p.phase<ph)continue;const to=res(to0),D=U[to];if(!D)continue;const hit=t=>from.indexOf(t)>=0||(U[t]&&U[t].uu&&from.indexOf(U[t].tag==='cav'?'UUC':'UUF')>=0);
+  for(const u of units){if(u.o!==p.i||u.dead||!hit(u.type)||ud(u).hero||!!U[u.type].nav!==!!D.nav)continue;const f=u.hp/uMaxHp(u);u.type=to;u._sp=null;u.r=RAD[D.tag]||.3;u.hp=Math.max(1,f*uMaxHp(u));if(u.task&&(u.task.k==='gather'||u.task.k==='dock'))u.task=null;nU++}
+  for(const b of blds)if(b.o===p.i)for(const q of b.queue)if(q.u&&hit(q.u))q.u=to}
+ for(const [ph,from,to] of ERA_BLD){if(p.phase<ph||!B[to])continue;for(const b of blds){if(b.o!==p.i||b.type!==from)continue;const f=b.hp/bMaxHp(b);b.type=to;b.hp=Math.max(1,f*bMaxHp(b));b.cd=0;nB++}}
+ if(nU||nB){evictSprites(p.i);if(typeof panelDirty!=='undefined')panelDirty=true;if(p.i===0&&!first)toast('Your realm moves with the times: '+(nU?nU+' old unit'+(nU>1?'s':'')+' re-equipped':'')+(nU&&nB?', ':'')+(nB?nB+' old building'+(nB>1?'s':'')+' rebuilt':'')+'.','good')}}
+function eraTick(){if(typeof P==='undefined'||!P)return;for(const p of P)if(p&&p.alive!==false&&p._era!==p.phase)eraShift(p)}
+
 function spawn(b,type){const nav=!!U[type].nav;const p=freeAround(b,null,null,U[type].air?3:nav);
  if(type==='sheep'){const a=mkAnimal('sheep',p.x,p.y,b.o);a.hx=p.x;a.hy=p.y;P[b.o].st.trained++;return a}
  const u=mkUnit(type,b.o,p.x,p.y);P[b.o].st.trained++;if(b.o===0)sfx('ready');u.home={x:p.x,y:p.y};
@@ -13,14 +26,14 @@ function spawn(b,type){const nav=!!U[type].nav;const p=freeAround(b,null,null,U[
 function phaseCount(p,ph){let n=0;for(const b of blds){if(b.o!==p.i||b.built<1)continue;const d=B[b.type];if(d.wall||d.flat||b.type==='outpost'||b.type==='palisade')continue;if(ph===0||d.ph>=1)n++}return n}
 function phaseReady(p,id){const t=TECH[id];if(!t.up)return true;return phaseCount(p,t.ph)>=t.need}
 function applyTech(p,id){const t=TECH[id];if(t.upg){p.upg=p.upg||{};p.upg[t.upg.from]=t.upg.to;for(const u of units){if(u.o!==p.i||u.type!==t.upg.from)continue;const f=u.hp/uMaxHp(u);u.type=t.upg.to;u._sp=null;u.hp=f*uMaxHp(u)}for(const b of blds)if(b.o===p.i)for(const q of b.queue)if(q.u===t.upg.from)q.u=t.upg.to;if(p.i===0){toast(TECH[id].n+' upgrade complete!','good');sfx('ready')}panelDirty=true;lastSig='';}
- if(t.up){const bb=blds.filter(b=>b.o===p.i).map(b=>[b,b.hp/bMaxHp(b)]);evictSprites(p.i);p.phase=t.up;recomputeMods(p);for(const [b,f] of bb)b.hp=f*bMaxHp(b);if(p.i===0){toast('You have entered the '+PHASE[p.phase]+' Phase!','good');sfx('fanfare');chron(`Our realm entered the ${PHASE[p.phase]} Phase.`)}else{if(isEnemy(0,p.i))chron(`Word came that the ${p.civN} had entered the ${PHASE[p.phase]} Phase.`);if(vis0(p))toast(p.civN+' entered the '+PHASE[p.phase]+' Phase','bad')}panelDirty=true;return}
+ if(t.up){const bb=blds.filter(b=>b.o===p.i).map(b=>[b,b.hp/bMaxHp(b)]);evictSprites(p.i);p.phase=t.up;recomputeMods(p);for(const [b,f] of bb)b.hp=f*bMaxHp(b);eraShift(p);if(p.i===0){toast('You have entered the '+PHASE[p.phase]+' Phase!','good');sfx('fanfare');chron(`Our realm entered the ${PHASE[p.phase]} Phase.`)}else{if(isEnemy(0,p.i))chron(`Word came that the ${p.civN} had entered the ${PHASE[p.phase]} Phase.`);if(vis0(p))toast(p.civN+' entered the '+PHASE[p.phase]+' Phase','bad')}panelDirty=true;return}
  const before=blds.filter(b=>b.o===p.i).map(b=>[b,b.hp/bMaxHp(b)]);const ub=units.filter(u=>u.o===p.i).map(u=>[u,u.hp/uMaxHp(u)]);
  p.techs.push(id);recomputeMods(p);for(const [b,f] of before)b.hp=f*bMaxHp(b);for(const [u,f] of ub)u.hp=f*uMaxHp(u);
  if(p.i===0)sfx('ready');panelDirty=true}
 const vis0=p=>true;
 function recomputeMods(p){p.m=newMods();p.m.bhp+=[0,0,.1,.25,.35,.45,.55,.65,.75,.85][p.phase||0];CIVS[p.civ].mods(p.m);for(const k of p.techs)(TECH[k].fx&&TECH[k].fx(p.m))}
 function inQueue(o,id){return blds.some(b=>b.o===o&&b.queue.some(q=>q.t===id))}
-function techOk(p,id){const t=TECH[id];if(t.up)return p.phase===t.ph&&!inQueue(p.i,id);return p.phase>=t.ph&&p.techs.indexOf(id)<0&&!inQueue(p.i,id)&&(!t.req||p.techs.indexOf(t.req)>=0)}
+function techOk(p,id){const t=TECH[id];if(t.up)return p.phase===t.ph&&!inQueue(p.i,id);return p.phase>=t.ph&&p.techs.indexOf(id)<0&&!inQueue(p.i,id)&&(!t.req||p.techs.indexOf(t.req)>=0)&&!(TECH_OUT[id]&&p.phase>=TECH_OUT[id])&&!(t.upg&&eraOut(p,t.upg.from))}
 function unitOk(p,type,b){const d=U[type];if(p.phase<d.ph)return false;if(d.hero){if(p.hero&&ents.has(p.hero))return false;if(blds.some(x=>x.o===p.i&&x.queue.some(q=>q.u===type)))return false}return true}
 function qTime(q){const p=1;if(q.u){return U[q.u].tm*Math.pow(q.n||1,.8)}return TECH[q.t].tm}
 function updBld(b,dt){const d=B[b.type],p=P[b.o];

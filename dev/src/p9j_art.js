@@ -20,7 +20,7 @@ function recolor(im,col){const c=document.createElement('canvas');c.width=im.wid
 function artBld(type,sk,o,civ,er){if(!artOn()||B[type].wall||B[type].flat||B[type].road)return null;const [n,im]=artPick([er?'b_'+type+'_'+er:'','b_'+type+'_'+civ,'b_'+type+'_'+sk,type==='dock'?'e_dock':'b_'+type]);if(!n)return null;if(!im){return 'wait'}
  const d=B[type],Wt=(d.w+d.h)*HW*(ART_BW[type]||1.06);const c=recolor(im,PCOL[o]!=null?PCOL[o]:null);const sc=im.width/Wt,Ht=im.height/sc;
  c.sc=sc;c.ox=Wt/2-(d.w-d.h)*HW/2;c.oy=Ht-(d.w+d.h)*HH-Wt*.018;c.art=1;return c}
-const ART_BW={btower:1.35,well:1.3,sentry:1.35,outpost:1.4,tower:1.4,house:1.12,wonder:1.04,castle:1.05};
+const ART_BW={bunker:1.25,btower:1.35,well:1.3,sentry:1.35,outpost:1.4,tower:1.4,house:1.12,wonder:1.04,castle:1.05};
 /* people, animals, siege and ships */
 const ART_H={vil:29,inf:31,arc:30,mon:30,kng:33,spy:29,cav:38,trd:30,sie:42,shp:46,ani:16};
 const ART_AH={sheep:15,deer:22,boar:16,wolf:17,bandit:30};
@@ -89,7 +89,7 @@ function artUnit(g,u,st,p){if(!artOn())return false;
  if(u._ax!=null){const mx=u.x-u._ax,my=u.y-u._ay;if(Math.abs(mx)+Math.abs(my)>.002){const sx=(mx-my),sy=(mx+my);u._sf=sx<-.001?-1:sx>.001?1:(u._sf||1);u._sb=sy<-.001}}u._ax=u.x;u._ay=u.y;
  if(st==='atk'||st==='work'){u._sf=u.face<0?-1:1;u._sb=false}
  const nm=unitArtName(u);const back=u._sb&&st!=='atk';let c=back?artSprite(nm.map(n=>n+'_b'),u.o):null;if(!c)c=artSprite(nm,u.o);if(!c)return false;
- const d=ud(u),tg=d.tag;let H=(ART_H[tg]||31)*(d.hero?1.12:1)*(u.type==='king'?1.08:1);if(u.type==='gatling')H*=.8;if(u.type==='mgun')H*=.7;if(u.type==='tank'||u.type==='mtank'||u.type==='mbt'||u.type==='rocket')H*=1.1;if(tg==='shp')H*=u.type==='fishboat'?.7:u.type==='shipline'?1.5:u.type==='dreadnought'?1.7:u.type==='biplane'?.85:u.type==='fighter'?.85:u.type==='jet'?.9:u.type==='heli'?.95:u.type==='destroyer'?1.6:u.type==='bomber'?1.05:u.type==='submarine'?.8:u.type==='ironclad'?1.25:u.type==='carrack'?1.3:u.type==='galley'||u.type==='cog'?1.05:1;
+ const d=ud(u),tg=d.tag;let H=(ART_H[tg]||31)*(d.hero?1.12:1)*(u.type==='king'?1.08:1);if(u.type==='gatling')H*=.8;if(u.type==='mgun')H*=.7;if(u.type==='armcar')H*=.85;if(u.type==='tank'||u.type==='mtank'||u.type==='mbt'||u.type==='rocket')H*=1.1;if(tg==='shp')H*=u.type==='fishboat'?.7:u.type==='shipline'?1.5:u.type==='dreadnought'?1.7:u.type==='biplane'?.85:u.type==='fighter'?.85:u.type==='jet'?.9:u.type==='heli'?.95:u.type==='destroyer'?1.6:u.type==='bomber'?1.05:u.type==='submarine'?.8:u.type==='ironclad'?1.25:u.type==='carrack'?1.3:u.type==='galley'||u.type==='cog'?1.05:1;
  H/=c.bf||1;const w=c.width*H/c.height,t=performance.now()/1000;let dx=0,tilt=0,bob=0;
  if(st==='atk'){const k=clamp((u.swing||0)/.3,0,1);dx=k*2.2;tilt=k*.06}
  else if(st==='work'){const k=Math.max(0,Math.sin(u.an));tilt=k*.07}

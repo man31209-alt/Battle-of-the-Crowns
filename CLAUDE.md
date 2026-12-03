@@ -22,6 +22,7 @@ Release: edit `dev/src/*`, build, bump `sw.js` cache name, commit, push. Matthew
 
 ## Key source files
 - `p1_data.js` civs (`CIVS`), units (`U`), buildings (`B`), techs. Ages are `PHASE` (names) and `PHASE_UP` (the tech that advances each one): Village, Town, City, Kingdom, Renaissance, Imperial, Industrial, Great War, World War, Modern — the ladder from medieval to modern is complete (see HANDOFF.md).
+- Era rules (`ERA_NAME`, `ERA_TRAIN`, `ERA_CONV`, `ERA_BLD`, `TECH_OUT` in `p1_data.js`; `eraShift`/`trainList` in `p4_bld.js`): as a player advances, old units convert to successors, train lists and the build menu change, and buildings/units are renamed. Era paintings are `b_<type>_e1|e2|e3` and `u_<type>_e1|e2|e3`.
 - `p2_core.js` core helpers (`pay`, `refund`, `kill`, `isEnemy`, `calcPop`).
 - `p3_units.js` unit behaviour (gather, hunt, farm, build, attack). Has a `stalled()` helper so units that can't reach a target give up after ~6 s.
 - `p6_ai.js`, `p6d_ai2.js` computer players.
