@@ -703,6 +703,8 @@ function demoBlast(u,e){const x=e.k==='b'?e.x+e.w/2:e.x,y=e.k==='b'?e.y+e.h/2:e.
 function hiGround(u,e){if(!elevL||u.nav)return 0;const c=e.k==='b'?{x:e.x+e.w/2,y:e.y+e.h/2}:e;const a=elevL[(u.y|0)*W+(u.x|0)],b=elevL[(c.y|0)*W+(c.x|0)];return a>b?1:a<b?-1:0}
 
 /* ---------- buildings ---------- */
+/* the unit type a player of this age gets in place of an older one (follows ERA_CONV and that player's upgrades) */
+function eraType(p,t){for(const [ph,from,to0] of ERA_CONV){if(p.phase<ph)continue;if(from.indexOf(t)>=0||(U[t]&&U[t].uu&&from.indexOf(U[t].tag==='cav'?'UUC':'UUF')>=0)){let to=to0,n=0;while(p.upg&&p.upg[to]&&n++<12)to=p.upg[to];if(U[to])t=to}}return t}
 function eraOut(p,t){for(const [ph,from] of ERA_CONV)if(p.phase>=ph&&(from.indexOf(t)>=0||(U[t]&&U[t].uu&&from.indexOf(U[t].tag==='cav'?'UUC':'UUF')>=0)))return true;return false}
 function trainList(b){const d=B[b.type];if(!d.train)return[];const p=P[b.o],civ=CIVS[p.civ];const tl=eraPick(ERA_TRAIN[b.type],p.phase)||d.train.filter(t=>t==='UU'||t==='HERO'||!eraOut(p,t));return [...new Set(tl.map(t=>{t=t==='UU'?civ.uu:t==='HERO'?civ.hero:t;let n=0;while(p.upg&&p.upg[t]&&n++<12)t=p.upg[t];return t}))].filter(t=>U[t]&&!(U[t].custom&&P[b.o].ai))}
 /* era shift: runs whenever a player's phase is not the one we last handled (age-up, load, scenarios, test hooks) */
@@ -1103,10 +1105,10 @@ function siteTap(s,mine){
   if(mine.length){moveGroup(mine,{x:s.x+2,y:s.y+s.h+1});toast('Bring any unit next to the camp, then tap it to hire mercenaries.');return true}toast('Mercenary camp. Bring a unit next to it, then tap it to hire soldiers for gold.');return true}
  const fs=mine.filter(u=>isMil(u)&&canFight(u));if(fs.length){moveGroup(fs,{x:s.x+2,y:s.y+s.h+.8});toast('Keep soldiers next to the village to claim it.');return true}
  toast(s.o===0?'Your village: it sends you food, wood and gold.':s.o>=0?'This village pays '+P[s.o].civN+'. Hold it with soldiers to take it.':'A free village. Keep soldiers next to it to claim it; it then sends you food, wood and gold.');return true}
-function showMerc(s){const p=P[0];$('#mercList').innerHTML=s.offers.map((f,k)=>`<div class="ach ${f.stock?'got':''}"><b>${f.n} × ${U[f.t].n}</b><span>${f.g} gold · ${f.stock} left${f.stock<2?' · more arrive every 3 minutes':''}</span><div class="row"><button class="seg1 ${f.stock&&p.res.gold>=f.g?'on':''}" data-hire="${k}">Hire</button></div></div>`).join('');
+function showMerc(s){const p=P[0];$('#mercList').innerHTML=s.offers.map((f,k)=>`<div class="ach ${f.stock?'got':''}"><b>${f.n} × ${U[eraType(p,f.t)].n}</b><span>${f.g} gold · ${f.stock} left${f.stock<2?' · more arrive every 3 minutes':''}</span><div class="row"><button class="seg1 ${f.stock&&p.res.gold>=f.g?'on':''}" data-hire="${k}">Hire</button></div></div>`).join('');
  $('#mercList').querySelectorAll('[data-hire]').forEach(b=>b.onclick=()=>{const r=hireMerc(0,s,+b.dataset.hire);if(r)toast(r,'bad');else{sfx('ready');showMerc(s)}});$('#mercScr').hidden=false;paused=true}
 function hireMerc(o,s,k){const f=s.offers[k],p=P[o];if(!f||!f.stock)return 'None left. More arrive every 3 minutes.';if(p.res.gold<f.g)return 'Not enough gold.';if(p.pop+f.n>p.popCap)return 'Not enough houses for '+f.n+' more units.';
- p.res.gold-=f.g;f.stock--;for(let j=0;j<f.n;j++){const q=freeAround(s);if(!q)break;const u=mkUnit(f.t,o,q.x,q.y);u.merc=1}calcPop(p);p.st.mercs=(p.st.mercs||0)+f.n;return null}
+ p.res.gold-=f.g;f.stock--;for(let j=0;j<f.n;j++){const q=freeAround(s);if(!q)break;const u=mkUnit(eraType(p,f.t),o,q.x,q.y);u.merc=1}calcPop(p);p.st.mercs=(p.st.mercs||0)+f.n;return null}
 $('#mercClose').onclick=()=>{$('#mercScr').hidden=true;paused=false};
 function wildTick(){if(!S.sites)return;if(siteStampFor!==S)stampSites();
  for(const s of S.sites){

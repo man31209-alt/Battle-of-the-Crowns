@@ -226,6 +226,7 @@ Matthew's calls: keep heroes but change who they are as the ages pass; big explo
 - Paintings: 116 (114 heroes, 2 spg), $6.15. `mk91.py` builds the prompts, `run91.py` paints 8 at a time, `post91.py` processes, lifts navy cloth and records `artmeta`.
 - **Setup options (Matthew's request):** three separate choices on the New Game screen, all in `SETUP` / `S.opts`: `startAge` (0-9; in `newGame` every player gets that phase, `eraShift`, and +300 food/wood/gold and +150 stone per age), `reveal` (map starts explored; `computeFog` fills `explored`) and `nofog` (no fog of war; `computeFog` fills `vis` and `explored`). Reveal and no-fog are ignored in hot-seat games, which keep per-player fog.
 - **"Look inside" removed** at Matthew's request: the button is gone from the building panel and the help page. `p10o_interior.js` and the `i_*` paintings are still in the repo but nothing opens them.
+- Mercenary camps hire out the unit of the hirer's age: `eraType(p,t)` in `p4_bld.js` follows `ERA_CONV` (crossbowmen become arquebusiers, then musketeers, then assault troopers).
 - Later-age wording for events: bandits become raiders, the caravan a trade convoy, rebel peasants strikers, the royal wedding a treaty of alliance (all on `viewPhase()>=6`); the Tournament needs phase < 6.
 
 ## Open requests from Matthew

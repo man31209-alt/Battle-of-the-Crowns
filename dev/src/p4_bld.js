@@ -1,5 +1,7 @@
 
 /* ---------- buildings ---------- */
+/* the unit type a player of this age gets in place of an older one (follows ERA_CONV and that player's upgrades) */
+function eraType(p,t){for(const [ph,from,to0] of ERA_CONV){if(p.phase<ph)continue;if(from.indexOf(t)>=0||(U[t]&&U[t].uu&&from.indexOf(U[t].tag==='cav'?'UUC':'UUF')>=0)){let to=to0,n=0;while(p.upg&&p.upg[to]&&n++<12)to=p.upg[to];if(U[to])t=to}}return t}
 function eraOut(p,t){for(const [ph,from] of ERA_CONV)if(p.phase>=ph&&(from.indexOf(t)>=0||(U[t]&&U[t].uu&&from.indexOf(U[t].tag==='cav'?'UUC':'UUF')>=0)))return true;return false}
 function trainList(b){const d=B[b.type];if(!d.train)return[];const p=P[b.o],civ=CIVS[p.civ];const tl=eraPick(ERA_TRAIN[b.type],p.phase)||d.train.filter(t=>t==='UU'||t==='HERO'||!eraOut(p,t));return [...new Set(tl.map(t=>{t=t==='UU'?civ.uu:t==='HERO'?civ.hero:t;let n=0;while(p.upg&&p.upg[t]&&n++<12)t=p.upg[t];return t}))].filter(t=>U[t]&&!(U[t].custom&&P[b.o].ai))}
 /* era shift: runs whenever a player's phase is not the one we last handled (age-up, load, scenarios, test hooks) */
