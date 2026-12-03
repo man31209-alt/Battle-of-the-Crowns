@@ -74,4 +74,4 @@ function storyTick(force){if(!S||(!running&&!force))return false;if(S.mission){c
 $('#tutSkip').onclick=()=>{if(S&&S.tut){S.tut=null;objBar(null);toast('Tutorial closed. Have fun!')}else if(S&&S.mission){$('#tutBar').classList.toggle('mini')}};
 function showMissions(){$('#missList').innerHTML=MISS.filter(m=>!m.camp).map((m,i)=>`<div class="ach ${missDone[m.id]?'got':''}"><b>${missDone[m.id]?'✅':'⚔'} ${m.n}</b><span>${m.d}</span><button class="big" data-mi="${m.id}" style="margin-top:6px">Play</button></div>`).join('');$('#missScr').hidden=false;
  $('#missList').querySelectorAll('[data-mi]').forEach(b=>b.onclick=()=>MISS.find(m=>m.id===b.dataset.mi).start())}
-$('#missBtn').onclick=showMissions;$('#missClose').onclick=()=>{$('#missScr').hidden=true};$('#tutBtn').onclick=startTutorial;
+$('#missBtn').onclick=showMissions;$('#missClose').onclick=()=>{$('#missScr').hidden=true};$('#tutBtn').onclick=startTutorial;try{if(!localStorage.getItem('boc-ach')&&!localStorage.getItem('boc-career'))$('#tutBtn').classList.add('hint')}catch(e){}
