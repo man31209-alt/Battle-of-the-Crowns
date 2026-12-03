@@ -5,7 +5,7 @@ Read `CLAUDE.md` first for layout, build, tests and the painting pipeline. This 
 ## Owner preferences (standing)
 - Send a phone notification when an update goes live.
 - He plays on his phone; desktop is secondary (left-drag scrolls the map there).
-- Bump `sw.js` cache name every release (last released: `boc-v89`).
+- Bump `sw.js` cache name every release (last released: `boc-v90`).
 - Painting budget: he has funded the Vercel AI Gateway ($170 total so far, about $121.7 spent — see `dev/art-pipeline/ledger.txt`). Warn him before spend passes what he has funded.
 - He uses the Vercel AI Gateway key he created (unlimited budget). It is **not** in the repo and must never be (the repo is public, so anyone could spend the credit). Ask him for it and keep it in `~/.secrets/aigw`. Alternatively, if the Vercel MCP connector is linked to his account (team `personal-team-63df`), paint with its `generate_ai_gateway_image` tool and check spend with `get_ai_gateway_usage` — no key needed.
 
@@ -194,6 +194,26 @@ Matthew: "as they progress i want the buildings and the units to change and matc
 - Paintings (21, $1.11): the five units, `u_king_e2/e3` (field marshal, supreme commander), `u_spy_e2/e3`, `b_bunker`, `b_refinery`, `b_powerplant`.
 - Test: `dev/tests/node_era.js` walks one player from Kingdom to Modern and prints units, building names, train lists, build menu and names at each step.
 - Ideas not done: walls/gates/roads keep their medieval drawing (only the name changes); wonders, heroes, outposts, townsfolk are unchanged; no era descriptions (`d` texts are still the medieval ones for renamed buildings).
+
+## boc-v90 — later-age walls and roads, soldier abilities, aircraft carrier (Claude Code cloud session, 3 Dec 2026)
+- **v89 hot fix first:** `aiTick` dock pick assigned to a `const` (crashed any AI game with a dock from Imperial on); found by `node_aiage.js`, fixed before v89 went to main.
+- Walls/gates follow the age: `WERA` (set in `bSprite` around `makeBSprite`) picks `pbrick` (`t_wallbrick`, Industrial) or `pconc` (`t_wallconc`, World War+, no battlements, `NOCREN`) in `wallModel0`. Roads: `roadSprite(m,era)` uses `t_setts` / `t_asphalt`.
+- Era paintings: `u_wagon_e2/_e3` (lorry, army truck), `b_outpost_e2/_e3`, `b_factory_e3`; names added to `ERA_NAME` (wagon, outpost, factory, wonder).
+- Firing frames `__draw` for infantry, smg, marine, sniper, bazooka, commando (run `blueify.py` on edited frames: they come back navy).
+- **Soldier abilities** (Matthew's idea; `p10n_abil.js`): `abilsOf(u)` (list) next to `abilOf(u)`.
+  - Sniper camouflage is passive: `camoOn(u)` (`p10p_war.js`) = standing still, not `seen` (enemy unit within 3 tiles, or enemy tower/outpost within 4, radar 9; refreshed in `abilTick`), not `exposed` (1.2 s after each shot). Hidden snipers are skipped by `nearestEnemy`, tower targeting, `doAttack` (drops the target) and the renderer (enemy ones not drawn; own drawn half transparent).
+  - `demo` (commando: 650 damage to an adjacent enemy building), `digin` (anti-tank team: no movement, +3/+6 armour, +40% attack), `cover` (infantry/assault/modern infantry/rifleman: +3/+6 armour, half speed). Machine guns set `e.slow` (speed x0.55 for 2.5 s) on what they hit.
+- **Aircraft carrier** (`carrier`, Dock, World War): abilities `sortie` (launches the current fighter line via `planeOf`) and `strike` (bomber), each paying the plane's price, separate cooldowns `abCd` / `abCd2`. AI keeps up to 3 planes per carrier and builds one carrier.
+- Paintings: 13 new + 6 frames, about $1.08.
+- **Adversarial playtest** (`dev/tests/node_tear.js`: every unit through every age for three civs, every train list at every age, ability misuse, save/load, panel screenshots). Found and fixed:
+  - Commando demolition worked during a ceasefire; hidden enemy snipers still cast a shadow and could be tapped.
+  - Icons stayed medieval: `paintIcon` (`p10s_fun.js`) now tries the era painting first and the icon set is rebuilt when the human player's era changes.
+  - Medieval techs (Loom, Barrow, ...) were still on sale in the Modern age: `eraShift` now grants, free, every ordinary tech at least four ages old ("common knowledge"), refunding any that were queued. Tournament, building upgrades (Manor/Keep) and "Look inside" (medieval interiors) are hidden from the Industrial age.
+  - Long era names were cut off on buttons: `nmSpan()` + `.ab .nm.lg` wrap them onto two small lines.
+  - Big ships sat outside their selection ring: `BIGSHIP` in `p9j_art.js` lowers the sprite and widens the ring.
+  - The AI built nothing but commandos from its base: specialists (commando, sniper, anti-tank, AA gun) are capped at 3 + 2 x difficulty.
+  - A unit ordered by hand to attack something it cannot reach now gives up after three tries (this was the recurring "stuck ... task atk" flag in the sweeps).
+  - Modern soldiers drop rifles and helmets, not swords and shields; Great War-and-later vehicles get a team-colour disc on the ground.
 
 ## Open requests from Matthew
 0. **Keep advancing the ages toward modern civilization, one accurate step per release** (see the v81 section for the ladder; Renaissance, Imperial, Industrial and Great War (1900-1925) and World War (1935-1950) are done; the Modern age finished the ladder in v86. Next ideas are in the v86 section. Matthew said to keep going without stopping and to tell him if painting funds run out). He was told about $20-25 more painting budget would allow period buildings and villagers per age; not yet funded.

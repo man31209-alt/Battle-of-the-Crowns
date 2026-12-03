@@ -3538,5 +3538,70 @@
 "name": "b_powerplant",
 "kind": "b",
 "prompt": "Isometric building sprite for a realistic historical real-time strategy game: a power station of about 1950: a large brick and concrete turbine hall with tall windows, two tall chimneys with a little smoke, a cooling tower, electrical transformers and pylons with wires, on a square concrete pad. Detailed realistic painterly 3D-rendered look with rich textures, 2:1 isometric view from the south (camera about 30 degrees down; the square footprint appears as a diamond whose left, right and bottom corners touch the edges of the building), warm sunlight from the upper left. There is at least one bright royal blue flag or banner. The whole building is visible and centered with a small margin. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border, no people."
+},
+{
+  "name": "t_wallbrick",
+  "kind": "t",
+  "prompt": "Seamless tileable texture, flat orthographic view straight on with even soft light, no perspective, no shadows cast across it, no objects, no text, no border, filling the whole square image edge to edge: a wall of weathered dark red Victorian bricks in regular running bond with pale grey mortar joints, painterly realistic."
+},
+{
+  "name": "t_wallconc",
+  "kind": "t",
+  "prompt": "Seamless tileable texture, flat orthographic view straight on with even soft light, no perspective, no shadows cast across it, no objects, no text, no border, filling the whole square image edge to edge: a wall of poured reinforced concrete, pale grey with faint horizontal board-form lines, a few hairline cracks, small tie holes and light rain streaks, painterly realistic."
+},
+{
+  "name": "t_setts",
+  "kind": "t",
+  "prompt": "Seamless tileable texture, flat orthographic view straight on with even soft light, no perspective, no shadows cast across it, no objects, no text, no border, filling the whole square image edge to edge: a road surface of neat rectangular grey granite setts laid in straight even rows with thin dark joints, seen from directly above, painterly realistic."
+},
+{
+  "name": "t_asphalt",
+  "kind": "t",
+  "prompt": "Seamless tileable texture, flat orthographic view straight on with even soft light, no perspective, no shadows cast across it, no objects, no text, no border, filling the whole square image edge to edge: a road surface of dark grey asphalt tarmac with fine gravel grain, subtle patches and a few faint cracks, no road markings, seen from directly above, painterly realistic."
+},
+{
+  "name": "u_wagon_e2",
+  "kind": "u",
+  "prompt": "Unit sprite for a realistic historical real-time strategy game: a military supply lorry of about 1916 as a museum piece: an early open-cab motor truck with solid rubber tyres on spoked wheels, a flat radiator and brass lamps, a wooden cargo bed loaded with crates under a bright royal blue canvas tilt cover. No people. The whole vehicle, seen from an isometric three-quarter view from above (camera about 30 degrees down), facing toward the lower right. Realistic proportions and realistic painterly detail, warm sunlight from the upper left. Centered, filling about 80% of the image height. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border."
+},
+{
+  "name": "u_wagon_e2_b",
+  "kind": "u",
+  "prompt": "Unit sprite for a realistic historical real-time strategy game: a military supply lorry of about 1916 as a museum piece: an early open-cab motor truck with solid rubber tyres on spoked wheels, a flat radiator and brass lamps, a wooden cargo bed loaded with crates under a bright royal blue canvas tilt cover. No people. The whole vehicle, seen from an isometric three-quarter view from above (camera about 30 degrees down), facing away from the camera toward the upper right, so we see the back three-quarter view. Realistic proportions and realistic painterly detail, warm sunlight from the upper left. Centered, filling about 80% of the image height. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border."
+},
+{
+  "name": "u_wagon_e3",
+  "kind": "u",
+  "prompt": "Unit sprite for a realistic historical real-time strategy game: a modern military cargo truck of about 1990 as a museum piece: a six-wheeled olive-drab army truck with a square cab and big off-road tyres, the cargo bed covered by a bright royal blue canvas tarpaulin, crates visible at the tailgate. No people. The whole vehicle, seen from an isometric three-quarter view from above (camera about 30 degrees down), facing toward the lower right. Realistic proportions and realistic painterly detail, warm sunlight from the upper left. Centered, filling about 80% of the image height. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border."
+},
+{
+  "name": "u_wagon_e3_b",
+  "kind": "u",
+  "prompt": "Unit sprite for a realistic historical real-time strategy game: a modern military cargo truck of about 1990 as a museum piece: a six-wheeled olive-drab army truck with a square cab and big off-road tyres, the cargo bed covered by a bright royal blue canvas tarpaulin, crates visible at the tailgate. No people. The whole vehicle, seen from an isometric three-quarter view from above (camera about 30 degrees down), facing away from the camera toward the upper right, so we see the back three-quarter view. Realistic proportions and realistic painterly detail, warm sunlight from the upper left. Centered, filling about 80% of the image height. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border."
+},
+{
+  "name": "b_outpost_e2",
+  "kind": "b",
+  "prompt": "Isometric building sprite for a realistic historical real-time strategy game: a military observation post of about 1915: a tall timber-framed lookout platform on four braced wooden legs with a ladder, a plank parapet and a small corrugated-iron roof, a ring of sandbags and a coil of barbed wire around the foot, a field telephone wire running down. Detailed realistic painterly 3D-rendered look with rich textures, 2:1 isometric view from the south (camera about 30 degrees down; the square footprint appears as a diamond whose left, right and bottom corners touch the edges of the building), warm sunlight from the upper left. A small bright royal blue flag flies from it. The whole building is visible and centered with a small margin. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border."
+},
+{
+  "name": "b_outpost_e3",
+  "kind": "b",
+  "prompt": "Isometric building sprite for a realistic historical real-time strategy game: a modern military guard tower of about 1990: a slim steel lattice watch tower with a small enclosed cabin with windows on top, a searchlight and a radio antenna on the roof, a steel stair, concrete barrier blocks and a short chain-link fence around the foot. Detailed realistic painterly 3D-rendered look with rich textures, 2:1 isometric view from the south (camera about 30 degrees down; the square footprint appears as a diamond whose left, right and bottom corners touch the edges of the building), warm sunlight from the upper left. A small bright royal blue flag flies from it. The whole building is visible and centered with a small margin. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border."
+},
+{
+  "name": "b_factory_e3",
+  "kind": "b",
+  "prompt": "Isometric building sprite for a realistic historical real-time strategy game: a modern manufacturing plant of about 1980: a long low steel-clad factory hall with a ribbed metal roof with skylights and vents, a glass-fronted office block at one end, roller loading doors with a parked lorry trailer, two slim steel exhaust stacks, pipework and a storage silo, on a concrete yard. Detailed realistic painterly 3D-rendered look with rich textures, 2:1 isometric view from the south (camera about 30 degrees down; the square footprint appears as a diamond whose left, right and bottom corners touch the edges of the building), warm sunlight from the upper left. A small bright royal blue flag flies from it. The whole building is visible and centered with a small margin. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border."
+},
+{
+  "name": "u_carrier",
+  "kind": "u",
+  "prompt": "Unit sprite for a realistic historical real-time strategy game: a Second World War aircraft carrier of about 1942: a long grey steel hull with a full-length flat wooden flight deck with painted centre line, a small island superstructure with funnel and mast on the starboard side, several small propeller fighter planes with folded wings parked on the deck, anti-aircraft gun tubs along the deck edge. The whole ship, seen from an isometric three-quarter view from above (camera about 30 degrees down), facing toward the lower right. Realistic proportions and realistic painterly detail, warm sunlight from the upper left. Team colour: large bright royal blue flags at the mast and stern, a wide bright royal blue band painted across the flight deck at bow and stern, and the parked planes have bright royal blue wings. Centered, filling about 80% of the image width. Solid flat pure green (#00FF00) background filling the whole image, no water, no waves, no cast shadow, no text, no border."
+},
+{
+  "name": "u_carrier_b",
+  "kind": "u",
+  "prompt": "Unit sprite for a realistic historical real-time strategy game: a Second World War aircraft carrier of about 1942: a long grey steel hull with a full-length flat wooden flight deck with painted centre line, a small island superstructure with funnel and mast on the starboard side, several small propeller fighter planes with folded wings parked on the deck, anti-aircraft gun tubs along the deck edge. The whole ship, seen from an isometric three-quarter view from above (camera about 30 degrees down), facing away from the camera toward the upper right, so we see the back three-quarter view. Realistic proportions and realistic painterly detail, warm sunlight from the upper left. Team colour: large bright royal blue flags at the mast and stern, a wide bright royal blue band painted across the flight deck at bow and stern, and the parked planes have bright royal blue wings. Centered, filling about 80% of the image width. Solid flat pure green (#00FF00) background filling the whole image, no water, no waves, no cast shadow, no text, no border."
 }
 ]

@@ -34,7 +34,7 @@ function face(g,p,col,tex,c,o){if(p.length===3)p=[p[0],p[1],p[2],p[2]];const n=f
  if(!(o&&o.ns)&&!FNS){g.beginPath();g.moveTo(s[0][0],s[0][1]);for(let i=1;i<4;i++)g.lineTo(s[i][0],s[i][1]);g.closePath();g.strokeStyle=mul(col,b*.5);g.lineWidth=.7;g.stroke()}
  return true}
 /* painted surfaces for pieces that must join their neighbours (walls, palisades): [painting, screen px per texture tile, drawn fallback] */
-const PTX={pstone:['t_wallstone',210,'stone'],psand:['t_wallsand',210,'sand'],pwood:['t_palwood',150,null]};
+const PTX={pstone:['t_wallstone',210,'stone'],psand:['t_wallsand',210,'sand'],pwood:['t_palwood',150,null],pbrick:['t_wallbrick',260,'stone'],pconc:['t_wallconc',300,'stone']};let WERA='',NOCREN=false;
 // fill the current (clipped) path with a painted texture laid along the face's own axes, then shade it like the drawn faces
 function ptexFace(g,p,n,b,ts){const im=typeof ptexImg==='function'?ptexImg(n):null;if(!im)return false;const s=p.map(q=>PJ(q[0],q[1],q[2]));
  const Lu=Math.hypot(s[1][0]-s[0][0],s[1][1]-s[0][1])||1,Lv=Math.hypot(s[3][0]-s[0][0],s[3][1]-s[0][1])||1;ptexFill(g,im,s[0],s[1],s[3],Lu/ts,Lv/ts);
@@ -204,7 +204,7 @@ function makeBSprite(type,sk,o,tier,mask,civ){CUR_CIV=civ||(typeof P!=='undefine
  c.width=Math.ceil(((w+h)*HW+pad*2+40)*sc);c.height=Math.ceil(((w+h)*HH+zm+pad*2)*sc);const g=c.getContext('2d');g.scale(sc,sc);c.ox=h*HW+pad;c.oy=zm+pad;c.sc=sc;g.translate(c.ox,c.oy);
  if(B[type].wall){const mk=mask||0;wallModel(g,type,sk,PCOL[o],tier,mk);return mk?c:defineEdges(c,2,'#1c120a')}model(g,type,sk,PCOL[o],tier,o);civDeco(g,type,tierStyle(sk,tier),PCOL[o]);if(tier>=3&&!B[type].wall&&!B[type].flat&&B[type].w>=2)royalTrim(g,type,PCOL[o]);if(tier===0&&!B[type].wall&&!B[type].flat&&B[type].w>=2&&type!=='dock')rusticBits(g,type);else if(!B[type].wall&&!B[type].flat&&B[type].w>=2&&!['dock','wonder','castle','tower','sentry','gate','field'].includes(type)&&typeof SETS!=='undefined'&&SETS.gfx>0)yardProps(g,type,B[type].w,B[type].h);defineEdges(c,2,'#1c120a');return typeof SETS!=='undefined'&&SETS.gfx>0?grainPass(lightPass(c,{k:4,rim:.12,sh:.07,top:.04,bot:.1,sat:1.08}),{fine:.06,med:.07,grime:.14,sc:3,streak:.35}):c}
 const eraOf=o=>{const ph=typeof P!=='undefined'&&P&&P[o]?P[o].phase||0:0;return ph>=8?'e3':ph>=6?'e2':ph>=4?'e1':''};
-function bSprite(type,sk,o,tier=2,mask,civ){const cv=civ||(typeof P!=='undefined'&&P&&P[o]?P[o].civ:'');const er=civ?'':eraOf(o);const k=type+'|'+sk+'|'+o+'|'+tier+'|'+cv+'|'+er+(mask!=null?'|m'+mask:'');let c=sprC.get(k);if(!c){const a=mask==null&&typeof artBld==='function'?artBld(type,sk,o,cv,er):null;if(a&&a!=='wait')c=a;else{c=makeBSprite(type,sk,o,tier,mask,cv);if(a==='wait')c.artMiss=1}sprC.set(k,c)}return c}
+function bSprite(type,sk,o,tier=2,mask,civ){const cv=civ||(typeof P!=='undefined'&&P&&P[o]?P[o].civ:'');const er=civ?'':eraOf(o);const k=type+'|'+sk+'|'+o+'|'+tier+'|'+cv+'|'+er+(mask!=null?'|m'+mask:'');let c=sprC.get(k);if(!c){const a=mask==null&&typeof artBld==='function'?artBld(type,sk,o,cv,er):null;if(a&&a!=='wait')c=a;else{WERA=er;try{c=makeBSprite(type,sk,o,tier,mask,cv)}finally{WERA=''}if(a==='wait')c.artMiss=1}sprC.set(k,c)}return c}
 const treeV=[],resV={2:[],3:[],4:[]};
 /* lighting pass: rim light from the top-left, core shadow on the bottom-right, ambient occlusion toward the feet, a touch more colour */
 function lightPass(c,o={}){const w=c.width,h=c.height;if(!w||!h)return c;const g=c.getContext('2d',{willReadFrequently:true});const id=g.getImageData(0,0,w,h),d=id.data;
@@ -319,16 +319,17 @@ function sack(g,x,y,s=1){g.fillStyle='#c8b080';g.beginPath();g.moveTo(x-2.4*s,y)
 function yardProps(g,type,w,h){const R=mulberry(type.length*131+w*7);const spots=[[w+.05,h*.25],[w*.3,h+.1],[w+.1,h*.85],[w*.75,h+.15]];const n=type==='house'?1:type==='tc'||type==='market'||type==='storehouse'||type==='dock'?4:2;for(let k=0;k<n;k++){const [sx,sy]=spots[k%4];const p=PJ(sx,sy,0);const r=R();if(r<.4){barrel(g,p[0],p[1],.9);if(R()<.5)barrel(g,p[0]+5,p[1]+1.5,.8)}else if(r<.75){crate(g,p[0],p[1],.9);if(R()<.5)sack(g,p[0]-6,p[1]+1,.9)}else{sack(g,p[0],p[1]);sack(g,p[0]+4,p[1]+1.2,.9)}}}
 
 /* ---------- walls that join up with their neighbours ---------- */
-function crenel(g,x,y,z,w,d,axis,col){const m=.13;FNS=true;const L=[];if(axis==='y'){for(let t=.03;t<d-.04;t+=.25){L.push([x,y+t]);L.push([x+w-m,y+t])}}else{for(let t=.03;t<w-.04;t+=.25){L.push([x+t,y]);L.push([x+t,y+d-m])}}
+function crenel(g,x,y,z,w,d,axis,col){if(NOCREN)return;const m=.13;FNS=true;const L=[];if(axis==='y'){for(let t=.03;t<d-.04;t+=.25){L.push([x,y+t]);L.push([x+w-m,y+t])}}else{for(let t=.03;t<w-.04;t+=.25){L.push([x+t,y]);L.push([x+t,y+d-m])}}
  L.sort((a,b)=>a[0]+a[1]-b[0]-b[1]);for(const [a,b] of L)box3(g,a,b,z,m,m,5,col,null,shade(col,.15));FNS=false}
-function wallModel(g,type,sk,col,tier,m){const st=tierStyle(sk,tier);const N=m&1,E=m&2,S=m&4,Wm=m&8;
+function wallModel(g,type,sk,col,tier,m){NOCREN=WERA==='e3'&&type!=='palisade'&&type!=='pgate';try{wallModel0(g,type,sk,col,tier,m)}finally{NOCREN=false}}
+function wallModel0(g,type,sk,col,tier,m){const st=tierStyle(sk,tier);const N=m&1,E=m&2,S=m&4,Wm=m&8;
  if(type==='palisade'||type==='pgate'){const pts=[[.5,.5]];if(N)pts.push([.5,.28],[.5,.07]);if(S)pts.push([.5,.72],[.5,.93]);if(Wm)pts.push([.28,.5],[.07,.5]);if(E)pts.push([.72,.5],[.93,.5]);
   if(!m)pts.push([.3,.3],[.7,.3],[.3,.7],[.7,.7]);if(type==='pgate'){const ax=E||Wm||!(N||S)?'x':'y';const ps=ax==='x'?[[.08,.5],[.92,.5]]:[[.5,.08],[.5,.92]];FNS=true;
    for(const [a,b] of ps){box3(g,a-.1,b-.1,0,.2,.2,38,'#6e4a2a','pwood',null);hip(g,a-.1,b-.1,38,.2,.2,7,0,'#8a6239',null)}
    if(ax==='x')box3(g,.12,.42,30,.76,.16,4,'#6e4a2a','pwood','#7a5636');else box3(g,.42,.12,30,.16,.76,4,'#6e4a2a','pwood','#7a5636');
    FNS=false;const p=PJ(.5,.5,40);g.fillStyle=col;g.fillRect(p[0]-5,p[1]-3,10,5);return}
   shadow3(g,.3,.3,.4,.4,20);FNS=true;pts.sort((p,q)=>p[0]+p[1]-q[0]-q[1]);for(const [a,b] of pts){const hh=22+Math.round((a*31+b*17)%3)*2;box3(g,a-.1,b-.1,0,.2,.2,hh,'#8a6239','pwood',null);hip(g,a-.1,b-.1,hh,.2,.2,7,0,'#a07648',null)}FNS=false;return}
- const sc=st.stone,tex=sk==='mid'?'psand':'pstone',top=shade(sc,.1);const hw=26,t0=.27,tw=.46;
+ const sc=WERA==='e3'?'#b4b4ae':WERA==='e2'?'#9c5646':st.stone,tex=WERA==='e3'?'pconc':WERA==='e2'?'pbrick':sk==='mid'?'psand':'pstone',top=shade(sc,.1);const hw=WERA==='e3'?22:26,t0=.27,tw=.46;
  if(type==='gate'){const ax=E||Wm||!(N||S)?'x':'y';shadow3(g,0,0,1,1,34);
   const T=.2,G0=t0-.1,GW=tw+.2,TH=50,MH=42;
   if(ax==='x'){box3(g,0,G0-.04,0,T,GW+.08,TH,sc,tex,top);box3(g,T,G0,0,1-2*T,GW,MH,shade(sc,-.04),tex,top);box3(g,1-T,G0-.04,0,T,GW+.08,TH,sc,tex,top);crenel(g,0,G0-.04,TH,T,GW+.08,'x',sc);crenel(g,1-T,G0-.04,TH,T,GW+.08,'x',sc);crenel(g,T,G0,MH,1-2*T,GW,'x',sc)}
@@ -338,7 +339,7 @@ function wallModel(g,type,sk,col,tier,m){const st=tierStyle(sk,tier);const N=m&1
  if(straightY){const y0=N?0:t0,y1=S?1:t0+tw;shadow3(g,t0,y0,tw,y1-y0,hw);box3(g,t0,y0,0,tw,y1-y0,hw,sc,tex,top);crenel(g,t0,y0,hw,tw,y1-y0,'y',sc);return}
  if(straightX){const x0=Wm?0:t0,x1=E?1:t0+tw;shadow3(g,x0,t0,x1-x0,tw,hw);box3(g,x0,t0,0,x1-x0,tw,hw,sc,tex,top);crenel(g,x0,t0,hw,x1-x0,tw,'x',sc);return}
  shadow3(g,0,0,1,1,hw);const arm=(x,y,w,d,ax)=>{box3(g,x,y,0,w,d,hw,sc,tex,top);crenel(g,x,y,hw,w,d,ax,sc)};
- if(N)arm(t0,0,tw,t0,'y');if(Wm)arm(0,t0,t0,tw,'x');const ph=m?hw+4:hw;box3(g,t0-.05,t0-.05,0,tw+.1,tw+.1,ph,shade(sc,.03),tex,top);merlons(g,t0-.05,t0-.05,ph,tw+.1,tw+.1,sc);if(E)arm(t0+tw,t0,1-t0-tw,tw,'x');if(S)arm(t0,t0+tw,tw,1-t0-tw,'y')}
+ if(N)arm(t0,0,tw,t0,'y');if(Wm)arm(0,t0,t0,tw,'x');const ph=m?hw+4:hw;box3(g,t0-.05,t0-.05,0,tw+.1,tw+.1,ph,shade(sc,.03),tex,top);if(!NOCREN)merlons(g,t0-.05,t0-.05,ph,tw+.1,tw+.1,sc);if(E)arm(t0+tw,t0,1-t0-tw,tw,'x');if(S)arm(t0,t0+tw,tw,1-t0-tw,'y')}
 function wallMask(b){let m=0;const D=[[0,-1,1],[1,0,2],[0,1,4],[-1,0,8]];for(const [dx,dy,bit] of D){const x=b.x+dx,y=b.y+dy;if(x<0||y<0||x>=W||y>=H)continue;const n=ents.get(occ[y*W+x]);if(n&&n.k==='b'&&n.o===b.o&&B[n.type].wall&&((n.type==='palisade'||n.type==='pgate')===(b.type==='palisade'||b.type==='pgate')))m|=bit}return m}
 
 /* ---------- live gates: a portcullis that lifts and doors that swing ---------- */
@@ -365,7 +366,7 @@ function drawGateLive(g,b){const op=b.open||0,ax=gateAxis(b);
 /* ---------- cobbled stone roads that join with their neighbours ---------- */
 const roadC={};
 function roadMask(b){let m=0;const D=[[0,-1,1],[1,0,2],[0,1,4],[-1,0,8]];for(const [dx,dy,bit] of D){const x=b.x+dx,y=b.y+dy;if(x<0||y<0||x>=W||y>=H)continue;const n=ents.get(occ[y*W+x]);if(n&&n.type==='road')m|=bit}return m}
-function roadSprite(m){const key=(S&&S.biome||'temp')+m;if(roadC[key])return roadC[key];const sc=2.5,pad=4,c=document.createElement('canvas');c.width=(HW*2+pad*2)*sc;c.height=(HH*2+pad*2)*sc;const g=c.getContext('2d');g.scale(sc,sc);g.translate(pad+HW,pad);
+function roadSprite(m,er){er=er||'';const key=(S&&S.biome||'temp')+m+er;if(roadC[key])return roadC[key];const sc=2.5,pad=4,c=document.createElement('canvas');c.width=(HW*2+pad*2)*sc;c.height=(HH*2+pad*2)*sc;const g=c.getContext('2d');g.scale(sc,sc);g.translate(pad+HW,pad);
  const P2=(x,y)=>[(x-y)*HW,(x+y)*HH];const r=mulberry(500+m);const base=S&&S.biome==='desert'?[176,150,112]:S&&S.biome==='snow'?[150,150,156]:[138,130,118];
  const quad=(x0,y0,x1,y1)=>{const a=P2(x0,y0),b=P2(x1,y0),cc=P2(x1,y1),d=P2(x0,y1);g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.lineTo(cc[0],cc[1]);g.lineTo(d[0],d[1]);g.closePath()};
  // the paved area: a centre square plus arms toward each joined neighbour (a full tile when it has 3+ neighbours)
@@ -373,8 +374,8 @@ function roadSprite(m){const key=(S&&S.biome||'temp')+m;if(roadC[key])return roa
  if(n>0&&n<3){if(m&1)parts.push([e,0,1-e,e]);if(m&4)parts.push([e,1-e,1-e,1]);if(m&8)parts.push([0,e,e,1-e]);if(m&2)parts.push([1-e,e,1,1-e])}
  if(n===2){if((m&1)&&(m&2))parts.push([1-e,0,1,e]);if((m&2)&&(m&4))parts.push([1-e,1-e,1,1]);if((m&4)&&(m&8))parts.push([0,1-e,e,1]);if((m&8)&&(m&1))parts.push([0,0,e,e])}
  g.save();g.beginPath();for(const [x0,y0,x1,y1] of parts){const a=P2(x0,y0),b=P2(x1,y0),cc=P2(x1,y1),d=P2(x0,y1);g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.lineTo(cc[0],cc[1]);g.lineTo(d[0],d[1]);g.closePath()}g.clip();
- const rim=typeof ptexImg==='function'?ptexImg('t_cobble'):null;
- if(rim){g.beginPath();g.rect(-HW,0,HW*2,HH*2);ptexFill(g,rim,P2(0,0),P2(1,0),P2(0,1),.22,.22);const tint=S&&S.biome==='desert'?'rgba(214,180,120,.28)':S&&S.biome==='snow'?'rgba(236,240,248,.32)':null;if(tint){g.fillStyle=tint;g.fill()}}
+ const rim=typeof ptexImg==='function'?ptexImg(er==='e3'?'t_asphalt':er==='e2'?'t_setts':'t_cobble'):null;
+ if(rim){g.beginPath();g.rect(-HW,0,HW*2,HH*2);ptexFill(g,rim,P2(0,0),P2(1,0),P2(0,1),.22,.22);const tint=er==='e3'?null:S&&S.biome==='desert'?'rgba(214,180,120,.28)':S&&S.biome==='snow'?'rgba(236,240,248,.32)':null;if(tint){g.fillStyle=tint;g.fill()}}
  else{g.fillStyle=`rgb(${base[0]-62},${base[1]-62},${base[2]-60})`;g.fillRect(-HW,0,HW*2,HH*2);}
  if(!rim)for(let yy=0;yy<1;yy+=.17)for(let xx=-.05+(Math.round(yy/.17)%2)*.09;xx<1.05;xx+=.18){const w=.14+r()*.03,h=.13+r()*.02,sh=(r()-.5)*28;const cx=xx+w/2,cy=yy+h/2;
   const pts=[P2(cx-w/2,cy-h/2),P2(cx+w/2,cy-h/2),P2(cx+w/2,cy+h/2),P2(cx-w/2,cy+h/2)];g.fillStyle=`rgb(${base[0]+18+sh|0},${base[1]+18+sh|0},${base[2]+18+sh|0})`;g.beginPath();g.moveTo(pts[0][0],pts[0][1]-.6);for(const q of pts)g.lineTo(q[0],q[1]-.6);g.closePath();g.fill();

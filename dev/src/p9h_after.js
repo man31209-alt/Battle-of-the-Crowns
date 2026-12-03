@@ -2,13 +2,13 @@
 /* ---------- battle aftermath: fallen gear, banners and crows ---------- */
 const AFTER=[],CROWS=[];let afterFor=null;
 function noteFallen(u){if(!S||u.nav||ud(u).tag==='sie')return;if(afterFor!==S){AFTER.length=0;CROWS.length=0;afterFor=S}if(AFTER.length>260)AFTER.splice(0,40);const h=(u.id*2654435761)>>>0;
- AFTER.push({x:u.x+((h%7)-3)*.05,y:u.y+((h>>3)%7-3)*.05,t:S.t,k:ud(u).tag==='cav'&&h%3===0?'horse':['sword','shield','spear','helm','arrow','shield'][h%6],rot:(h%628)/100,c:PCOL[u.o]||'#888',flag:u.flagB})}
+ AFTER.push({x:u.x+((h%7)-3)*.05,y:u.y+((h>>3)%7-3)*.05,t:S.t,k:ud(u).gun?(h%3?'rifle':'helm'):ud(u).tag==='cav'&&h%3===0?'horse':['sword','shield','spear','helm','arrow','shield'][h%6],rot:(h%628)/100,c:PCOL[u.o]||'#888',flag:u.flagB})}
 function afterTick(){if(!S||afterFor!==S)return;for(let i=AFTER.length-1;i>=0;i--)if(S.t-AFTER[i].t>200)AFTER.splice(i,1);
  for(let i=CROWS.length-1;i>=0;i--)if(S.t>CROWS[i].until)CROWS.splice(i,1);if(CROWS.length>=10||Math.random()>.25)return;
  const fresh=AFTER.filter(a=>S.t-a.t<150);if(fresh.length<8)return;const a=fresh[(Math.random()*fresh.length)|0];const n=fresh.filter(b=>Math.abs(b.x-a.x)<4&&Math.abs(b.y-a.y)<4).length;if(n<6||CROWS.some(c=>Math.abs(c.x-a.x)<4&&Math.abs(c.y-a.y)<4))return;
  for(let k=0;k<2+(Math.random()*3|0);k++)CROWS.push({x:a.x+(Math.random()-.5)*3,y:a.y+(Math.random()-.5)*3,until:S.t+60+Math.random()*60,ph:Math.random()*9,hop:0})}
 function AFTERMATH(cull){if(!S||afterFor!==S)return;const t=performance.now()/1000;for(const a of AFTER){const i=(a.y|0)*W+(a.x|0);if(!explored[i])continue;const p=PJ(a.x,a.y,0);if(!cull(p[0],p[1],20))continue;const age=S.t-a.t;ctx.globalAlpha=Math.min(1,(200-age)/30);ctx.save();ctx.translate(p[0],p[1]);ctx.rotate(a.rot);
-  if(a.k==='sword'){ctx.fillStyle='#b8bcc4';ctx.fillRect(-6,-.6,10,1.2);ctx.fillStyle='#5a3a20';ctx.fillRect(-8,-1.4,2.4,2.8)}else if(a.k==='spear'){ctx.fillStyle='#6b4a2c';ctx.fillRect(-9,-.5,16,1);ctx.fillStyle='#b8bcc4';ctx.fillRect(7,-1,3,2)}
+  if(a.k==='rifle'){ctx.fillStyle='#5a3a20';ctx.fillRect(-8,-1,7,2);ctx.fillStyle='#2c2c30';ctx.fillRect(-1,-.6,9,1.2)}else if(a.k==='sword'){ctx.fillStyle='#b8bcc4';ctx.fillRect(-6,-.6,10,1.2);ctx.fillStyle='#5a3a20';ctx.fillRect(-8,-1.4,2.4,2.8)}else if(a.k==='spear'){ctx.fillStyle='#6b4a2c';ctx.fillRect(-9,-.5,16,1);ctx.fillStyle='#b8bcc4';ctx.fillRect(7,-1,3,2)}
   else if(a.k==='shield'){ctx.fillStyle=a.c;ctx.beginPath();ctx.ellipse(0,0,4,2.4,0,0,7);ctx.fill();ctx.strokeStyle='#3a2a18';ctx.lineWidth=.7;ctx.stroke()}else if(a.k==='helm'){ctx.fillStyle='#8a8e96';ctx.beginPath();ctx.arc(0,0,2.6,Math.PI,0);ctx.fill()}
   else if(a.k==='arrow'){ctx.strokeStyle='#5a3a20';ctx.lineWidth=.8;for(let k=0;k<3;k++){ctx.beginPath();ctx.moveTo(-4+k*3,-2+k);ctx.lineTo(-1+k*3,-7+k);ctx.stroke()}}
   else if(a.k==='horse'){ctx.fillStyle='rgba(70,45,28,.85)';ctx.beginPath();ctx.ellipse(0,0,8,3,0,0,7);ctx.fill()}
