@@ -63,7 +63,7 @@ function freeAround(b,px,py,nav){let best=null,bd=1e9;for(let r=0;r<7&&!best;r++
 function gainXp(u,v){if(!u||u.k!=='u'||!isMil(u)||ud(u).hero)return;u.xp+=v;const r=u.xp>=RANKXP[3]?3:u.xp>=RANKXP[2]?2:u.xp>=RANKXP[1]?1:0;if(r>(u.rank||0)){const f=u.hp/uMaxHp(u);u.rank=r;u.hp=f*uMaxHp(u);promote(u,r);if(u.o===0)fx.push({k:'promo',x:u.x,y:u.y,t:0,life:1.2})}}
 function hit(t,d,ao,aid){if(t.dead)return;if(ao>=0)noteHit(t);if(t.k==='a')return hitAnimal(t,d,aid);noteP0Hit(t,ao);if(t.k==='b'&&t.type==='wire'){const a0=aid&&ents.get(aid);if(a0&&a0.k==='u'&&isMotor(a0.type))d*=8}t.hp-=d;t.dmgT=S.t;const a=aid&&ents.get(aid);if(a)gainXp(a,d*.3);
  if(t.o===0&&ao!==0&&ao>=0)alertAttack(t);
- if(t.k==='u'&&t.hp>0&&a&&a.k==='u'&&canFight(t)&&ud(t).tag!=='sie'&&t.stance!=='pas'&&(!t.task||t.task.auto)&&!(a.nav&&!uRng(t))&&canHitTarget(t,a))t.task={k:'atk',id:aid,auto:1};
+ if(t.k==='u'&&t.hp>0&&a&&a.k==='u'&&canFight(t)&&ud(t).tag!=='sie'&&t.stance!=='pas'&&(!t.task||t.task.auto)&&!(a.nav&&!uRng(t))&&!(a.noR&&a.noR[t.o]>S.t&&!(t.task&&t.task.id===aid))&&canHitTarget(t,a)&&!(t.task&&t.task.k==='atk'&&t.task.id===aid))t.task={k:'atk',id:aid,auto:1,resume:t.task&&t.task.resume};
  if(t.hp<=0){if(a){gainXp(a,12);noteKill(a)}kill(t,ao)}}
 function kill(e,by,silent){if(e.dead)return;e.dead=true;ents.delete(e.id);if(!silent)noteAIKill(e,by);if(e.k==='u'){const cap=!silent&&tryCapture(e,by);if(e.vn&&!cap)vetDeath(e);noteDeath(e);noteFallen(e)}
  if(e.k==='u'){units.splice(units.indexOf(e),1);P[e.o].pop--;P[e.o].st.lost++;if(by!=null&&by>=0&&P[by])P[by].st.kills++;if(P[e.o].hero===e.id)P[e.o].hero=0;
