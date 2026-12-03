@@ -17,7 +17,7 @@ function recolor(im,col){const c=document.createElement('canvas');c.width=im.wid
   d[i]=hf(TH+1/3)*255;d[i+1]=hf(TH)*255;d[i+2]=hf(TH-1/3)*255}
  g.putImageData(id,0,0);return c}
 /* buildings: civ first, then architecture style, then the drawn model */
-function artBld(type,sk,o,civ){if(!artOn()||B[type].wall||B[type].flat||B[type].road)return null;const [n,im]=artPick(['b_'+type+'_'+civ,'b_'+type+'_'+sk,type==='dock'?'e_dock':'b_'+type]);if(!n)return null;if(!im){return 'wait'}
+function artBld(type,sk,o,civ,er){if(!artOn()||B[type].wall||B[type].flat||B[type].road)return null;const [n,im]=artPick([er?'b_'+type+'_'+er:'','b_'+type+'_'+civ,'b_'+type+'_'+sk,type==='dock'?'e_dock':'b_'+type]);if(!n)return null;if(!im){return 'wait'}
  const d=B[type],Wt=(d.w+d.h)*HW*(ART_BW[type]||1.06);const c=recolor(im,PCOL[o]!=null?PCOL[o]:null);const sc=im.width/Wt,Ht=im.height/sc;
  c.sc=sc;c.ox=Wt/2-(d.w-d.h)*HW/2;c.oy=Ht-(d.w+d.h)*HH-Wt*.018;c.art=1;return c}
 const ART_BW={btower:1.35,well:1.3,sentry:1.35,outpost:1.4,tower:1.4,house:1.12,wonder:1.04,castle:1.05};
@@ -120,7 +120,7 @@ function artPortrait(kind,type,o){if(!artOn()||!P[o])return null;const key=kind+
  if(kind==='u'){c=artSprite(unitArtName({type,o}),o);if(!c)return null;const bodyTop=c.height*(1-(c.bf||1)),bh=c.height-bodyTop,s=Math.min(c.width,bh*(U[type]&&U[type].tag==='cav'?.62:.5));
   let cx=c.width/2;try{const d=c.getContext('2d').getImageData(0,Math.round(bodyTop),c.width,Math.round(s*.35)).data;let n=0,t=0;for(let y=0;y<Math.round(s*.35);y++)for(let x=0;x<c.width;x++)if(d[(y*c.width+x)*4+3]>120){t+=x;n++}if(n)cx=t/n}catch(_){}
   sx=clamp(cx-s/2,0,c.width-s);sy=Math.max(0,bodyTop-s*.06);sw=sh=s}
- else{const d=B[type];if(!d||d.wall||d.flat||d.road)return null;const [n,im]=artPick(['b_'+type+'_'+P[o].civ,'b_'+type+'_'+P[o].style]);if(!n||!im)return null;c=recolor(im,PCOL[o]);const s=Math.max(c.width,c.height);sx=(c.width-s)/2;sy=(c.height-s)/2;sw=sh=s}
+ else{const d=B[type];if(!d||d.wall||d.flat||d.road)return null;const [n,im]=artPick([eraOf(o)?'b_'+type+'_'+eraOf(o):'','b_'+type+'_'+P[o].civ,'b_'+type+'_'+P[o].style,'b_'+type]);if(!n||!im)return null;c=recolor(im,PCOL[o]);const s=Math.max(c.width,c.height);sx=(c.width-s)/2;sy=(c.height-s)/2;sw=sh=s}
  const q=document.createElement('canvas');q.width=q.height=112;const g=q.getContext('2d');const gr=g.createRadialGradient(56,46,8,56,56,80);gr.addColorStop(0,'#5a4a34');gr.addColorStop(1,'#1e1710');g.fillStyle=gr;g.fillRect(0,0,112,112);
  g.drawImage(c,sx,sy,sw,sh,kind==='u'?0:6,kind==='u'?4:6,kind==='u'?112:100,kind==='u'?112:100);const url=q.toDataURL('image/webp',.85);PORT.set(key,url);return url}
 const portU=(t,o)=>artPortrait('u',t,o)||ICON['u_'+t],portB=(t,o)=>artPortrait('b',t,o)||ICON['b_'+t];

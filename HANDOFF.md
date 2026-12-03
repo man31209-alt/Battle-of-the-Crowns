@@ -5,8 +5,8 @@ Read `CLAUDE.md` first for layout, build, tests and the painting pipeline. This 
 ## Owner preferences (standing)
 - Send a phone notification when an update goes live.
 - He plays on his phone; desktop is secondary (left-drag scrolls the map there).
-- Bump `sw.js` cache name every release (last released: `boc-v86`).
-- Painting budget: he has funded the Vercel AI Gateway ($120 total so far, about $115.1 spent — see `dev/art-pipeline/ledger.txt`). Warn him before spend passes what he has funded.
+- Bump `sw.js` cache name every release (last released: `boc-v87`).
+- Painting budget: he has funded the Vercel AI Gateway ($170 total so far, about $117.7 spent — see `dev/art-pipeline/ledger.txt`). Warn him before spend passes what he has funded.
 - He uses the Vercel AI Gateway key he created (unlimited budget). It is **not** in the repo and must never be (the repo is public, so anyone could spend the credit). Ask him for it and keep it in `~/.secrets/aigw`. Alternatively, if the Vercel MCP connector is linked to his account (team `personal-team-63df`), paint with its `generate_ai_gateway_image` tool and check spend with `get_ai_gateway_usage` — no key needed.
 
 ## Done and live
@@ -167,6 +167,14 @@ Last step of the ages ladder: `PHASE[9]='Modern'`, tech `modern` at the Town Cen
 - Paintings (13, $0.69): `u_marine`, `u_mbt`, `u_rocket`, `u_jet`, `u_heli`, `u_destroyer` (each with `_b`), `b_sam`.
 - Not done / ideas: villagers and buildings keep their medieval look in every age (Matthew was told period buildings would need about $20-25 more painting budget); `multi` on ships is data only (never implemented); aircraft never need to land or refuel; no nuclear weapons.
 - Tests: `dev/tests/node_mod.js`.
+
+## boc-v87 — period buildings (Claude Code cloud session, 3 Dec 2026)
+Matthew added $50 to the painting fund ($170 funded in total) so the towns stop looking medieval in the later ages.
+- 48 paintings `b_<type>_e1|e2|e3` for 16 building types (tc, house, barracks, range, stable, smith, temple, workshop, market, farmstead, storehouse, castle, tower, well, corral, dock). `e1` = early modern (Renaissance + Imperial, phases 4-5), `e2` = industrial (Industrial + Great War, 6-7), `e3` = modern (World War + Modern, 8-9). All civs share them.
+- Code: `eraOf(o)` in `p7_art.js` maps a player's phase to the era; `bSprite` adds it to the sprite cache key and passes it to `artBld` (`p9j_art.js`), which tries `b_<type>_<era>` before the civ and style paintings. Buildings re-skin by themselves when the player advances. The title screen (which passes a civ) keeps the medieval look.
+- Prompts are in `dev/art-pipeline/mk87.py` / `man87.json`; `gen87.sh` paints them 8 at a time.
+- Still medieval in every age: villagers, monks, traders, scouts, kings, walls/gates (code-drawn), sentry/outpost, wonders, fishing boats, cogs, merchant ships, and the old military units a player has not upgraded.
+- Test: `dev/tests/node_eras.js PREFIX` screenshots a town at phases 3, 4, 6, 8.
 
 ## Open requests from Matthew
 0. **Keep advancing the ages toward modern civilization, one accurate step per release** (see the v81 section for the ladder; Renaissance, Imperial, Industrial and Great War (1900-1925) and World War (1935-1950) are done; the Modern age finished the ladder in v86. Next ideas are in the v86 section. Matthew said to keep going without stopping and to tell him if painting funds run out). He was told about $20-25 more painting budget would allow period buildings and villagers per age; not yet funded.
