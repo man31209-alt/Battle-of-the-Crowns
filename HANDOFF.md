@@ -5,8 +5,8 @@ Read `CLAUDE.md` first for layout, build, tests and the painting pipeline. This 
 ## Owner preferences (standing)
 - Send a phone notification when an update goes live.
 - He plays on his phone; desktop is secondary (left-drag scrolls the map there).
-- Bump `sw.js` cache name every release (last released: `boc-v80`).
-- Painting budget: he has funded the Vercel AI Gateway ($120 total so far, about $111.3 spent — see `dev/art-pipeline/ledger.txt`). Warn him before spend passes what he has funded.
+- Bump `sw.js` cache name every release (last released: `boc-v81`).
+- Painting budget: he has funded the Vercel AI Gateway ($120 total so far, about $111.75 spent — see `dev/art-pipeline/ledger.txt`). Warn him before spend passes what he has funded.
 - He uses the Vercel AI Gateway key he created (unlimited budget). It is **not** in the repo and must never be (the repo is public, so anyone could spend the credit). Ask him for it and keep it in `~/.secrets/aigw`. Alternatively, if the Vercel MCP connector is linked to his account (team `personal-team-63df`), paint with its `generate_ai_gateway_image` tool and check spend with `get_ai_gateway_usage` — no key needed.
 
 ## Done and live
@@ -100,7 +100,29 @@ Matthew: "with all of the changes the game runs glitchy on the phone"; he wants 
 - New `dev/tests/node_crawl.js SEED STEPS [ingame]`: taps random visible buttons/links/selects on every menu and screen and reports JS errors with the click trail. 500 steps on menus and 500 in game: no errors.
 - Sweeps on this build: 20 modes x 36 samples and 12 random setups x 40 samples, all clean.
 
+## boc-v81 — the Renaissance, first step past the Middle Ages (Claude Code cloud session, 3 Dec 2026)
+Matthew asked for the game to keep advancing, age by age, up to modern civilization, **stepping up accurately, not skipping fast**. Agreed ladder, one age per release:
+1. **Renaissance** (c. 1450-1600) — done in v81.
+2. Age of Empires (1600-1780): muskets with bayonets replace pikes, field cannon, dragoons, ships of the line.
+3. Industrial (1780-1900): rifles, steam, factories, railways, ironclads.
+4. Great War era (1900-1945): machine guns, early tanks, biplanes, battleships.
+5. Modern (1945 on): modern infantry, tanks, jets, power and oil.
+
+What v81 added (all data-driven in `p1_data.js`; `PHASE` now has 5 entries and `PHASE_UP` lists the phase techs in order — add to both for the next age):
+- Tech `renaissance` at the Town Center (from Kingdom; 1500 food, 500 stone, 1500 gold; needs 10 Town-phase buildings). Buildings +35% health in this phase (`recomputeMods`).
+- Units (`ph:4`): `arquebus` (Archery Range; `gun:1`), `bombard` (Siege Workshop; `gun:2`), `carrack` (Dock; `gun:2`). `gun` picks the projectile: 1 = `shot` (fast tracer), 2 = `ball` (cannonball with impact); both make a muzzle `smoke` effect and use new sounds `gun` / `cannon`.
+- Building `btower` (Bombard Tower, Defence tab): one heavy shot every 5 s with bonus against siege and ships (`arr.kind/cd/fix/bon` are new optional fields read in `p4_bld.js`).
+- Techs: `printing` (Monastery, upgrades -15%), `corned` (+4 gun attack, mod `gunAtk`), `matchlock` (arquebus reload -20%, mod `gunRate`), `bastion` (Castle, buildings +25% health), `carto` (Dock, ships +20% health, trade +20%).
+- AI: advances when it has 48 gatherers, researches the new techs, builds bombard towers, favours `ph>=4` units 2.5x in `aiCounterPick`, builds carracks at docks. In test games the AI reaches the Renaissance at about 20-40 minutes.
+- Achievement `renaissance`. Roman numeral V on the phase icon.
+- Paintings (8, $0.44): `u_arquebus`, `_b`, `u_arquebus__draw` (firing pose), `u_bombard`, `_b`, `u_carrack`, `_b`, `b_btower`. New-age units use **one painting for all civilizations** (budget). Code-drawn fallbacks exist for when paintings are off.
+- Painting key: this cloud environment (`battle-of-the-crowns`) has the AI Gateway key saved as a network secret for `ai-gateway.vercel.sh`; the proxy injects it. Put the placeholder text `proxy-injected` in `~/.secrets/aigw` and the pipeline scripts work (paths inside them still say `/home/claude/...`; sed them to a scratch dir). Balance check: `curl -H "Authorization: Bearer proxy-injected" https://ai-gateway.vercel.sh/v1/credits`. $8.25 left after v81.
+- The image model rejects some cannon prompts as unsafe at random; retrying the same prompt worked.
+- Tests: `dev/tests/node_ren.js` (advance, units, techs), `node_carshot.js` (sea fight + save/load), `node_aiage.js CHUNKS MAP [DIFF]` (do AIs reach the new age), `node_renui.js DIR` (phone screenshots of the buttons).
+- Seen once, not traced: on Four Corners at 38 minutes, AI soldiers flagged `stuck … task board` waiting at the shore for a transport.
+
 ## Open requests from Matthew
+0. **Keep advancing the ages toward modern civilization, one accurate step per release** (see the v81 section for the ladder; next is the Age of Empires, 1600-1780). He was told about $20-25 more painting budget would allow period buildings and villagers per age; not yet funded.
 1. Keep play-testing every mode and fixing flaws ("poke holes"). Use `t700.py` (all modes on autopilot with invariant checks), `t702.py` (save/load), `t80.py` (fuzz). Note: `t700.py` reports "stuck" ranged units that are actually firing between samples (sampling aliasing) — check before "fixing".
 2. Everything should match the painted style. Since v74 walls/palisades/gates, roads, fields and cliffs keep their drawn shapes (they join neighbours) but are covered in painted textures; merlons (wall-top teeth) are still plain shaded blocks.
 

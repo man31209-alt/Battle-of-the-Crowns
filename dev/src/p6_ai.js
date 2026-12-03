@@ -15,7 +15,7 @@ function aiInit(p,diff){const pk=Object.keys(AIPERS);const pers=pk[Math.floor(Ma
 function aiSpot(o,type,cx,cy,r0,r1){const d=B[type];for(let r=r0;r<=r1;r++){const cand=[];const X=Math.round(cx),Y=Math.round(cy);for(let y=Y-r;y<=Y+r;y++)for(let x=X-r;x<=X+r;x++){if(Math.max(Math.abs(x-X),Math.abs(y-Y))!==r)continue;cand.push([x-(d.w>>1),y-(d.h>>1)])}
  for(let k=cand.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));const t=cand[k];cand[k]=cand[j];cand[j]=t}
  for(const [x,y] of cand)if(canPlace(type,x,y,o,!d.flat&&!d.water))return[x,y]}return null}
-function aiBuild(p,type,cx,cy,r0,r1){const c=B[type].cost;if(!afford(p,c))return false;if(p.ai&&p.ai.saving&&!['house','farmstead','storehouse','field','tc','dock'].includes(type)){const np=['town','city','kingdom'][p.phase],pc=np&&TECH[np].cost;if(pc&&R4.some(r=>(c[r]||0)>0&&p.res[r]-(c[r]||0)<(pc[r]||0)))return false}const s=aiSpot(p.i,type,cx,cy,r0,r1);if(!s)return false;
+function aiBuild(p,type,cx,cy,r0,r1){const c=B[type].cost;if(!afford(p,c))return false;if(p.ai&&p.ai.saving&&!['house','farmstead','storehouse','field','tc','dock'].includes(type)){const np=PHASE_UP[p.phase],pc=np&&TECH[np].cost;if(pc&&R4.some(r=>(c[r]||0)>0&&p.res[r]-(c[r]||0)<(pc[r]||0)))return false}const s=aiSpot(p.i,type,cx,cy,r0,r1);if(!s)return false;
  const ws=units.filter(u=>u.o===p.i&&canBuild(u)&&!u.gar&&(!u.task||u.task.k!=='build')&&!p.ai.waves.has(u.id));if(!ws.length)return false;
  ws.sort((a,b)=>Math.hypot(a.x-s[0],a.y-s[1])-Math.hypot(b.x-s[0],b.y-s[1]));const v=ws.find(u=>ud(u).tag==='vil'&&(!u.task||u.task.k==='gather'&&u.task.rt!=='gold'))||ws[0];
  pay(p,c);const b=mkBld(type,p.i,s[0],s[1],false);const prev=v.task&&v.task.k!=='build'?v.task:null;if(prev&&prev.ph!=='ret')prev.ph=null;v.task={k:'build',id:b.id,q:[],prev};v.path=null;
@@ -48,7 +48,7 @@ function aiTick(p){const ai=p.ai,o=p.i;ai.t+=1;if(!ai.raid)ai.raid=[];if(ai.next
  const mb=blds.filter(b=>b.o===o);const has=(t,done)=>mb.filter(b=>b.type===t&&(!done||b.built>=1));const pending=t=>mb.some(b=>b.type===t&&b.built<1);
  const tcs=has('tc',1);const anchor=tcs[0]||has('castle',1)[0]||mb.find(b=>!B[b.type].wall);
  const home=anchor?{x:anchor.x+anchor.w/2,y:anchor.y+anchor.h/2}:vils[0]?{x:vils[0].x,y:vils[0].y}:null;if(!home)return;
- const R=p.res;const nextPh=['town','city','kingdom'][p.phase];const gatherers=vils.length+cits.length;const phT=[16,26,40][p.phase]||999;
+ const R=p.res;const nextPh=PHASE_UP[p.phase];const gatherers=vils.length+cits.length;const phT=[16,26,40,48][p.phase]||999;
  const phQ=nextPh&&inQueue(o,nextPh);ai.saving=!!nextPh&&!phQ&&gatherers>=phT-3;
  if(!tcs.length&&vils.length&&afford(p,B.tc.cost)&&!pending('tc'))aiBuild(p,'tc',home.x,home.y,0,10);
  if(nextPh&&!phQ&&gatherers>=phT&&phaseReady(p,nextPh)&&tcs.length){const c=costOf(p,TECH[nextPh].cost,'t');if(afford(p,c)){pay(p,c);tcs[0].queue.push({t:nextPh,p:0})}}
@@ -62,9 +62,9 @@ function aiTick(p){const ai=p.ai,o=p.i;ai.t+=1;if(!ai.raid)ai.raid=[];if(ai.next
  const fieldCap=fields.length*5;if(gatherers>=7&&!pending('field')&&fields.length<Math.ceil(ai.vilT*.5/5)+1&&(fieldCap<foodV-6||(!berries&&!hunt&&fieldCap<foodV+3))&&R.wood>=(ai.saving?100:150)){const fs=has('farmstead',1)[0];const near=fs&&fields.length>=2?{x:fs.x+1,y:fs.y+1}:home;aiBuild(p,'field',near.x,near.y,3,9)}
  const wi=ai.dockWater??(ai.dockWater=(()=>{for(let r=4;r<=34;r++)for(let k=0;k<48;k++){const a=k/48*6.28;const x=Math.round(home.x+Math.cos(a)*r),y=Math.round(home.y+Math.sin(a)*r);if(x>=0&&y>=0&&x<W&&y<H&&ter[y*W+x]===1)return[x,y]}return null})());
  if(wi&&gatherers>=12&&!has('dock').length&&!pending('dock'))aiBuild(p,'dock',wi[0],wi[1],0,6);
- const docks=has('dock',1);if(docks.length){const boats=my.filter(u=>u.type==='fishboat').length,gal=my.filter(u=>u.type==='galley'||u.type==='fireship').length;const dk=docks[0];
+ const docks=has('dock',1);if(docks.length){const boats=my.filter(u=>u.type==='fishboat').length,gal=my.filter(u=>u.type==='galley'||u.type==='fireship'||u.type==='carrack').length;const dk=docks[0];
   if(!dk.queue.length&&boats<(ai.diff?5:3)){const c=costOf(p,U.fishboat.cost,'u','fishboat');if(afford(p,c)&&room>0){pay(p,c);dk.queue.push({u:'fishboat',p:0})}}
-  else if(!dk.queue.length&&p.phase>=1&&gal<ai.diff+1&&!ai.saving){const st=Math.random()<.35?'fireship':'galley';const c=costOf(p,U[st].cost,'u',st);if(afford(p,c)&&room>0){pay(p,c);dk.queue.push({u:st,p:0})}}}
+  else if(!dk.queue.length&&p.phase>=1&&gal<ai.diff+1&&!ai.saving){const st=p.phase>=4&&Math.random()<.6?'carrack':Math.random()<.35?'fireship':'galley';const c=costOf(p,U[st].cost,'u',st);if(afford(p,c)&&room>0){pay(p,c);dk.queue.push({u:st,p:0})}}}
  if(!ai.saving||R.wood>600){
   if(gatherers>=10&&!has('barracks').length)aiBuild(p,'barracks',home.x,home.y,6,14);
   if(gatherers>=14&&!has('range').length)aiBuild(p,'range',home.x,home.y,6,15);
@@ -77,8 +77,9 @@ function aiTick(p){const ai=p.ai,o=p.i;ai.t+=1;if(!ai.raid)ai.raid=[];if(ai.next
    if(ai.pers==='turtle'&&has('tower').length<2+ai.diff*2&&R.stone>=250)aiBuild(p,'tower',home.x+(Math.random()-.5)*18,home.y+(Math.random()-.5)*18,6,12);
    if(ai.diff>=2&&has('tower').length<3&&R.stone>=300)aiBuild(p,'tower',home.x+(Math.random()-.5)*16,home.y+(Math.random()-.5)*16,5,11);
    if(has('barracks').length<2&&R.wood>700)aiBuild(p,'barracks',home.x,home.y,7,17)}
+  if(p.phase>=4&&has('btower').length<1+ai.diff&&!pending('btower')&&R.stone>=320&&R.gold>=350)aiBuild(p,'btower',home.x+(Math.random()-.5)*16,home.y+(Math.random()-.5)*16,5,11);
   if(p.phase>=2&&ai.diff>=2&&S.wonderWin&&!has('wonder').length&&R.wood>1300&&R.stone>1200&&R.gold>1200)aiBuild(p,'wonder',home.x,home.y,6,16)}
- if(!ai.saving){for(const tid of ['loom','gather','axe','collar','stonem','goldm','treadmill','wheel','forge','fletch','scale','saw','plow','goldm2','nets','masonry','iron','bodkin','chain','barding','herbal','conscript','architecture','ladders','shipwright','caravan','blast','plate','bracer','crop','twoman','deepmine','hoardings','royal','banking','spikes','boil','murder','t_pike','t_maa','t_earcher','t_lightcav','t_long','t_cavalier','t_eliteuu','t_halberd','t_paladin']){
+ if(!ai.saving){for(const tid of ['loom','gather','axe','collar','stonem','goldm','treadmill','wheel','forge','fletch','scale','saw','plow','goldm2','nets','masonry','iron','bodkin','chain','barding','herbal','conscript','architecture','ladders','shipwright','caravan','blast','plate','bracer','crop','twoman','deepmine','hoardings','royal','banking','spikes','boil','murder','t_pike','t_maa','t_earcher','t_lightcav','t_long','t_cavalier','t_eliteuu','t_halberd','t_paladin','corned','matchlock','printing','bastion','carto']){
   const t=TECH[tid];if(!techOk(p,tid))continue;if((tid==='loom'||tid==='treadmill')&&gatherers<12)continue;const bt=Object.keys(B).find(k=>B[k].tech&&B[k].tech.indexOf(tid)>=0);
   const b=has(bt,1).find(x=>!x.queue.length);if(!b)continue;const c=costOf(p,t.cost,'t');if(R4.every(r=>(R[r]||0)>=(c[r]||0)*1.3)){pay(p,c);b.queue.push({t:tid,p:0});break}}}
  if(!ai.saving||army.length<6||R.food>1000){const prod=mb.filter(b=>b.built>=1&&B[b.type].train&&b.type!=='corral'&&b.type!=='dock'&&b.type!=='market'&&b.type!=='temple'&&b.queue.length<1);let rm=room;

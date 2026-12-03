@@ -54,7 +54,7 @@ $('#sandBtn').onclick=startSandbox;
 /* ---------- tournaments ---------- */
 let TN=null;
 const tournOk=()=>S&&P[0]&&P[0].phase>=1&&!S.mission&&!S.tut&&!S.hot&&S.t>=(S.tournT||0);
-function tournAct(){const p=P[0],c={food:150,gold:100};if(!tournOk()){toast(P[0].phase<1?'Tournaments need the Feudal Phase.':'The lists are being repaired. Try again later.','bad');return}if(!afford(p,c)){toast('A tournament costs 150 food and 100 gold.','bad');return}pay(p,c);showTourn()}
+function tournAct(){const p=P[0],c={food:150,gold:100};if(!tournOk()){toast(P[0].phase<1?'Tournaments need the Town Phase.':'The lists are being repaired. Try again later.','bad');return}if(!afford(p,c)){toast('A tournament costs 150 food and 100 gold.','bad');return}pay(p,c);showTourn()}
 function tournTick(){if(!S||!S.fest||!(S.fest[0]>S.t)||S._festSeen===S.fest[0])return;S._festSeen=S.fest[0];if(!tournOk()||!$('#dipScr').hidden||S.spectate)return;
  setTimeout(()=>{if(!$('#dipScr').hidden)return;dipAsk({i:0,civN:'The Master of the Games'},'“The people are feasting! Shall we hold a tournament? The festival pays for it.”',()=>showTourn(),()=>{},'Hold a tournament','Not now')},800)}
 function showTourn(){S.tournT=S.t+240;paused=true;TN={g:null,step:0,res:[],t:0,phase:'pick',foe:P.find(p=>p.i&&p.alive!==false)||P[0]};$('#tourPick').hidden=false;$('#tourDone').hidden=true;$('#tourInfo').textContent='Choose your contest.';$('#tourScr').hidden=false;tournSize();requestAnimationFrame(tournLoop)}

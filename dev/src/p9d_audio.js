@@ -31,6 +31,8 @@ const SFX={
  clang:(d,t,v,p)=>{noiz(d,'highpass',2600,t,.035,.15*v,{at:.001});metal(d,t,v,(950+Math.random()*450)*p,[1,2.32,4.25,6.63,9.38],[.55,.38,.24,.16,.1],{vol:.08});noiz(d,'bandpass',3200,t+.01,.1,.05*v,{to:1700,q:3})},
  thud:(d,t,v,p)=>{knock(d,t,v,[170*p,410*p,880*p],6,.16,.32);noiz(d,'lowpass',300,t,.12,.3*v);tone(d,'sine',90*p,t,.14,.2*v,{slide:45});noiz(d,'bandpass',1300,t+.005,.05,.06*v,{q:1.2})},
  bow:(d,t,v,p)=>{tone(d,'triangle',175*p,t,.13,.12*v,{lp:1800,at:.001});tone(d,'sine',350*p,t,.08,.05*v);noiz(d,'bandpass',2600,t+.02,.3,.14*v,{to:650,q:1.3,at:.03})},
+ gun:(d,t,v,p)=>{noiz(d,'highpass',1800,t,.03,.35*v,{at:.001});noiz(d,'bandpass',900*p,t,.16,.3*v,{to:260,q:.8});tone(d,'sine',150*p,t,.12,.22*v,{slide:50})},
+ cannon:(d,t,v,p)=>{noiz(d,'lowpass',700,t,.5,.55*v,{to:120,at:.002});tone(d,'sine',95*p,t,.45,.5*v,{slide:32});noiz(d,'bandpass',1500,t,.06,.25*v,{q:.7})},
  sling:(d,t,v,p)=>{noiz(d,'bandpass',500,t,.22,.08*v,{to:1400,q:2,at:.08});noiz(d,'bandpass',1600,t+.22,.18,.12*v,{to:500,q:1.2});tone(d,'sine',70,t+.22,.15,.12*v,{slide:40})},
  chop:(d,t,v,p)=>{noiz(d,'highpass',3200,t,.014,.2*v,{at:.001});knock(d,t,v,[380*p,820*p,1450*p,2300*p],14,.2,.16);tone(d,'sine',120*p,t,.08,.14*v,{slide:80})},
  mine:(d,t,v,p)=>{metal(d,t,v,2200*p,[1,2.7,5.1],[.14,.09,.05],{vol:.05});knock(d,t,v,[1700*p,2600*p,3900*p],18,.1,.12);grains(d,t+.02,v,5,.16,2600,.05)},
@@ -51,7 +53,7 @@ const SFX={
  fanfare:(d,t,v)=>{[[392,0,.2],[523,.2,.2],[659,.4,.2],[784,.6,.7]].forEach(([f,o,l])=>{tone(d,'sawtooth',f,t+o,l,.065*v,{lp:2200,at:.03});tone(d,'sawtooth',f*1.004,t+o,l,.03*v,{lp:3000,at:.03});tone(d,'square',f/2,t+o,l,.025*v,{lp:800,at:.03})})},
  win:(d,t,v)=>{[[392,0],[523,.25],[659,.5],[784,.75],[1047,1.1]].forEach(([f,o],i)=>{tone(d,'sawtooth',f,t+o,i===4?1.6:.3,.07*v,{lp:2200,at:.03,vib:i===4?5:0});tone(d,'sawtooth',f*1.005,t+o,i===4?1.6:.3,.03*v,{lp:3000,at:.03})})},
  lose:(d,t,v)=>{[[294,0],[262,.4],[220,.8],[147,1.3]].forEach(([f,o],i)=>tone(d,'sawtooth',f,t+o,i===3?1.8:.45,.07*v,{lp:900,at:.05}))}};
-const GAP={step:.09,hoof:.25,thunder:3,chain:.6,creak:.6,clang:.07,thud:.1,bow:.08,sling:.2,chop:.22,mine:.22,hammer:.18,die:.12,crash:.5,built:.4,ready:.3,ackS:.25,ackV:.25,click:.06,horn:2,fanfare:1,win:1,lose:1};
+const GAP={gun:.07,cannon:.25,step:.09,hoof:.25,thunder:3,chain:.6,creak:.6,clang:.07,thud:.1,bow:.08,sling:.2,chop:.22,mine:.22,hammer:.18,die:.12,crash:.5,built:.4,ready:.3,ackS:.25,ackV:.25,click:.06,horn:2,fanfare:1,win:1,lose:1};
 function sfx(name,x,y){if(!SFX[name]||!AU.ctx||!AU.set.sfx||!running&&name!=='win'&&name!=='lose'&&name!=='click')return;const c=AU.ctx,t=c.currentTime;if((AU.last[name]||0)+GAP[name]>t)return;let v=1;
  if(x!=null){const p=PJ(x,y,0),sx=(p[0]-cam.x)*cam.z,sy=(p[1]-cam.y)*cam.z;if(sx<-80||sy<-80||sx>VW+80||sy>VH+80)return;v=clamp(cam.z,.45,1.15);const dx=sx/VW-.5;v*=1-Math.abs(dx)*.3}
  if(AU.voices>14)return;AU.last[name]=t;AU.voices++;setTimeout(()=>AU.voices--,250);let dest=AU.sfxG;
