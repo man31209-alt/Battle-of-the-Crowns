@@ -47,7 +47,7 @@ function updBld(b,dt){const d=B[b.type],p=P[b.o];
  if(b.gar.length){const h=(d.heal||1)*p.m.heal*dt;for(const id of b.gar){const u=ents.get(id);if(u&&u.hp<uMaxHp(u))u.hp=Math.min(uMaxHp(u),u.hp+h)}}
  if(!peace()&&b.built>=1&&(S.tick+b.id)%20===0&&((d.wall&&p.m.spikes)||(p.m.boil&&(b.type==='tower'||b.type==='castle'||b.type==='gate'))))scald(b,p);
  if(d.arr&&!peace()&&(!d.wall||b.gar.length)){b.cd-=dt;if(b.cd<=0){const r=d.arr.r+p.m.rng+(b.lvl&&UPG[b.type]&&UPG[b.type].rng||0)+Math.max(b.w,b.h)/2+((b.type==='tower'||b.type==='castle')?(p.m.towerRng||0):0);const c=ec(b);let e=null,bd=r;
-  for(const u of units){if(!isEnemy(b.o,u.o)||u.gar||(d.arr.air&&!u.air)||(u.type==="spy"&&!(u.exposed>S.t)))continue;const dd=Math.hypot(u.x-c.x,u.y-c.y);if(dd<bd){bd=dd;e=u}}
+  for(const u of units){if(!isEnemy(b.o,u.o)||u.gar||(d.arr.air&&!u.air)||(u.type==="spy"&&!(u.exposed>S.t))||(u.type==="sniper"&&camoOn(u)))continue;const dd=Math.hypot(u.x-c.x,u.y-c.y);if(dd<bd){bd=dd;e=u}}
   if(e){const n=d.arr.fix?d.arr.n:Math.min(14,(b.lvl&&UPG[b.type]&&UPG[b.type].arr||0)+d.arr.n+(d.arr.n?p.m.towerArr*(b.type==='tower'||b.type==='sentry'?1:0):0)+b.gar.filter(id=>{const g=ents.get(id);return g&&ud(g).tag!=='vil'||b.type==='tc'}).length),a=d.arr.a+p.m.atk.p;
    for(let k=0;k<n;k++)shoot(c.x+(Math.random()-.5)*b.w*.6,c.y-.8-(Math.random()*.4),e,dmgTo(a,'p',d.arr.bon||null,e),b.o,b.id,d.arr.kind||'arrow',d.arr.kind==='ball'?.8:0);b.cd=d.arr.cd||2}else b.cd=.4}}}
 function scald(b,p){const dm=(b.type==='tower'||b.type==='castle'||b.type==='gate')&&p.m.boil?12:0,sp=B[b.type].wall&&p.m.spikes?2:0;const dmg=dm+sp;if(!dmg)return;
