@@ -3433,5 +3433,110 @@
 "name": "u_merchant_e3_b",
 "kind": "u",
 "prompt": "Unit sprite for a realistic historical real-time strategy game: a modern container ship of about 1990: a long dark hull, stacks of coloured shipping containers on deck, a white bridge superstructure at the stern with a funnel. No sails. The whole ship, seen from an isometric three-quarter view from above (camera about 30 degrees down), facing away from the camera toward the upper right, so we see the back three-quarter view. Realistic proportions and realistic painterly detail, warm sunlight from the upper left. Team colour: a large bright royal blue flag at the stern and a wide bright royal blue band around the funnel or wheelhouse. Centered, filling about 80% of the image height. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border."
+},
+{
+"name": "u_armcar",
+"kind": "u",
+"prompt": "Unit sprite for a realistic historical real-time strategy game: a First World War armoured car of about 1916 as a museum piece: a riveted steel body on four spoked wheels with a small round machine-gun turret on top, a narrow driver's slit and running boards, painted khaki green. No people. The whole vehicle, seen from an isometric three-quarter view from above (camera about 30 degrees down), facing toward the lower right. Realistic proportions and realistic painterly detail, warm sunlight from the upper left. Team colour: a wide bright royal blue band painted around the turret and a small bright royal blue pennant. Centered, filling about 80% of the image height. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border."
+},
+{
+"name": "u_armcar_b",
+"kind": "u",
+"prompt": "Unit sprite for a realistic historical real-time strategy game: a First World War armoured car of about 1916 as a museum piece: a riveted steel body on four spoked wheels with a small round machine-gun turret on top, a narrow driver's slit and running boards, painted khaki green. No people. The whole vehicle, seen from an isometric three-quarter view from above (camera about 30 degrees down), facing away from the camera toward the upper right, so we see the back three-quarter view. Realistic proportions and realistic painterly detail, warm sunlight from the upper left. Team colour: a wide bright royal blue band painted around the turret and a small bright royal blue pennant. Centered, filling about 80% of the image height. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border."
+},
+{
+"name": "u_ifv",
+"kind": "u",
+"prompt": "Unit sprite for a realistic historical real-time strategy game: a modern infantry fighting vehicle of about 2000 as a museum piece: a low angular armoured hull on caterpillar tracks with a small turret carrying an autocannon, smoke launchers, rear troop door and antennas, painted olive green. No people. The whole vehicle, seen from an isometric three-quarter view from above (camera about 30 degrees down), facing toward the lower right. Realistic proportions and realistic painterly detail, warm sunlight from the upper left. Team colour: a wide bright royal blue band painted around the turret and a small bright royal blue pennant. Centered, filling about 80% of the image height. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border."
+},
+{
+"name": "u_ifv_b",
+"kind": "u",
+"prompt": "Unit sprite for a realistic historical real-time strategy game: a modern infantry fighting vehicle of about 2000 as a museum piece: a low angular armoured hull on caterpillar tracks with a small turret carrying an autocannon, smoke launchers, rear troop door and antennas, painted olive green. No people. The whole vehicle, seen from an isometric three-quarter view from above (camera about 30 degrees down), facing away from the camera toward the upper right, so we see the back three-quarter view. Realistic proportions and realistic painterly detail, warm sunlight from the upper left. Team colour: a wide bright royal blue band painted around the turret and a small bright royal blue pennant. Centered, filling about 80% of the image height. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border."
+},
+{
+"name": "u_sniper",
+"kind": "u",
+"prompt": "Unit sprite for a realistic historical real-time strategy game: a military sniper of about 1917: a soldier in a bright royal blue uniform tunic and trousers with puttees, a soft field cap, a camouflage net cape over the shoulders, holding a long bolt-action rifle with a telescopic sight. Full body in a natural standing pose, seen from an isometric three-quarter view from above (camera about 30 degrees down), facing toward the lower right. Realistic proportions and realistic painterly detail, warm sunlight from the upper left. Centered, filling about 80% of the image height. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border."
+},
+{
+"name": "u_sniper_b",
+"kind": "u",
+"prompt": "Unit sprite for a realistic historical real-time strategy game: a military sniper of about 1917: a soldier in a bright royal blue uniform tunic and trousers with puttees, a soft field cap, a camouflage net cape over the shoulders, holding a long bolt-action rifle with a telescopic sight. Full body in a natural standing pose, seen from an isometric three-quarter view from above (camera about 30 degrees down), facing away from the camera toward the upper right, so we see the back three-quarter view. Realistic proportions and realistic painterly detail, warm sunlight from the upper left. Centered, filling about 80% of the image height. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border."
+},
+{
+"name": "u_bazooka",
+"kind": "u",
+"prompt": "Unit sprite for a realistic historical real-time strategy game: a Second World War anti-tank soldier of about 1944: a soldier in a bright royal blue field jacket and trousers, a steel helmet and webbing, carrying a long tube rocket launcher (bazooka) on the right shoulder with both hands. Full body in a natural standing pose, seen from an isometric three-quarter view from above (camera about 30 degrees down), facing toward the lower right. Realistic proportions and realistic painterly detail, warm sunlight from the upper left. Centered, filling about 80% of the image height. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border."
+},
+{
+"name": "u_bazooka_b",
+"kind": "u",
+"prompt": "Unit sprite for a realistic historical real-time strategy game: a Second World War anti-tank soldier of about 1944: a soldier in a bright royal blue field jacket and trousers, a steel helmet and webbing, carrying a long tube rocket launcher (bazooka) on the right shoulder with both hands. Full body in a natural standing pose, seen from an isometric three-quarter view from above (camera about 30 degrees down), facing away from the camera toward the upper right, so we see the back three-quarter view. Realistic proportions and realistic painterly detail, warm sunlight from the upper left. Centered, filling about 80% of the image height. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border."
+},
+{
+"name": "u_commando",
+"kind": "u",
+"prompt": "Unit sprite for a realistic historical real-time strategy game: a modern special forces commando of about 2005: a soldier in a bright royal blue combat uniform with a black tactical vest, a black helmet with night-vision goggles flipped up, a balaclava, holding a short suppressed carbine. Full body in a natural standing pose, seen from an isometric three-quarter view from above (camera about 30 degrees down), facing toward the lower right. Realistic proportions and realistic painterly detail, warm sunlight from the upper left. Centered, filling about 80% of the image height. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border."
+},
+{
+"name": "u_commando_b",
+"kind": "u",
+"prompt": "Unit sprite for a realistic historical real-time strategy game: a modern special forces commando of about 2005: a soldier in a bright royal blue combat uniform with a black tactical vest, a black helmet with night-vision goggles flipped up, a balaclava, holding a short suppressed carbine. Full body in a natural standing pose, seen from an isometric three-quarter view from above (camera about 30 degrees down), facing away from the camera toward the upper right, so we see the back three-quarter view. Realistic proportions and realistic painterly detail, warm sunlight from the upper left. Centered, filling about 80% of the image height. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border."
+},
+{
+"name": "b_bunker",
+"kind": "b",
+"prompt": "Isometric building sprite for a realistic historical real-time strategy game: a First World War concrete machine-gun bunker (pillbox) of about 1917: a low thick hexagonal reinforced-concrete pillbox with narrow firing slits and a machine-gun barrel poking out, a steel door at the back, sandbags and coils of barbed wire around it. Detailed realistic painterly 3D-rendered look with rich textures, 2:1 isometric view from the south (camera about 30 degrees down; the square footprint appears as a diamond whose left, right and bottom corners touch the edges of the building), warm sunlight from the upper left. There is at least one bright royal blue flag or banner. The whole building is visible and centered with a small margin. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border, no people."
+},
+{
+"name": "u_king_e2",
+"kind": "u",
+"prompt": "Unit sprite for a realistic historical real-time strategy game: a field marshal of about 1900: an elderly commander in a bright royal blue dress uniform with gold braid, epaulettes, medals and a red sash, a peaked cap or plumed cocked hat, white gloves, holding a sheathed sabre at his side. Full body in a natural standing pose, seen from an isometric three-quarter view from above (camera about 30 degrees down), facing toward the lower right. Realistic proportions and realistic painterly detail, warm sunlight from the upper left. Centered, filling about 80% of the image height. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border."
+},
+{
+"name": "u_king_e2_b",
+"kind": "u",
+"prompt": "Unit sprite for a realistic historical real-time strategy game: a field marshal of about 1900: an elderly commander in a bright royal blue dress uniform with gold braid, epaulettes, medals and a red sash, a peaked cap or plumed cocked hat, white gloves, holding a sheathed sabre at his side. Full body in a natural standing pose, seen from an isometric three-quarter view from above (camera about 30 degrees down), facing away from the camera toward the upper right, so we see the back three-quarter view. Realistic proportions and realistic painterly detail, warm sunlight from the upper left. Centered, filling about 80% of the image height. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border."
+},
+{
+"name": "u_king_e3",
+"kind": "u",
+"prompt": "Unit sprite for a realistic historical real-time strategy game: a modern head of state and supreme commander of about 2000: a dignified leader in a bright royal blue military dress uniform with rows of medal ribbons, gold shoulder boards and a peaked cap with gold braid. Full body in a natural standing pose, seen from an isometric three-quarter view from above (camera about 30 degrees down), facing toward the lower right. Realistic proportions and realistic painterly detail, warm sunlight from the upper left. Centered, filling about 80% of the image height. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border."
+},
+{
+"name": "u_king_e3_b",
+"kind": "u",
+"prompt": "Unit sprite for a realistic historical real-time strategy game: a modern head of state and supreme commander of about 2000: a dignified leader in a bright royal blue military dress uniform with rows of medal ribbons, gold shoulder boards and a peaked cap with gold braid. Full body in a natural standing pose, seen from an isometric three-quarter view from above (camera about 30 degrees down), facing away from the camera toward the upper right, so we see the back three-quarter view. Realistic proportions and realistic painterly detail, warm sunlight from the upper left. Centered, filling about 80% of the image height. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border."
+},
+{
+"name": "u_spy_e2",
+"kind": "u",
+"prompt": "Unit sprite for a realistic historical real-time strategy game: a secret agent of about 1910: a man in a long dark overcoat with a bright royal blue scarf, a bowler hat pulled low and a moustache, carrying a leather briefcase. Full body in a natural standing pose, seen from an isometric three-quarter view from above (camera about 30 degrees down), facing toward the lower right. Realistic proportions and realistic painterly detail, warm sunlight from the upper left. Centered, filling about 80% of the image height. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border."
+},
+{
+"name": "u_spy_e2_b",
+"kind": "u",
+"prompt": "Unit sprite for a realistic historical real-time strategy game: a secret agent of about 1910: a man in a long dark overcoat with a bright royal blue scarf, a bowler hat pulled low and a moustache, carrying a leather briefcase. Full body in a natural standing pose, seen from an isometric three-quarter view from above (camera about 30 degrees down), facing away from the camera toward the upper right, so we see the back three-quarter view. Realistic proportions and realistic painterly detail, warm sunlight from the upper left. Centered, filling about 80% of the image height. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border."
+},
+{
+"name": "u_spy_e3",
+"kind": "u",
+"prompt": "Unit sprite for a realistic historical real-time strategy game: a modern secret agent of about 1990: a person in a dark suit and a bright royal blue tie under a tan trench coat, sunglasses, carrying a slim metal briefcase. Full body in a natural standing pose, seen from an isometric three-quarter view from above (camera about 30 degrees down), facing toward the lower right. Realistic proportions and realistic painterly detail, warm sunlight from the upper left. Centered, filling about 80% of the image height. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border."
+},
+{
+"name": "u_spy_e3_b",
+"kind": "u",
+"prompt": "Unit sprite for a realistic historical real-time strategy game: a modern secret agent of about 1990: a person in a dark suit and a bright royal blue tie under a tan trench coat, sunglasses, carrying a slim metal briefcase. Full body in a natural standing pose, seen from an isometric three-quarter view from above (camera about 30 degrees down), facing away from the camera toward the upper right, so we see the back three-quarter view. Realistic proportions and realistic painterly detail, warm sunlight from the upper left. Centered, filling about 80% of the image height. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border."
+},
+{
+"name": "b_refinery",
+"kind": "b",
+"prompt": "Isometric building sprite for a realistic historical real-time strategy game: an oil refinery of about 1930: tall steel distillation columns, round storage tanks, a web of pipes, a flare stack with a small flame, a pump house and oil drums, on a square concrete pad. Detailed realistic painterly 3D-rendered look with rich textures, 2:1 isometric view from the south (camera about 30 degrees down; the square footprint appears as a diamond whose left, right and bottom corners touch the edges of the building), warm sunlight from the upper left. There is at least one bright royal blue flag or banner. The whole building is visible and centered with a small margin. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border, no people."
+},
+{
+"name": "b_powerplant",
+"kind": "b",
+"prompt": "Isometric building sprite for a realistic historical real-time strategy game: a power station of about 1950: a large brick and concrete turbine hall with tall windows, two tall chimneys with a little smoke, a cooling tower, electrical transformers and pylons with wires, on a square concrete pad. Detailed realistic painterly 3D-rendered look with rich textures, 2:1 isometric view from the south (camera about 30 degrees down; the square footprint appears as a diamond whose left, right and bottom corners touch the edges of the building), warm sunlight from the upper left. There is at least one bright royal blue flag or banner. The whole building is visible and centered with a small margin. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border, no people."
 }
 ]

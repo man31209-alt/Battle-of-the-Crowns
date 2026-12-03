@@ -5,8 +5,8 @@ Read `CLAUDE.md` first for layout, build, tests and the painting pipeline. This 
 ## Owner preferences (standing)
 - Send a phone notification when an update goes live.
 - He plays on his phone; desktop is secondary (left-drag scrolls the map there).
-- Bump `sw.js` cache name every release (last released: `boc-v88`).
-- Painting budget: he has funded the Vercel AI Gateway ($170 total so far, about $120.6 spent — see `dev/art-pipeline/ledger.txt`). Warn him before spend passes what he has funded.
+- Bump `sw.js` cache name every release (last released: `boc-v89`).
+- Painting budget: he has funded the Vercel AI Gateway ($170 total so far, about $121.7 spent — see `dev/art-pipeline/ledger.txt`). Warn him before spend passes what he has funded.
 - He uses the Vercel AI Gateway key he created (unlimited budget). It is **not** in the repo and must never be (the repo is public, so anyone could spend the credit). Ask him for it and keep it in `~/.secrets/aigw`. Alternatively, if the Vercel MCP connector is linked to his account (team `personal-team-63df`), paint with its `generate_ai_gateway_image` tool and check spend with `get_ai_gateway_usage` — no key needed.
 
 ## Done and live
@@ -181,6 +181,19 @@ Matthew added $50 to the painting fund ($170 funded in total) so the towns stop 
 - Code: `unitArtName` (`p9j_art.js`) puts `u_<type>_<era>` first when `eraOf(owner)` is set, so any unit type can get an era look just by adding a painting with that name. There is no `e1` monk, trader or boat: the Renaissance keeps the medieval ones.
 - Frame prompts: `dev/art-pipeline/jobs_e88.json`; base prompts `gen88.sh`.
 - Still medieval in every age: scouts, kings, walls/gates, sentry/outpost, wonders, townsfolk, and old military units a player has not upgraded.
+
+## boc-v89 — the world moves on: units, buildings and menus follow the age (Claude Code cloud session, 3 Dec 2026)
+Matthew: "as they progress i want the buildings and the units to change and match the progression ... the options for the buildings to change to match current necessary buildings". All rules are data at the bottom of the building list in `p1_data.js`:
+- `ERA_NAME` — what a building/unit is called from a phase on (Stable -> Motor Pool at Great War, Monastery -> Church -> Hospital, Castle -> Star Fort -> Fortress -> Military Base, Villager -> Worker, Monk -> Priest -> Field Surgeon -> Medic ...). Implemented as a getter on `.n` installed by `eraNames()`; it follows the **human player's** phase (`viewPhase()`), the original name is in `._n`.
+- `ERA_TRAIN` — what a building trains from a phase on (`trainList` in `p4_bld.js` uses the highest entry reached, then the usual `p.upg` chain). E.g. Barracks: spears only at Imperial, the rifle line from Industrial, plus Anti-Tank Teams from World War; Range: muskets at Imperial, Gatling/machine guns from Industrial, snipers from Great War; Stable: armoured cars from Great War; Castle: commandos from World War; Dock drops galleys at Imperial and so on. Heroes cannot be trained from Industrial on.
+- `ERA_CONV` — `[phase, [old types], successor]`: on reaching the phase the player's old units **turn into** the successor (resolved through the upgrade chain) and can no longer be trained. `UUF`/`UUC` stand for foot/mounted unique units. Bows and swords go at Imperial, pikes, knights and unique units at Industrial, cavalry becomes armoured cars at the Great War, sail becomes iron, etc. Heroes are left alone.
+- `ERA_BLD` — the same for buildings (palisade -> wall, sentry -> tower at Renaissance; bombard tower -> bunker at Great War); sets `B[x].out`, which hides it from the build menu (`p10_ui.js`) and makes `aiBuild` substitute the successor.
+- `TECH_OUT` — techs that leave the research menu once their subject is gone; upgrade techs whose `from` unit is obsolete are hidden too (`techOk`).
+- `eraShift(p)` (`p4_bld.js`) does the conversion; it runs on age-up and from `eraTick()` (main loop) whenever `p._era!==p.phase`, so loads, scenarios and test hooks are covered. It also grants, free, every line-upgrade tech from the age before last, so nobody is more than one generation behind.
+- New units: `armcar` (Motor Pool, Great War; upgrade `t_ifv` -> `ifv` at Modern), `sniper` (Range, Great War), `bazooka` Anti-Tank Team (Barracks, World War), `commando` (Military Base, World War). New buildings: `bunker` (Great War, replaces the bombard tower), `refinery` (Great War, income like a factory), `powerplant` (World War; techs `grid` and `nuclear`, which moved here from the factory).
+- Paintings (21, $1.11): the five units, `u_king_e2/e3` (field marshal, supreme commander), `u_spy_e2/e3`, `b_bunker`, `b_refinery`, `b_powerplant`.
+- Test: `dev/tests/node_era.js` walks one player from Kingdom to Modern and prints units, building names, train lists, build menu and names at each step.
+- Ideas not done: walls/gates/roads keep their medieval drawing (only the name changes); wonders, heroes, outposts, townsfolk are unchanged; no era descriptions (`d` texts are still the medieval ones for renamed buildings).
 
 ## Open requests from Matthew
 0. **Keep advancing the ages toward modern civilization, one accurate step per release** (see the v81 section for the ladder; Renaissance, Imperial, Industrial and Great War (1900-1925) and World War (1935-1950) are done; the Modern age finished the ladder in v86. Next ideas are in the v86 section. Matthew said to keep going without stopping and to tell him if painting funds run out). He was told about $20-25 more painting budget would allow period buildings and villagers per age; not yet funded.

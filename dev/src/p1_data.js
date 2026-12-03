@@ -114,6 +114,12 @@ const U={
  jet:{n:'Jet Fighter',hp:330,atk:40,at:'p',rng:5,arm:[2,8],spd:5.6,los:16,cost:{wood:180,gold:480},tm:32,ph:9,tag:'shp',rate:.9,bon:{inf:3,arc:3,sie:10,shp:18},nav:1,air:1,gun:1,look:'galley',d:'Faster than anything else in the game. Rules the sky and strikes targets on the ground.'},
  heli:{n:'Attack Helicopter',hp:430,atk:15,at:'p',rng:5,arm:[2,10],spd:3,los:13,cost:{wood:200,gold:460},tm:36,ph:9,tag:'shp',rate:.45,bon:{sie:16,inf:3,arc:3},nav:1,air:1,gun:1,look:'galley',d:'Hovers over the battlefield hunting tanks and guns with rockets and a chin cannon.'},
  destroyer:{n:'Missile Destroyer',hp:1300,atk:44,at:'p',rng:13,arm:[7,14],spd:1.9,los:15,cost:{wood:380,gold:620},tm:48,ph:9,tag:'shp',rate:2.2,bon:{shp:30,bld:30},nav:1,gun:1,look:'carrack',d:'A fast warship armed with guided missiles: it sinks ships, shells the shore and shoots down aircraft.'},
+ // units that only exist because the world moved on (see ERA_* below)
+ armcar:{n:'Armoured Car',hp:270,atk:9,at:'p',rng:6,arm:[5,18],spd:2.8,los:11,cost:{wood:120,gold:220},tm:26,ph:7,tag:'sie',rate:.4,bon:{inf:2,arc:2},gun:1,look:'bombard',d:'A fast armoured car with a machine gun. It took over from the cavalry: scouting, raiding and running down infantry.'},
+ ifv:{n:'Infantry Fighting Vehicle',hp:540,atk:17,at:'p',rng:7,arm:[9,30],spd:2.6,los:12,cost:{wood:160,gold:340},tm:30,ph:9,tag:'sie',rate:.35,bon:{inf:3,arc:3,sie:4},gun:1,look:'bombard',d:'A tracked armoured vehicle with an autocannon: fast, tough, and it can shoot at aircraft.'},
+ sniper:{n:'Sniper',hp:70,atk:60,at:'p',rng:13,arm:[0,2],spd:1.2,los:15,cost:{food:90,gold:110},tm:24,ph:7,tag:'arc',rate:4.5,bon:{inf:25,arc:25},gun:1,look:'musketeer',d:'One shot from very far away. Deadly to soldiers; almost useless against vehicles and buildings.'},
+ bazooka:{n:'Anti-Tank Team',hp:115,atk:36,at:'p',rng:7,arm:[2,4],spd:1.25,los:10,cost:{food:80,gold:120},tm:22,ph:8,tag:'arc',rate:3.2,bon:{sie:95,bld:30},gun:2,look:'musketeer',d:'A soldier with a rocket launcher. Knocks out tanks, guns and bunkers; poor against infantry.'},
+ commando:{n:'Commando',hp:230,atk:20,at:'p',rng:9,arm:[4,8],spd:1.7,los:13,cost:{food:150,gold:200},tm:30,ph:8,tag:'arc',rate:.55,bon:{inf:4,arc:4,bld:15},gun:1,look:'musketeer',d:'Elite special forces: fast, tough and deadly at range. Trained at the Military Base.'},
  // unique units
  longbow:{n:'Longbowman',hp:40,atk:6,at:'p',rng:7,arm:[0,1],spd:1.3,los:9,cost:{wood:60,gold:40},tm:14,ph:1,tag:'arc',rate:2,bon:{inf:3},look:'longbow',uu:1,d:'English unique archer with great range.'},
  gendarme:{n:'Gendarme',hp:150,atk:13,at:'m',rng:0,arm:[4,4],spd:1.8,los:6,cost:{food:110,gold:90},tm:20,ph:1,tag:'cav',rate:1.9,look:'gendarme',uu:1,d:'French unique armored cavalry.'},
@@ -187,13 +193,33 @@ const B={
  gate:{n:'Gate',gar:2,arr:{n:0,r:6,a:6},w:1,h:1,hp:2200,cost:{stone:30},tm:12,ph:1,los:3,wall:1,gate:1,any:1,nocap:1,d:'Your units can pass, enemies cannot. Build it on top of a wall to swap a piece out.'},
  castle:{n:'Castle',w:4,h:4,hp:5000,cost:{stone:700},tm:150,ph:1,pop:20,los:12,arr:{n:4,r:9,a:9},train:['UU','HERO','treb','spy'],tech:['boil','murder','t_eliteuu','bastion','concrete'],gar:20,terr:12,d:'Fortress. Unique units and heroes. Claims territory.'},
  btower:{n:'Bombard Tower',w:1,h:1,hp:2400,cost:{stone:220,gold:150},tm:50,ph:4,los:11,arr:{n:1,r:9,a:45,kind:'ball',cd:5,fix:1,bon:{sie:70,shp:35}},d:'A squat gun tower. Its cannon wrecks siege engines and ships. One slow, heavy shot.'},
- factory:{n:'Factory',w:3,h:3,hp:2600,cost:{wood:400,stone:300,gold:200},tm:60,ph:6,los:6,income:.8,train:['tank'],tech:['steam','assembly','t_mtank','massprod','t_mbt','nuclear'],d:'Mills and machines turn out goods day and night: a steady stream of gold. Each extra factory adds a little less. In the Great War it builds tanks.'},
+ factory:{n:'Factory',w:3,h:3,hp:2600,cost:{wood:400,stone:300,gold:200},tm:60,ph:6,los:6,income:.8,train:['tank'],tech:['steam','assembly','t_mtank','massprod','t_mbt','t_ifv'],d:'Mills and machines turn out goods day and night: a steady stream of gold. Each extra factory adds a little less. In the Great War it builds tanks.'},
  airfield:{n:'Airfield',w:3,h:3,hp:1800,cost:{wood:350,gold:200},tm:50,ph:7,los:8,train:['biplane','bomber','heli'],tech:['t_fighter','t_jet'],d:'Hangars and a grass strip. Builds aircraft, which fly over everything.'},
  sam:{n:'Missile Battery',w:2,h:2,hp:1800,cost:{stone:250,gold:350},tm:50,ph:9,los:14,arr:{n:1,r:13,a:75,kind:'shot',cd:2.5,fix:1,air:1},d:'Surface-to-air missiles. Shoots down aircraft from far away; it cannot fire at anything on the ground.'},
+ bunker:{n:'Bunker',w:1,h:1,hp:2800,cost:{stone:250,gold:150},tm:45,ph:7,los:10,arr:{n:3,r:8,a:15,kind:'shot',cd:.7,fix:1},d:'A concrete machine-gun pillbox. Shreds soldiers who come near; tanks and artillery are needed to crack it.'},
+ refinery:{n:'Oil Refinery',w:3,h:3,hp:2200,cost:{wood:300,stone:300,gold:300},tm:60,ph:7,los:6,income:.9,d:'Oil is the new gold: a steady income, shared with your factories (each extra one adds a little less).'},
+ powerplant:{n:'Power Station',w:3,h:3,hp:2400,cost:{stone:500,gold:500},tm:70,ph:8,los:6,tech:['grid','nuclear'],d:'Electricity for the whole realm. Research the Electric Grid and Nuclear Power here.'},
  radar:{n:'Radar Station',w:2,h:2,hp:1200,cost:{wood:200,stone:150,gold:250},tm:45,ph:8,los:22,d:'Sees a very long way in every direction, so nothing reaches you unannounced.'},
  wonder:{n:'Wonder',w:5,h:5,hp:6000,cost:{wood:1000,stone:1000,gold:1000},tm:300,ph:2,los:10,d:'A marvel of your age. Can win the game.'}
 };
-const BUILD_TABS={eco:['house','farmstead','storehouse','field','road','corral','well','dock','market','factory','tc','wonder'],mil:['barracks','range','stable','smith','temple','workshop','airfield','castle'],def:['radar','sam','palisade','pgate','sentry','outpost','wall','gate','tower','btower']};
+/* ---- the world moves on: as a player advances, old things go out of use ----
+ ERA_NAME  what a building or unit is called from a phase on (shown in the human player's own era)
+ ERA_TRAIN what a building trains from a phase on (highest phase reached wins; entries still go through the upgrade chain)
+ ERA_CONV  [phase, [old unit types], successor]: on reaching the phase the old units turn into the successor and can no longer be trained
+ ERA_BLD   [phase, old building, successor]: the same for buildings; the old one leaves the build menu
+ Upgrade techs of the age before last are granted free on age-up, so nobody is more than one generation behind. */
+const ERA_NAME={b:{tc:[[4,'Town Hall'],[6,'City Hall'],[8,'Government House']],house:[[4,'Town House'],[6,'Terraced House'],[8,'Family Home']],farmstead:[[4,'Farm']],storehouse:[[4,'Warehouse'],[6,'Goods Depot'],[8,'Supply Depot']],corral:[[6,'Stockyard']],well:[[4,'Water Pump'],[8,'Water Tower']],dock:[[6,'Harbour']],market:[[4,'Exchange'],[6,'Covered Market'],[8,'Shopping Centre']],range:[[5,'Musketry Range'],[6,'Firing Range']],stable:[[7,'Motor Pool']],smith:[[4,'Armoury'],[6,'Ironworks'],[8,'Arms Works']],temple:[[4,'Church'],[8,'Hospital']],workshop:[[4,'Gun Foundry'],[6,'Artillery Works'],[8,'Ordnance Depot']],castle:[[4,'Star Fort'],[6,'Fortress'],[8,'Military Base']],tower:[[4,'Watchtower'],[6,'Gun Tower'],[8,'Guard Tower']],outpost:[[6,'Observation Post']],wall:[[6,'Brick Wall'],[8,'Concrete Wall']],gate:[[6,'Iron Gate'],[8,'Checkpoint']],road:[[6,'Paved Road'],[8,'Asphalt Road']]},
+ u:{villager:[[6,'Worker']],monk:[[4,'Priest'],[6,'Field Surgeon'],[8,'Medic']],trader:[[6,'Motor Lorry'],[8,'Cargo Truck']],fishboat:[[6,'Steam Trawler'],[8,'Trawler']],merchant:[[6,'Steam Freighter'],[8,'Container Ship']],cog:[[6,'Troop Ship'],[8,'Landing Ship']],king:[[6,'Field Marshal'],[8,'Supreme Commander']],spy:[[6,'Secret Agent']]}};
+const ERA_TRAIN={tc:[[5,['villager','arquebus','wagon']]],barracks:[[5,['spear']],[6,['arquebus']],[8,['arquebus','bazooka']]],range:[[5,['arquebus']],[6,['gatling']],[7,['gatling','sniper']]],stable:[[6,['dragoon','cuirassier']],[7,['armcar']]],workshop:[[5,['bombard','fieldgun']],[6,['fieldgun']],[8,['fieldgun','aagun']]],castle:[[6,['spy']],[8,['spy','commando']]],
+ dock:[[5,['fishboat','merchant','cog','carrack','shipline']],[6,['fishboat','merchant','cog','shipline','ironclad']],[7,['fishboat','merchant','cog','ironclad','dreadnought']],[8,['fishboat','merchant','cog','dreadnought','submarine','destroyer']]]};
+const ERA_CONV=[[5,['archer','elitearcher','xbow'],'arquebus'],[5,['militia','manatarms','longsword','champ'],'spear'],[5,['ram','stower','mangonel','treb'],'bombard'],[5,['galley','fireship','demoship'],'carrack'],
+ [6,['spear','pikeman','halberd','UUF'],'arquebus'],[6,['scout','lightcav','knight','cavalier','paladin','UUC'],'cuirassier'],[6,['bombard'],'fieldgun'],
+ [7,['dragoon','cuirassier'],'armcar'],[7,['carrack','shipline'],'ironclad'],[8,['ironclad'],'dreadnought']];
+/* techs that leave the research menu (if not yet researched) once their subject is gone */
+const TECH_OUT={forge:6,iron:6,blast:6,ladders:6,boil:6,spikes:6,t_eliteuu:6,barding:7};
+const ERA_BLD=[[4,'palisade','wall'],[4,'pgate','gate'],[4,'sentry','tower'],[7,'btower','bunker']];
+const eraPick=(list,ph)=>{let r=null;if(list)for(const [p,v] of list)if(ph>=p)r=v;return r};
+const BUILD_TABS={eco:['house','farmstead','storehouse','field','road','corral','well','dock','market','factory','refinery','powerplant','tc','wonder'],mil:['barracks','range','stable','smith','temple','workshop','airfield','castle'],def:['radar','sam','palisade','pgate','sentry','outpost','wall','gate','tower','btower','bunker']};
 
 /* ---------- technologies ---------- */
 const TECH={
@@ -243,7 +269,9 @@ const TECH={
  t_rocket:{n:'Rocket Artillery',ph:9,cost:{wood:700,gold:950},tm:80,ic:'arrow',req:'t_howitzer',upg:{from:'howitzer',to:'rocket'},d:'Howitzers become Rocket Artillery: longer range, a wider blast and wheels of their own.'},
  guided:{n:'Guided Munitions',ph:9,cost:{food:700,gold:800},tm:70,ic:'arrow',req:'smokeless',d:'Gunpowder units +6 attack and +1 range.',fx:m=>{m.gunAtk+=6;m.gunRng=(m.gunRng||0)+1}},
  composite:{n:'Body Armour',ph:9,cost:{food:700,gold:700},tm:70,ic:'brick',req:'trenches',d:'Soldiers +2 armour, and +3 against arrows and bullets.',fx:m=>{m.arm[0]+=2;m.arm[1]+=3}},
- nuclear:{n:'Nuclear Power',ph:9,cost:{stone:800,gold:1000},tm:90,ic:'wheel',req:'massprod',d:'Cheap power for every machine: factories earn 40% more.',fx:m=>{m.factory=(m.factory||1)*1.4}},
+ t_ifv:{n:'Infantry Fighting Vehicle',ph:9,cost:{wood:600,gold:900},tm:70,ic:'arrow',upg:{from:'armcar',to:'ifv'},d:'Armoured Cars become Infantry Fighting Vehicles.'},
+ grid:{n:'Electric Grid',ph:8,cost:{stone:500,gold:700},tm:70,ic:'wheel',d:'Power lines to every workshop: units are built 20% faster and factories earn 20% more.',fx:m=>{m.train+=.2;m.factory=(m.factory||1)*1.2}},
+ nuclear:{n:'Nuclear Power',ph:9,cost:{stone:800,gold:1000},tm:90,ic:'wheel',req:'grid',d:'Cheap power for every machine: factories earn 40% more.',fx:m=>{m.factory=(m.factory||1)*1.4}},
  greenrev:{n:'Green Revolution',ph:9,cost:{food:800,gold:700},tm:60,ic:'wheat',req:'tractors',d:'Fields +30%.',fx:m=>{m.rate.farm+=.3}},
  computers:{n:'Computers',ph:9,cost:{wood:600,gold:900},tm:70,ic:'wheel',req:'railways',d:'Trade earns 40% more and gold income rises 20%.',fx:m=>{m.trade+=.4;m.rate.gold+=.2}},
  loom:{n:'Loom',ph:0,cost:{gold:50},tm:20,ic:'shield',d:'Villagers +20 health and +1/+2 armor.',fx:m=>{m.vhp+=20;m.varm[0]+=1;m.varm[1]+=2}},
@@ -298,5 +326,9 @@ const TECH={
 const RATE={berry:.55,farm:.45,wood:.6,gold:.45,stone:.45,hunt:1.2,fish:.6,iron:.36,horse:.3};
 const RT={wood:1,gold:2,stone:3,food:4,fish:5,iron:6,horse:7},RTN=['','wood','gold','stone','food','food','iron','horse'];
 const RAMT=[0,200,500,400,200,400,320,140];
+const viewPhase=()=>{try{return P&&P[0]?P[0].phase||0:0}catch(_){return 0}};
+function eraNames(){for(const [tab,map] of [[B,ERA_NAME.b],[U,ERA_NAME.u]])for(const k in map){const d=tab[k];if(!d||d._n)continue;d._n=d.n;delete d.n;Object.defineProperty(d,'n',{enumerable:true,configurable:true,get(){return eraPick(map[k],viewPhase())||this._n},set(v){this._n=v}})}
+ for(const [ph,from] of ERA_BLD)if(B[from])B[from].out=ph}
+eraNames();
 const newMods=()=>({vhp:0,varm:[0,0],vspd:0,carry:10,bhp:1,build:1,train:1,rate:{berry:0,farm:0,wood:0,gold:0,stone:0,hunt:0,fish:0},atk:{m:0,p:0},rng:0,arcRng:0,arm:[0,0],armT:{shp:0},
  hp:{cav:0,shp:0},spd:{inf:0,cav:0,trd:0},citGather:0,cost:{},shipCost:1,techCost:1,trade:1,barter:1,heal:1,towerArr:0,infRate:1,extraVil:0,gunAtk:0,gunRate:1});
