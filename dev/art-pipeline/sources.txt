@@ -573,3 +573,16 @@ u_biplane_b raw/u_biplane_b.png
 u_dreadnought raw/u_dreadnought.png
 u_dreadnought_b raw/u_dreadnought_b.png
 b_airfield raw/b_airfield.png
+u_smg raw/u_smg.png
+u_smg_b raw/u_smg_b.png
+u_mtank raw/u_mtank.png
+u_mtank_b raw/u_mtank_b.png
+u_aagun raw/u_aagun.png
+u_aagun_b raw/u_aagun_b.png
+u_fighter raw/u_fighter.png
+u_fighter_b raw/u_fighter_b.png
+u_bomber raw/u_bomber.png
+u_bomber_b raw/u_bomber_b.png
+u_submarine raw/u_submarine.png
+u_submarine_b raw/u_submarine_b.png
+b_radar raw/b_radar.png
