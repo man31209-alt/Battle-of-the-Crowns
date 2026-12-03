@@ -1,7 +1,7 @@
 
 /* ---------- buildings ---------- */
 function trainList(b){const d=B[b.type];if(!d.train)return[];const p=P[b.o],civ=CIVS[p.civ];return d.train.map(t=>{t=t==='UU'?civ.uu:t==='HERO'?civ.hero:t;let n=0;while(p.upg&&p.upg[t]&&n++<4)t=p.upg[t];return t}).filter(t=>!(U[t]&&U[t].custom&&P[b.o].ai))}
-function spawn(b,type){const nav=!!U[type].nav;const p=freeAround(b,null,null,nav);
+function spawn(b,type){const nav=!!U[type].nav;const p=freeAround(b,null,null,U[type].air?3:nav);
  if(type==='sheep'){const a=mkAnimal('sheep',p.x,p.y,b.o);a.hx=p.x;a.hy=p.y;P[b.o].st.trained++;return a}
  const u=mkUnit(type,b.o,p.x,p.y);P[b.o].st.trained++;if(b.o===0)sfx('ready');u.home={x:p.x,y:p.y};
  const r=b.rally;if(r&&!nav){if(r.rt&&canGather(u,r.rt==='food'?'berry':r.rt)&&resT[r.ty*W+r.tx]===RT[r.rt])u.task={k:'gather',rt:r.rt,tx:r.tx,ty:r.ty};
@@ -18,7 +18,7 @@ function applyTech(p,id){const t=TECH[id];if(t.upg){p.upg=p.upg||{};p.upg[t.upg.
  p.techs.push(id);recomputeMods(p);for(const [b,f] of before)b.hp=f*bMaxHp(b);for(const [u,f] of ub)u.hp=f*uMaxHp(u);
  if(p.i===0)sfx('ready');panelDirty=true}
 const vis0=p=>true;
-function recomputeMods(p){p.m=newMods();p.m.bhp+=[0,0,.1,.25,.35,.45,.55][p.phase||0];CIVS[p.civ].mods(p.m);for(const k of p.techs)(TECH[k].fx&&TECH[k].fx(p.m))}
+function recomputeMods(p){p.m=newMods();p.m.bhp+=[0,0,.1,.25,.35,.45,.55,.65][p.phase||0];CIVS[p.civ].mods(p.m);for(const k of p.techs)(TECH[k].fx&&TECH[k].fx(p.m))}
 function inQueue(o,id){return blds.some(b=>b.o===o&&b.queue.some(q=>q.t===id))}
 function techOk(p,id){const t=TECH[id];if(t.up)return p.phase===t.ph&&!inQueue(p.i,id);return p.phase>=t.ph&&p.techs.indexOf(id)<0&&!inQueue(p.i,id)&&(!t.req||p.techs.indexOf(t.req)>=0)}
 function unitOk(p,type,b){const d=U[type];if(p.phase<d.ph)return false;if(d.hero){if(p.hero&&ents.has(p.hero))return false;if(blds.some(x=>x.o===p.i&&x.queue.some(q=>q.u===type)))return false}return true}

@@ -560,3 +560,16 @@ u_ironclad raw/u_ironclad.png
 u_ironclad_b raw/u_ironclad_b.png
 b_factory raw/b_factory.png
 u_rifleman__draw raw3/u_rifleman__draw.png
+u_infantry raw/u_infantry.png
+u_infantry_b raw/u_infantry_b.png
+u_mgun raw/u_mgun.png
+u_mgun_b raw/u_mgun_b.png
+u_howitzer raw/u_howitzer.png
+u_howitzer_b raw/u_howitzer_b.png
+u_tank raw/u_tank.png
+u_tank_b raw/u_tank_b.png
+u_biplane raw/u_biplane.png
+u_biplane_b raw/u_biplane_b.png
+u_dreadnought raw/u_dreadnought.png
+u_dreadnought_b raw/u_dreadnought_b.png
+b_airfield raw/b_airfield.png

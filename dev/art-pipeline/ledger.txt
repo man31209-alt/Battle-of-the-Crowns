@@ -1226,3 +1226,16 @@ u_ironclad 0.053
 u_ironclad_b 0.053
 b_factory 0.053
 u_rifleman__draw 0.065
+u_infantry 0.053
+u_infantry_b 0.053
+u_mgun 0.053
+u_mgun_b 0.053
+u_howitzer 0.053
+u_howitzer_b 0.053
+u_tank 0.053
+u_tank_b 0.053
+u_biplane 0.053
+u_biplane_b 0.053
+u_dreadnought 0.053
+u_dreadnought_b 0.053
+b_airfield 0.053

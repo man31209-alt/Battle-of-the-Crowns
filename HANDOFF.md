@@ -5,8 +5,8 @@ Read `CLAUDE.md` first for layout, build, tests and the painting pipeline. This 
 ## Owner preferences (standing)
 - Send a phone notification when an update goes live.
 - He plays on his phone; desktop is secondary (left-drag scrolls the map there).
-- Bump `sw.js` cache name every release (last released: `boc-v83`).
-- Painting budget: he has funded the Vercel AI Gateway ($120 total so far, about $113.0 spent — see `dev/art-pipeline/ledger.txt`). Warn him before spend passes what he has funded.
+- Bump `sw.js` cache name every release (last released: `boc-v84`).
+- Painting budget: he has funded the Vercel AI Gateway ($120 total so far, about $113.7 spent — see `dev/art-pipeline/ledger.txt`). Warn him before spend passes what he has funded.
 - He uses the Vercel AI Gateway key he created (unlimited budget). It is **not** in the repo and must never be (the repo is public, so anyone could spend the credit). Ask him for it and keep it in `~/.secrets/aigw`. Alternatively, if the Vercel MCP connector is linked to his account (team `personal-team-63df`), paint with its `generate_ai_gateway_image` tool and check spend with `get_ai_gateway_usage` — no key needed.
 
 ## Done and live
@@ -139,8 +139,18 @@ Third step of the ages ladder. `PHASE[6]='Industrial'`, tech `industrial` at the
 - **Team colour gotcha:** the rifleman and cuirassier came back in dark navy, which the game's `recolor` (needs blue as the strongest channel, chroma >= .12, saturation >= .25) skipped, so enemies stayed blue. `dev/art-pipeline/blueify.py NAME...` lifts navy cloth in `art/NAME.webp` to royal blue; run it on any new painting whose cloth is too dark. Ask for "bright royal blue" in prompts.
 - Tests: `dev/tests/node_ind.js` (advance, upgrades, factory income, fight, save/load), `node_show.js out.png PHASE units blds enemies` (posed showcase screenshot on open ground).
 
+## boc-v84 — the Great War phase, 1900-1925 (Claude Code cloud session, 3 Dec 2026)
+Fourth step of the ages ladder. `PHASE[7]='Great War'`, tech `greatwar` at the Town Center (from Industrial; 3500 food, 1200 stone, 3500 gold; 16 Town-phase buildings). Buildings +65% health.
+- **Flying units (new):** a unit with `air:1` (also `nav:1`, `tag:'shp'` so all the "not a land unit" rules apply) moves with `mvNav()===3`, and `pass(i,o,3)` is always true, so it crosses land, water, walls and forest. `canHitTarget`: only ranged attackers that are not cannon (`gun:2`) and not siege (except `gun:1` machine guns) can hit aircraft; towers can. Drawn lifted 26 px with a ground shadow in `artUnit` (`p9j_art.js`). Dies with `die` fx, not `sink`.
+- Units (`ph:7`): `infantry` (Archery Range upgrade `t_infantry` from rifleman), `mgun` (`t_mg` from gatling), `howitzer` (`t_howitzer` from artillery, range 15), `tank` (trained at the **Factory**; tag `sie`, armour 9/30), `biplane` (Airfield; flies), `dreadnought` (Dock).
+- Building `airfield` (Military tab) trains biplanes.
+- Techs: `smokeless` (+4 gun attack, +1 range), `trenches` (+3 pierce armour), `concrete` (castle; buildings +30%), `assembly` (factories +30%), `fertilizer` (fields +30%).
+- AI: builds an airfield, keeps 3-7 biplanes that attack the nearest enemy on their own (they are not part of `army`/waves because of the `shp` tag), builds dreadnoughts, tanks come out of the factory through the normal production loop.
+- Paintings (13, $0.70): `u_infantry`, `u_mgun`, `u_howitzer`, `u_tank`, `u_biplane`, `u_dreadnought` (each with `_b`), `b_airfield`. Infantry coats were blueified.
+- Tests: `dev/tests/node_gw.js` (advance, upgrades, tank and biplane training, flying over water, who can hit aircraft, fight, save/load).
+
 ## Open requests from Matthew
-0. **Keep advancing the ages toward modern civilization, one accurate step per release** (see the v81 section for the ladder; Renaissance, Imperial and Industrial are done; next is the Great War era, 1900-1945, then Modern. Matthew said to keep going without stopping and to tell him if painting funds run out). He was told about $20-25 more painting budget would allow period buildings and villagers per age; not yet funded.
+0. **Keep advancing the ages toward modern civilization, one accurate step per release** (see the v81 section for the ladder; Renaissance, Imperial, Industrial and Great War (1900-1925) are done; next is the World War era (1935-1950: monoplane fighters, bombers, medium tanks, submarines, carriers), then Cold War / Modern. Matthew said to keep going without stopping and to tell him if painting funds run out). He was told about $20-25 more painting budget would allow period buildings and villagers per age; not yet funded.
 1. Keep play-testing every mode and fixing flaws ("poke holes"). Use `t700.py` (all modes on autopilot with invariant checks), `t702.py` (save/load), `t80.py` (fuzz). Note: `t700.py` reports "stuck" ranged units that are actually firing between samples (sampling aliasing) — check before "fixing".
 2. Everything should match the painted style. Since v74 walls/palisades/gates, roads, fields and cliffs keep their drawn shapes (they join neighbours) but are covered in painted textures; merlons (wall-top teeth) are still plain shaded blocks.
 
