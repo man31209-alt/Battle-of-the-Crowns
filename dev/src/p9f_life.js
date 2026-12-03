@@ -28,7 +28,7 @@ function folkUpdate(dt){if(!S||paused||!FOLK.length)return;for(const f of FOLK){
 // townsfolk are painted too, in everyday colours so they read as townspeople, not your units
 const FOLKC=new Map();
 function folkSprite(f){const P0=P[f.o];if(!P0||typeof artOn!=='function'||!artOn())return null;const civ=P0.civ,reg=PEOPLE[civ]||'west',fb=REGFB[reg],t=f.kind==='monk'?'monk':'villager';
- const L=['u_'+t+'_'+civ,'u_'+t+'_'+reg,fb?'u_'+t+'_'+fb:null].filter(Boolean),key=L.join()+f.c;let c=FOLKC.get(key);if(c!==undefined)return c;const [n,im]=artPick(L);if(!n||!im){if(!n)FOLKC.set(key,null);return null}
+ const er=eraOf(f.o),L=[er?'u_'+t+'_'+er:null,er==='e3'||(er==='e1'&&t==='monk')?'u_'+t+'_e2':null,'u_'+t+'_'+civ,'u_'+t+'_'+reg,fb?'u_'+t+'_'+fb:null].filter(Boolean),key=L.join()+f.c;let c=FOLKC.get(key);if(c!==undefined)return c;const [n,im]=artPick(L);if(!n||!im){if(!n)FOLKC.set(key,null);return null}
  c=recolor(im,f.c);c.bf=(typeof ARTMETA!=='undefined'&&ARTMETA[n])||1;c.lc=legCentre(c);FOLKC.set(key,c);return c}
 function drawFolk(g,f){if(f.kind!=='stall'&&f.kind!=='chick'){const c=folkSprite(f);if(c){const p=PJ(f.x,f.y,0),H=(f.kind==='kid'?17:27)/(c.bf||1),w=c.width*H/c.height;
   if(f._px!=null){const dx=(f.x-f._px)-(f.y-f._py);if(Math.abs(dx)>.0005)f._f=dx<0?-1:1}f._px=f.x;f._py=f.y;const mv=f.wait<=0;
