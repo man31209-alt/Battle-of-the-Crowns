@@ -5,7 +5,7 @@ Read `CLAUDE.md` first for layout, build, tests and the painting pipeline. This 
 ## Owner preferences (standing)
 - Send a phone notification when an update goes live.
 - He plays on his phone; desktop is secondary (left-drag scrolls the map there).
-- Bump `sw.js` cache name every release (last released: `boc-v89`).
+- Bump `sw.js` cache name every release (last released: `boc-v91`).
 - Painting budget: he has funded the Vercel AI Gateway ($170 total so far, about $121.7 spent — see `dev/art-pipeline/ledger.txt`). Warn him before spend passes what he has funded.
 - He uses the Vercel AI Gateway key he created (unlimited budget). It is **not** in the repo and must never be (the repo is public, so anyone could spend the credit). Ask him for it and keep it in `~/.secrets/aigw`. Alternatively, if the Vercel MCP connector is linked to his account (team `personal-team-63df`), paint with its `generate_ai_gateway_image` tool and check spend with `get_ai_gateway_usage` — no key needed.
 
