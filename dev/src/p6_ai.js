@@ -83,7 +83,8 @@ function aiTick(p){const ai=p.ai,o=p.i;ai.t+=1;if(!ai.raid)ai.raid=[];if(ai.next
    if(has('barracks').length<2&&R.wood>700)aiBuild(p,'barracks',home.x,home.y,7,17)}
   if(p.phase>=7&&!pending('refinery')&&(!has('refinery').length||(has('refinery').length<3&&(p.res.oil||0)<60&&S.t-(p.ai.refT||0)>90))&&R.wood>=400&&R.stone>=400&&R.gold>=400){p.ai.refT=S.t;aiBuild(p,'refinery',home.x,home.y,7,18)}
   if(p.phase>=8&&!has('powerplant').length&&!pending('powerplant')&&R.stone>=600&&R.gold>=600)aiBuild(p,'powerplant',home.x,home.y,7,18);
-  if(p.phase>=7&&has('bunker').length<2+ai.diff&&!pending('bunker')&&R.stone>=350&&R.gold>=250)aiBuild(p,'bunker',home.x,home.y,4,11);
+  if(p.phase>=8&&has('airfield',1).length&&my.filter(u=>u.type==='transport').length<1&&ai.diff>=1&&R.gold>1400&&R.wood>500&&p.pop<p.popCap-6){const af=has('airfield',1).find(b=>!b.queue.length);const c=costOf(p,U.transport.cost,'u','transport');if(af&&afford(p,c)){pay(p,c);af.queue.push({u:'transport',p:0})}}
+   if(p.phase>=7&&has('bunker').length<2+ai.diff&&!pending('bunker')&&R.stone>=350&&R.gold>=250)aiBuild(p,'bunker',home.x,home.y,4,11);
   if(p.phase>=9&&has('sam').length<1+ai.diff&&!pending('sam')&&R.stone>=350&&R.gold>=450)aiBuild(p,'sam',home.x,home.y,4,12);
   if(p.phase>=8&&!has('radar').length&&!pending('radar')&&R.wood>=300&&R.stone>=250&&R.gold>=350)aiBuild(p,'radar',home.x,home.y,5,14);
   if(p.phase>=7&&!has('airfield').length&&!pending('airfield')&&R.wood>=450&&R.gold>=300)aiBuild(p,'airfield',home.x,home.y,7,18);
