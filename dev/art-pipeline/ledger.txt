@@ -1196,3 +1196,11 @@ a_deer_carc 0.053
 a_boar_carc 0.053
 a_sheep_carc 0.053
 e_iron 0.053
+u_arquebus 0.053
+u_arquebus_b 0.053
+u_bombard 0.053
+u_bombard_b 0.053
+u_carrack 0.053
+u_carrack_b 0.053
+b_btower 0.053
+u_arquebus__draw 0.065

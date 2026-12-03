@@ -21,7 +21,7 @@ python3 -m http.server 8765            # from the repo root, then open http://lo
 Release: edit `dev/src/*`, build, bump `sw.js` cache name, commit, push. Matthew likes a phone notification when an update is live.
 
 ## Key source files
-- `p1_data.js` civs (`CIVS`), units (`U`), buildings (`B`), techs.
+- `p1_data.js` civs (`CIVS`), units (`U`), buildings (`B`), techs. Ages are `PHASE` (names) and `PHASE_UP` (the tech that advances each one): Village, Town, City, Kingdom, Renaissance; more ages are being added toward modern times (see HANDOFF.md).
 - `p2_core.js` core helpers (`pay`, `refund`, `kill`, `isEnemy`, `calcPop`).
 - `p3_units.js` unit behaviour (gather, hunt, farm, build, attack). Has a `stalled()` helper so units that can't reach a target give up after ~6 s.
 - `p6_ai.js`, `p6d_ai2.js` computer players.

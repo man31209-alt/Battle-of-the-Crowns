@@ -531,3 +531,11 @@ u_h_ethiopians raw/u_h_ethiopians.png
 i_tourney_joust raw/i_tourney_joust.jpg
 i_tourney_arch raw/i_tourney_arch.jpg
 e_iron raw/e_iron.png
+u_arquebus raw/u_arquebus.png
+u_arquebus_b raw/u_arquebus_b.png
+u_bombard raw/u_bombard.png
+u_bombard_b raw/u_bombard_b.png
+u_carrack raw/u_carrack.png
+u_carrack_b raw/u_carrack_b.png
+b_btower raw/b_btower.png
+u_arquebus__draw raw3/u_arquebus__draw.png

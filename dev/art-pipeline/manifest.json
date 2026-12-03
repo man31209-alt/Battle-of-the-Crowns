@@ -2758,5 +2758,40 @@
 "name": "e_iron",
 "kind": "e",
 "prompt": "Isometric game sprite for a realistic medieval real-time strategy game: an iron ore deposit: a pile of dark grey-black rocks streaked with rust-red and orange iron ore veins, a few reddish-brown ore chunks. Realistic painterly look, 2:1 isometric view from the south (camera about 30 degrees down), warm sunlight from the upper left. The whole object is visible and centered, filling about 85% of the image. Solid flat pure green (#00FF00) background filling the whole image, no ground plane, no cast shadow, no text, no border."
+},
+{
+  "name": "u_arquebus",
+  "kind": "u",
+  "prompt": "Unit sprite for a realistic historical real-time strategy game: a Renaissance arquebusier of about 1520: a foot soldier holding a long matchlock arquebus gun with both hands, wearing a steel morion helmet, a steel breastplate, puffed and slashed sleeves and hose, a bandolier of wooden powder flasks across the chest and a short sword at the hip. Full body in a natural standing pose, seen from an isometric three-quarter view from above (camera about 30 degrees down), facing toward the lower right. Realistic proportions and realistic painterly detail, warm sunlight from the upper left. Team colour: the main cloth (sleeves, hose and sash) is royal blue. Centered, filling about 80% of the image height. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border."
+},
+{
+  "name": "u_arquebus_b",
+  "kind": "u",
+  "prompt": "Unit sprite for a realistic historical real-time strategy game: a Renaissance arquebusier of about 1520: a foot soldier holding a long matchlock arquebus gun with both hands, wearing a steel morion helmet, a steel breastplate, puffed and slashed sleeves and hose, a bandolier of wooden powder flasks across the chest and a short sword at the hip. Full body in a natural standing pose, seen from an isometric three-quarter view from above (camera about 30 degrees down), facing away from the camera toward the upper right, so we see the back three-quarter view. Realistic proportions and realistic painterly detail, warm sunlight from the upper left. Team colour: the main cloth (sleeves, hose and sash) is royal blue. Centered, filling about 80% of the image height. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border."
+},
+{
+  "name": "u_bombard",
+  "kind": "u",
+  "prompt": "Unit sprite for a realistic historical real-time strategy game: a Renaissance bombard cannon of about 1480: a heavy dark wrought-iron cannon barrel bound with iron hoops, lying on a low massive timber carriage with two solid wooden wheels, with a small stack of stone cannonballs and a ramrod beside it. No people. The whole weapon, seen from an isometric three-quarter view from above (camera about 30 degrees down), facing toward the lower right. Realistic proportions and realistic painterly detail, warm sunlight from the upper left. Team colour: a small royal blue pennant on the carriage. Centered, filling about 80% of the image height. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border."
+},
+{
+  "name": "u_bombard_b",
+  "kind": "u",
+  "prompt": "Unit sprite for a realistic historical real-time strategy game: a Renaissance bombard cannon of about 1480: a heavy dark wrought-iron cannon barrel bound with iron hoops, lying on a low massive timber carriage with two solid wooden wheels, with a small stack of stone cannonballs and a ramrod beside it. No people. The whole weapon, seen from an isometric three-quarter view from above (camera about 30 degrees down), facing away from the camera toward the upper right, so we see the back three-quarter view. Realistic proportions and realistic painterly detail, warm sunlight from the upper left. Team colour: a small royal blue pennant on the carriage. Centered, filling about 80% of the image height. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border."
+},
+{
+  "name": "u_carrack",
+  "kind": "u",
+  "prompt": "Unit sprite for a realistic historical real-time strategy game: a carrack warship of about 1500: a tall three-masted wooden sailing ship with high fore and stern castles, square sails on the fore and main masts and a lateen sail on the mizzen, small cannon at the gunwales, a crow's nest. No oars. The whole ship, seen from an isometric three-quarter view from above (camera about 30 degrees down), facing toward the lower right. Realistic proportions and realistic painterly detail, warm sunlight from the upper left. Team colour: the sails and flags are royal blue. Centered, filling about 80% of the image height. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border."
+},
+{
+  "name": "u_carrack_b",
+  "kind": "u",
+  "prompt": "Unit sprite for a realistic historical real-time strategy game: a carrack warship of about 1500: a tall three-masted wooden sailing ship with high fore and stern castles, square sails on the fore and main masts and a lateen sail on the mizzen, small cannon at the gunwales, a crow's nest. No oars. The whole ship, seen from an isometric three-quarter view from above (camera about 30 degrees down), facing away from the camera toward the upper right, so we see the back three-quarter view. Realistic proportions and realistic painterly detail, warm sunlight from the upper left. Team colour: the sails and flags are royal blue. Centered, filling about 80% of the image height. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border."
+},
+{
+  "name": "b_btower",
+  "kind": "b",
+  "prompt": "Isometric building sprite for a realistic historical real-time strategy game: a Renaissance artillery tower of about 1500: a squat, thick, round stone gun tower with sloping lower walls, wide cannon embrasures with the muzzle of a bronze cannon showing, and a low parapet on top. Tan limestone. Detailed realistic painterly 3D-rendered look with rich textures, 2:1 isometric view from the south (camera about 30 degrees down), warm sunlight from the upper left. A small royal blue flag on top. The whole building is visible and centered with a small margin. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border."
 }
 ]

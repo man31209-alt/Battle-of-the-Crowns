@@ -5,8 +5,8 @@ Read `CLAUDE.md` first for layout, build, tests and the painting pipeline. This 
 ## Owner preferences (standing)
 - Send a phone notification when an update goes live.
 - He plays on his phone; desktop is secondary (left-drag scrolls the map there).
-- Bump `sw.js` cache name every release (last released: `boc-v76`).
-- Painting budget: he has funded the Vercel AI Gateway ($120 total so far, about $111.3 spent — see `dev/art-pipeline/ledger.txt`). Warn him before spend passes what he has funded.
+- Bump `sw.js` cache name every release (last released: `boc-v81`).
+- Painting budget: he has funded the Vercel AI Gateway ($120 total so far, about $111.75 spent — see `dev/art-pipeline/ledger.txt`). Warn him before spend passes what he has funded.
 - He uses the Vercel AI Gateway key he created (unlimited budget). It is **not** in the repo and must never be (the repo is public, so anyone could spend the credit). Ask him for it and keep it in `~/.secrets/aigw`. Alternatively, if the Vercel MCP connector is linked to his account (team `personal-team-63df`), paint with its `generate_ai_gateway_image` tool and check spend with `get_ai_gateway_usage` — no key needed.
 
 ## Done and live
@@ -63,7 +63,66 @@ Read `CLAUDE.md` first for layout, build, tests and the painting pipeline. This 
 - Test harness `dev/tests/t700_browser.js`: extra checks (`__INV2`: units stuck inside buildings, idle AI villagers, runaway projectile/effect lists, entity leaks); waits for campaign/mission games to really start; a yield that hidden tabs don't throttle.
 - Also tested this round, all clean: 20 modes at double length (72 samples ≈ 30 game minutes each), random-input fuzz (6 modes × 500 actions + 1500 actions, ~23 kinds of button), save/load round trips in 9 modes (state identical after load). Late-game frame on desktop: ~7 ms draw, ~1.4 ms simulate (254 units).
 
+## boc-v77 (Claude Code cloud session, 2 Dec 2026)
+- This session has push access to the repo: releases are committed and pushed directly (no manual upload). It cannot open the live site (proxy), so a deploy is confirmed from the GitHub Actions "pages build and deployment" run.
+- **Iron deposits painted** (`e_iron.webp`, $0.053 via the Vercel connector): added to the `envArtTick` swap list in `p9j_art.js` next to gold/stone/berries.
+- **Save/load put units inside buildings/trees** (about 1 load in 3): positions were saved with `toFixed(2)`, so y=27.996 became 28.00 — the next tile, which could be a wall, building or tree. `sv2()` in `p11_main.js` now never rounds across a tile edge. 15/15 loads clean after (was 4 bad in 9).
+- **Units left inside a blocked tile now step out** (`freeTick` in `p3_units.js`, every second): covers soldiers standing on an enemy wall when the siege tower leaves or burns (campaign ch.5 archers sat on a wall tile for good), and old saves made before the fix above. Moves the unit to the nearest tile it can stand on (max 5 tiles).
+- Node test runners for a machine with Node + Playwright but no Python Playwright: `dev/tests/node_sweep.js CH PAR [modes]` (runs `t700_browser.js` in parallel pages), `node_fuzz.js SEED` (port of `t80.py` + invariants), `node_saveload.js modes…` (save/load, lists units inside blocked tiles). Paths inside point at `/home/user/battle-of-the-crowns`.
+- Sweeps: 20 modes x 72 samples before, 20 modes x 48 after; fuzz 5 maps x 500 actions `ERRS 0`. One `stuck: spear o2 task atk` in hill (unit was at two different places between flags) left to trace.
+
+## boc-v78 — phone smoothness (Claude Code cloud session, 2 Dec 2026)
+Matthew: "with all of the changes the game runs glitchy on the phone"; he wants it smooth **with every feature kept**, on phone and computer alike.
+- **Icon freeze removed** (the main stutter): `refreshPaintedIcons` (`p10s_fun.js`) re-made all ~150 build/train icons (recolour + `toDataURL`) every time *any* painting finished loading — a 0.3–1.3 s freeze, many times a game. Icons are now cached per painting + team colour (`PICC`) and made a few at a time (5 ms per pass, `picQ`).
+- **Walk cycles pre-drawn** (`walkStrip`/`walkDraw` in `p9j_art.js`): a walking unit was 17 image draws (37 for a horse) from the full-size painting every frame; now each sprite's cycle is drawn once into a 16-frame strip at about on-screen size and a unit is one draw. Zoomed far in it falls back to `walkDrawRaw`.
+- **Half-size copies of paintings** (`mipOf` in `p9j_art.js`): idle units, pose frames, townsfolk and buildings are drawn from the smallest pre-shrunk copy that is still big enough, instead of squeezing a 256/640 px painting down every frame.
+- **Ground/fog/ice/flood layers** draw only the visible block of tiles (`viewTiles` in `p9_render.js`).
+- **Auto detail** (`adaptRes` in `p10_input_base.js`): lowers resolution under ~33 fps (was 24), raises it again when frames are under 20 ms, will not retry a level that just failed for 3 min, and remembers the level in `localStorage['boc-rs']`.
+- **Pause menu shows a performance line** (`perfText`, `#perfLine`): frames a second, detail %, stutters a minute — ask Matthew to read it out from his phone.
+- Measured (headless, 2x CPU slowdown, first 90 s of a game): freezes over 250 ms 14 -> 1, worst 617-867 -> 300 ms, total stutter time 7.5 s -> 1.2 s.
+- **Measuring notes**: this container has no GPU, so frame cost here is dominated by pixel fill and does not show draw-call savings; trust stutter counts and call counts, not ms. Per-call timings taken under CDP CPU throttling are wrong (the throttle's pauses land on whatever small call is running — it made the unit shadow and `drawFolk` look expensive; they are not). Tools: `dev/tests/node_bench.js` (fixed saved scene from `node_mkstate.js`), `node_hitch.js` (live stutter count + busy stretches), `node_rsweep.js` (random setups).
+- Still open from the random-setup sweep (not yet traced): `stuck … task atk` flags — scots/islands/regicide (4 of the player's units at 57,50), rus/lakes (an AI villager with an attack task), saracens/nordic (a lightcav).
+
+## boc-v79 (Claude Code cloud session, 2 Dec 2026)
+- Matthew's phone on v78: "62 frames a second, detail 100%, 2.3 stutters a minute" — full speed, auto detail never engaged.
+- **AI land waves on island maps**: `aiTick` gave wave units the nearest enemy building even across the sea; they gave up after 5 failed paths, the building was marked `noR`, and they were handed the next one (dozens of houses). `aiNearestEnemyBld(p,home,isl)` now skips buildings on another island (`bIsle`, cached in `b._isl`) unless the sea is frozen, so the units stay free for `ferryTick` to board them.
+- **Paintings are decoded before use** (`artImg` waits for `im.decode()`), so a painting's first draw does not stall a frame.
+- **Units could not board a transport moored just off the beach** (Four Corners map, AI ferries: 7 soldiers stood on the shore 2.1-2.8 tiles from an idle cog, dropped the order after 6 tries and were given it again): `doBoard` (`p3b_navy.js`) lets a unit that has walked as close as it can board from up to 3.3 tiles (was a flat 2). Helps the human player too.
+- Test harness: `t700_browser.js` no longer flags a melee unit that is between swings (`cd>0`) as stuck.
+- **Do not let Matthew upload files by hand any more**: a web upload of the old v76 files on 2 Dec rolled the live game back from v77. This session pushes directly.
+- Not traced: `ai-idle-vils` (5-8 idle AI villagers in the first ~5 game minutes) on islands and fourcorners, seen only with the tracing script `stuck.js`-style start (3 s real-time wait before autopilot), not in `node_sweep.js`/`node_rsweep.js` runs of the same maps.
+- `node_hitch.js` sometimes shows one ~4 s gap at second 0: that is the test starting a game without the loading screen, not an in-game freeze (`worstAt` shows when the worst gap happened).
+
+## boc-v80 (Claude Code cloud session, 2 Dec 2026)
+- **AI attack waves vs places they cannot walk to** (islands, fourcorners; also forest-sealed pockets): the v79 island check was not enough — it was skipped whenever `S.frozen` (winter does not freeze the whole sea), islands sealed by forest counted as joined, and with no building in reach the fallback sent the unit at any enemy *unit* on the map (a scout 31 tiles away, a fishing boat). Replaced by `landComp()` in `p6_ai.js`: connected walkable regions (ice and flood counted, trees/ore piles block, buildings and walls do not), rebuilt every 5 s of game time. `aiNearestEnemyBld(p,home,lc)` and the wave fallback only pick targets in the unit's own region; otherwise the unit stays free and `ferryTick` boards it.
+- Checked with `dev/tests/node_ferry.js`: on fourcorners AI cogs load 10, sail, land, return and reload; on islands (joined by fords) armies walk across and fight.
+- `ai-idle-vils` on island maps was **not real**: it came from tracing runs whose setup variable was missing (shell variables do not carry between commands here — put `export CFG_x=…` in the same command as `node_stuck.js`). A real islands game shows 0 idle AI villagers.
+- New `dev/tests/node_crawl.js SEED STEPS [ingame]`: taps random visible buttons/links/selects on every menu and screen and reports JS errors with the click trail. 500 steps on menus and 500 in game: no errors.
+- Sweeps on this build: 20 modes x 36 samples and 12 random setups x 40 samples, all clean.
+
+## boc-v81 — the Renaissance, first step past the Middle Ages (Claude Code cloud session, 3 Dec 2026)
+Matthew asked for the game to keep advancing, age by age, up to modern civilization, **stepping up accurately, not skipping fast**. Agreed ladder, one age per release:
+1. **Renaissance** (c. 1450-1600) — done in v81.
+2. Age of Empires (1600-1780): muskets with bayonets replace pikes, field cannon, dragoons, ships of the line.
+3. Industrial (1780-1900): rifles, steam, factories, railways, ironclads.
+4. Great War era (1900-1945): machine guns, early tanks, biplanes, battleships.
+5. Modern (1945 on): modern infantry, tanks, jets, power and oil.
+
+What v81 added (all data-driven in `p1_data.js`; `PHASE` now has 5 entries and `PHASE_UP` lists the phase techs in order — add to both for the next age):
+- Tech `renaissance` at the Town Center (from Kingdom; 1500 food, 500 stone, 1500 gold; needs 10 Town-phase buildings). Buildings +35% health in this phase (`recomputeMods`).
+- Units (`ph:4`): `arquebus` (Archery Range; `gun:1`), `bombard` (Siege Workshop; `gun:2`), `carrack` (Dock; `gun:2`). `gun` picks the projectile: 1 = `shot` (fast tracer), 2 = `ball` (cannonball with impact); both make a muzzle `smoke` effect and use new sounds `gun` / `cannon`.
+- Building `btower` (Bombard Tower, Defence tab): one heavy shot every 5 s with bonus against siege and ships (`arr.kind/cd/fix/bon` are new optional fields read in `p4_bld.js`).
+- Techs: `printing` (Monastery, upgrades -15%), `corned` (+4 gun attack, mod `gunAtk`), `matchlock` (arquebus reload -20%, mod `gunRate`), `bastion` (Castle, buildings +25% health), `carto` (Dock, ships +20% health, trade +20%).
+- AI: advances when it has 48 gatherers, researches the new techs, builds bombard towers, favours `ph>=4` units 2.5x in `aiCounterPick`, builds carracks at docks. In test games the AI reaches the Renaissance at about 20-40 minutes.
+- Achievement `renaissance`. Roman numeral V on the phase icon.
+- Paintings (8, $0.44): `u_arquebus`, `_b`, `u_arquebus__draw` (firing pose), `u_bombard`, `_b`, `u_carrack`, `_b`, `b_btower`. New-age units use **one painting for all civilizations** (budget). Code-drawn fallbacks exist for when paintings are off.
+- Painting key: this cloud environment (`battle-of-the-crowns`) has the AI Gateway key saved as a network secret for `ai-gateway.vercel.sh`; the proxy injects it. Put the placeholder text `proxy-injected` in `~/.secrets/aigw` and the pipeline scripts work (paths inside them still say `/home/claude/...`; sed them to a scratch dir). Balance check: `curl -H "Authorization: Bearer proxy-injected" https://ai-gateway.vercel.sh/v1/credits`. $8.25 left after v81.
+- The image model rejects some cannon prompts as unsafe at random; retrying the same prompt worked.
+- Tests: `dev/tests/node_ren.js` (advance, units, techs), `node_carshot.js` (sea fight + save/load), `node_aiage.js CHUNKS MAP [DIFF]` (do AIs reach the new age), `node_renui.js DIR` (phone screenshots of the buttons).
+- Seen once, not traced: on Four Corners at 38 minutes, AI soldiers flagged `stuck … task board` waiting at the shore for a transport.
+
 ## Open requests from Matthew
+0. **Keep advancing the ages toward modern civilization, one accurate step per release** (see the v81 section for the ladder; next is the Age of Empires, 1600-1780). He was told about $20-25 more painting budget would allow period buildings and villagers per age; not yet funded.
 1. Keep play-testing every mode and fixing flaws ("poke holes"). Use `t700.py` (all modes on autopilot with invariant checks), `t702.py` (save/load), `t80.py` (fuzz). Note: `t700.py` reports "stuck" ranged units that are actually firing between samples (sampling aliasing) — check before "fixing".
 2. Everything should match the painted style. Since v74 walls/palisades/gates, roads, fields and cliffs keep their drawn shapes (they join neighbours) but are covered in painted textures; merlons (wall-top teeth) are still plain shaded blocks.
 
@@ -72,7 +131,5 @@ Read `CLAUDE.md` first for layout, build, tests and the painting pipeline. This 
 - Ships, siege and carts have no pose frames (intentional).
 - One `stuck: archer … atk` flag in campaign ch.5 (v73 sweep, archer not reloading) did not reproduce in 2 traced reruns.
 - v74 sweep flags were fixed in v75 (above). The `sandbox` flag (5 enemy soldiers on a `gather` task idle at 25,85) did not reproduce in 4 reruns.
-- Iron deposits (`resV[6]` in `p2b_strat.js`) are still code-drawn, not painted.
-- Rare: after a save/load, a unit was twice seen standing still on a blocked tile for a few samples (`in-block` check); did not reproduce in 4 traced reruns, and load rebuilds the block map identically.
 - Tutorial is not playable on autopilot (expected; needs a human).
 - Old tests `t1.py`, `t2.py` use a removed API (`__boc.demo`); `t22.py`, `t110.py` need arguments.
