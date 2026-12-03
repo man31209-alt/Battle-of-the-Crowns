@@ -704,13 +704,14 @@ function trainList(b){const d=B[b.type];if(!d.train)return[];const p=P[b.o],civ=
 /* era shift: runs whenever a player's phase is not the one we last handled (age-up, load, scenarios, test hooks) */
 function eraShift(p){if(!p||p._era===p.phase)return;const first=p._era==null;p._era=p.phase;if(p.phase<4)return;let nU=0,nB=0;
  // free line upgrades from the age before last
- for(let k=0;k<6;k++){let any=0;for(const id in TECH){const t=TECH[id];if(!t.upg||t.ph<5||t.ph>p.phase-1||p.techs.indexOf(id)>=0||(t.req&&p.techs.indexOf(t.req)<0))continue;p.techs.push(id);p.upg=p.upg||{};p.upg[t.upg.from]=t.upg.to;for(const u of units)if(u.o===p.i&&u.type===t.upg.from){const f=u.hp/uMaxHp(u);u.type=t.upg.to;u._sp=null;u.hp=f*uMaxHp(u)}for(const b of blds)if(b.o===p.i)for(const q of b.queue)if(q.u===t.upg.from)q.u=t.upg.to;for(const b of blds)if(b.o===p.i)b.queue=b.queue.filter(q=>q.t!==id);any=1}if(!any)break}
+ for(let k=0;k<6;k++){let any=0;for(const id in TECH){const t=TECH[id];if(!t.upg||t.ph<5||t.ph>p.phase-1||p.techs.indexOf(id)>=0||(t.req&&p.techs.indexOf(t.req)<0))continue;p.techs.push(id);p.upg=p.upg||{};p.upg[t.upg.from]=t.upg.to;for(const u of units)if(u.o===p.i&&u.type===t.upg.from){const f=u.hp/uMaxHp(u);u.type=t.upg.to;u._sp=null;u.hp=f*uMaxHp(u)}for(const b of blds)if(b.o===p.i)for(const q of b.queue)if(q.u===t.upg.from)q.u=t.upg.to;for(const b of blds)if(b.o===p.i&&b.queue.some(q=>q.t===id)){b.queue=b.queue.filter(q=>q.t!==id);for(const r in t.cost)p.res[r]+=t.cost[r]}any=1}if(!any)break}
+ let nT=0;if(p.phase>=5){const hb=blds.filter(b=>b.o===p.i).map(b=>[b,b.hp/bMaxHp(b)]),hu=units.filter(u=>u.o===p.i).map(u=>[u,u.hp/uMaxHp(u)]);for(const id in TECH){const t=TECH[id];if(t.up||t.upg||t.ph>p.phase-4||p.techs.indexOf(id)>=0)continue;p.techs.push(id);nT++;for(const b of blds)if(b.o===p.i&&b.queue.some(q=>q.t===id)){b.queue=b.queue.filter(q=>q.t!==id);for(const r in t.cost)p.res[r]+=t.cost[r]}}if(nT){recomputeMods(p);for(const [b,f] of hb)b.hp=Math.max(1,f*bMaxHp(b));for(const [u,f] of hu)u.hp=Math.max(1,f*uMaxHp(u))}}
  const res=t=>{let n=0;while(p.upg&&p.upg[t]&&n++<12)t=p.upg[t];return t};
  for(const [ph,from,to0] of ERA_CONV){if(p.phase<ph)continue;const to=res(to0),D=U[to];if(!D)continue;const hit=t=>from.indexOf(t)>=0||(U[t]&&U[t].uu&&from.indexOf(U[t].tag==='cav'?'UUC':'UUF')>=0);
   for(const u of units){if(u.o!==p.i||u.dead||!hit(u.type)||ud(u).hero||!!U[u.type].nav!==!!D.nav)continue;const f=u.hp/uMaxHp(u);u.type=to;u._sp=null;u.r=RAD[D.tag]||.3;u.hp=Math.max(1,f*uMaxHp(u));if(u.task&&(u.task.k==='gather'||u.task.k==='dock'))u.task=null;nU++}
   for(const b of blds)if(b.o===p.i)for(const q of b.queue)if(q.u&&hit(q.u))q.u=to}
  for(const [ph,from,to] of ERA_BLD){if(p.phase<ph||!B[to])continue;for(const b of blds){if(b.o!==p.i||b.type!==from)continue;const f=b.hp/bMaxHp(b);b.type=to;b.hp=Math.max(1,f*bMaxHp(b));b.cd=0;nB++}}
- if(nU||nB){evictSprites(p.i);if(typeof panelDirty!=='undefined')panelDirty=true;if(p.i===0&&!first)toast('Your realm moves with the times: '+(nU?nU+' old unit'+(nU>1?'s':'')+' re-equipped':'')+(nU&&nB?', ':'')+(nB?nB+' old building'+(nB>1?'s':'')+' rebuilt':'')+'.','good')}}
+ if(nT&&p.i===0&&!first)toast(nT+' old skill'+(nT>1?'s are':' is')+' now common knowledge (learned free).','good');if(nT&&typeof panelDirty!=='undefined')panelDirty=true;if(nU||nB){evictSprites(p.i);if(typeof panelDirty!=='undefined')panelDirty=true;if(p.i===0&&!first)toast('Your realm moves with the times: '+(nU?nU+' old unit'+(nU>1?'s':'')+' re-equipped':'')+(nU&&nB?', ':'')+(nB?nB+' old building'+(nB>1?'s':'')+' rebuilt':'')+'.','good')}}
 function eraTick(){if(typeof P==='undefined'||!P)return;for(const p of P)if(p&&p.alive!==false&&p._era!==p.phase)eraShift(p)}
 
 function spawn(b,type){const nav=!!U[type].nav;const p=freeAround(b,null,null,U[type].air?3:nav);
@@ -1019,6 +1020,7 @@ function aiTick(p){const ai=p.ai,o=p.i;ai.t+=1;if(!ai.raid)ai.raid=[];if(ai.next
  if(!ai.saving||army.length<6||R.food>1000){const prod=mb.filter(b=>b.built>=1&&B[b.type].train&&b.type!=='corral'&&b.type!=='dock'&&b.type!=='market'&&b.type!=='temple'&&b.queue.length<1);let rm=room;
   for(const b of prod){if(rm<=0)break;if(b.type==='airfield'&&my.filter(u=>ud(u).air).length>=3+ai.diff*2)continue;let opts=trainList(b).filter(t=>unitOk(p,t,b)&&t!=='villager');if(!opts.length)continue;
    let pick=aiCounterPick(p,opts,b)||opts[Math.floor(Math.random()*opts.length)];if(b.type==='tc'){if(vils.length<ai.vilT*.6)continue;pick=p.phase>=5?(opts.find(t=>t!=='wagon')||pick):Math.random()<.5?'spear':'archer'}
+   if((pick==='commando'||pick==='sniper'||pick==='bazooka'||pick==='aagun')&&my.filter(u=>u.type===pick).length>=3+ai.diff*2){const alt=opts.filter(t=>t!==pick&&t!=='spy');if(!alt.length)continue;pick=alt[Math.floor(Math.random()*alt.length)]}
    if(b.type==='workshop'&&army.filter(u=>ud(u).tag==='sie'&&u.type!=='tank'&&u.type!=='mtank'&&u.type!=='mbt').length>=3)continue;if(b.type==='castle'){const h=opts.find(t=>isHero(t));pick=h&&Math.random()<.4?h:opts.find(t=>U[t].uu)||pick}
    const n=ai.diff>0&&U[pick].tag!=='sie'&&!isHero(pick)&&rm>=5&&R.food>600?5:1;const c0=costOf(p,U[pick].cost,'u',pick);const c={};for(const r in c0)c[r]=c0[r]*n;if(afford(p,c)&&!(ai.saving&&army.length>=6&&nextPh&&R4.some(r=>(c[r]||0)>0&&R[r]-c[r]<(TECH[nextPh].cost[r]||0)))){pay(p,c);b.queue.push({u:pick,p:0,n});rm-=n}}}
  if(ai.t%12===0){const rich=R4.filter(r=>r!=='gold'&&R[r]>1400).sort((a,b)=>R[b]-R[a])[0],poor=R4.filter(r=>r!=='gold'&&R[r]<150)[0];const mk=has('market',1)[0];if(mk){if(rich)barter(p,rich,false);if(poor&&R.gold>500)barter(p,poor,true)}
@@ -1926,7 +1928,7 @@ function render(){const z=cam.z;TT=performance.now()/1000;ctx.setTransform(DPR,0
 
  const selSet=new Set(sel);
  for(const id of sel){const e=ents.get(id);if(!e)continue;ctx.strokeStyle=e.o===0?'#f4f0d8':'#ff7a6a';ctx.lineWidth=1.6;
-  if(e.k==='u'){if(e.gar)continue;const p=PJ(e.x,e.y,0);const r=e.r*1.25;ctx.beginPath();ctx.ellipse(p[0],p[1],r*HW*1.25,r*HH*1.25,0,0,7);ctx.stroke()}else{footprint(ctx,e.x-.05,e.y-.05,e.w+.1,e.h+.1);ctx.stroke()}}
+  if(e.k==='u'){if(e.gar)continue;const p=PJ(e.x,e.y,0);const r=e.r*1.25*(typeof BIGSHIP!=='undefined'&&BIGSHIP[e.type]?1.9:1);ctx.beginPath();ctx.ellipse(p[0],p[1],r*HW*1.25,r*HH*1.25,0,0,7);ctx.stroke()}else{footprint(ctx,e.x-.05,e.y-.05,e.w+.1,e.h+.1);ctx.stroke()}}
  const L=[];
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=y*W+x;if(ter[i]===4&&(showAll||explored[i])){const p=PJ(x+.5,y+.5,0);if(cull(p[0],p[1],90))L.push([x+y+1,4,i,p]);continue}if(!resT[i]||!(showAll||explored[i]))continue;const p=PJ(x+.5,y+.5,0);if(cull(p[0],p[1],90))L.push([x+y+1,0,i,p])}
  for(const b of blds){if(B[b.type].flat)continue;if(!showAll&&b.o!==0&&!explored[(b.y+(b.h>>1))*W+b.x+(b.w>>1)])continue;const c=PJ(b.x+b.w/2,b.y+b.h,0);if(!cull(c[0],c[1],(ZMX[b.type]||100)+40))continue;L.push([b.x+b.y+(b.w+b.h)/2,1,b])}
@@ -1943,7 +1945,7 @@ function render(){const z=cam.z;TT=performance.now()/1000;ctx.setTransform(DPR,0
   else if(it[1]===5)drawSite(ctx,it[2]);
   else if(it[1]===6)drawFolk(ctx,it[2]);
   else if(it[1]===3){const a=it[2],p=it[3];if(!a.carc)ctx.drawImage(SHD(),p[0]-10,p[1]-4,20,8);if(!artAnimal(ctx,a,p)){const sp=animalSprite(a);ctx.drawImage(sp,p[0]-sp.ox,p[1]-sp.oy,sp.w,sp.h)}}
-  else{const u=it[2],p=it[3];const st=u.mv?'walk':u.work?'work':u.swing>0?'atk':'idle';const tg=U[u.type].tag;if(tg!=='shp'){const rx=(tg==='sie'?16:tg==='cav'?11.5:7.5)*US,ry=(tg==='sie'?5:tg==='cav'?4:3.3)*US;ctx.drawImage(SHD(),p[0]-rx+1.2,p[1]-ry+.4,rx*2,ry*2)}
+  else{const u=it[2],p=it[3];if(u.type==='sniper'&&camoOn(u)&&isEnemy(0,u.o)&&!S.spectate)continue;const st=u.mv?'walk':u.work?'work':u.swing>0?'atk':'idle';const tg=U[u.type].tag;if(tg!=='shp'){const rx=(tg==='sie'?16:tg==='cav'?11.5:7.5)*US,ry=(tg==='sie'?5:tg==='cav'?4:3.3)*US;ctx.drawImage(SHD(),p[0]-rx+1.2,p[1]-ry+.4,rx*2,ry*2)}
    const cm=u.type==='sniper'&&camoOn(u);if(cm&&isEnemy(0,u.o)&&!S.spectate)continue;if(cm)ctx.globalAlpha=.55;climbFx(ctx,u,p);if(u.ab)abilFx(ctx,u,p);if(!artUnit(ctx,u,st,p)){const sp=unitSprite(u,st);ctx.drawImage(sp,p[0]-sp.ox,p[1]-sp.oy,sp.w,sp.h)}if(cm)ctx.globalAlpha=1;if(u.flagB||u.drumB)drawBanner(ctx,u,p);if(u.dockW)bridgeFx(ctx,u,p);if(cam.z>=HI_Z)closeUpFx(ctx,u,p);if(u.hungry>=3)supplyFx(ctx,u,p);blessFx(ctx,u,p)}}
  SMOKEFX(cull);FIREFX(cull);ARMSFX();STUCKDRAW(cull);PFXDRAW(running&&!paused?Math.min(.05,(S.speed||1)/60):0);
  for(const pr of projs){const f=Math.min(1,pr.t/pr.dur);const x=pr.x0+(pr.tx-pr.x0)*f,y=pr.y0+(pr.ty-pr.y0)*f;const arc=pr.kind==='rock'?70:pr.kind==='shot'?0:pr.kind==='ball'?10:14+Math.min(30,Math.hypot(pr.tx-pr.x0,pr.ty-pr.y0)*4);const zz=16+Math.sin(f*Math.PI)*arc;const p=PJ(x,y,zz);
@@ -2463,12 +2465,14 @@ function poseFrame(u,st,tg){if(SETS.gfx===0)return null;const [bn]=artPick(unitA
  if(!key)return null;const fn=bn+'__'+key;if(!ARTS.has(fn))return null;const fc=artSprite([fn],u.o);if(!fc)return null;const m=(typeof FRAMEMETA!=='undefined'&&FRAMEMETA[fn])||[0,0];return {c:fc,dx:m[0],dy:m[1]}}
 function stepPhase(o,H,quad){if(o._wx!=null){const mx=o.x-o._wx,my=o.y-o._wy,dpx=Math.hypot((mx-my)*HW,(mx+my)*HH);if(dpx<40)o._wp=(o._wp||0)+dpx/(H*(quad?1.25:1.05))*6.2832}o._wx=o.x;o._wy=o.y;return o._wp||0}
 
+const BIGSHIP={carrier:1,destroyer:1,dreadnought:1,ironclad:1,shipline:1,carrack:1};
 function artUnit(g,u,st,p){if(!artOn())return false;
  // which way is the unit heading on screen? remember it between frames
  if(u._ax!=null){const mx=u.x-u._ax,my=u.y-u._ay;if(Math.abs(mx)+Math.abs(my)>.002){const sx=(mx-my),sy=(mx+my);u._sf=sx<-.001?-1:sx>.001?1:(u._sf||1);u._sb=sy<-.001}}u._ax=u.x;u._ay=u.y;
  if(st==='atk'||st==='work'){u._sf=u.face<0?-1:1;u._sb=false}
  const nm=unitArtName(u);const back=u._sb&&st!=='atk';let c=back?artSprite(nm.map(n=>n+'_b'),u.o):null;if(!c)c=artSprite(nm,u.o);if(!c)return false;
  const d=ud(u),tg=d.tag;let H=(ART_H[tg]||31)*(d.hero?1.12:1)*(u.type==='king'?1.08:1);if(u.type==='gatling')H*=.8;if(u.type==='mgun')H*=.7;if(u.type==='armcar')H*=.85;if(u.type==='tank'||u.type==='mtank'||u.type==='mbt'||u.type==='rocket')H*=1.1;if(tg==='shp')H*=u.type==='fishboat'?.7:u.type==='shipline'?1.5:u.type==='dreadnought'?1.7:u.type==='biplane'?.85:u.type==='fighter'?.85:u.type==='jet'?.9:u.type==='heli'?.95:u.type==='destroyer'?1.6:u.type==='carrier'?1.75:u.type==='bomber'?1.05:u.type==='submarine'?.8:u.type==='ironclad'?1.25:u.type==='carrack'?1.3:u.type==='galley'||u.type==='cog'?1.05:1;
+ if(BIGSHIP[u.type])p=[p[0],p[1]+H*.2];
  H/=c.bf||1;const w=c.width*H/c.height,t=performance.now()/1000;let dx=0,tilt=0,bob=0;
  if(st==='atk'){const k=clamp((u.swing||0)/.3,0,1);dx=k*2.2;tilt=k*.06}
  else if(st==='work'){const k=Math.max(0,Math.sin(u.an));tilt=k*.07}
@@ -2637,7 +2641,7 @@ let lastAlert=-99;
 function alertAttack(t){if(!S||S.spectate||S.t-lastAlert<15)return;lastAlert=S.t;const c=ec(t);pings.push({x:c.x,y:c.y,t:S.t});noteAttack(c);sfx('horn');const name=t.k==='u'?unitTitle(t):B[t.type].n;toast(`Your ${name.toLowerCase()} is under attack! Tap to look.`,'bad',c)}
 
 /* ---------- picking ---------- */
-function unitAt(w){let best=null,bd=19;for(const u of units){if(u.gar)continue;if(u.o!==0&&!vis[(u.y|0)*W+(u.x|0)])continue;const p=PJ(u.x,u.y,0),tg=ud(u).tag;const off=tg==='cav'?20:tg==='sie'||tg==='shp'?18:15;
+function unitAt(w){let best=null,bd=19;for(const u of units){if(u.gar)continue;if(u.type==='sniper'&&u.o!==0&&isEnemy(0,u.o)&&camoOn(u))continue;if(u.o!==0&&!vis[(u.y|0)*W+(u.x|0)])continue;const p=PJ(u.x,u.y,0),tg=ud(u).tag;const off=tg==='cav'?20:tg==='sie'||tg==='shp'?18:15;
  const d=Math.hypot(w.px-p[0],w.py-(p[1]-off))-(u.o===0?3:0);if(d<bd){bd=d;best=u}}return best}
 function animalAt(w){let best=null,bd=16;for(const a of animals){if(!vis[(a.y|0)*W+(a.x|0)])continue;const p=PJ(a.x,a.y,0);const d=Math.hypot(w.px-p[0],w.py-(p[1]-8));if(d<bd){bd=d;best=a}}return best}
 function bldAt(w){let best=null,bk=-1e9;for(const b of blds){if(b.o!==0&&!explored[b.y*W+b.x])continue;const zm=B[b.type].flat?0:(ZMX[b.type]||100)*.75;
@@ -2720,7 +2724,8 @@ $('#bBox').onclick=()=>{boxMode=!boxMode;$('#bBox').classList.toggle('on',boxMod
 const panel=$('#panel'),info=$('#info'),acts=$('#acts');let panelDirty=true,lastSig='',tab='eco',delArm=0,batch5=false;
 const SHORT={'Lumber Camp':'Lumber','Archery Range':'Archery','Siege Workshop':'Siege','Town Center':'Town Ctr','Stone Tower':'Tower','Sentry Tower':'Sentry','Stone Wall':'Wall','Battering Ram':'Ram','Crossbowman':'Crossbow','Scout Rider':'Scout','Double-Bit Axe':'Axe','Horse Collar':'Collar','Heavy Plow':'Plow','Gold Mining':'Gold Mine','Stone Mining':'Stone Mine','Shaft Mining':'Shaft Mine','Iron Casting':'Iron Cast','Bodkin Arrow':'Bodkin','Scale Armor':'Scale','Chain Mail':'Chain','Wheelbarrow':'Barrow','Town Phase':'Town','City Phase':'City','Treadmill Crane':'Crane','Wicker Baskets':'Baskets','Fishing Nets':'Nets','Horse Barding':'Barding','Herbal Medicine':'Herbal','Conscription':'Conscript','Architecture':'Architect','Fishing Boat':'Fish Boat','War Galley':'Galley','Trade Cart':'Trader','Camel Rider':'Camel','Horse Archer':'Horse Arch','Landsknecht':'Landsk.','Woad Raider':'Woad','Longbowman':'Longbow','Cataphract':'Cataphr.','Richard the Lionheart':'Richard','Joan of Arc':'Joan','Frederick Barbarossa':'Barbarossa','Minamoto Yoshitsune':'Yoshitsune','Harald Hardrada':'Harald','William Wallace':'Wallace','Storehouse':'Storehouse','Farmstead':'Farmstead','Monastery':'Monastery'};
 function selection(){const es=sel.map(id=>ents.get(id)).filter(e=>e&&!(e.k==='u'&&e.gar));sel=es.map(e=>e.id);if(!es.length)return{k:'none',es};if(es[0].k==='b')return{k:es[0].o===0?'bld':'enemy',es};if(es[0].o!==0)return{k:'enemy',es};return{k:'units',es}}
-function btn(a,icon,name,cost,ok,cls='',sub){name=SHORT[name]||name;return`<button class="ab ${ok?'':'no'} ${cls}" data-a="${a}"><img src="${ICON[icon]||''}" alt=""><span class="nm">${name}</span>${cost?`<span class="cs">${costStr(cost)}</span>`:sub?`<span class="cs">${sub}</span>`:''}</button>`}
+const nmSpan=n=>{n=SHORT[n]||n;return`<span class="nm${n.length>10?' lg':''}">${n}</span>`};
+function btn(a,icon,name,cost,ok,cls='',sub){name=SHORT[name]||name;return`<button class="ab ${ok?'':'no'} ${cls}" data-a="${a}"><img src="${ICON[icon]||''}" alt="">${nmSpan(name)}${cost?`<span class="cs">${costStr(cost)}</span>`:sub?`<span class="cs">${sub}</span>`:''}</button>`}
 function taskText(u){const t=u.task;if(!t)return isMil(u)?'Ready':'Idle';const m={move:'Moving',amove:'Attack-moving',patrol:'Patrolling',atk:'Attacking',build:'Building',gar:'Heading inside',heal:'Healing',trade:'Trading'};if(m[t.k])return m[t.k];
  const cap=P[0].m.carry;if(t.k==='field')return t.ph==='ret'?'Carrying food home':`Farming (${Math.floor(u.carry)}/${cap})`;if(t.k==='hunt')return t.ph==='ret'?'Carrying meat home':`Hunting (${Math.floor(u.carry)})`;
  if(t.k==='gather'){const v={wood:'Chopping wood',gold:'Mining gold',stone:'Mining stone',food:'Picking berries',fish:'Fishing'}[t.rt];return t.ph==='ret'?`Carrying ${t.rt} home`:`${v} (${Math.floor(u.carry)})`}return''}
@@ -2743,7 +2748,7 @@ function renderPanel(){if(!S)return;const s=selection(),p=P[0];
   const nB=es.filter(canBuild).length,nF=es.filter(u=>isMil(u)&&!canBuild(u)&&canFight(u)).length,workers=nB>0&&nB>=nF,mil=es.some(u=>isMil(u)&&canFight(u)),trd=es.some(u=>u.type==='trader');const da=delArm>performance.now();
   let html='',sig='u'+(S.form||'')+workers+mil+tab+p.phase+(da?'d':'')+(cmdMode||'')+es.map(u=>u.stance).join('');
   if(workers){html+=`<div class="tabs"><button data-a="tab:eco" class="${tab==='eco'?'on':''}">Economy</button><button data-a="tab:mil" class="${tab==='mil'?'on':''}">Military</button><button data-a="tab:def" class="${tab==='def'?'on':''}">Defense</button></div>`;
-   for(const t of BUILD_TABS[tab]){const d=B[t];if(d.out&&p.phase>=d.out)continue;if(d.ph>p.phase){html+=`<button class="ab no" data-a="lock:${t}"><img src="${ICON['b_'+t]}" alt=""><span class="nm">${SHORT[d.n]||d.n}</span><span class="cs">${PHASE[d.ph]}</span></button>`;continue}const ok=afford(p,d.cost);sig+=ok?1:0;html+=btn('build:'+t,'b_'+t,d.n,d.cost,ok)}}
+   for(const t of BUILD_TABS[tab]){const d=B[t];if(d.out&&p.phase>=d.out)continue;if(d.ph>p.phase){html+=`<button class="ab no" data-a="lock:${t}"><img src="${ICON['b_'+t]}" alt="">${nmSpan(d.n)}<span class="cs">${PHASE[d.ph]}</span></button>`;continue}const ok=afford(p,d.cost);sig+=ok?1:0;html+=btn('build:'+t,'b_'+t,d.n,d.cost,ok)}}
   html+=abilButtons(es);if(es.some(u=>u.k==='u'&&u.o===0&&u.flee>S.t))html+=btn('rally','st_agg','Rally',null,true,'ok');
   if(mil){const st=es.find(u=>isMil(u)).stance;for(const k of ['agg','def','hold','pas'])html+=btn('stance:'+k,'st_'+k,STN[k],null,true,st===k?'ok':'');html+=btn('amove','amove','Attack-move',null,true,cmdMode==='amove'?'ok':'');html+=btn('patrol','patrol','Patrol',null,true,cmdMode==='patrol'?'ok':'');html+=btn('form','form_'+(S.form||'loose'),'Form: '+FORMS[S.form||'loose'],null,true,'');}
   {const trs=es.filter(u=>u.k==='u'&&isTransport(u));const n=trs.reduce((a,s)=>a+(s.cargo||[]).length,0);if(trs.length){html+=btn('unloadship','unload','Unload ('+n+')',null,n>0);sig+='T'+n}}
@@ -2760,17 +2765,17 @@ function renderPanel(){if(!S)return;const s=selection(),p=P[0];
  info.innerHTML=`<div class="por"><img src="${portB(b.type,b.o)}" alt=""></div><div class="tx"><h4>${upgN(b)}${b.o!==0?' ('+P[b.o].civN+')':''}</h4><div class="hp ${f<.35?'lo':''}"><i style="width:${f*100}%"></i></div><div class="st"><b>${Math.ceil(b.hp)}/${mx}</b> HP${st?' · '+st:''}</div>${q}</div>`;
  if(b.o!==0){if(lastSig!=='en'){lastSig='en';acts.innerHTML=''}return}
  const da=delArm>performance.now();let html='',sig='b'+b.id+p.phase+b.built+(b.queue.length>=5)+p.techs.length+(p.bell?1:0)+(da?'d':'')+blds.reduce((a,x)=>a+x.queue.length,0)+batch5+b.gar.length+(p.hero?1:0)+phaseCount(p,0)+phaseCount(p,1);
- if(b.built>=1){const tl=trainList(b);for(const t of tl){const ud2=U[t];if(ud2.ph>p.phase){html+=`<button class="ab no" data-a="lockU:${t}"><img src="${ICON['u_'+t]}" alt=""><span class="nm">${SHORT[ud2.n]||ud2.n}</span><span class="cs">${PHASE[ud2.ph]}</span></button>`;continue}
+ if(b.built>=1){const tl=trainList(b);for(const t of tl){const ud2=U[t];if(ud2.ph>p.phase){html+=`<button class="ab no" data-a="lockU:${t}"><img src="${ICON['u_'+t]}" alt="">${nmSpan(ud2.n)}<span class="cs">${PHASE[ud2.ph]}</span></button>`;continue}
    const n=batch5&&!isHero(t)?5:1;const c0=costOf(p,ud2.cost,'u',t),c={};for(const r in c0)c[r]=c0[r]*n;const ok=afford(p,c)&&b.queue.length<5&&unitOk(p,t,b);sig+=ok?1:0;html+=btn('train:'+t,'u_'+t,ud2.n,c,ok)}
   if(tl.length&&tl.some(t=>!isHero(t)))html+=btn('batch',batch5?'batch':'batch1',batch5?'Batch ×5':'Batch ×1',null,true,batch5?'ok':'');
   for(const t of d.tech||[]){if(!techOk(p,t))continue;const tc=TECH[t];const c=costOf(p,tc.cost,'t');let ok=afford(p,c)&&b.queue.length<5;let sub=null;if(tc.up){const n=phaseCount(p,tc.ph);ok=ok&&n>=tc.need;sig+=n;if(n<tc.need){html+=btn('tech:'+t,'t_'+t,tc.n,null,false,'',`${n}/${tc.need} bldgs`);continue}}sig+=ok?1:0;html+=btn('tech:'+t,'t_'+t,tc.n,c,ok)}
   if(b.type==='tc')html+=p.bell?btn('clear','clear','All clear',null,true):btn('bell','bell','Ring bell',null,true);
   if(d.gar&&b.gar.length)html+=btn('unload','unload','Unload all',null,true);
   if(d.gate){html+=btn('lock','lock',b.locked?'Unlock gate':'Lock gate',null,true,b.locked?'ok':'');sig+=b.locked?'L':''}
-  if(UPG[b.type]&&b.o===0&&b.built>=1&&!b.lvl){const U2=UPG[b.type];html+=btn('bupg','b_'+b.type,b.upgT?'Upgrading…':U2.n,b.upgT?null:U2.cost,!b.upgT&&p.phase>=U2.ph&&afford(p,U2.cost),'',p.phase<U2.ph?PHASE[U2.ph]:null);sig+=b.upgT?'U':'u'}
-  if((b.type==='tc'||b.type==='castle')&&b.o===0&&b.built>=1&&!S.hot&&!S.mission&&!S.tut){const ok=tournOk()&&afford(p,{food:150,gold:100});html+=btn('tourn','u_knight','Tournament',tournOk()?{food:150,gold:100}:null,ok,'',p.phase<1?PHASE[1]:tournOk()?null:'Later');sig+=ok?'T':'t'}
+  if(UPG[b.type]&&b.o===0&&b.built>=1&&!b.lvl&&(p.phase<6||b.upgT)){const U2=UPG[b.type];html+=btn('bupg','b_'+b.type,b.upgT?'Upgrading…':U2.n,b.upgT?null:U2.cost,!b.upgT&&p.phase>=U2.ph&&afford(p,U2.cost),'',p.phase<U2.ph?PHASE[U2.ph]:null);sig+=b.upgT?'U':'u'}
+  if((b.type==='tc'||b.type==='castle')&&b.o===0&&b.built>=1&&!S.hot&&!S.mission&&!S.tut&&p.phase<6){const ok=tournOk()&&afford(p,{food:150,gold:100});html+=btn('tourn','u_knight','Tournament',tournOk()?{food:150,gold:100}:null,ok,'',p.phase<1?PHASE[1]:tournOk()?null:'Later');sig+=ok?'T':'t'}
   if(b.type==='temple'&&b.o===0&&b.built>=1){const [mh,ms]=mirButtons(b,p);html+=mh;sig+='m'+ms}
-  if(INSIDE[b.type]&&b.built>=1)html+=btn('inside','b_'+b.type,'Look inside',null,true);
+  if(INSIDE[b.type]&&b.built>=1&&P[b.o].phase<6)html+=btn('inside','b_'+b.type,'Look inside',null,true);
   if(b.type==='tc'){html+=btn('autorep','repair','Auto-repair: '+(p.autoRep?'On':'Off'),null,true,p.autoRep?'ok':'');sig+=p.autoRep?'R':''}
   if(d.market){for(const r of ['food','wood','stone']){const pr=p.barter[r];html+=btn('buy:'+r,r,'Buy 100',null,p.res.gold>=Math.round(pr*(1+.2*p.m.barter)),'',Math.round(pr*(1+.2*p.m.barter))+' gold')+btn('sell:'+r,r,'Sell 100',null,p.res[r]>=100,'',Math.round(pr*(1-.25*p.m.barter))+' gold')}sig+=JSON.stringify(p.barter)+Math.floor(p.res.gold/50)}}
  html+=btn(da?'del2':'del','del',da?'Sure?':'Delete',null,true);
@@ -3426,7 +3431,7 @@ const ABIL={charge:{n:'Charge',cd:40,dur:6,ic:'st_agg',d:'Speed +60% and harder 
  volley:{n:'Volley',cd:40,dur:8,ic:'amove',d:'Arrows hit an area for +40%',c:'#e85a3a'},heal:{n:'Healing aura',cd:50,dur:10,ic:'u_monk',d:'Heals nearby troops',c:'#7ae87a'},
  inspire:{n:'Inspire',cd:60,dur:15,ic:'st_agg',d:'Troops nearby +20% attack and healed',c:'#f2cf6a'},cry:{n:'Battle cry',cd:60,dur:5,ic:'st_agg',d:'Nearby enemies flee in terror',c:'#c060e0'},
  cover:{n:'Take cover',cd:40,dur:12,ic:'st_hold',d:'+3/+6 armor, half speed',c:'#6ab0e8'},digin:{n:'Dig in',cd:35,dur:25,ic:'st_hold',d:'Cannot move; +3/+6 armor and +40% attack',c:'#b0b0b0'},
- demo:{n:'Demolition',cd:60,dur:1,ic:'amove',d:'Blows up part of an enemy building next to the commando',c:'#e85a3a'},sortie:{n:'Launch fighter',cd:30,dur:1,ic:'u_fighter',d:'Launches a fighter from the deck (costs the price of the plane)',c:'#6ab0e8'},strike:{n:'Launch bomber',cd:45,dur:1,ic:'u_bomber',d:'Launches a bomber from the deck (costs the price of the plane)',c:'#e8a030'},
+ demo:{n:'Demolition',cd:60,dur:1,ic:'amove',d:'Blows up part of an enemy building next to the commando',c:'#e85a3a'},sortie:{n:'Fighter',cd:30,dur:1,ic:'u_fighter',d:'Launches a fighter from the deck (costs the price of the plane)',c:'#6ab0e8'},strike:{n:'Bomber',cd:45,dur:1,ic:'u_bomber',d:'Launches a bomber from the deck (costs the price of the plane)',c:'#e8a030'},
  brace:{n:'Brace',cd:45,dur:12,ic:'st_hold',d:'Siege engine +3 range while braced, cannot move',c:'#b0b0b0'}};
 const COVER_U={infantry:1,smg:1,marine:1,rifleman:1};const planeOf=(p,t)=>{let n=0;while(p.upg&&p.upg[t]&&n++<12)t=p.upg[t];return t};
 function demoTarget(u){let best=null,bd=1e9;for(const b of blds){if(!isEnemy(u.o,b.o)||b.dead)continue;const d=B[b.type];if(d.road||d.flat)continue;const dx=Math.max(b.x-u.x,0,u.x-(b.x+d.w)),dy=Math.max(b.y-u.y,0,u.y-(b.y+d.h)),dd=Math.hypot(dx,dy);if(dd<2.2&&dd<bd){bd=dd;best=b}}return best}
@@ -3437,7 +3442,7 @@ function useAbil(u,k){if(abilsOf(u).indexOf(k)<0)return false;const A=ABIL[k];
  if(k==='sortie'||k==='strike'){const cdK=k==='sortie'?'abCd':'abCd2';if((u[cdK]||0)>S.t)return false;const p=P[u.o],t=k==='sortie'?planeOf(p,'biplane'):'bomber';if(!U[t]||p.phase<U[t].ph)return false;const c=costOf(p,U[t].cost,'u',t);if(!afford(p,c)){if(u.o===0)toast('Not enough resources to launch a '+U[t].n+'.','bad');return false}if(p.pop>=p.popCap){if(u.o===0)toast('Population is full.','bad');return false}
   pay(p,c);const pl=mkUnit(t,u.o,u.x+(Math.random()-.5),u.y+(Math.random()-.5));if(pl){pl.hp=uMaxHp(pl);p.pop++}u[cdK]=S.t+A.cd;fx.push({k:'ring',x:u.x,y:u.y,t:0,life:.8,c:A.c});return true}
  if((u.abCd||0)>S.t)return false;
- if(k==='demo'){const b=demoTarget(u);if(!b){if(u.o===0)toast('Stand next to an enemy building first.','bad');return false}hit(b,650,u.o,u.id);const d=B[b.type];fx.push({k:'ring',x:b.x+d.w/2,y:b.y+d.h/2,t:0,life:1,c:A.c});fx.push({k:'dust',x:b.x+d.w/2,y:b.y+d.h/2,t:0,life:1,s:1.6});sfx('thud',b.x,b.y)}
+ if(k==='demo'){if(peace()){if(u.o===0)toast('Ceasefire! No fighting until it ends.','bad');return false}const b=demoTarget(u);if(!b){if(u.o===0)toast('Stand next to an enemy building first.','bad');return false}hit(b,650,u.o,u.id);const d=B[b.type];fx.push({k:'ring',x:b.x+d.w/2,y:b.y+d.h/2,t:0,life:1,c:A.c});fx.push({k:'dust',x:b.x+d.w/2,y:b.y+d.h/2,t:0,life:1,s:1.6});sfx('thud',b.x,b.y)}
 u.ab={k,until:S.t+A.dur};u.abCd=S.t+A.cd;fx.push({k:'ring',x:u.x,y:u.y,t:0,life:.8,c:A.c});
  if(k==='cry'){for(const e of units)if(isEnemy(u.o,e.o)&&!e.gar&&!ud(e).hero&&Math.hypot(e.x-u.x,e.y-u.y)<6){e.flee=S.t+A.dur;const dx=e.x-u.x,dy=e.y-u.y,L=Math.hypot(dx,dy)||1;e.task={k:'move',x:clamp(e.x+dx/L*6,1,W-2),y:clamp(e.y+dy/L*6,1,H-2)};e.path=null}}
  if(k==='inspire')for(const f of units)if(f.o===u.o&&!f.gar&&Math.hypot(f.x-u.x,f.y-u.y)<8){f.insp=S.t+A.dur;f.hp=Math.min(uMaxHp(f),f.hp+uMaxHp(f)*.15)}
@@ -3445,7 +3450,7 @@ u.ab={k,until:S.t+A.dur};u.abCd=S.t+A.cd;fx.push({k:'ring',x:u.x,y:u.y,t:0,life:
 function abilAct(k){const us=sel.map(id=>ents.get(id)).filter(u=>u&&u.k==='u'&&u.o===0);let n=0,wait=1e9;const one=k==='sortie'||k==='strike'||k==='demo',cdK=k==='strike'?'abCd2':'abCd';for(const u of us){if(abilsOf(u).indexOf(k)<0)continue;if((u[cdK]||0)>S.t){wait=Math.min(wait,u[cdK]-S.t);continue}if(useAbil(u,k)){n++;if(k==='sortie'||k==='strike')break}else if(one&&k!=='demo'){wait=-1;break}else if(k==='demo')wait=-1}
  if(n){sfx(k==='charge'||k==='cry'?'horn':k==='heal'||k==='inspire'?'built':'clang');if(us[0])voice('atk',us[0]);panelDirty=true}else if(wait>=0)toast(wait<1e9?`${ABIL[k].n} is ready in ${Math.ceil(wait)} s.`:'None of these units can do that.','bad')}
 function abilButtons(es){const ks={};for(const u of es){if(u.k!=='u'||u.o!==0)continue;for(const k of abilsOf(u)){const r=Math.max(0,(u[k==='strike'?'abCd2':'abCd']||0)-S.t);if(!(k in ks)||r<ks[k])ks[k]=r}}
- return Object.entries(ks).map(([k,r])=>btn('abil:'+k,ABIL[k].ic,ABIL[k].n,null,r<=0,r<=0?'ok':'',r>0?Math.ceil(r)+'s':'Ready')).join('')}
+ return Object.entries(ks).map(([k,r])=>{if(k==='sortie'||k==='strike'){const t=k==='sortie'?planeOf(P[0],'biplane'):'bomber',c=costOf(P[0],U[t].cost,'u',t);return btn('abil:'+k,'u_'+t,U[t].n,r>0?null:c,r<=0&&afford(P[0],c),'',r>0?Math.ceil(r)+'s':'')}return btn('abil:'+k,ABIL[k].ic,ABIL[k].n,null,r<=0,r<=0?'ok':'',r>0?Math.ceil(r)+'s':'Ready')}).join('')}
 function abilTick(){if(!S)return;if(S.tick%10===1)for(const u of units){if(u.type!=='sniper')continue;let seen=false;for(const e of units){if(!isEnemy(u.o,e.o)||e.gar)continue;if(Math.abs(e.x-u.x)<3&&Math.abs(e.y-u.y)<3){seen=true;break}}if(!seen)for(const b of blds){if(!isEnemy(u.o,b.o)||b.built<1)continue;const d=B[b.type];if(!(d.arr||b.type==='outpost'||b.type==='radar'))continue;const r=b.type==='radar'?9:4;if(Math.abs(b.x+d.w/2-u.x)<r&&Math.abs(b.y+d.h/2-u.y)<r){seen=true;break}}u.seen=seen}
  if(S.tick%20===0&&sel.some(id=>{const u=ents.get(id);return u&&u.k==='u'&&u.abCd>S.t-1}))panelDirty=true;for(const u of units){if(!u.ab)continue;if(u.ab.until<=S.t){u.ab=null;continue}
   if(u.ab.k==='heal')for(const f of units){if(f.gar||isEnemy(u.o,f.o)||ud(f).tag==='sie'||ud(f).tag==='shp')continue;if(Math.abs(f.x-u.x)>4||Math.abs(f.y-u.y)>4)continue;const mx=uMaxHp(f);if(f.hp<mx){f.hp=Math.min(mx,f.hp+1.5);if(Math.random()<.15)fx.push({k:'ring',x:f.x,y:f.y,t:0,life:.5,c:'#7ae87a'})}}}
@@ -3780,8 +3785,8 @@ $('#tourDone').onclick=()=>{$('#tourScr').hidden=true;paused=false;TN=null};$('#
 // finished loading froze a phone for over a second, many times a game)
 const PICC=new Map();
 function paintIcon(kind,type,civ,col){if(typeof artOn!=='function'||!artOn())return null;const reg=PEOPLE[civ]||'west',fb=REGFB[reg],sty=CIVS[civ]?CIVS[civ].style:'west';let n,im;
- if(kind==='u'){if(type==='cog')type='merchant';if(U[type]&&U[type].art)type=U[type].art;const L=type==='sheep'?['a_sheep']:['u_'+type+'_'+civ,'u_'+type+'_'+reg,fb?'u_'+type+'_'+fb:null,'u_'+type].filter(Boolean);[n,im]=artPick(L)}
- else{const d=B[type];if(!d||d.wall||d.road||type==='field')return null;[n,im]=artPick(['b_'+type+'_'+civ,'b_'+type+'_'+sty,type==='dock'?'e_dock':'b_'+type])}
+ if(kind==='u'){if(type==='cog')type='merchant';if(U[type]&&U[type].art)type=U[type].art;const er=typeof S!=='undefined'&&S&&P&&P[0]?eraOf(0):'';const L=type==='sheep'?['a_sheep']:[er?'u_'+type+'_'+er:null,er==='e3'?'u_'+type+'_e2':null,'u_'+type+'_'+civ,'u_'+type+'_'+reg,fb?'u_'+type+'_'+fb:null,'u_'+type].filter(Boolean);[n,im]=artPick(L)}
+ else{const d=B[type];if(!d||d.wall||d.road||type==='field')return null;const er=typeof S!=='undefined'&&S&&P&&P[0]?eraOf(0):'';[n,im]=artPick([er?'b_'+type+'_'+er:'','b_'+type+'_'+civ,'b_'+type+'_'+sty,type==='dock'?'e_dock':'b_'+type])}
  if(!n||!im)return null;const ck=kind+'|'+type+'|'+n+'|'+col;if(PICC.has(ck))return PICC.get(ck);const c=col?recolor(im,col):im;const q=document.createElement('canvas');q.width=q.height=64;const g=q.getContext('2d');
  if(kind==='u'){const bf=(typeof ARTMETA!=='undefined'&&ARTMETA[n])||1,tag=U[type]&&U[type].tag,top=im.height*(1-bf),bh=im.height-top;const s=Math.min(im.width,bh*(tag==='cav'?.78:tag==='shp'||tag==='sie'||tag==='ani'?1.1:.62));const sx=(im.width-s)/2,sy=tag==='shp'||tag==='sie'||tag==='ani'?Math.max(0,im.height-s):Math.max(0,top-s*.04);g.drawImage(c,sx,sy,s,Math.min(s,im.height-sy),2,2,60,60*Math.min(s,im.height-sy)/s)}
  else{const s=Math.max(im.width,im.height);g.drawImage(c,(im.width-s)/2,(im.height-s)/2,s,s,1,1,62,62)}
@@ -3789,12 +3794,12 @@ function paintIcon(kind,type,civ,col){if(typeof artOn!=='function'||!artOn())ret
 let picKey='',picN=0,picQ=null,picAny=0;
 // Icons are made a few at a time (about 5 ms of work per pass) so making them never freezes the game.
 function refreshPaintedIcons(force){if(typeof ARTI==='undefined')return;const civ=(typeof S!=='undefined'&&S&&P&&P[0])?P[0].civ:(SETUP&&SETUP.civ)||'english';const col=(typeof S!=='undefined'&&S&&PCOL)?PCOL[0]:null;
- const loaded=Object.values(ARTI).filter(a=>a.ok).length,key=civ+'|'+col;
+ const loaded=Object.values(ARTI).filter(a=>a.ok).length,key=civ+'|'+col+'|'+((typeof S!=='undefined'&&S&&P&&P[0])?eraOf(0):'');
  if(force||key!==picKey||loaded!==picN){picKey=key;picN=loaded;picQ=[];for(const t in U)picQ.push(['u',t]);for(const t in B)picQ.push(['b',t]);picQ.civ=civ;picQ.col=col}
  if(!picQ)return;const t0=performance.now();
  while(picQ.length&&performance.now()-t0<5){const [k,t]=picQ.pop();const v=paintIcon(k,t,picQ.civ,picQ.col);if(v&&ICON[k+'_'+t]!==v){ICON[k+'_'+t]=v;picAny=1}}
  if(picQ.length)return;picQ=null;
- if(picAny){picAny=0;if(ICON.u_h_english)ICON.hero=ICON['u_h_'+civ]||ICON.hero;panelDirty=true;lastSig='';try{if(!$('#encScr').hidden&&typeof showEnc==='function')showEnc()}catch(e){}if(typeof S==='undefined'||!S||!running)civCardsPainted()}}
+ if(picAny){picAny=0;if(ICON.u_h_english)ICON.hero=ICON['u_h_'+civ]||ICON.hero;panelDirty=true;lastSig='';try{const bi=$('#bIdle img');if(bi&&ICON.u_villager)bi.src=ICON.u_villager}catch(e){}try{if(!$('#encScr').hidden&&typeof showEnc==='function')showEnc()}catch(e){}if(typeof S==='undefined'||!S||!running)civCardsPainted()}}
 function civCardsPainted(){const el=$('#civs');if(!el)return;el.querySelectorAll('[data-c]').forEach(b=>{const k=b.dataset.c;const ic=paintIcon('b','tc',k,null);if(ic){const im=b.querySelector('img');if(im&&im.src!==ic)im.src=ic}})}
 // warm the cache: start loading every civ's town centre and the current civ's people so the menus fill in fast
 function warmArt(){if(typeof ARTS==='undefined')return;for(const k of Object.keys(CIVS)){artPick(['b_tc_'+k,'b_tc_'+CIVS[k].style])}}
