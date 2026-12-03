@@ -53,7 +53,7 @@ $('#sandBtn').onclick=startSandbox;
 
 /* ---------- tournaments ---------- */
 let TN=null;
-const tournOk=()=>S&&P[0]&&P[0].phase>=1&&!S.mission&&!S.tut&&!S.hot&&S.t>=(S.tournT||0);
+const tournOk=()=>S&&P[0]&&P[0].phase>=1&&P[0].phase<6&&!S.mission&&!S.tut&&!S.hot&&S.t>=(S.tournT||0);
 function tournAct(){const p=P[0],c={food:150,gold:100};if(!tournOk()){toast(P[0].phase<1?'Tournaments need the Town Phase.':'The lists are being repaired. Try again later.','bad');return}if(!afford(p,c)){toast('A tournament costs 150 food and 100 gold.','bad');return}pay(p,c);showTourn()}
 function tournTick(){if(!S||!S.fest||!(S.fest[0]>S.t)||S._festSeen===S.fest[0])return;S._festSeen=S.fest[0];if(!tournOk()||!$('#dipScr').hidden||S.spectate)return;
  setTimeout(()=>{if(!$('#dipScr').hidden)return;dipAsk({i:0,civN:'The Master of the Games'},'“The people are feasting! Shall we hold a tournament? The festival pays for it.”',()=>showTourn(),()=>{},'Hold a tournament','Not now')},800)}

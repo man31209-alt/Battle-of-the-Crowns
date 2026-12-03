@@ -5,7 +5,7 @@ Read `CLAUDE.md` first for layout, build, tests and the painting pipeline. This 
 ## Owner preferences (standing)
 - Send a phone notification when an update goes live.
 - He plays on his phone; desktop is secondary (left-drag scrolls the map there).
-- Bump `sw.js` cache name every release (last released: `boc-v90`).
+- Bump `sw.js` cache name every release (last released: `boc-v89`).
 - Painting budget: he has funded the Vercel AI Gateway ($170 total so far, about $121.7 spent — see `dev/art-pipeline/ledger.txt`). Warn him before spend passes what he has funded.
 - He uses the Vercel AI Gateway key he created (unlimited budget). It is **not** in the repo and must never be (the repo is public, so anyone could spend the credit). Ask him for it and keep it in `~/.secrets/aigw`. Alternatively, if the Vercel MCP connector is linked to his account (team `personal-team-63df`), paint with its `generate_ai_gateway_image` tool and check spend with `get_ai_gateway_usage` — no key needed.
 
@@ -214,6 +214,20 @@ Matthew: "as they progress i want the buildings and the units to change and matc
   - The AI built nothing but commandos from its base: specialists (commando, sniper, anti-tank, AA gun) are capped at 3 + 2 x difficulty.
   - A unit ordered by hand to attack something it cannot reach now gives up after three tries (this was the recurring "stuck ... task atk" flag in the sweeps).
   - Modern soldiers drop rifles and helmets, not swords and shields; Great War-and-later vehicles get a team-colour disc on the ground.
+
+## boc-v91 — heroes of every era, explosions, self-propelled guns, townsfolk, plane repair (Claude Code cloud session, 3 Dec 2026)
+Matthew's calls: keep heroes but change who they are as the ages pass; big explosions that do not get in the way; old howitzers/tanks swapped for modern ones; townsfolk progress too; carrier planes return to repair. He also said not to worry about the painting budget and to keep building until it is perfect.
+- **Heroes:** the hero unit (`h_<civ>`) stays one unit but is a different person in each era: names in `ERA_NAME.u.h_<civ>` (Renaissance/Imperial, Industrial/Great War, World War/Modern), paintings `u_h_<civ>_e1|e2|e3` (+`_b`). `heroEra(u)` (`p2_core.js`) scales health (+30% per era) and attack (+35%); from the World War age the hero shoots (range 7) and mounted heroes ride in a staff car (no gallop animation: `legs` in `artUnit`). Castles train heroes in every age again. Era 3 names avoid dictators and anyone living; a few are titles rather than people (Castilians, Malians).
+- **Explosions:** `BOOM` (`p2_core.js`) gives a blast size per shooter type; projectiles carry `boom` and push fx `boom` on arrival (`p11_main.js`), drawn additively in `p9_render.js` (fireball, sparks, soft smoke; about half a second). Modern vehicles and aircraft also blow up when destroyed, and the commando charge has a big one.
+- **Self-propelled gun** `spg` (World War; tech `t_spg` howitzer -> spg; `t_rocket` is now spg -> rocket; `ERA_CONV` swaps leftover howitzers in the Modern age).
+- **Townsfolk** use the era villager/monk paintings (`folkSprite` in `p9f_life.js`).
+- **Aircraft** repair within 2.6 tiles of a friendly carrier or airfield (`airTick` in `p10n_abil.js`); below 35% health they fly home by themselves (`u.rtb`), computer players' planes too.
+- **Bug fixed from v90:** `abilTick` only runs when `S.tick%10===0`, so the sniper "seen" check (written for `%10===1`) never ran: snipers were never revealed by nearby enemies. Fixed; `node_seen.js` covers it.
+- Paintings: 116 (114 heroes, 2 spg), $6.15. `mk91.py` builds the prompts, `run91.py` paints 8 at a time, `post91.py` processes, lifts navy cloth and records `artmeta`.
+- **Setup options (Matthew's request):** three separate choices on the New Game screen, all in `SETUP` / `S.opts`: `startAge` (0-9; in `newGame` every player gets that phase, `eraShift`, and +300 food/wood/gold and +150 stone per age), `reveal` (map starts explored; `computeFog` fills `explored`) and `nofog` (no fog of war; `computeFog` fills `vis` and `explored`). Reveal and no-fog are ignored in hot-seat games, which keep per-player fog.
+- **"Look inside" removed** at Matthew's request: the button is gone from the building panel and the help page. `p10o_interior.js` and the `i_*` paintings are still in the repo but nothing opens them.
+- Mercenary camps hire out the unit of the hirer's age: `eraType(p,t)` in `p4_bld.js` follows `ERA_CONV` (crossbowmen become arquebusiers, then musketeers, then assault troopers).
+- Later-age wording for events: bandits become raiders, the caravan a trade convoy, rebel peasants strikers, the royal wedding a treaty of alliance (all on `viewPhase()>=6`); the Tournament needs phase < 6.
 
 ## Open requests from Matthew
 0. **Keep advancing the ages toward modern civilization, one accurate step per release** (see the v81 section for the ladder; Renaissance, Imperial, Industrial and Great War (1900-1925) and World War (1935-1950) are done; the Modern age finished the ladder in v86. Next ideas are in the v86 section. Matthew said to keep going without stopping and to tell him if painting funds run out). He was told about $20-25 more painting budget would allow period buildings and villagers per age; not yet funded.
