@@ -9,7 +9,7 @@ function newGame(o,demo){const seed=o.seed!=null?o.seed:(Math.random()*1e9)|0;un
  const mt=o.map==='random'?MKEYS[Math.floor(Math.random()*MKEYS.length)]:o.map;S.mapType=mt;
  const starts=genMap(seed,mt,o.size,np);rnd=Math.random;
  starts.forEach((s,i)=>{const tc=mkBld('tc',i,s[0],s[1],true);const nv=5+P[i].m.extraVil;for(let k=0;k<nv;k++){const p=freeAround(tc);mkUnit('villager',i,p.x,p.y)}for(let k=0;k<2;k++){const p=freeAround(tc);mkUnit('spear',i,p.x,p.y)}const p=freeAround(tc);mkUnit('scout',i,p.x,p.y);calcPop(P[i])});
- if(o.startAge>0&&!demo){for(const p of P){const k=p.phase=Math.max(0,Math.min(PHASE.length-1,o.startAge|0));recomputeMods(p);p.res.food+=k*300;p.res.wood+=k*300;p.res.gold+=k*300;p.res.stone+=k*150;eraShift(p)}for(const b of blds)b.hp=bMaxHp(b);for(const u of units)u.hp=uMaxHp(u)}
+ if(o.startAge>0){for(const p of P){const k=p.phase=Math.max(0,Math.min(PHASE.length-1,o.startAge|0));recomputeMods(p);p.res.food+=k*300;p.res.wood+=k*300;p.res.gold+=k*300;p.res.stone+=k*150;eraShift(p)}for(const b of blds)b.hp=bMaxHp(b);for(const u of units)u.hp=uMaxHp(u)}
 if(mt==='fortress')for(const tc of blds.filter(b=>b.type==='tc'))fortressWalls(tc);S.wonderWin=S.vmode==='wonder';setupMode(starts);if(o.wild!==false)placeSites(starts);
  computeTerritory();renderGround(seed);computeFog();const tc=blds.find(b=>b.o===0);cam.z=Math.min(VW,VH)<500?(VW>VH?.62:.78):1;centerOn(tc.x+2,tc.y+3);makeIcons(P[0].style);setupHudIcons()}
 function setupHudIcons(){for(const r of R4)$('#r-'+r+' img').src=ICON[r];for(const r of STRAT){ICON[r]=ICON[r]||stratIcon(r);const im=$('#r-'+r+' img');if(im)im.src=ICON[r]}$('#r-pop img').src=ICON.pop;$('#bIdle img').src=ICON.u_villager;$('#bArmy img').src=ICON.army;$('#bBox img').src=ICON.box;$('#bHome img').src=ICON.b_tc}
