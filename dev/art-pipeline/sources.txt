@@ -586,3 +586,16 @@ u_bomber_b raw/u_bomber_b.png
 u_submarine raw/u_submarine.png
 u_submarine_b raw/u_submarine_b.png
 b_radar raw/b_radar.png
+u_marine raw/u_marine.png
+u_marine_b raw/u_marine_b.png
+u_mbt raw/u_mbt.png
+u_mbt_b raw/u_mbt_b.png
+u_rocket raw/u_rocket.png
+u_rocket_b raw/u_rocket_b.png
+u_jet raw/u_jet.png
+u_jet_b raw/u_jet_b.png
+u_heli raw/u_heli.png
+u_heli_b raw/u_heli_b.png
+u_destroyer raw/u_destroyer.png
+u_destroyer_b raw/u_destroyer_b.png
+b_sam raw/b_sam.png

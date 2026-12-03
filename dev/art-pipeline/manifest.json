@@ -3018,5 +3018,70 @@
   "name": "b_radar",
   "kind": "b",
   "prompt": "Isometric building sprite for a realistic historical real-time strategy game: a Second World War radar station of about 1942: a tall steel lattice mast carrying a large rectangular wire-mesh radar antenna, beside a low camouflaged concrete bunker with a steel door, a small generator hut, sandbags and cable drums, on a square of packed earth and grass. Detailed realistic painterly 3D-rendered look with rich textures, 2:1 isometric view from the south (camera about 30 degrees down; the square footprint appears as a diamond whose left, right and bottom corners touch the edges of the object), warm sunlight from the upper left. A bright royal blue flag flies from the top of the mast and a bright royal blue banner hangs on the bunker. The whole station is visible and centered with a small margin. Solid flat pure green (#00FF00) background filling the whole image outside the ground square, no cast shadow, no text, no border."
+},
+{
+  "name": "u_marine",
+  "kind": "u",
+  "prompt": "Unit sprite for a realistic historical real-time strategy game: a modern infantry soldier of about 2010: a foot soldier in a bright royal blue combat uniform (jacket and trousers), a tan plate-carrier vest with pouches, a modern combat helmet with goggles pushed up, knee pads and tan boots, holding a modern assault rifle with both hands at the ready. Full body in a natural standing pose, seen from an isometric three-quarter view from above (camera about 30 degrees down), facing toward the lower right. Realistic proportions and realistic painterly detail, warm sunlight from the upper left. Centered, filling about 80% of the image height. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border."
+},
+{
+  "name": "u_marine_b",
+  "kind": "u",
+  "prompt": "Unit sprite for a realistic historical real-time strategy game: a modern infantry soldier of about 2010: a foot soldier in a bright royal blue combat uniform (jacket and trousers), a tan plate-carrier vest with pouches, a modern combat helmet with goggles pushed up, knee pads and tan boots, holding a modern assault rifle with both hands at the ready. Full body in a natural standing pose, seen from an isometric three-quarter view from above (camera about 30 degrees down), facing away from the camera toward the upper right, so we see the back three-quarter view. Realistic proportions and realistic painterly detail, warm sunlight from the upper left. Centered, filling about 80% of the image height. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border."
+},
+{
+  "name": "u_mbt",
+  "kind": "u",
+  "prompt": "Unit sprite for a realistic historical real-time strategy game: a modern main battle tank of about 2005 as a museum piece: a low wide angular hull, a large flat angular turret with a very long smooth main gun, side skirts covering the tops of the caterpillar tracks, smoke launchers and a machine gun on the turret, painted desert tan. No people. The whole vehicle, seen from an isometric three-quarter view from above (camera about 30 degrees down), facing toward the lower right. Realistic proportions and realistic painterly detail, warm sunlight from the upper left. Team colour: a wide bright royal blue band painted around the turret and a small bright royal blue pennant on the antenna. Centered, filling about 80% of the image height. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border."
+},
+{
+  "name": "u_mbt_b",
+  "kind": "u",
+  "prompt": "Unit sprite for a realistic historical real-time strategy game: a modern main battle tank of about 2005 as a museum piece: a low wide angular hull, a large flat angular turret with a very long smooth main gun, side skirts covering the tops of the caterpillar tracks, smoke launchers and a machine gun on the turret, painted desert tan. No people. The whole vehicle, seen from an isometric three-quarter view from above (camera about 30 degrees down), facing away from the camera toward the upper right, so we see the back three-quarter view. Realistic proportions and realistic painterly detail, warm sunlight from the upper left. Team colour: a wide bright royal blue band painted around the turret and a small bright royal blue pennant on the antenna. Centered, filling about 80% of the image height. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border."
+},
+{
+  "name": "u_rocket",
+  "kind": "u",
+  "prompt": "Unit sprite for a realistic historical real-time strategy game: a modern multiple rocket launcher truck of about 2000 as a museum piece: a six-wheeled military truck with an armoured cab and a large box launcher of rocket tubes on the back raised at an angle, painted olive green. No people. The whole vehicle, seen from an isometric three-quarter view from above (camera about 30 degrees down), facing toward the lower right. Realistic proportions and realistic painterly detail, warm sunlight from the upper left. Team colour: the doors of the cab are painted bright royal blue and a small bright royal blue pennant flies from the cab. Centered, filling about 80% of the image height. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border."
+},
+{
+  "name": "u_rocket_b",
+  "kind": "u",
+  "prompt": "Unit sprite for a realistic historical real-time strategy game: a modern multiple rocket launcher truck of about 2000 as a museum piece: a six-wheeled military truck with an armoured cab and a large box launcher of rocket tubes on the back raised at an angle, painted olive green. No people. The whole vehicle, seen from an isometric three-quarter view from above (camera about 30 degrees down), facing away from the camera toward the upper right, so we see the back three-quarter view. Realistic proportions and realistic painterly detail, warm sunlight from the upper left. Team colour: the doors of the cab are painted bright royal blue and a small bright royal blue pennant flies from the cab. Centered, filling about 80% of the image height. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border."
+},
+{
+  "name": "u_jet",
+  "kind": "u",
+  "prompt": "Unit sprite for a realistic historical real-time strategy game: a modern jet fighter aircraft of about 2000 in level flight: a sleek grey fuselage with a pointed nose, a bubble canopy with a pilot inside, swept wings, twin tail fins, air intakes under the fuselage, landing gear retracted, a faint glow at the engine nozzles. No propeller. The whole aircraft, seen from an isometric three-quarter view from above (camera about 30 degrees down), facing toward the lower right. Realistic proportions and realistic painterly detail, warm sunlight from the upper left. Team colour: the outer halves of the wings and both tail fins are painted bright royal blue. Centered, filling about 80% of the image height. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border."
+},
+{
+  "name": "u_jet_b",
+  "kind": "u",
+  "prompt": "Unit sprite for a realistic historical real-time strategy game: a modern jet fighter aircraft of about 2000 in level flight: a sleek grey fuselage with a pointed nose, a bubble canopy with a pilot inside, swept wings, twin tail fins, air intakes under the fuselage, landing gear retracted, a faint glow at the engine nozzles. No propeller. The whole aircraft, seen from an isometric three-quarter view from above (camera about 30 degrees down), facing away from the camera toward the upper right, so we see the back three-quarter view. Realistic proportions and realistic painterly detail, warm sunlight from the upper left. Team colour: the outer halves of the wings and both tail fins are painted bright royal blue. Centered, filling about 80% of the image height. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border."
+},
+{
+  "name": "u_heli",
+  "kind": "u",
+  "prompt": "Unit sprite for a realistic historical real-time strategy game: a modern attack helicopter of about 2000 in flight: a narrow olive green fuselage with a tandem two-seat cockpit, short stub wings carrying rocket pods, a chin gun, a tail boom with a tail rotor, the main rotor blades spinning as a translucent blur disc above it, landing gear retracted or skids. The whole helicopter, seen from an isometric three-quarter view from above (camera about 30 degrees down), facing toward the lower right. Realistic proportions and realistic painterly detail, warm sunlight from the upper left. Team colour: the stub wings and the whole tail fin are painted bright royal blue. Centered, filling about 80% of the image height. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border."
+},
+{
+  "name": "u_heli_b",
+  "kind": "u",
+  "prompt": "Unit sprite for a realistic historical real-time strategy game: a modern attack helicopter of about 2000 in flight: a narrow olive green fuselage with a tandem two-seat cockpit, short stub wings carrying rocket pods, a chin gun, a tail boom with a tail rotor, the main rotor blades spinning as a translucent blur disc above it, landing gear retracted or skids. The whole helicopter, seen from an isometric three-quarter view from above (camera about 30 degrees down), facing away from the camera toward the upper right, so we see the back three-quarter view. Realistic proportions and realistic painterly detail, warm sunlight from the upper left. Team colour: the stub wings and the whole tail fin are painted bright royal blue. Centered, filling about 80% of the image height. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border."
+},
+{
+  "name": "u_destroyer",
+  "kind": "u",
+  "prompt": "Unit sprite for a realistic historical real-time strategy game: a modern guided-missile destroyer warship of about 2005: a long grey steel hull with a sharp raked bow, a single gun turret on the foredeck, a tall angular superstructure with radar panels and a mast with antennas, missile launch cells on deck, a helicopter deck at the stern, a little white foam at the bow. No sails. The whole ship, seen from an isometric three-quarter view from above (camera about 30 degrees down), facing toward the lower right. Realistic proportions and realistic painterly detail, warm sunlight from the upper left. Team colour: a large bright royal blue flag at the mast and a wide bright royal blue stripe painted along the side of the superstructure. Centered, filling about 80% of the image height. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border."
+},
+{
+  "name": "u_destroyer_b",
+  "kind": "u",
+  "prompt": "Unit sprite for a realistic historical real-time strategy game: a modern guided-missile destroyer warship of about 2005: a long grey steel hull with a sharp raked bow, a single gun turret on the foredeck, a tall angular superstructure with radar panels and a mast with antennas, missile launch cells on deck, a helicopter deck at the stern, a little white foam at the bow. No sails. The whole ship, seen from an isometric three-quarter view from above (camera about 30 degrees down), facing away from the camera toward the upper right, so we see the back three-quarter view. Realistic proportions and realistic painterly detail, warm sunlight from the upper left. Team colour: a large bright royal blue flag at the mast and a wide bright royal blue stripe painted along the side of the superstructure. Centered, filling about 80% of the image height. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border."
+},
+{
+  "name": "b_sam",
+  "kind": "b",
+  "prompt": "Isometric building sprite for a realistic historical real-time strategy game: a modern surface-to-air missile battery of about 1990: a rotating launcher on a concrete pad holding four white missiles angled up at the sky, beside a radar dish on a short mast, a low camouflaged control bunker, sandbag walls and a few crates, on a square of concrete and packed earth. Detailed realistic painterly 3D-rendered look with rich textures, 2:1 isometric view from the south (camera about 30 degrees down; the square footprint appears as a diamond whose left, right and bottom corners touch the edges of the object), warm sunlight from the upper left. A bright royal blue flag flies beside the bunker and the missiles have bright royal blue bands. The whole battery is visible and centered with a small margin. Solid flat pure green (#00FF00) background filling the whole image outside the ground square, no cast shadow, no text, no border."
 }
 ]

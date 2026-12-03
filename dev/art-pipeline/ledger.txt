@@ -1252,3 +1252,16 @@ u_bomber_b 0.053
 u_submarine 0.053
 u_submarine_b 0.053
 b_radar 0.053
+u_marine 0.053
+u_marine_b 0.053
+u_mbt 0.053
+u_mbt_b 0.053
+u_rocket 0.053
+u_rocket_b 0.053
+u_jet 0.053
+u_jet_b 0.053
+u_heli 0.053
+u_heli_b 0.053
+u_destroyer 0.053
+u_destroyer_b 0.053
+b_sam 0.053

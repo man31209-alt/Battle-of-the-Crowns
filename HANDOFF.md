@@ -5,8 +5,8 @@ Read `CLAUDE.md` first for layout, build, tests and the painting pipeline. This 
 ## Owner preferences (standing)
 - Send a phone notification when an update goes live.
 - He plays on his phone; desktop is secondary (left-drag scrolls the map there).
-- Bump `sw.js` cache name every release (last released: `boc-v85`).
-- Painting budget: he has funded the Vercel AI Gateway ($120 total so far, about $114.4 spent — see `dev/art-pipeline/ledger.txt`). Warn him before spend passes what he has funded.
+- Bump `sw.js` cache name every release (last released: `boc-v86`).
+- Painting budget: he has funded the Vercel AI Gateway ($120 total so far, about $115.1 spent — see `dev/art-pipeline/ledger.txt`). Warn him before spend passes what he has funded.
 - He uses the Vercel AI Gateway key he created (unlimited budget). It is **not** in the repo and must never be (the repo is public, so anyone could spend the credit). Ask him for it and keep it in `~/.secrets/aigw`. Alternatively, if the Vercel MCP connector is linked to his account (team `personal-team-63df`), paint with its `generate_ai_gateway_image` tool and check spend with `get_ai_gateway_usage` — no key needed.
 
 ## Done and live
@@ -158,8 +158,18 @@ Fifth step of the ages ladder. `PHASE[8]='World War'`, tech `worldwar` at the To
 - Paintings (13, $0.69): `u_smg`, `u_mtank`, `u_aagun`, `u_fighter`, `u_bomber`, `u_submarine` (each with `_b`), `b_radar`. Trooper uniforms were blueified.
 - Tests: `dev/tests/node_ww.js`.
 
+## boc-v86 — the Modern phase, 1950 to today (Claude Code cloud session, 3 Dec 2026)
+Last step of the ages ladder: `PHASE[9]='Modern'`, tech `modern` at the Town Center (from World War; 4500 food, 1800 stone, 4500 gold; 20 Town-phase buildings). Buildings +85% health. **The ladder Matthew asked for (medieval to modern, one accurate step per release) is now complete: Village, Town, City, Kingdom, Renaissance, Imperial, Industrial, Great War, World War, Modern.**
+- Units (`ph:9`): `marine` Modern Infantry (`t_modinf` from smg), `mbt` Main Battle Tank (Factory upgrade `t_mbt` from mtank), `rocket` Rocket Artillery (`t_rocket` from howitzer, range 18), `jet` (Airfield upgrade `t_jet` from fighter), `heli` Attack Helicopter (Airfield; flies, anti-tank), `destroyer` Missile Destroyer (Dock; `gun:1`, so it can shoot aircraft).
+- Building `sam` Missile Battery (Defence tab): `arr.air:1` makes a tower target aircraft only (filter in the tower target loop in `p4_bld.js`).
+- Techs: `guided` (+6 gun attack, +1 range), `composite` Body Armour, `nuclear` (factories +40%), `greenrev` (fields +30%), `computers` (trade +40%, gold +20%).
+- AI: builds missile batteries, researches the upgrades, builds destroyers and helicopters.
+- Paintings (13, $0.69): `u_marine`, `u_mbt`, `u_rocket`, `u_jet`, `u_heli`, `u_destroyer` (each with `_b`), `b_sam`.
+- Not done / ideas: villagers and buildings keep their medieval look in every age (Matthew was told period buildings would need about $20-25 more painting budget); `multi` on ships is data only (never implemented); aircraft never need to land or refuel; no nuclear weapons.
+- Tests: `dev/tests/node_mod.js`.
+
 ## Open requests from Matthew
-0. **Keep advancing the ages toward modern civilization, one accurate step per release** (see the v81 section for the ladder; Renaissance, Imperial, Industrial and Great War (1900-1925) and World War (1935-1950) are done; next is the Cold War / Modern age (jets, helicopters, missiles, main battle tanks), which finishes the ladder. Matthew said to keep going without stopping and to tell him if painting funds run out). He was told about $20-25 more painting budget would allow period buildings and villagers per age; not yet funded.
+0. **Keep advancing the ages toward modern civilization, one accurate step per release** (see the v81 section for the ladder; Renaissance, Imperial, Industrial and Great War (1900-1925) and World War (1935-1950) are done; the Modern age finished the ladder in v86. Next ideas are in the v86 section. Matthew said to keep going without stopping and to tell him if painting funds run out). He was told about $20-25 more painting budget would allow period buildings and villagers per age; not yet funded.
 1. Keep play-testing every mode and fixing flaws ("poke holes"). Use `t700.py` (all modes on autopilot with invariant checks), `t702.py` (save/load), `t80.py` (fuzz). Note: `t700.py` reports "stuck" ranged units that are actually firing between samples (sampling aliasing) — check before "fixing".
 2. Everything should match the painted style. Since v74 walls/palisades/gates, roads, fields and cliffs keep their drawn shapes (they join neighbours) but are covered in painted textures; merlons (wall-top teeth) are still plain shaded blocks.
 
