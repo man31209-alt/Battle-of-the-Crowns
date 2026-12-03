@@ -284,3 +284,7 @@ Known, minor: two villagers can idle on one field late in long games (rare `stuc
 - A unit hit by an attacker it cannot reach no longer re-targets it on every hit (`hit()` in `p2_core.js` respects `noR` and keeps the current task counters).
 - Units of an already-defeated player are removed every few seconds (a stray one could be left frozen).
 Matthew said testing stops after 4 pm on 3 Dec; the last full regression before that was clean.
+
+### Open after v96 (found by the last test round, not yet fixed)
+In 24 long random games (no errors, no crashes) two rare stuck cases remained, both units holding an `atk` order without moving or firing for minutes: three AI knights on Black Forest (conquest, diff 1) and one AI ram on Nordic (regicide, diff 3). Likely another re-target path that ignores `noR` (wave orders at `p6_ai.js` line ~116 for unit targets, or the ram's `after`/`dmg` wall chain in `doAttack`). Reproduce with `dev/tests/node_stuck_trace.js` (CFG_x env) and read the dump. Also rare: `stuck: villager task field`.
+The AI still reaches only the Industrial/Great War ages in an hour on normal difficulty.
