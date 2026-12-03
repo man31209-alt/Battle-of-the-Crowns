@@ -9,7 +9,7 @@ const cv=$('#game'),ctx=cv.getContext('2d');
 let DPR=1,VW=1,VH=1;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const R4=['food','wood','stone','gold'];
-const PHASE=['Village','Town','City','Kingdom','Renaissance','Imperial','Industrial'];const PHASE_UP=['town','city','kingdom','renaissance','imperial','industrial'];
+const PHASE=['Village','Town','City','Kingdom','Renaissance','Imperial','Industrial','Great War'];const PHASE_UP=['town','city','kingdom','renaissance','imperial','industrial','greatwar'];
 const PCOL=['#2f6fe0','#d6392b','#3a9a46','#d9a521'];
 const PNAME=['You','Red','Green','Gold'];
 function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -93,6 +93,13 @@ const U={
  artillery:{n:'Rifled Artillery',hp:170,atk:55,at:'p',rng:13,arm:[1,120],spd:.8,los:13,cost:{wood:220,gold:320},tm:36,ph:6,tag:'sie',rate:5.5,bon:{bld:200,inf:8,arc:8},splash:1.4,gun:2,look:'bombard',d:'Breech-loading steel guns that outrange everything and flatten walls and soldiers alike.'},
  gatling:{n:'Gatling Gun',hp:140,atk:8,at:'p',rng:7,arm:[1,20],spd:.85,los:9,cost:{wood:150,gold:280},tm:30,ph:6,tag:'sie',rate:.45,bon:{inf:2,arc:2,cav:2},gun:1,look:'bombard',d:'A hand-cranked gun that pours out bullets. Mows down soldiers in the open; useless against walls.'},
  ironclad:{n:'Ironclad',hp:900,atk:32,at:'p',rng:10,arm:[6,12],spd:1.55,los:11,cost:{wood:300,gold:420},tm:44,ph:6,tag:'shp',rate:3.5,bon:{shp:18,bld:35},nav:1,gun:2,look:'carrack',d:'A steam warship plated in iron. Wooden ships can barely scratch it.'},
+ // Great War (about 1900-1925): machine guns, tanks, aircraft and dreadnoughts
+ infantry:{n:'Infantryman',hp:105,atk:32,at:'p',rng:10,arm:[2,4],spd:1.3,los:11,cost:{food:75,gold:70},tm:18,ph:7,tag:'arc',rate:1.9,bon:{inf:3,cav:10},gun:1,look:'musketeer',d:'A soldier with a bolt-action rifle and a steel helmet. Fast, accurate fire at long range.'},
+ mgun:{n:'Machine Gun',hp:170,atk:10,at:'p',rng:8,arm:[2,25],spd:.85,los:10,cost:{wood:150,gold:320},tm:30,ph:7,tag:'sie',rate:.3,bon:{inf:3,arc:3,cav:3},gun:1,look:'bombard',d:'A water-cooled gun that never stops firing. Soldiers and horsemen in the open are cut down; it can also shoot at aircraft.'},
+ howitzer:{n:'Howitzer',hp:200,atk:75,at:'p',rng:15,arm:[1,120],spd:.75,los:15,cost:{wood:260,gold:380},tm:38,ph:7,tag:'sie',rate:6,bon:{bld:240,inf:10,arc:10},splash:1.8,gun:2,look:'bombard',d:'A heavy gun that lobs huge shells over a great distance. Flattens buildings and anything standing close together.'},
+ tank:{n:'Tank',hp:520,atk:30,at:'p',rng:5,arm:[9,30],spd:1.25,los:8,cost:{wood:200,gold:450},tm:40,ph:7,tag:'sie',rate:2.4,bon:{bld:40,inf:4,arc:4},splash:.6,gun:2,look:'bombard',d:'An armoured machine on tracks. Bullets and arrows bounce off it; it rolls up to walls and guns and smashes them. Built at the Factory.'},
+ biplane:{n:'Biplane',hp:130,atk:14,at:'p',rng:3,arm:[0,4],spd:3.2,los:13,cost:{wood:150,gold:300},tm:30,ph:7,tag:'shp',rate:1,bon:{inf:3,arc:3,sie:8,shp:8},nav:1,air:1,gun:1,look:'galley',d:'Flies over land, sea, walls and forest. Scouts far and strafes soldiers, guns and ships. Only guns, archers, towers and other aircraft can hit it; cannons and swords cannot.'},
+ dreadnought:{n:'Dreadnought',hp:1500,atk:48,at:'p',rng:12,arm:[9,16],spd:1.5,los:13,cost:{wood:400,gold:650},tm:55,ph:7,tag:'shp',rate:3.5,multi:2,bon:{shp:22,bld:45},nav:1,gun:2,look:'carrack',d:'An all-big-gun steel battleship. Rules the sea and shells the shore from far away, but it cannot hit aircraft.'},
  // unique units
  longbow:{n:'Longbowman',hp:40,atk:6,at:'p',rng:7,arm:[0,1],spd:1.3,los:9,cost:{wood:60,gold:40},tm:14,ph:1,tag:'arc',rate:2,bon:{inf:3},look:'longbow',uu:1,d:'English unique archer with great range.'},
  gendarme:{n:'Gendarme',hp:150,atk:13,at:'m',rng:0,arm:[4,4],spd:1.8,los:6,cost:{food:110,gold:90},tm:20,ph:1,tag:'cav',rate:1.9,look:'gendarme',uu:1,d:'French unique armored cavalry.'},
@@ -141,35 +148,36 @@ const isHero=t=>t.startsWith('h_');
 /* ---------- buildings ---------- */
 // terr: territory radius when this building is a territory root. any: may be built outside your territory. gar: garrison slots.
 const B={
- tc:{n:'Town Center',w:4,h:4,hp:3000,cost:{wood:300,stone:300,gold:200},tm:120,ph:1,pop:20,drop:['food','wood','stone','gold','iron','horse'],los:10,arr:{n:3,r:7,a:6},train:['villager','spear','archer','wagon'],tech:['loom','treadmill','wheel','masonry','conscript','architecture','town','city','kingdom','renaissance','imperial','industrial','royal','drill','hoardings','spikes'],gar:20,terr:16,d:'Center of your town. Trains villagers. Claims territory.'},
+ tc:{n:'Town Center',w:4,h:4,hp:3000,cost:{wood:300,stone:300,gold:200},tm:120,ph:1,pop:20,drop:['food','wood','stone','gold','iron','horse'],los:10,arr:{n:3,r:7,a:6},train:['villager','spear','archer','wagon'],tech:['loom','treadmill','wheel','masonry','conscript','architecture','town','city','kingdom','renaissance','imperial','industrial','greatwar','royal','drill','hoardings','spikes'],gar:20,terr:16,d:'Center of your town. Trains villagers. Claims territory.'},
  well:{n:'Well',w:1,h:1,hp:400,cost:{wood:30,stone:30},tm:10,ph:0,los:3,d:'Buildings within 7 tiles never catch fire, and fields nearby work 10% faster.'},
  house:{n:'House',w:2,h:2,hp:600,cost:{wood:60},tm:16,ph:0,pop:10,los:4,d:'+10 population.'},
- farmstead:{n:'Farmstead',w:2,h:2,hp:700,cost:{wood:100},tm:20,ph:0,drop:['food','horse'],los:6,tech:['gather','collar','plow','crop','enclosure','reaper'],d:'Drop off food. Farming upgrades.'},
+ farmstead:{n:'Farmstead',w:2,h:2,hp:700,cost:{wood:100},tm:20,ph:0,drop:['food','horse'],los:6,tech:['gather','collar','plow','crop','enclosure','reaper','fertilizer'],d:'Drop off food. Farming upgrades.'},
  storehouse:{n:'Storehouse',w:2,h:2,hp:700,cost:{wood:100},tm:20,ph:0,drop:['wood','stone','gold','iron'],los:6,tech:['axe','saw','stonem','goldm','goldm2','twoman','deepmine'],d:'Drop off wood, stone and gold. Gathering upgrades.'},
  field:{n:'Field',w:3,h:3,hp:300,cost:{wood:100},tm:14,ph:0,los:2,flat:1,slots:5,d:'Never runs out. Up to 5 farmers.'},
  corral:{n:'Corral',w:2,h:2,hp:500,cost:{wood:100},tm:16,ph:0,los:4,train:['sheep'],d:'Raises sheep. Send up to 3 villagers here to herd and butcher for steady food, or train sheep to hunt.'},
- dock:{n:'Dock',w:2,h:2,hp:1000,cost:{wood:150},tm:24,ph:0,drop:['food','wood'],los:7,train:['fishboat','merchant','cog','galley','carrack','shipline','ironclad','fireship','demoship'],tech:['nets','shipwright','carto'],water:1,any:1,d:'Build on the shore. Fishing boats and warships.'},
+ dock:{n:'Dock',w:2,h:2,hp:1000,cost:{wood:150},tm:24,ph:0,drop:['food','wood'],los:7,train:['fishboat','merchant','cog','galley','carrack','shipline','ironclad','dreadnought','fireship','demoship'],tech:['nets','shipwright','carto'],water:1,any:1,d:'Build on the shore. Fishing boats and warships.'},
  barracks:{n:'Barracks',w:3,h:3,hp:1500,cost:{wood:200},tm:30,ph:0,los:6,train:['spear','militia','champ'],tech:['t_pike','t_halberd','t_maa','t_long','ladders'],gar:10,d:'Trains infantry.'},
- range:{n:'Archery Range',w:3,h:3,hp:1500,cost:{wood:200},tm:30,ph:0,los:6,train:['archer','xbow','arquebus'],tech:['t_earcher','t_musket','t_rifle'],d:'Trains archers.'},
+ range:{n:'Archery Range',w:3,h:3,hp:1500,cost:{wood:200},tm:30,ph:0,los:6,train:['archer','xbow','arquebus'],tech:['t_earcher','t_musket','t_rifle','t_infantry'],d:'Trains archers.'},
  stable:{n:'Stable',w:3,h:3,hp:1500,cost:{wood:200},tm:30,ph:0,los:6,train:['scout','knight','dragoon','cuirassier'],tech:['t_lightcav','t_cavalier','t_paladin'],d:'Trains cavalry.'},
  sentry:{n:'Sentry Tower',w:1,h:1,hp:500,cost:{wood:100},tm:20,ph:0,los:10,arr:{n:1,r:6,a:4},gar:3,d:'Cheap lookout tower.'},
  outpost:{n:'Outpost',w:1,h:1,hp:300,cost:{wood:40},tm:10,ph:0,los:14,any:1,d:'Sees far. Can be built outside your territory.'},
  road:{n:'Stone Road',w:1,h:1,hp:250,cost:{stone:3},tm:3,ph:0,los:0,flat:1,road:1,any:1,nocap:1,d:'Units move 35% faster on roads, and pick roads when finding their way. Drag to lay a road.'},
  pgate:{n:'Palisade Gate',w:1,h:1,hp:500,cost:{wood:25},tm:8,ph:0,los:3,wall:1,gate:1,any:1,nocap:1,d:'Wooden gate. Your units pass, enemies cannot. Build it on top of a palisade to swap a piece out.'},
  palisade:{n:'Palisade',w:1,h:1,hp:350,cost:{wood:3},tm:4,ph:0,los:2,wall:1,any:1,nocap:1,d:'Wooden wall.'},
- smith:{n:'Blacksmith',w:3,h:3,hp:1500,cost:{wood:200},tm:30,ph:1,los:6,tech:['forge','iron','fletch','bodkin','scale','chain','barding','plate','blast','bracer','corned','matchlock','flintlock','rifling'],d:'Attack and armor upgrades.'},
+ smith:{n:'Blacksmith',w:3,h:3,hp:1500,cost:{wood:200},tm:30,ph:1,los:6,tech:['forge','iron','fletch','bodkin','scale','chain','barding','plate','blast','bracer','corned','matchlock','flintlock','rifling','smokeless','trenches'],d:'Attack and armor upgrades.'},
  market:{n:'Market',w:3,h:3,hp:1500,cost:{wood:300},tm:40,ph:1,los:6,train:['trader','spy'],tech:['caravan','guilds','banking','jointstock','railways'],market:1,d:'Barter goods. Trade carts run between markets.'},
  temple:{n:'Monastery',w:3,h:3,hp:2000,cost:{stone:300},tm:40,ph:1,los:7,train:['monk'],tech:['herbal','printing','hospitals'],gar:10,heal:3,d:'Trains monks. Heals units inside.'},
- workshop:{n:'Siege Workshop',w:3,h:3,hp:1500,cost:{wood:300},tm:40,ph:1,los:6,train:['ram','stower','mangonel','treb','bombard','fieldgun','gatling'],tech:['t_artillery'],d:'Builds siege weapons.'},
+ workshop:{n:'Siege Workshop',w:3,h:3,hp:1500,cost:{wood:300},tm:40,ph:1,los:6,train:['ram','stower','mangonel','treb','bombard','fieldgun','gatling'],tech:['t_artillery','t_mg','t_howitzer'],d:'Builds siege weapons.'},
  tower:{n:'Stone Tower',w:1,h:1,hp:1600,cost:{wood:100,stone:150},tm:40,ph:1,los:11,arr:{n:2,r:8,a:7},gar:5,d:'Strong tower. Garrison adds arrows.'},
  wall:{n:'Stone Wall',gar:2,arr:{n:0,r:6,a:6},w:1,h:1,hp:2200,cost:{stone:6},tm:6,ph:1,los:2,wall:1,any:1,nocap:1,d:'Thick stone wall.'},
  gate:{n:'Gate',gar:2,arr:{n:0,r:6,a:6},w:1,h:1,hp:2200,cost:{stone:30},tm:12,ph:1,los:3,wall:1,gate:1,any:1,nocap:1,d:'Your units can pass, enemies cannot. Build it on top of a wall to swap a piece out.'},
- castle:{n:'Castle',w:4,h:4,hp:5000,cost:{stone:700},tm:150,ph:1,pop:20,los:12,arr:{n:4,r:9,a:9},train:['UU','HERO','treb','spy'],tech:['boil','murder','t_eliteuu','bastion'],gar:20,terr:12,d:'Fortress. Unique units and heroes. Claims territory.'},
+ castle:{n:'Castle',w:4,h:4,hp:5000,cost:{stone:700},tm:150,ph:1,pop:20,los:12,arr:{n:4,r:9,a:9},train:['UU','HERO','treb','spy'],tech:['boil','murder','t_eliteuu','bastion','concrete'],gar:20,terr:12,d:'Fortress. Unique units and heroes. Claims territory.'},
  btower:{n:'Bombard Tower',w:1,h:1,hp:2400,cost:{stone:220,gold:150},tm:50,ph:4,los:11,arr:{n:1,r:9,a:45,kind:'ball',cd:5,fix:1,bon:{sie:70,shp:35}},d:'A squat gun tower. Its cannon wrecks siege engines and ships. One slow, heavy shot.'},
- factory:{n:'Factory',w:3,h:3,hp:2600,cost:{wood:400,stone:300,gold:200},tm:60,ph:6,los:6,income:.8,tech:['steam'],d:'Mills and machines turn out goods day and night: a steady stream of gold. Each extra factory adds a little less.'},
+ factory:{n:'Factory',w:3,h:3,hp:2600,cost:{wood:400,stone:300,gold:200},tm:60,ph:6,los:6,income:.8,train:['tank'],tech:['steam','assembly'],d:'Mills and machines turn out goods day and night: a steady stream of gold. Each extra factory adds a little less. In the Great War it builds tanks.'},
+ airfield:{n:'Airfield',w:3,h:3,hp:1800,cost:{wood:350,gold:200},tm:50,ph:7,los:8,train:['biplane'],d:'Hangars and a grass strip. Builds aircraft, which fly over everything.'},
  wonder:{n:'Wonder',w:5,h:5,hp:6000,cost:{wood:1000,stone:1000,gold:1000},tm:300,ph:2,los:10,d:'A marvel of your age. Can win the game.'}
 };
-const BUILD_TABS={eco:['house','farmstead','storehouse','field','road','corral','well','dock','market','factory','tc','wonder'],mil:['barracks','range','stable','smith','temple','workshop','castle'],def:['palisade','pgate','sentry','outpost','wall','gate','tower','btower']};
+const BUILD_TABS={eco:['house','farmstead','storehouse','field','road','corral','well','dock','market','factory','tc','wonder'],mil:['barracks','range','stable','smith','temple','workshop','airfield','castle'],def:['palisade','pgate','sentry','outpost','wall','gate','tower','btower']};
 
 /* ---------- technologies ---------- */
 const TECH={
@@ -196,6 +204,15 @@ const TECH={
  railways:{n:'Railways',ph:6,cost:{wood:500,gold:600},tm:70,ic:'wheel',req:'jointstock',d:'Trade earns 40% more and trade carts move much faster.',fx:m=>{m.trade+=.4;m.spd.trd+=.4}},
  reaper:{n:'Mechanical Reaper',ph:6,cost:{food:600,wood:500},tm:60,ic:'wheat',req:'enclosure',d:'Fields +30%.',fx:m=>{m.rate.farm+=.3}},
  hospitals:{n:'Field Hospitals',ph:6,cost:{food:500,gold:400},tm:60,ic:'wheat',req:'herbal',d:'Monks and buildings heal 50% faster.',fx:m=>{m.heal+=.5}},
+ greatwar:{n:'Great War Phase',ph:6,cost:{food:3500,stone:1200,gold:3500},tm:170,up:7,need:16,d:'Needs 16 Town-phase buildings. The twentieth century begins: infantry with bolt-action rifles, machine guns, howitzers, tanks, aircraft and dreadnoughts.'},
+ t_infantry:{n:'Infantryman',ph:7,cost:{food:750,gold:650},tm:70,ic:'arrow',req:'t_rifle',upg:{from:'rifleman',to:'infantry'},d:'Riflemen become Infantrymen: bolt-action rifles fire faster and farther.'},
+ t_mg:{n:'Machine Gun',ph:7,cost:{wood:500,gold:700},tm:70,ic:'arrow',upg:{from:'gatling',to:'mgun'},d:'Gatling Guns become Machine Guns: faster fire, longer range.'},
+ t_howitzer:{n:'Howitzer',ph:7,cost:{wood:600,gold:750},tm:70,ic:'arrow',req:'t_artillery',upg:{from:'artillery',to:'howitzer'},d:'Rifled Artillery becomes Howitzers: longer range and a far heavier shell.'},
+ smokeless:{n:'Smokeless Powder',ph:7,cost:{food:600,gold:600},tm:60,ic:'arrow',req:'rifling',d:'Gunpowder units +4 attack and +1 range.',fx:m=>{m.gunAtk+=4;m.gunRng=(m.gunRng||0)+1}},
+ trenches:{n:'Trenches',ph:7,cost:{food:500,wood:500},tm:60,ic:'brick',d:'Soldiers dig in: +3 armour against arrows and bullets.',fx:m=>{m.arm[1]+=3}},
+ concrete:{n:'Reinforced Concrete',ph:7,cost:{wood:500,stone:700},tm:70,ic:'brick',req:'bastion',d:'Buildings +30% health.',fx:m=>{m.bhp+=.3}},
+ assembly:{n:'Assembly Line',ph:7,cost:{wood:600,gold:600},tm:70,ic:'wheel',req:'steam',d:'Factories earn 30% more gold.',fx:m=>{m.factory=(m.factory||1)*1.3}},
+ fertilizer:{n:'Fertiliser',ph:7,cost:{food:600,gold:500},tm:60,ic:'wheat',req:'reaper',d:'Fields +30%.',fx:m=>{m.rate.farm+=.3}},
  loom:{n:'Loom',ph:0,cost:{gold:50},tm:20,ic:'shield',d:'Villagers +20 health and +1/+2 armor.',fx:m=>{m.vhp+=20;m.varm[0]+=1;m.varm[1]+=2}},
  treadmill:{n:'Treadmill Crane',ph:0,cost:{wood:200},tm:30,ic:'brick',d:'Everyone builds 20% faster.',fx:m=>{m.build+=.2}},
  wheel:{n:'Wheelbarrow',ph:1,cost:{food:200,wood:100},tm:40,ic:'wheel',d:'Villagers 10% faster, carry +5.',fx:m=>{m.vspd+=.1;m.carry+=5}},
