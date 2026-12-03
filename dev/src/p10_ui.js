@@ -114,7 +114,7 @@ function renderPanel(){if(!S)return;const s=selection(),p=P[0];
   const nB=es.filter(canBuild).length,nF=es.filter(u=>isMil(u)&&!canBuild(u)&&canFight(u)).length,workers=nB>0&&nB>=nF,mil=es.some(u=>isMil(u)&&canFight(u)),trd=es.some(u=>u.type==='trader');const da=delArm>performance.now();
   let html='',sig='u'+(S.form||'')+workers+mil+tab+p.phase+(da?'d':'')+(cmdMode||'')+es.map(u=>u.stance).join('');
   if(workers){html+=`<div class="tabs"><button data-a="tab:eco" class="${tab==='eco'?'on':''}">Economy</button><button data-a="tab:mil" class="${tab==='mil'?'on':''}">Military</button><button data-a="tab:def" class="${tab==='def'?'on':''}">Defense</button></div>`;
-   for(const t of BUILD_TABS[tab]){const d=B[t];if(d.out&&p.phase>=d.out)continue;if(d.ph>p.phase){html+=`<button class="ab no" data-a="lock:${t}"><img src="${ICON['b_'+t]}" alt="">${nmSpan(d.n)}<span class="cs">${PHASE[d.ph]}</span></button>`;continue}const ok=afford(p,d.cost);sig+=ok?1:0;html+=btn('build:'+t,'b_'+t,d.n,d.cost,ok)}}
+   for(const t of BUILD_TABS[tab]){const d=B[t];if(d.out&&p.phase>=d.out)continue;if(d.ph>p.phase){html+=`<button class="ab no" data-a="lock:${t}"><img src="${ICON['b_'+t]}" alt="">${nmSpan(d.n)}<span class="cs">${PHASE[d.ph]}</span></button>`;continue}if(d.tq&&p.techs.indexOf(d.tq)<0){html+=`<button class="ab no" data-a="lock:${t}"><img src="${ICON['b_'+t]}" alt="">${nmSpan(d.n)}<span class="cs">${TECH[d.tq].n}</span></button>`;continue}const ok=afford(p,d.cost);sig+=ok?1:0;html+=btn('build:'+t,'b_'+t,d.n,d.cost,ok)}}
   html+=abilButtons(es);if(es.some(u=>u.k==='u'&&u.o===0&&u.flee>S.t))html+=btn('rally','st_agg','Rally',null,true,'ok');
   if(mil){const st=es.find(u=>isMil(u)).stance;for(const k of ['agg','def','hold','pas'])html+=btn('stance:'+k,'st_'+k,STN[k],null,true,st===k?'ok':'');html+=btn('amove','amove','Attack-move',null,true,cmdMode==='amove'?'ok':'');html+=btn('patrol','patrol','Patrol',null,true,cmdMode==='patrol'?'ok':'');html+=btn('form','form_'+(S.form||'loose'),'Form: '+FORMS[S.form||'loose'],null,true,'');}
   {const trs=es.filter(u=>u.k==='u'&&isTransport(u));const n=trs.reduce((a,s)=>a+(s.cargo||[]).length,0);if(trs.length){html+=btn('unloadship','unload','Unload ('+n+')',null,n>0);sig+='T'+n}}
@@ -148,7 +148,7 @@ function renderPanel(){if(!S)return;const s=selection(),p=P[0];
  if(sig!==lastSig){lastSig=sig;acts.innerHTML=html}}
 function act(a){if(S&&S.spectate){toast('Spectating: the computer plays every kingdom.');return}const p=P[0];const [k,v]=a.split(':');const s=selection();
  if(k==='tab'){tab=v;lastSig='';return}
- if(k==='lock'&&v&&B[v]){toast(B[v].n+' unlocks in the '+PHASE[B[v].ph]+' Phase');return}if(k==='lockU'){toast(U[v].n+' unlocks in the '+PHASE[U[v].ph]+' Phase');return}
+ if(k==='lock'&&v&&B[v]){if(B[v].tq&&P[0].phase>=B[v].ph){toast(B[v].n+' needs the '+TECH[B[v].tq].n+' research (Market)');return}toast(B[v].n+' unlocks in the '+PHASE[B[v].ph]+' Phase');return}if(k==='lockU'){toast(U[v].n+' unlocks in the '+PHASE[U[v].ph]+' Phase');return}
  if(k==='only'){sel=s.es.filter(u=>u.type===v).map(u=>u.id);panelDirty=true;return}
  if(k==='build'){const d=B[v];if(!afford(p,d.cost)){toast('Need '+need(p,d.cost),'bad');return}const c=toWorld(VW/2,VH*.45);placing={type:v,tx:null,ty:null,ax:null,ay:null};setGhost(c);lastSig='';cmdMode=null;return}
  if(k==='pok'){confirmPlace();lastSig='';return}if(k==='pno'){placing=null;lastSig='';panelDirty=true;return}

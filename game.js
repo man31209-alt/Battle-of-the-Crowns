@@ -189,6 +189,7 @@ const B={
  outpost:{n:'Outpost',w:1,h:1,hp:300,cost:{wood:40},tm:10,ph:0,los:14,any:1,d:'Sees far. Can be built outside your territory.'},
  road:{n:'Stone Road',w:1,h:1,hp:250,cost:{stone:3},tm:3,ph:0,los:0,flat:1,road:1,any:1,nocap:1,d:'Units move 35% faster on roads, and pick roads when finding their way. Drag to lay a road.'},
  pgate:{n:'Palisade Gate',w:1,h:1,hp:500,cost:{wood:25},tm:8,ph:0,los:3,wall:1,gate:1,any:1,nocap:1,d:'Wooden gate. Your units pass, enemies cannot. Build it on top of a palisade to swap a piece out.'},
+ rail:{n:'Railway',w:1,h:1,hp:400,cost:{wood:4,stone:2},tm:4,ph:6,los:0,flat:1,road:1,any:1,nocap:1,tq:'railways',d:'Needs the Railways research. Everything on the ground moves almost twice as fast along the track, and takes it when finding its way. Drag to lay a line.'},
  palisade:{n:'Palisade',w:1,h:1,hp:350,cost:{wood:3},tm:4,ph:0,los:2,wall:1,any:1,nocap:1,d:'Wooden wall.'},
  smith:{n:'Blacksmith',w:3,h:3,hp:1500,cost:{wood:200},tm:30,ph:1,los:6,tech:['forge','iron','fletch','bodkin','scale','chain','barding','plate','blast','bracer','corned','matchlock','flintlock','rifling','smokeless','trenches','guided','composite'],d:'Attack and armor upgrades.'},
  market:{n:'Market',w:3,h:3,hp:1500,cost:{wood:300},tm:40,ph:1,los:6,train:['trader','spy'],tech:['caravan','guilds','banking','jointstock','railways','computers'],market:1,d:'Barter goods. Trade carts run between markets.'},
@@ -228,7 +229,7 @@ const ERA_CONV=[[5,['archer','elitearcher','xbow'],'arquebus'],[5,['militia','ma
 const TECH_OUT={forge:6,iron:6,blast:6,ladders:6,boil:6,spikes:6,t_eliteuu:6,barding:7};
 const ERA_BLD=[[4,'palisade','wall'],[4,'pgate','gate'],[4,'sentry','tower'],[7,'btower','bunker']];
 const eraPick=(list,ph)=>{let r=null;if(list)for(const [p,v] of list)if(ph>=p)r=v;return r};
-const BUILD_TABS={eco:['house','farmstead','storehouse','field','road','corral','well','dock','market','factory','refinery','powerplant','tc','wonder'],mil:['barracks','range','stable','smith','temple','workshop','airfield','castle'],def:['radar','sam','palisade','pgate','sentry','outpost','wall','gate','wire','trench','minefield','tower','btower','bunker']};
+const BUILD_TABS={eco:['house','farmstead','storehouse','field','road','rail','corral','well','dock','market','factory','refinery','powerplant','tc','wonder'],mil:['barracks','range','stable','smith','temple','workshop','airfield','castle'],def:['radar','sam','palisade','pgate','sentry','outpost','wall','gate','wire','trench','minefield','tower','btower','bunker']};
 
 /* ---------- technologies ---------- */
 const TECH={
@@ -252,7 +253,7 @@ const TECH={
  t_artillery:{n:'Rifled Artillery',ph:6,cost:{wood:500,gold:650},tm:70,ic:'arrow',upg:{from:'fieldgun',to:'artillery'},d:'Field Guns become Rifled Artillery: far longer range and a much heavier shell.'},
  rifling:{n:'Rifling',ph:6,cost:{food:550,gold:500},tm:60,ic:'arrow',d:'Gunpowder units +5 attack.',fx:m=>{m.gunAtk+=5}},
  steam:{n:'Steam Engine',ph:6,cost:{wood:500,gold:500},tm:70,ic:'wheel',d:'Steam pumps and saws: wood, stone and gold +20%, and factories earn 25% more.',fx:m=>{m.rate.wood+=.2;m.rate.stone+=.2;m.rate.gold+=.2;m.factory=(m.factory||1)*1.25}},
- railways:{n:'Railways',ph:6,cost:{wood:500,gold:600},tm:70,ic:'wheel',req:'jointstock',d:'Trade earns 40% more and trade carts move much faster.',fx:m=>{m.trade+=.4;m.spd.trd+=.4}},
+ railways:{n:'Railways',ph:6,cost:{wood:500,gold:600},tm:70,ic:'wheel',req:'jointstock',d:'Trade earns 40% more, trade carts move much faster, and you can lay Railway track (Economy tab) that speeds everything on the ground.',fx:m=>{m.trade+=.4;m.spd.trd+=.4}},
  reaper:{n:'Mechanical Reaper',ph:6,cost:{food:600,wood:500},tm:60,ic:'wheat',req:'enclosure',d:'Fields +30%.',fx:m=>{m.rate.farm+=.3}},
  hospitals:{n:'Field Hospitals',ph:6,cost:{food:500,gold:400},tm:60,ic:'wheat',req:'herbal',d:'Monks and buildings heal 50% faster.',fx:m=>{m.heal+=.5}},
  greatwar:{n:'Great War Phase',ph:6,cost:{food:3500,stone:1200,gold:3500},tm:170,up:7,need:16,d:'Needs 16 Town-phase buildings. The twentieth century begins: infantry with bolt-action rifles, machine guns, howitzers, tanks, aircraft and dreadnoughts.'},
@@ -395,7 +396,7 @@ const passXY=(x,y,o,nav)=>x>=0&&y>=0&&x<W&&y<H&&pass(y*W+x,o,nav);
 function mkUnit(type,o,x,y){const d=U[type];const u={id:S.nid++,k:'u',type,o,x,y,hp:1,path:null,task:null,carry:0,ct:null,cd:0,face:1,an:0,gar:0,th:Math.random(),rp:0,r:RAD[d.tag]||.3,swing:0,work:0,xp:0,rank:0,stance:d.tag==='sie'||d.tag==='mon'||d.tag==='trd'?'def':'agg',nav:d.nav?1:0,air:d.air?1:0,aura:null};
  u.hp=uMaxHp(u);units.push(u);ents.set(u.id,u);P[o].pop++;if(d.hero)P[o].hero=u.id;return u}
 function mkAnimal(type,x,y,o=-1){const a={id:S.nid++,k:'a',type,o,x,y,hp:type==='bandit'?60:type==='wolf'?45:type==='boar'?60:type==='deer'?20:12,food:type==='wolf'||type==='bandit'?0:type==='boar'?300:type==='deer'?150:100,carc:false,face:1,an:0,path:null,cd:0,th:Math.random()*3,r:.32,fl:0,hx:x,hy:y};animals.push(a);ents.set(a.id,a);return a}
-let roadM=null,roadDirty=true;function roadSync(){roadDirty=false;if(!roadM||roadM.length!==N)roadM=new Uint8Array(N);else roadM.fill(0);for(const b of blds)if(b.type==='road'&&b.built>=1)roadM[b.y*W+b.x]=1}
+let roadM=null,roadDirty=true;function roadSync(){roadDirty=false;if(!roadM||roadM.length!==N)roadM=new Uint8Array(N);else roadM.fill(0);for(const b of blds)if(B[b.type].road&&b.built>=1)roadM[b.y*W+b.x]=b.type==='rail'?2:1}
 function stampB(b,on){const d=B[b.type];if(d.road)roadDirty=true;for(let y=b.y;y<b.y+b.h;y++)for(let x=b.x;x<b.x+b.w;x++){const i=y*W+x;occ[i]=on?b.id:0;if(!d.flat)block[i]=on?(d.gate?3:2):0}}
 function mkBld(type,o,x,y,done){const d=B[type];const b={id:S.nid++,k:'b',type,o,x,y,w:d.w,h:d.h,hp:1,built:done?1:0,queue:[],rally:null,gar:[],cd:Math.random(),started:0,dmgT:0,cp:0,slots:[],wonderT:0};
  blds.push(b);ents.set(b.id,b);stampB(b,true);b.cp=cpMax(b);if(done){b.hp=bMaxHp(b);onBuilt(b,true)}terrDirty=true;return b}
@@ -443,7 +444,7 @@ function findPath(o,nav,sx,sy,gx0,gy0,gx1,gy1,adj){
   const h0=hh(cx,cy);if(h0<bestH){bestH=h0;best=c}
   for(let k=0;k<8;k++){const dx=DX[k],dy=DY[k],nx=cx+dx,ny=cy+dy;if(nx<0||ny<0||nx>=W||ny>=H)continue;const ni=ny*W+nx;if(closed[ni]===stampN||!pass(ni,o,nav))continue;
    if(dx&&dy&&(!pass(cy*W+nx,o,nav)||!pass(ny*W+cx,o,nav)))continue;
-   const g=gS[c]+(dx&&dy?1.414:1)*(!nav&&roadM&&roadM[ni]?.7:1)+(nav===2&&block[ni]?6:overM&&overM[ni]?2:0);if(seen[ni]!==stampN||g<gS[ni]){seen[ni]=stampN;gS[ni]=g;par[ni]=c;hpush(ni,g+hh(nx,ny)*1.05)}}}
+   const g=gS[c]+(dx&&dy?1.414:1)*(!nav&&roadM&&roadM[ni]?(roadM[ni]===2?.5:.7):1)+(nav===2&&block[ni]?6:overM&&overM[ni]?2:0);if(seen[ni]!==stampN||g<gS[ni]){seen[ni]=stampN;gS[ni]=g;par[ni]=c;hpush(ni,g+hh(nx,ny)*1.05)}}}
  pathBudget+=it;
  const end=found>=0?found:best;const pts=[];let c=end;while(c!==-1&&c!==s){pts.push({x:c%W+.5,y:((c/W)|0)+.5});c=par[c]}pts.reverse();
  return{pts,partial:found<0}}
@@ -454,7 +455,7 @@ function pathRect(u,x0,y0,x1,y1,adj){const nv=mvNav(u);const r=findPath(u.o,nv,u
  if(!u.path.length&&!r.partial){const cx=Math.floor(u.x)+.5,cy=Math.floor(u.y)+.5;if(Math.hypot(cx-u.x,cy-u.y)>.05)u.path=[{x:cx,y:cy}]}}
 function goPoint(u,x,y){const tx=clamp(x|0,0,W-1),ty=clamp(y|0,0,H-1);if(passXY(tx,ty,u.o,mvNav(u))){pathRect(u,tx,ty,tx,ty,false);if(!u.partial){if(u.path.length)u.path[u.path.length-1]={x,y};else u.path=[{x,y}]}}else pathRect(u,tx,ty,tx,ty,true)}
 function pathToEnt(u,e){if(e.k!=='b'){const tx=e.x|0,ty=e.y|0;pathRect(u,tx,ty,tx,ty,true);if(!u.partial)u.path.push({x:e.x,y:e.y})}else pathRect(u,e.x,e.y,e.x+e.w-1,e.y+e.h-1,true)}
-function step(u,dt){if(!u.path||!u.path.length)return true;const p=u.path[0];const _gs=u.task&&u.task.gs;const dx=p.x-u.x,dy=p.y-u.y,d=Math.hypot(dx,dy),s=(_gs?Math.min(uSpd(u),_gs):uSpd(u))*(!u.nav&&roadM&&roadM[(u.y|0)*W+(u.x|0)]?1.35:1)*(!u.nav&&block[(u.y|0)*W+(u.x|0)]?.4:1)*dt;
+function step(u,dt){if(!u.path||!u.path.length)return true;const p=u.path[0];const _gs=u.task&&u.task.gs;const dx=p.x-u.x,dy=p.y-u.y,d=Math.hypot(dx,dy),s=(_gs?Math.min(uSpd(u),_gs):uSpd(u))*(!u.nav&&roadM&&roadM[(u.y|0)*W+(u.x|0)]?(roadM[(u.y|0)*W+(u.x|0)]===2?1.9:1.35):1)*(!u.nav&&block[(u.y|0)*W+(u.x|0)]?.4:1)*dt;
  if(Math.abs(dx)>.04)u.face=dx<0?-1:1;u.an+=dt*uSpd(u)*5;u.mv=1;
  if(d<=s){u.x=p.x;u.y=p.y;u.path.shift();return !u.path.length}
  const nx=u.x+dx/d*s,ny=u.y+dy/d*s;
@@ -1608,7 +1609,15 @@ function drawGateLive(g,b){const op=b.open||0,ax=gateAxis(b);
 
 /* ---------- cobbled stone roads that join with their neighbours ---------- */
 const roadC={};
-function roadMask(b){let m=0;const D=[[0,-1,1],[1,0,2],[0,1,4],[-1,0,8]];for(const [dx,dy,bit] of D){const x=b.x+dx,y=b.y+dy;if(x<0||y<0||x>=W||y>=H)continue;const n=ents.get(occ[y*W+x]);if(n&&n.type==='road')m|=bit}return m}
+/* railway track: ballast, sleepers and two rails along each joined direction */
+const railC={};function railSprite(m){if(railC[m])return railC[m];const sc=2.5,pad=4,c=document.createElement('canvas');c.width=(HW*2+pad*2)*sc;c.height=(HH*2+pad*2)*sc;const g=c.getContext('2d');g.scale(sc,sc);g.translate(pad+HW,pad);const P2=(x,y)=>[(x-y)*HW,(x+y)*HH];
+ const arms=[];if(m&1)arms.push([.5,.5,.5,0]);if(m&4)arms.push([.5,.5,.5,1]);if(m&8)arms.push([.5,.5,0,.5]);if(m&2)arms.push([.5,.5,1,.5]);if(!arms.length)arms.push([.5,.5,0,.5],[.5,.5,1,.5]);if(arms.length===1){const a=arms[0];arms.push([.5,.5,.5+(.5-a[2])*.7,.5+(.5-a[3])*.7])}
+ const band=(x0,y0,x1,y1,hw,col)=>{const dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy)||1,px=-dy/L*hw,py=dx/L*hw,a=P2(x0+px,y0+py),b=P2(x1+px,y1+py),d=P2(x1-px,y1-py),e=P2(x0-px,y0-py);g.fillStyle=col;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.lineTo(d[0],d[1]);g.lineTo(e[0],e[1]);g.closePath();g.fill()};
+ for(const [x0,y0,x1,y1] of arms)band(x0-(x1-x0)*.5,y0-(y1-y0)*.5,x1,y1,.3,'#857d70');for(const [x0,y0,x1,y1] of arms)band(x0-(x1-x0)*.4,y0-(y1-y0)*.4,x1,y1,.24,'#978f82');
+ for(const [x0,y0,x1,y1] of arms){const dx=x1-x0,dy=y1-y0;for(let k=0;k<4;k++){const f=.08+k*.25,cx=x0+dx*f,cy=y0+dy*f,L=Math.hypot(dx,dy)||1;band(cx-dx/L*.035,cy-dy/L*.035,cx+dx/L*.035,cy+dy/L*.035,.22,'#4c3a2a')}}
+ for(const [x0,y0,x1,y1] of arms){const dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy)||1,px=-dy/L*.12,py=dx/L*.12;for(const s of [-1,1]){band(x0+px*s,y0+py*s,x1+px*s,y1+py*s,.022,'#2a2c30');band(x0+px*s,y0+py*s,x1+px*s,y1+py*s,.008,'#b4bac2')}}
+ c.ox=pad+HW;c.oy=pad;c.w=c.width/sc;c.h=c.height/sc;railC[m]=c;return c}
+function roadMask(b){let m=0;const D=[[0,-1,1],[1,0,2],[0,1,4],[-1,0,8]];for(const [dx,dy,bit] of D){const x=b.x+dx,y=b.y+dy;if(x<0||y<0||x>=W||y>=H)continue;const n=ents.get(occ[y*W+x]);if(n&&n.type===b.type)m|=bit}return m}
 function roadSprite(m,er){er=er||'';const key=(S&&S.biome||'temp')+m+er;if(roadC[key])return roadC[key];const sc=2.5,pad=4,c=document.createElement('canvas');c.width=(HW*2+pad*2)*sc;c.height=(HH*2+pad*2)*sc;const g=c.getContext('2d');g.scale(sc,sc);g.translate(pad+HW,pad);
  const P2=(x,y)=>[(x-y)*HW,(x+y)*HH];const r=mulberry(500+m);const base=S&&S.biome==='desert'?[176,150,112]:S&&S.biome==='snow'?[150,150,156]:[138,130,118];
  const quad=(x0,y0,x1,y1)=>{const a=P2(x0,y0),b=P2(x1,y0),cc=P2(x1,y1),d=P2(x0,y1);g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.lineTo(cc[0],cc[1]);g.lineTo(d[0],d[1]);g.closePath()};
@@ -1959,7 +1968,7 @@ function render(){const z=cam.z;TT=performance.now()/1000;ctx.setTransform(DPR,0
  const vr=cam.x+VW/z,vb=cam.y+VH/z;const cull=(px,py,up)=>px>cam.x-130&&px<vr+130&&py>cam.y-30&&py-up<vb+30;const showAll=!running;
  for(const r of rubble){const c=PJ(r.x+r.w/2,r.y+r.h/2,0);if(!cull(c[0],c[1],0))continue;drawRubble(r)}AFTERMATH(cull);
  for(const b of blds){if(!B[b.type].flat)continue;const c=PJ(b.x+b.w/2,b.y+b.h/2,0);if(!cull(c[0],c[1],0))continue;if(!showAll&&b.o!==0&&!explored[b.y*W+b.x])continue;
-  if(B[b.type].road){const sp=roadSprite(roadMask(b),eraOf(b.o));const p=PJ(b.x,b.y,0);ctx.globalAlpha=b.built<1?.25+.6*b.built:1;ctx.drawImage(sp,p[0]-sp.ox,p[1]-sp.oy,sp.w,sp.h);ctx.globalAlpha=1;continue}
+  if(B[b.type].road){const sp=b.type==='rail'?railSprite(roadMask(b)):roadSprite(roadMask(b),eraOf(b.o));const p=PJ(b.x,b.y,0);ctx.globalAlpha=b.built<1?.25+.6*b.built:1;ctx.drawImage(sp,p[0]-sp.ox,p[1]-sp.oy,sp.w,sp.h);ctx.globalAlpha=1;continue}
   if(B[b.type].mine){if(!showAll&&b.o!==0&&!(typeof isEnemy==='function'&&!isEnemy(0,b.o)))continue;const m=PJ(b.x+.5,b.y+.5,0);ctx.globalAlpha=b.built<1?.4:.9;for(const [dx,dy] of [[-9,0],[7,-3],[0,5]]){ctx.fillStyle='#3a3a34';ctx.beginPath();ctx.ellipse(m[0]+dx,m[1]+dy,4.2,2.3,0,0,7);ctx.fill();ctx.fillStyle='#6a6a5e';ctx.beginPath();ctx.ellipse(m[0]+dx,m[1]+dy-.6,1.5,.8,0,0,7);ctx.fill()}ctx.strokeStyle='rgba(240,200,60,.8)';ctx.lineWidth=1;ctx.setLineDash([3,3]);ctx.beginPath();ctx.ellipse(m[0],m[1]+1,17,8.5,0,0,7);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;continue}
   const q=b.built<1?0:4;const sp=farmSprite(b.w,b.h,q,b.built>=1,1+((Math.floor(S.t/90)+b.id)%2));const p=PJ(b.x,b.y,0);ctx.drawImage(sp,p[0]-sp.ox,p[1]-sp.oy,sp.w,sp.h)}
  DETAIL(x0,x1,y0,y1,cull,showAll);HILL(cull);RELICS(cull);
@@ -2015,7 +2024,7 @@ function render(){const z=cam.z;TT=performance.now()/1000;ctx.setTransform(DPR,0
  if(placing&&placing.tx!=null){const d=B[placing.type];const tiles=d.wall||d.road?wallLine(placing.ax??placing.tx,placing.ay??placing.ty,placing.tx,placing.ty):[[placing.tx,placing.ty]];
   tiles.sort((a,b)=>a[0]+a[1]-b[0]-b[1]);
   for(const [x,y] of tiles){const ok=canPlace(placing.type,x,y,0,false);footprint(ctx,x,y,d.w,d.h);ctx.fillStyle=ok?'rgba(110,230,90,.3)':'rgba(240,70,50,.4)';ctx.fill();ctx.strokeStyle=ok?'#9cff7c':'#ff6a50';ctx.lineWidth=1.5;ctx.stroke();
-   ctx.globalAlpha=.6;if(d.road){const sp=roadSprite(15),p=PJ(x,y,0);ctx.drawImage(sp,p[0]-sp.ox,p[1]-sp.oy,sp.w,sp.h)}else if(d.flat){const sp=farmSprite(d.w,d.h,0,false),p=PJ(x,y,0);ctx.drawImage(sp,p[0]-sp.ox,p[1]-sp.oy,sp.w,sp.h)}else{const c=bSprite(placing.type,P[0].style,0,bTier(0)),p=PJ(x,y,0);ctx.drawImage(c,p[0]-c.ox,p[1]-c.oy,c.width/c.sc,c.height/c.sc)}ctx.globalAlpha=1}}
+   ctx.globalAlpha=.6;if(d.road){const sp=placing.type==='rail'?railSprite(10):roadSprite(15),p=PJ(x,y,0);ctx.drawImage(sp,p[0]-sp.ox,p[1]-sp.oy,sp.w,sp.h)}else if(d.flat){const sp=farmSprite(d.w,d.h,0,false),p=PJ(x,y,0);ctx.drawImage(sp,p[0]-sp.ox,p[1]-sp.oy,sp.w,sp.h)}else{const c=bSprite(placing.type,P[0].style,0,bTier(0)),p=PJ(x,y,0);ctx.drawImage(c,p[0]-c.ox,p[1]-c.oy,c.width/c.sc,c.height/c.sc)}ctx.globalAlpha=1}}
  ctx.setTransform(DPR,0,0,DPR,0,0);
  if(gest&&gest.type==='box'){const x=Math.min(gest.sx,gest.cx),y=Math.min(gest.sy,gest.cy),w=Math.abs(gest.cx-gest.sx),h=Math.abs(gest.cy-gest.sy);ctx.fillStyle='rgba(244,240,216,.12)';ctx.fillRect(x,y,w,h);ctx.strokeStyle='#f4f0d8';ctx.lineWidth=1.5;ctx.strokeRect(x+.5,y+.5,w,h)}}
 function hpBar(e){let mx,x,y,w;if(e.k==='u'){if(e.gar)return;mx=uMaxHp(e);const p=PJ(e.x,e.y,0),tg=U[e.type].tag;w=tg==='cav'||tg==='sie'?30:22;x=p[0]-w/2;y=p[1]-(tg==='cav'?44:tg==='sie'?50:36)}
@@ -2626,7 +2635,7 @@ function sym(g,k,cx,cy,s,c){g.save();g.translate(cx,cy);g.scale(s,s);g.strokeSty
  g.restore()}
 function makeIcons(sk){
  for(const t in U)ICON['u_'+t]=iconCanvas(g=>{const tg=U[t].tag;g.save();g.translate(32,tg==='cav'?54:tg==='sie'||tg==='trd'?50:tg==='shp'?48:tg==='ani'?44:56);const s=tg==='cav'?1.75:tg==='sie'?1.6:tg==='trd'?1.25:tg==='shp'?(t==='galley'?1.1:1.5):tg==='ani'?2.6:2.3;g.scale(s,s);if(tg==='ani')drawAnimal(g,'sheep',1,0,0,0);else drawUnit(g,t,0,1,0,'idle',null,true);g.restore()},isHero(t)?['#8a6a2e','#3a2a10']:U[t].uu?['#6a3a5a','#2a1020']:['#6a4b2e','#2a1b10']);
- for(const t in B)ICON['b_'+t]=iconCanvas(g=>{if(t==='field'){drawFarmAt(g,8,10,48,44,1,0,true);return}if(t==='road'){const sp=roadSprite(5);g.drawImage(sp,4,14,56,28);return}const c=bSprite(t,sk,0);const w=c.width/c.sc,h=c.height/c.sc;const s=Math.min(58/w,58/h);g.drawImage(c,32-w*s/2,32-h*s/2+2,w*s,h*s)},['#5a7a3a','#2b3d1c']);
+ for(const t in B)ICON['b_'+t]=iconCanvas(g=>{if(t==='field'){drawFarmAt(g,8,10,48,44,1,0,true);return}if(t==='road'){const sp=roadSprite(5);g.drawImage(sp,4,14,56,28);return}if(t==='rail'){const sp=railSprite(10);g.drawImage(sp,4,14,56,28);return}const c=bSprite(t,sk,0);const w=c.width/c.sc,h=c.height/c.sc;const s=Math.min(58/w,58/h);g.drawImage(c,32-w*s/2,32-h*s/2+2,w*s,h*s)},['#5a7a3a','#2b3d1c']);
  for(const t in TECH){const tc=TECH[t];ICON['t_'+t]=iconCanvas(g=>{if(tc.up){sym(g,'crown',32,30,1.6,'#f2cf6a');g.fillStyle='#f6ecd5';g.font='900 15px Cinzel,serif';g.textAlign='center';g.fillText(['II','III','IV','V','VI','VII','VIII','IX','X'][tc.up-1],32,56);return}sym(g,tc.ic,32,32,1.7,'#f6ecd5');if(tc.upg){g.fillStyle='#ffd34a';g.beginPath();g.moveTo(50,10);g.lineTo(58,22);g.lineTo(42,22);g.fill();g.fillRect(47,22,6,8)}},tc.upg?['#3a6a3a','#1a3a1a']:tc.up?['#7a3a2a','#3a1a12']:['#3d5a7a','#1a2a3d'])}
  ICON.food=iconCanvas(g=>{for(const [x,y] of [[24,36],[38,34],[31,24],[30,42]]){g.fillStyle='#b8283a';g.beginPath();g.arc(x,y,9,0,7);g.fill();g.fillStyle='#ff6b6b';g.beginPath();g.arc(x-3,y-3,3,0,7);g.fill()}g.fillStyle='#3f8436';g.beginPath();g.ellipse(34,14,8,4,-.5,0,7);g.fill()});
  ICON.wood=iconCanvas(g=>{for(const [x,y] of [[14,42],[30,42],[22,28],[46,42],[38,28]]){g.fillStyle='#7a5230';g.fillRect(x-10,y-7,12,14);g.fillStyle='#e2bd86';g.beginPath();g.arc(x+2,y,7,0,7);g.fill();g.strokeStyle='#9b7448';g.lineWidth=1.5;g.beginPath();g.arc(x+2,y,3.5,0,7);g.stroke()}});
@@ -2681,7 +2690,7 @@ cv.addEventListener('pointermove',e=>{if(!S)return;const p=ptrs.get(e.pointerId)
  if(gest.id!==e.pointerId)return;gest.cx=e.clientX;gest.cy=e.clientY;const moved=Math.hypot(gest.cx-gest.sx,gest.cy-gest.sy);
  if(gest.type==='wall'){if(placing)setGhost(toWorld(e.clientX,e.clientY));return}
  if(gest.type==='paint'){edPaint(toWorld(e.clientX,e.clientY));return}
- if(gest.type==='pend'&&moved>9){clearTimeout(lpTimer);gest.type=(gest.mouse&&gest.btn===0&&!placing&&(gest.shift||e.shiftKey))||(boxMode&&!placing)?'box':gest.mouse&&gest.btn===2?'none':'pan'}
+ if(gest.type==='pend'&&moved>9){clearTimeout(lpTimer);gest.type=(gest.mouse&&gest.btn===0&&!placing&&running&&!S.editor)||(boxMode&&!placing)?'box':'pan'}
  if(gest.type==='pan'){cam.x=gest.cam0.x-(gest.cx-gest.sx)/cam.z;cam.y=gest.cam0.y-(gest.cy-gest.sy)/cam.z;clampCam()}});
 function endPtr(e){if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);clearTimeout(lpTimer);if(!gest)return;
  if(gest.type==='pinch'){if(ptrs.size===0)gest=null;else gest={type:'none',id:-1};return}
@@ -2814,7 +2823,7 @@ function renderPanel(){if(!S)return;const s=selection(),p=P[0];
   const nB=es.filter(canBuild).length,nF=es.filter(u=>isMil(u)&&!canBuild(u)&&canFight(u)).length,workers=nB>0&&nB>=nF,mil=es.some(u=>isMil(u)&&canFight(u)),trd=es.some(u=>u.type==='trader');const da=delArm>performance.now();
   let html='',sig='u'+(S.form||'')+workers+mil+tab+p.phase+(da?'d':'')+(cmdMode||'')+es.map(u=>u.stance).join('');
   if(workers){html+=`<div class="tabs"><button data-a="tab:eco" class="${tab==='eco'?'on':''}">Economy</button><button data-a="tab:mil" class="${tab==='mil'?'on':''}">Military</button><button data-a="tab:def" class="${tab==='def'?'on':''}">Defense</button></div>`;
-   for(const t of BUILD_TABS[tab]){const d=B[t];if(d.out&&p.phase>=d.out)continue;if(d.ph>p.phase){html+=`<button class="ab no" data-a="lock:${t}"><img src="${ICON['b_'+t]}" alt="">${nmSpan(d.n)}<span class="cs">${PHASE[d.ph]}</span></button>`;continue}const ok=afford(p,d.cost);sig+=ok?1:0;html+=btn('build:'+t,'b_'+t,d.n,d.cost,ok)}}
+   for(const t of BUILD_TABS[tab]){const d=B[t];if(d.out&&p.phase>=d.out)continue;if(d.ph>p.phase){html+=`<button class="ab no" data-a="lock:${t}"><img src="${ICON['b_'+t]}" alt="">${nmSpan(d.n)}<span class="cs">${PHASE[d.ph]}</span></button>`;continue}if(d.tq&&p.techs.indexOf(d.tq)<0){html+=`<button class="ab no" data-a="lock:${t}"><img src="${ICON['b_'+t]}" alt="">${nmSpan(d.n)}<span class="cs">${TECH[d.tq].n}</span></button>`;continue}const ok=afford(p,d.cost);sig+=ok?1:0;html+=btn('build:'+t,'b_'+t,d.n,d.cost,ok)}}
   html+=abilButtons(es);if(es.some(u=>u.k==='u'&&u.o===0&&u.flee>S.t))html+=btn('rally','st_agg','Rally',null,true,'ok');
   if(mil){const st=es.find(u=>isMil(u)).stance;for(const k of ['agg','def','hold','pas'])html+=btn('stance:'+k,'st_'+k,STN[k],null,true,st===k?'ok':'');html+=btn('amove','amove','Attack-move',null,true,cmdMode==='amove'?'ok':'');html+=btn('patrol','patrol','Patrol',null,true,cmdMode==='patrol'?'ok':'');html+=btn('form','form_'+(S.form||'loose'),'Form: '+FORMS[S.form||'loose'],null,true,'');}
   {const trs=es.filter(u=>u.k==='u'&&isTransport(u));const n=trs.reduce((a,s)=>a+(s.cargo||[]).length,0);if(trs.length){html+=btn('unloadship','unload','Unload ('+n+')',null,n>0);sig+='T'+n}}
@@ -2848,7 +2857,7 @@ function renderPanel(){if(!S)return;const s=selection(),p=P[0];
  if(sig!==lastSig){lastSig=sig;acts.innerHTML=html}}
 function act(a){if(S&&S.spectate){toast('Spectating: the computer plays every kingdom.');return}const p=P[0];const [k,v]=a.split(':');const s=selection();
  if(k==='tab'){tab=v;lastSig='';return}
- if(k==='lock'&&v&&B[v]){toast(B[v].n+' unlocks in the '+PHASE[B[v].ph]+' Phase');return}if(k==='lockU'){toast(U[v].n+' unlocks in the '+PHASE[U[v].ph]+' Phase');return}
+ if(k==='lock'&&v&&B[v]){if(B[v].tq&&P[0].phase>=B[v].ph){toast(B[v].n+' needs the '+TECH[B[v].tq].n+' research (Market)');return}toast(B[v].n+' unlocks in the '+PHASE[B[v].ph]+' Phase');return}if(k==='lockU'){toast(U[v].n+' unlocks in the '+PHASE[U[v].ph]+' Phase');return}
  if(k==='only'){sel=s.es.filter(u=>u.type===v).map(u=>u.id);panelDirty=true;return}
  if(k==='build'){const d=B[v];if(!afford(p,d.cost)){toast('Need '+need(p,d.cost),'bad');return}const c=toWorld(VW/2,VH*.45);placing={type:v,tx:null,ty:null,ax:null,ay:null};setGhost(c);lastSig='';cmdMode=null;return}
  if(k==='pok'){confirmPlace();lastSig='';return}if(k==='pno'){placing=null;lastSig='';panelDirty=true;return}

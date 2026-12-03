@@ -30,7 +30,7 @@ cv.addEventListener('pointermove',e=>{if(!S)return;const p=ptrs.get(e.pointerId)
  if(gest.id!==e.pointerId)return;gest.cx=e.clientX;gest.cy=e.clientY;const moved=Math.hypot(gest.cx-gest.sx,gest.cy-gest.sy);
  if(gest.type==='wall'){if(placing)setGhost(toWorld(e.clientX,e.clientY));return}
  if(gest.type==='paint'){edPaint(toWorld(e.clientX,e.clientY));return}
- if(gest.type==='pend'&&moved>9){clearTimeout(lpTimer);gest.type=(gest.mouse&&gest.btn===0&&!placing&&(gest.shift||e.shiftKey))||(boxMode&&!placing)?'box':gest.mouse&&gest.btn===2?'none':'pan'}
+ if(gest.type==='pend'&&moved>9){clearTimeout(lpTimer);gest.type=(gest.mouse&&gest.btn===0&&!placing&&running&&!S.editor)||(boxMode&&!placing)?'box':'pan'}
  if(gest.type==='pan'){cam.x=gest.cam0.x-(gest.cx-gest.sx)/cam.z;cam.y=gest.cam0.y-(gest.cy-gest.sy)/cam.z;clampCam()}});
 function endPtr(e){if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);clearTimeout(lpTimer);if(!gest)return;
  if(gest.type==='pinch'){if(ptrs.size===0)gest=null;else gest={type:'none',id:-1};return}

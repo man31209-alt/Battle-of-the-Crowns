@@ -371,7 +371,15 @@ function drawGateLive(g,b){const op=b.open||0,ax=gateAxis(b);
 
 /* ---------- cobbled stone roads that join with their neighbours ---------- */
 const roadC={};
-function roadMask(b){let m=0;const D=[[0,-1,1],[1,0,2],[0,1,4],[-1,0,8]];for(const [dx,dy,bit] of D){const x=b.x+dx,y=b.y+dy;if(x<0||y<0||x>=W||y>=H)continue;const n=ents.get(occ[y*W+x]);if(n&&n.type==='road')m|=bit}return m}
+/* railway track: ballast, sleepers and two rails along each joined direction */
+const railC={};function railSprite(m){if(railC[m])return railC[m];const sc=2.5,pad=4,c=document.createElement('canvas');c.width=(HW*2+pad*2)*sc;c.height=(HH*2+pad*2)*sc;const g=c.getContext('2d');g.scale(sc,sc);g.translate(pad+HW,pad);const P2=(x,y)=>[(x-y)*HW,(x+y)*HH];
+ const arms=[];if(m&1)arms.push([.5,.5,.5,0]);if(m&4)arms.push([.5,.5,.5,1]);if(m&8)arms.push([.5,.5,0,.5]);if(m&2)arms.push([.5,.5,1,.5]);if(!arms.length)arms.push([.5,.5,0,.5],[.5,.5,1,.5]);if(arms.length===1){const a=arms[0];arms.push([.5,.5,.5+(.5-a[2])*.7,.5+(.5-a[3])*.7])}
+ const band=(x0,y0,x1,y1,hw,col)=>{const dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy)||1,px=-dy/L*hw,py=dx/L*hw,a=P2(x0+px,y0+py),b=P2(x1+px,y1+py),d=P2(x1-px,y1-py),e=P2(x0-px,y0-py);g.fillStyle=col;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.lineTo(d[0],d[1]);g.lineTo(e[0],e[1]);g.closePath();g.fill()};
+ for(const [x0,y0,x1,y1] of arms)band(x0-(x1-x0)*.5,y0-(y1-y0)*.5,x1,y1,.3,'#857d70');for(const [x0,y0,x1,y1] of arms)band(x0-(x1-x0)*.4,y0-(y1-y0)*.4,x1,y1,.24,'#978f82');
+ for(const [x0,y0,x1,y1] of arms){const dx=x1-x0,dy=y1-y0;for(let k=0;k<4;k++){const f=.08+k*.25,cx=x0+dx*f,cy=y0+dy*f,L=Math.hypot(dx,dy)||1;band(cx-dx/L*.035,cy-dy/L*.035,cx+dx/L*.035,cy+dy/L*.035,.22,'#4c3a2a')}}
+ for(const [x0,y0,x1,y1] of arms){const dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy)||1,px=-dy/L*.12,py=dx/L*.12;for(const s of [-1,1]){band(x0+px*s,y0+py*s,x1+px*s,y1+py*s,.022,'#2a2c30');band(x0+px*s,y0+py*s,x1+px*s,y1+py*s,.008,'#b4bac2')}}
+ c.ox=pad+HW;c.oy=pad;c.w=c.width/sc;c.h=c.height/sc;railC[m]=c;return c}
+function roadMask(b){let m=0;const D=[[0,-1,1],[1,0,2],[0,1,4],[-1,0,8]];for(const [dx,dy,bit] of D){const x=b.x+dx,y=b.y+dy;if(x<0||y<0||x>=W||y>=H)continue;const n=ents.get(occ[y*W+x]);if(n&&n.type===b.type)m|=bit}return m}
 function roadSprite(m,er){er=er||'';const key=(S&&S.biome||'temp')+m+er;if(roadC[key])return roadC[key];const sc=2.5,pad=4,c=document.createElement('canvas');c.width=(HW*2+pad*2)*sc;c.height=(HH*2+pad*2)*sc;const g=c.getContext('2d');g.scale(sc,sc);g.translate(pad+HW,pad);
  const P2=(x,y)=>[(x-y)*HW,(x+y)*HH];const r=mulberry(500+m);const base=S&&S.biome==='desert'?[176,150,112]:S&&S.biome==='snow'?[150,150,156]:[138,130,118];
  const quad=(x0,y0,x1,y1)=>{const a=P2(x0,y0),b=P2(x1,y0),cc=P2(x1,y1),d=P2(x0,y1);g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.lineTo(cc[0],cc[1]);g.lineTo(d[0],d[1]);g.closePath()};

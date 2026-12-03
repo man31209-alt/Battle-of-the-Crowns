@@ -186,6 +186,7 @@ const B={
  outpost:{n:'Outpost',w:1,h:1,hp:300,cost:{wood:40},tm:10,ph:0,los:14,any:1,d:'Sees far. Can be built outside your territory.'},
  road:{n:'Stone Road',w:1,h:1,hp:250,cost:{stone:3},tm:3,ph:0,los:0,flat:1,road:1,any:1,nocap:1,d:'Units move 35% faster on roads, and pick roads when finding their way. Drag to lay a road.'},
  pgate:{n:'Palisade Gate',w:1,h:1,hp:500,cost:{wood:25},tm:8,ph:0,los:3,wall:1,gate:1,any:1,nocap:1,d:'Wooden gate. Your units pass, enemies cannot. Build it on top of a palisade to swap a piece out.'},
+ rail:{n:'Railway',w:1,h:1,hp:400,cost:{wood:4,stone:2},tm:4,ph:6,los:0,flat:1,road:1,any:1,nocap:1,tq:'railways',d:'Needs the Railways research. Everything on the ground moves almost twice as fast along the track, and takes it when finding its way. Drag to lay a line.'},
  palisade:{n:'Palisade',w:1,h:1,hp:350,cost:{wood:3},tm:4,ph:0,los:2,wall:1,any:1,nocap:1,d:'Wooden wall.'},
  smith:{n:'Blacksmith',w:3,h:3,hp:1500,cost:{wood:200},tm:30,ph:1,los:6,tech:['forge','iron','fletch','bodkin','scale','chain','barding','plate','blast','bracer','corned','matchlock','flintlock','rifling','smokeless','trenches','guided','composite'],d:'Attack and armor upgrades.'},
  market:{n:'Market',w:3,h:3,hp:1500,cost:{wood:300},tm:40,ph:1,los:6,train:['trader','spy'],tech:['caravan','guilds','banking','jointstock','railways','computers'],market:1,d:'Barter goods. Trade carts run between markets.'},
@@ -225,7 +226,7 @@ const ERA_CONV=[[5,['archer','elitearcher','xbow'],'arquebus'],[5,['militia','ma
 const TECH_OUT={forge:6,iron:6,blast:6,ladders:6,boil:6,spikes:6,t_eliteuu:6,barding:7};
 const ERA_BLD=[[4,'palisade','wall'],[4,'pgate','gate'],[4,'sentry','tower'],[7,'btower','bunker']];
 const eraPick=(list,ph)=>{let r=null;if(list)for(const [p,v] of list)if(ph>=p)r=v;return r};
-const BUILD_TABS={eco:['house','farmstead','storehouse','field','road','corral','well','dock','market','factory','refinery','powerplant','tc','wonder'],mil:['barracks','range','stable','smith','temple','workshop','airfield','castle'],def:['radar','sam','palisade','pgate','sentry','outpost','wall','gate','wire','trench','minefield','tower','btower','bunker']};
+const BUILD_TABS={eco:['house','farmstead','storehouse','field','road','rail','corral','well','dock','market','factory','refinery','powerplant','tc','wonder'],mil:['barracks','range','stable','smith','temple','workshop','airfield','castle'],def:['radar','sam','palisade','pgate','sentry','outpost','wall','gate','wire','trench','minefield','tower','btower','bunker']};
 
 /* ---------- technologies ---------- */
 const TECH={
@@ -249,7 +250,7 @@ const TECH={
  t_artillery:{n:'Rifled Artillery',ph:6,cost:{wood:500,gold:650},tm:70,ic:'arrow',upg:{from:'fieldgun',to:'artillery'},d:'Field Guns become Rifled Artillery: far longer range and a much heavier shell.'},
  rifling:{n:'Rifling',ph:6,cost:{food:550,gold:500},tm:60,ic:'arrow',d:'Gunpowder units +5 attack.',fx:m=>{m.gunAtk+=5}},
  steam:{n:'Steam Engine',ph:6,cost:{wood:500,gold:500},tm:70,ic:'wheel',d:'Steam pumps and saws: wood, stone and gold +20%, and factories earn 25% more.',fx:m=>{m.rate.wood+=.2;m.rate.stone+=.2;m.rate.gold+=.2;m.factory=(m.factory||1)*1.25}},
- railways:{n:'Railways',ph:6,cost:{wood:500,gold:600},tm:70,ic:'wheel',req:'jointstock',d:'Trade earns 40% more and trade carts move much faster.',fx:m=>{m.trade+=.4;m.spd.trd+=.4}},
+ railways:{n:'Railways',ph:6,cost:{wood:500,gold:600},tm:70,ic:'wheel',req:'jointstock',d:'Trade earns 40% more, trade carts move much faster, and you can lay Railway track (Economy tab) that speeds everything on the ground.',fx:m=>{m.trade+=.4;m.spd.trd+=.4}},
  reaper:{n:'Mechanical Reaper',ph:6,cost:{food:600,wood:500},tm:60,ic:'wheat',req:'enclosure',d:'Fields +30%.',fx:m=>{m.rate.farm+=.3}},
  hospitals:{n:'Field Hospitals',ph:6,cost:{food:500,gold:400},tm:60,ic:'wheat',req:'herbal',d:'Monks and buildings heal 50% faster.',fx:m=>{m.heal+=.5}},
  greatwar:{n:'Great War Phase',ph:6,cost:{food:3500,stone:1200,gold:3500},tm:170,up:7,need:16,d:'Needs 16 Town-phase buildings. The twentieth century begins: infantry with bolt-action rifles, machine guns, howitzers, tanks, aircraft and dreadnoughts.'},
