@@ -569,7 +569,7 @@ function doAttack(u,t,dt){const e=ents.get(t.id);if(e&&e.type==='sniper'&&e.o!==
  // out of reach and not getting any closer for a while (target behind walls, on a cliff, across water)? pick something reachable instead
  if(d>reach){if(stalled(u,'a',dt,t.auto||t.wave?6:12)){{e.noR=e.noR||{};e.noR[u.o]=S.t+45;
    if(t.auto||t.wave){const n=nearestEnemy(u,D.los+3,true);u.path=null;if(n&&n!==e&&!(n.noR&&n.noR[u.o]>S.t)){u.task={k:'atk',id:n.id,auto:1,wave:t.wave};return}u.task=null;return}
-   u.path=null;u.rp=0}}}
+   u.path=null;u.rp=0;t.st=(t.st||0)+1;if(t.st>=3){u.task=null;return}}}}
  if(d<=reach){u.path=null;const c=ec(e);u.face=c.x<u.x?-1:1;
   if(u.cd<=0){u.cd=uRate(u);u.swing=.3;
    if(e.k==='b'&&capturer(u)&&capturable(e)&&!t.dmg){const cap=Math.max(.6,2.6*rankMul(u)*(u.aura==='atk'?1.2:1)-e.gar.length*.35)*uRate(u);e.cp-=cap;e.capT=S.t;e.capBy=u.o;if(e.o===0)alertAttack(e);gainXp(u,1.5);if(e.cp<=0)convert(e,u.o);return}
@@ -1945,7 +1945,7 @@ function render(){const z=cam.z;TT=performance.now()/1000;ctx.setTransform(DPR,0
   else if(it[1]===5)drawSite(ctx,it[2]);
   else if(it[1]===6)drawFolk(ctx,it[2]);
   else if(it[1]===3){const a=it[2],p=it[3];if(!a.carc)ctx.drawImage(SHD(),p[0]-10,p[1]-4,20,8);if(!artAnimal(ctx,a,p)){const sp=animalSprite(a);ctx.drawImage(sp,p[0]-sp.ox,p[1]-sp.oy,sp.w,sp.h)}}
-  else{const u=it[2],p=it[3];if(u.type==='sniper'&&camoOn(u)&&isEnemy(0,u.o)&&!S.spectate)continue;const st=u.mv?'walk':u.work?'work':u.swing>0?'atk':'idle';const tg=U[u.type].tag;if(tg!=='shp'){const rx=(tg==='sie'?16:tg==='cav'?11.5:7.5)*US,ry=(tg==='sie'?5:tg==='cav'?4:3.3)*US;ctx.drawImage(SHD(),p[0]-rx+1.2,p[1]-ry+.4,rx*2,ry*2)}
+  else{const u=it[2],p=it[3];if(u.type==='sniper'&&camoOn(u)&&isEnemy(0,u.o)&&!S.spectate)continue;const st=u.mv?'walk':u.work?'work':u.swing>0?'atk':'idle';const tg=U[u.type].tag;if(tg!=='shp'){const rx=(tg==='sie'?16:tg==='cav'?11.5:7.5)*US,ry=(tg==='sie'?5:tg==='cav'?4:3.3)*US;if(tg==='sie'&&U[u.type].ph>=7){ctx.save();ctx.globalAlpha=.38;ctx.fillStyle=PCOL[u.o]||'#888';ctx.beginPath();ctx.ellipse(p[0],p[1],rx*1.25,ry*1.7,0,0,7);ctx.fill();ctx.restore()}ctx.drawImage(SHD(),p[0]-rx+1.2,p[1]-ry+.4,rx*2,ry*2)}
    const cm=u.type==='sniper'&&camoOn(u);if(cm&&isEnemy(0,u.o)&&!S.spectate)continue;if(cm)ctx.globalAlpha=.55;climbFx(ctx,u,p);if(u.ab)abilFx(ctx,u,p);if(!artUnit(ctx,u,st,p)){const sp=unitSprite(u,st);ctx.drawImage(sp,p[0]-sp.ox,p[1]-sp.oy,sp.w,sp.h)}if(cm)ctx.globalAlpha=1;if(u.flagB||u.drumB)drawBanner(ctx,u,p);if(u.dockW)bridgeFx(ctx,u,p);if(cam.z>=HI_Z)closeUpFx(ctx,u,p);if(u.hungry>=3)supplyFx(ctx,u,p);blessFx(ctx,u,p)}}
  SMOKEFX(cull);FIREFX(cull);ARMSFX();STUCKDRAW(cull);PFXDRAW(running&&!paused?Math.min(.05,(S.speed||1)/60):0);
  for(const pr of projs){const f=Math.min(1,pr.t/pr.dur);const x=pr.x0+(pr.tx-pr.x0)*f,y=pr.y0+(pr.ty-pr.y0)*f;const arc=pr.kind==='rock'?70:pr.kind==='shot'?0:pr.kind==='ball'?10:14+Math.min(30,Math.hypot(pr.tx-pr.x0,pr.ty-pr.y0)*4);const zz=16+Math.sin(f*Math.PI)*arc;const p=PJ(x,y,zz);
@@ -2312,13 +2312,13 @@ setInterval(drumTick,430);
 /* ---------- battle aftermath: fallen gear, banners and crows ---------- */
 const AFTER=[],CROWS=[];let afterFor=null;
 function noteFallen(u){if(!S||u.nav||ud(u).tag==='sie')return;if(afterFor!==S){AFTER.length=0;CROWS.length=0;afterFor=S}if(AFTER.length>260)AFTER.splice(0,40);const h=(u.id*2654435761)>>>0;
- AFTER.push({x:u.x+((h%7)-3)*.05,y:u.y+((h>>3)%7-3)*.05,t:S.t,k:ud(u).tag==='cav'&&h%3===0?'horse':['sword','shield','spear','helm','arrow','shield'][h%6],rot:(h%628)/100,c:PCOL[u.o]||'#888',flag:u.flagB})}
+ AFTER.push({x:u.x+((h%7)-3)*.05,y:u.y+((h>>3)%7-3)*.05,t:S.t,k:ud(u).gun?(h%3?'rifle':'helm'):ud(u).tag==='cav'&&h%3===0?'horse':['sword','shield','spear','helm','arrow','shield'][h%6],rot:(h%628)/100,c:PCOL[u.o]||'#888',flag:u.flagB})}
 function afterTick(){if(!S||afterFor!==S)return;for(let i=AFTER.length-1;i>=0;i--)if(S.t-AFTER[i].t>200)AFTER.splice(i,1);
  for(let i=CROWS.length-1;i>=0;i--)if(S.t>CROWS[i].until)CROWS.splice(i,1);if(CROWS.length>=10||Math.random()>.25)return;
  const fresh=AFTER.filter(a=>S.t-a.t<150);if(fresh.length<8)return;const a=fresh[(Math.random()*fresh.length)|0];const n=fresh.filter(b=>Math.abs(b.x-a.x)<4&&Math.abs(b.y-a.y)<4).length;if(n<6||CROWS.some(c=>Math.abs(c.x-a.x)<4&&Math.abs(c.y-a.y)<4))return;
  for(let k=0;k<2+(Math.random()*3|0);k++)CROWS.push({x:a.x+(Math.random()-.5)*3,y:a.y+(Math.random()-.5)*3,until:S.t+60+Math.random()*60,ph:Math.random()*9,hop:0})}
 function AFTERMATH(cull){if(!S||afterFor!==S)return;const t=performance.now()/1000;for(const a of AFTER){const i=(a.y|0)*W+(a.x|0);if(!explored[i])continue;const p=PJ(a.x,a.y,0);if(!cull(p[0],p[1],20))continue;const age=S.t-a.t;ctx.globalAlpha=Math.min(1,(200-age)/30);ctx.save();ctx.translate(p[0],p[1]);ctx.rotate(a.rot);
-  if(a.k==='sword'){ctx.fillStyle='#b8bcc4';ctx.fillRect(-6,-.6,10,1.2);ctx.fillStyle='#5a3a20';ctx.fillRect(-8,-1.4,2.4,2.8)}else if(a.k==='spear'){ctx.fillStyle='#6b4a2c';ctx.fillRect(-9,-.5,16,1);ctx.fillStyle='#b8bcc4';ctx.fillRect(7,-1,3,2)}
+  if(a.k==='rifle'){ctx.fillStyle='#5a3a20';ctx.fillRect(-8,-1,7,2);ctx.fillStyle='#2c2c30';ctx.fillRect(-1,-.6,9,1.2)}else if(a.k==='sword'){ctx.fillStyle='#b8bcc4';ctx.fillRect(-6,-.6,10,1.2);ctx.fillStyle='#5a3a20';ctx.fillRect(-8,-1.4,2.4,2.8)}else if(a.k==='spear'){ctx.fillStyle='#6b4a2c';ctx.fillRect(-9,-.5,16,1);ctx.fillStyle='#b8bcc4';ctx.fillRect(7,-1,3,2)}
   else if(a.k==='shield'){ctx.fillStyle=a.c;ctx.beginPath();ctx.ellipse(0,0,4,2.4,0,0,7);ctx.fill();ctx.strokeStyle='#3a2a18';ctx.lineWidth=.7;ctx.stroke()}else if(a.k==='helm'){ctx.fillStyle='#8a8e96';ctx.beginPath();ctx.arc(0,0,2.6,Math.PI,0);ctx.fill()}
   else if(a.k==='arrow'){ctx.strokeStyle='#5a3a20';ctx.lineWidth=.8;for(let k=0;k<3;k++){ctx.beginPath();ctx.moveTo(-4+k*3,-2+k);ctx.lineTo(-1+k*3,-7+k);ctx.stroke()}}
   else if(a.k==='horse'){ctx.fillStyle='rgba(70,45,28,.85)';ctx.beginPath();ctx.ellipse(0,0,8,3,0,0,7);ctx.fill()}
