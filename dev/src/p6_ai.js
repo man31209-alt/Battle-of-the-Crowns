@@ -48,9 +48,12 @@ function aiTick(p){const ai=p.ai,o=p.i;ai.t+=1;if(!ai.raid)ai.raid=[];if(ai.next
  const mb=blds.filter(b=>b.o===o);const has=(t,done)=>mb.filter(b=>b.type===t&&(!done||b.built>=1));const pending=t=>mb.some(b=>b.type===t&&b.built<1);
  const tcs=has('tc',1);const anchor=tcs[0]||has('castle',1)[0]||mb.find(b=>!B[b.type].wall);
  const home=anchor?{x:anchor.x+anchor.w/2,y:anchor.y+anchor.h/2}:vils[0]?{x:vils[0].x,y:vils[0].y}:null;if(!home)return;
- const R=p.res;const nextPh=PHASE_UP[p.phase];const gatherers=vils.length+cits.length;const phT=p.phase>=3?Math.min([48,54,58,62,66,70][p.phase-3]||999,ai.vilT+(p.phase-2)*6):[16,26,40][p.phase];
+ const R=p.res;const nextPh=PHASE_UP[p.phase];const gatherers=vils.length+cits.length;let phT=p.phase>=3?Math.min([46,50,52,54,56,58][p.phase-3]||999,ai.vilT-1):Math.min([16,26,40][p.phase],ai.vilT-1);/* a full population of soldiers must not block the next age */if(p.pop>=(S.popMax||200)-8&&gatherers>=26)phT=Math.min(phT,gatherers);
  const phQ=nextPh&&inQueue(o,nextPh);ai.saving=!!nextPh&&!phQ&&gatherers>=phT-3;
  if(!tcs.length&&vils.length&&afford(p,B.tc.cost)&&!pending('tc'))aiBuild(p,'tc',home.x,home.y,0,10);
+ /* the next age needs a number of buildings: put them up even while saving, or the age-up never comes */
+ if(nextPh&&!phQ&&TECH[nextPh].need&&home&&ai.t%3===0&&gatherers>=phT-8){const have=phaseCount(p,TECH[nextPh].ph),bld=mb.filter(b=>b.built<1&&!B[b.type].wall&&!B[b.type].flat&&b.type!=='outpost'&&(p.phase===0||B[b.type].ph>=1)).length;
+  if(have+bld<TECH[nextPh].need&&bld<2){const sv=ai.saving;ai.saving=false;const ft=p.phase<1?'house':['smith','market','temple','workshop'].find(t=>B[t].ph<=p.phase&&!has(t).length&&!pending(t)&&afford(p,B[t].cost))||'tower';aiBuild(p,ft,home.x,home.y,6,22);ai.saving=sv}}
  if(nextPh&&!phQ&&gatherers>=phT&&phaseReady(p,nextPh)&&tcs.length){const c=costOf(p,TECH[nextPh].cost,'t');if(afford(p,c)){pay(p,c);tcs[0].queue.push({t:nextPh,p:0})}}
  if(vils.length<ai.vilT)for(const tc of tcs){if(tc.queue.length<2&&!(phQ&&tc.queue.length)){const c=costOf(p,U.villager.cost,'u','villager');if(afford(p,c)&&!(ai.saving&&R.food<c.food+TECH[nextPh].cost.food*.5)){pay(p,c);tc.queue.push({u:'villager',p:0})}}}
  const queued=mb.reduce((a,b)=>a+b.queue.filter(q=>q.u).reduce((s,q)=>s+(q.n||1),0),0);const room=p.popCap-p.pop-queued;

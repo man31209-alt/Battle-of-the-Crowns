@@ -198,6 +198,9 @@ const B={
  factory:{n:'Factory',w:3,h:3,hp:2600,cost:{wood:400,stone:300,gold:200},tm:60,ph:6,los:6,income:.8,train:['tank'],tech:['steam','assembly','t_mtank','massprod','t_mbt','t_ifv'],d:'Mills and machines turn out goods day and night: a steady stream of gold. Each extra factory adds a little less. In the Great War it builds tanks.'},
  airfield:{n:'Airfield',w:3,h:3,hp:1800,cost:{wood:350,gold:200},tm:50,ph:7,los:8,train:['biplane','bomber','heli'],tech:['t_fighter','t_jet'],d:'Hangars and a grass strip. Builds aircraft, which fly over everything.'},
  sam:{n:'Missile Battery',w:2,h:2,hp:1800,cost:{stone:250,gold:350},tm:50,ph:9,los:14,arr:{n:1,r:13,a:75,kind:'shot',cd:2.5,fix:1,air:1},d:'Surface-to-air missiles. Shoots down aircraft from far away; it cannot fire at anything on the ground.'},
+ wire:{n:'Barbed Wire',w:1,h:1,hp:260,cost:{wood:4},tm:2.5,ph:7,los:1,wall:1,any:1,nocap:1,d:'Cheap, quick to lay and stops soldiers dead, while your guns fire over it. Tanks crush it. Drag to lay a line.'},
+ trench:{n:'Trench',w:1,h:1,hp:900,cost:{wood:60},tm:10,ph:7,los:7,arr:{n:0,r:7,a:14,kind:'shot',cd:1.1},gar:6,any:1,d:'A dug-in firing line. Empty it does nothing; every soldier you put inside fires from cover.'},
+ minefield:{n:'Minefield',w:1,h:1,hp:60,cost:{wood:10,gold:25},tm:5,ph:8,los:0,flat:1,mine:1,any:1,nocap:1,d:'Buried mines the enemy cannot see. The first enemy soldier or vehicle to cross sets them off.'},
  bunker:{n:'Bunker',w:1,h:1,hp:2800,cost:{stone:250,gold:150},tm:45,ph:7,los:10,arr:{n:3,r:8,a:15,kind:'shot',cd:.7,fix:1},d:'A concrete machine-gun pillbox. Shreds soldiers who come near; tanks and artillery are needed to crack it.'},
  refinery:{n:'Oil Refinery',w:3,h:3,hp:2200,cost:{wood:300,stone:300,gold:300},tm:60,ph:7,los:6,income:.5,d:'Pumps oil for your tanks, aircraft and warships, and earns a little gold. Without oil, engines cost extra gold to build and your vehicles slow down.'},
  powerplant:{n:'Power Station',w:3,h:3,hp:2400,cost:{stone:500,gold:500},tm:70,ph:8,los:6,tech:['grid','nuclear'],d:'Electricity for the whole realm. Research the Electric Grid and Nuclear Power here.'},
@@ -221,7 +224,7 @@ const ERA_CONV=[[5,['archer','elitearcher','xbow'],'arquebus'],[5,['militia','ma
 const TECH_OUT={forge:6,iron:6,blast:6,ladders:6,boil:6,spikes:6,t_eliteuu:6,barding:7};
 const ERA_BLD=[[4,'palisade','wall'],[4,'pgate','gate'],[4,'sentry','tower'],[7,'btower','bunker']];
 const eraPick=(list,ph)=>{let r=null;if(list)for(const [p,v] of list)if(ph>=p)r=v;return r};
-const BUILD_TABS={eco:['house','farmstead','storehouse','field','road','corral','well','dock','market','factory','refinery','powerplant','tc','wonder'],mil:['barracks','range','stable','smith','temple','workshop','airfield','castle'],def:['radar','sam','palisade','pgate','sentry','outpost','wall','gate','tower','btower','bunker']};
+const BUILD_TABS={eco:['house','farmstead','storehouse','field','road','corral','well','dock','market','factory','refinery','powerplant','tc','wonder'],mil:['barracks','range','stable','smith','temple','workshop','airfield','castle'],def:['radar','sam','palisade','pgate','sentry','outpost','wall','gate','wire','trench','minefield','tower','btower','bunker']};
 
 /* ---------- technologies ---------- */
 const TECH={
@@ -330,7 +333,9 @@ const RATE={berry:.55,farm:.45,wood:.6,gold:.45,stone:.45,hunt:1.2,fish:.6,iron:
 const RT={wood:1,gold:2,stone:3,food:4,fish:5,iron:6,horse:7},RTN=['','wood','gold','stone','food','food','iron','horse'];
 const RAMT=[0,200,500,400,200,400,320,140];
 const viewPhase=()=>{try{return P&&P[0]?P[0].phase||0:0}catch(_){return 0}};
-function eraNames(){for(const [tab,map] of [[B,ERA_NAME.b],[U,ERA_NAME.u]])for(const k in map){const d=tab[k];if(!d||d._n)continue;d._n=d.n;delete d.n;Object.defineProperty(d,'n',{enumerable:true,configurable:true,get(){return eraPick(map[k],viewPhase())||this._n},set(v){this._n=v}})}
+/* researches that keep their effect but take a period name in later ages */
+ERA_NAME.t={hoardings:[[6,'Reinforced Masonry'],[8,'Reinforced Concrete']],plate:[[6,'Steel Breastplates']],bracer:[[6,'Marksmanship']],royal:[[6,'State Treasury'],[8,'National Bank']],twoman:[[6,'Steam Sawmill']],crop:[[6,'Scientific Farming']],banking:[[6,'Central Bank']],drill:[[8,'Basic Training']],bastion:[[7,'Fortified Lines']],carto:[[7,'Aerial Survey']]};
+function eraNames(){for(const [tab,map] of [[B,ERA_NAME.b],[U,ERA_NAME.u],[TECH,ERA_NAME.t]])for(const k in map){const d=tab[k];if(!d||d._n)continue;d._n=d.n;delete d.n;Object.defineProperty(d,'n',{enumerable:true,configurable:true,get(){return eraPick(map[k],viewPhase())||this._n},set(v){this._n=v}})}
  for(const [ph,from] of ERA_BLD)if(B[from])B[from].out=ph}
 eraNames();
 const newMods=()=>({vhp:0,varm:[0,0],vspd:0,carry:10,bhp:1,build:1,train:1,rate:{berry:0,farm:0,wood:0,gold:0,stone:0,hunt:0,fish:0},atk:{m:0,p:0},rng:0,arcRng:0,arm:[0,0],armT:{shp:0},
