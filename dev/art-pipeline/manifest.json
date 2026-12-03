@@ -2833,5 +2833,60 @@
   "name": "u_shipline_b",
   "kind": "u",
   "prompt": "Unit sprite for a realistic historical real-time strategy game: a ship of the line of about 1760: a very large three-masted wooden sailing warship with two full gun decks showing rows of open gunports along a hull painted in black and ochre stripes, full square sails on all masts, a bowsprit with jib sails, a decorated stern. No oars. The whole ship, seen from an isometric three-quarter view from above (camera about 30 degrees down), facing away from the camera toward the upper right, so we see the back three-quarter view. Realistic proportions and realistic painterly detail, warm sunlight from the upper left. Team colour: the sails and flags are royal blue. Centered, filling about 80% of the image height. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border."
+},
+{
+  "name": "u_rifleman",
+  "kind": "u",
+  "prompt": "Unit sprite for a realistic historical real-time strategy game: an infantry rifleman of about 1865: a foot soldier in a royal blue wool uniform jacket and trousers, a flat-topped kepi cap, a leather belt with cartridge pouches, a blanket roll over one shoulder, holding a long rifle with both hands across the body. Full body in a natural standing pose, seen from an isometric three-quarter view from above (camera about 30 degrees down), facing toward the lower right. Realistic proportions and realistic painterly detail, warm sunlight from the upper left. Centered, filling about 80% of the image height. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border."
+},
+{
+  "name": "u_rifleman_b",
+  "kind": "u",
+  "prompt": "Unit sprite for a realistic historical real-time strategy game: an infantry rifleman of about 1865: a foot soldier in a royal blue wool uniform jacket and trousers, a flat-topped kepi cap, a leather belt with cartridge pouches, a blanket roll over one shoulder, holding a long rifle with both hands across the body. Full body in a natural standing pose, seen from an isometric three-quarter view from above (camera about 30 degrees down), facing away from the camera toward the upper right, so we see the back three-quarter view. Realistic proportions and realistic painterly detail, warm sunlight from the upper left. Centered, filling about 80% of the image height. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border."
+},
+{
+  "name": "u_cuirassier",
+  "kind": "u",
+  "prompt": "Unit sprite for a realistic historical real-time strategy game: a cuirassier heavy cavalryman of about 1810: a soldier wearing a polished steel breastplate over a royal blue uniform, a steel helmet with a black horsehair crest, tall black boots, riding a large dark bay horse standing square on all four legs, holding a long straight sabre upright, a royal blue saddle cloth. Horse and rider fully visible, seen from an isometric three-quarter view from above (camera about 30 degrees down), facing toward the lower right. Realistic proportions and realistic painterly detail, warm sunlight from the upper left. Centered, filling about 80% of the image height. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border."
+},
+{
+  "name": "u_cuirassier_b",
+  "kind": "u",
+  "prompt": "Unit sprite for a realistic historical real-time strategy game: a cuirassier heavy cavalryman of about 1810: a soldier wearing a polished steel breastplate over a royal blue uniform, a steel helmet with a black horsehair crest, tall black boots, riding a large dark bay horse standing square on all four legs, holding a long straight sabre upright, a royal blue saddle cloth. Horse and rider fully visible, seen from an isometric three-quarter view from above (camera about 30 degrees down), facing away from the camera toward the upper right, so we see the back three-quarter view. Realistic proportions and realistic painterly detail, warm sunlight from the upper left. Centered, filling about 80% of the image height. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border."
+},
+{
+  "name": "u_artillery",
+  "kind": "u",
+  "prompt": "Unit sprite for a realistic historical real-time strategy game: a rifled breech-loading field artillery piece of about 1870: a long dark steel gun barrel on a two-wheeled iron-shod wooden carriage with large spoked wheels and a trail, with its two-wheeled ammunition limber chest beside it. No people. The whole artillery piece, seen from an isometric three-quarter view from above (camera about 30 degrees down), facing toward the lower right. Realistic proportions and realistic painterly detail, warm sunlight from the upper left. Team colour: a small royal blue pennant on the carriage. Centered, filling about 80% of the image height. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border."
+},
+{
+  "name": "u_artillery_b",
+  "kind": "u",
+  "prompt": "Unit sprite for a realistic historical real-time strategy game: a rifled breech-loading field artillery piece of about 1870: a long dark steel gun barrel on a two-wheeled iron-shod wooden carriage with large spoked wheels and a trail, with its two-wheeled ammunition limber chest beside it. No people. The whole artillery piece, seen from an isometric three-quarter view from above (camera about 30 degrees down), facing away from the camera toward the upper right, so we see the back three-quarter view. Realistic proportions and realistic painterly detail, warm sunlight from the upper left. Team colour: a small royal blue pennant on the carriage. Centered, filling about 80% of the image height. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border."
+},
+{
+  "name": "u_gatling",
+  "kind": "u",
+  "prompt": "Unit sprite for a realistic historical real-time strategy game: a museum-style historical Gatling gun of about 1865: a cluster of six brass barrels with a hand crank and a top-mounted drum, mounted on a two-wheeled wooden artillery carriage with large spoked wheels. No people. The whole machine, seen from an isometric three-quarter view from above (camera about 30 degrees down), facing toward the lower right. Realistic proportions and realistic painterly detail, warm sunlight from the upper left. Team colour: a small royal blue pennant on the carriage. Centered, filling about 80% of the image height. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border."
+},
+{
+  "name": "u_gatling_b",
+  "kind": "u",
+  "prompt": "Unit sprite for a realistic historical real-time strategy game: a museum-style historical Gatling gun of about 1865: a cluster of six brass barrels with a hand crank and a top-mounted drum, mounted on a two-wheeled wooden artillery carriage with large spoked wheels. No people. The whole machine, seen from an isometric three-quarter view from above (camera about 30 degrees down), facing away from the camera toward the upper right, so we see the back three-quarter view. Realistic proportions and realistic painterly detail, warm sunlight from the upper left. Team colour: a small royal blue pennant on the carriage. Centered, filling about 80% of the image height. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border."
+},
+{
+  "name": "u_ironclad",
+  "kind": "u",
+  "prompt": "Unit sprite for a realistic historical real-time strategy game: an ironclad steam warship of about 1865: a low dark iron-plated hull with riveted armour, a single tall black funnel, a round revolving gun turret on deck, a short mast with a flag, a ram bow. No sails, no oars. The whole ship, seen from an isometric three-quarter view from above (camera about 30 degrees down), facing toward the lower right. Realistic proportions and realistic painterly detail, warm sunlight from the upper left. Team colour: a large royal blue flag on the mast and a royal blue band painted around the funnel and the turret. Centered, filling about 80% of the image height. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border."
+},
+{
+  "name": "u_ironclad_b",
+  "kind": "u",
+  "prompt": "Unit sprite for a realistic historical real-time strategy game: an ironclad steam warship of about 1865: a low dark iron-plated hull with riveted armour, a single tall black funnel, a round revolving gun turret on deck, a short mast with a flag, a ram bow. No sails, no oars. The whole ship, seen from an isometric three-quarter view from above (camera about 30 degrees down), facing away from the camera toward the upper right, so we see the back three-quarter view. Realistic proportions and realistic painterly detail, warm sunlight from the upper left. Team colour: a large royal blue flag on the mast and a royal blue band painted around the funnel and the turret. Centered, filling about 80% of the image height. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border."
+},
+{
+  "name": "b_factory",
+  "kind": "b",
+  "prompt": "Isometric building sprite for a realistic historical real-time strategy game: a Victorian factory of about 1860: a long red-brick mill building with rows of tall arched windows, a saw-tooth slate roof, a tall round brick chimney stack at one corner with a little grey smoke, a loading door with crates and barrels, and a small coal heap. Detailed realistic painterly 3D-rendered look with rich textures, 2:1 isometric view from the south (camera about 30 degrees down; the square footprint appears as a diamond whose left, right and bottom corners touch the edges of the building), warm sunlight from the upper left. A royal blue banner hangs over the door. The whole building is visible and centered with a small margin. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border."
 }
 ]

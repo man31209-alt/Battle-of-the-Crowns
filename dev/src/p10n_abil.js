@@ -4,7 +4,7 @@ const ABIL={charge:{n:'Charge',cd:40,dur:6,ic:'st_agg',d:'Speed +60% and harder 
  volley:{n:'Volley',cd:40,dur:8,ic:'amove',d:'Arrows hit an area for +40%',c:'#e85a3a'},heal:{n:'Healing aura',cd:50,dur:10,ic:'u_monk',d:'Heals nearby troops',c:'#7ae87a'},
  inspire:{n:'Inspire',cd:60,dur:15,ic:'st_agg',d:'Troops nearby +20% attack and healed',c:'#f2cf6a'},cry:{n:'Battle cry',cd:60,dur:5,ic:'st_agg',d:'Nearby enemies flee in terror',c:'#c060e0'},
  brace:{n:'Brace',cd:45,dur:12,ic:'st_hold',d:'Siege engine +3 range while braced, cannot move',c:'#b0b0b0'}};
-function abilOf(u){const d=ud(u);if(u.o<0)return null;if(d.hero)return (U[u.type]&&Object.keys(U).indexOf(u.type)%2)?'cry':'inspire';if(u.type==='mangonel'||u.type==='treb'||u.type==='bombard'||u.type==='fieldgun')return 'brace';return {cav:'charge',inf:'wall',arc:'volley',mon:'heal'}[d.tag]||null}
+function abilOf(u){const d=ud(u);if(u.o<0)return null;if(d.hero)return (U[u.type]&&Object.keys(U).indexOf(u.type)%2)?'cry':'inspire';if(u.type==='mangonel'||u.type==='treb'||u.type==='bombard'||u.type==='fieldgun'||u.type==='artillery')return 'brace';return {cav:'charge',inf:'wall',arc:'volley',mon:'heal'}[d.tag]||null}
 const abOn=(u,k)=>u.ab&&u.ab.k===k&&u.ab.until>S.t;
 function useAbil(u,k){if(abilOf(u)!==k||(u.abCd||0)>S.t)return false;const A=ABIL[k];u.ab={k,until:S.t+A.dur};u.abCd=S.t+A.cd;fx.push({k:'ring',x:u.x,y:u.y,t:0,life:.8,c:A.c});
  if(k==='cry'){for(const e of units)if(isEnemy(u.o,e.o)&&!e.gar&&!ud(e).hero&&Math.hypot(e.x-u.x,e.y-u.y)<6){e.flee=S.t+A.dur;const dx=e.x-u.x,dy=e.y-u.y,L=Math.hypot(dx,dy)||1;e.task={k:'move',x:clamp(e.x+dx/L*6,1,W-2),y:clamp(e.y+dy/L*6,1,H-2)};e.path=null}}

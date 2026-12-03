@@ -5,8 +5,8 @@ Read `CLAUDE.md` first for layout, build, tests and the painting pipeline. This 
 ## Owner preferences (standing)
 - Send a phone notification when an update goes live.
 - He plays on his phone; desktop is secondary (left-drag scrolls the map there).
-- Bump `sw.js` cache name every release (last released: `boc-v82`).
-- Painting budget: he has funded the Vercel AI Gateway ($120 total so far, about $112.35 spent — see `dev/art-pipeline/ledger.txt`). Warn him before spend passes what he has funded.
+- Bump `sw.js` cache name every release (last released: `boc-v83`).
+- Painting budget: he has funded the Vercel AI Gateway ($120 total so far, about $113.0 spent — see `dev/art-pipeline/ledger.txt`). Warn him before spend passes what he has funded.
 - He uses the Vercel AI Gateway key he created (unlimited budget). It is **not** in the repo and must never be (the repo is public, so anyone could spend the credit). Ask him for it and keep it in `~/.secrets/aigw`. Alternatively, if the Vercel MCP connector is linked to his account (team `personal-team-63df`), paint with its `generate_ai_gateway_image` tool and check spend with `get_ai_gateway_usage` — no key needed.
 
 ## Done and live
@@ -129,8 +129,18 @@ Second step of the ages ladder (see v81). `PHASE[5]='Imperial'`, tech `imperial`
 - Paintings (9 + 1 redo, $0.60): `u_musketeer`, `_b`, `__draw`, `u_dragoon`, `_b`, `u_fieldgun`, `_b`, `u_shipline`, `_b`. The first ship painting came back with cream sails (team colour needs blue cloth), so it was redone.
 - Test: `dev/tests/node_imp.js` (advance, upgrade, fight, save/load).
 
+## boc-v83 — the Industrial phase, 1780-1900 (Claude Code cloud session, 3 Dec 2026)
+Third step of the ages ladder. `PHASE[6]='Industrial'`, tech `industrial` at the Town Center (from Imperial; 3000 food, 1000 stone, 3000 gold; 14 Town-phase buildings). Buildings +55% health.
+- Units (`ph:6`): `rifleman` (Archery Range upgrade `t_rifle`, musketeers become riflemen), `artillery` (Siege Workshop upgrade `t_artillery`, field guns become rifled artillery, range 13), `gatling` (Siege Workshop; `rate:.45`, anti-soldier), `cuirassier` (Stable; heavy melee cavalry), `ironclad` (Dock; 900 hp, armour 6/12).
+- Building `factory` (Economy tab): `income` gold per second, divided by the square root of the number of factories (handled at the top of `updBld` in `p4_bld.js`); researches `steam`.
+- Techs: `rifling` (+5 gun attack), `steam` (wood/stone/gold +20%, factories +25%, mod `factory`), `railways` (needs Joint-Stock; trade +40%, carts faster), `reaper` (needs Enclosure; fields +30%), `hospitals` (needs Herbal Medicine; healing +50%).
+- AI: builds factories, researches the new techs, builds ironclads.
+- Paintings (12, $0.65): `u_rifleman`, `_b`, `__draw`, `u_cuirassier`, `_b`, `u_artillery`, `_b`, `u_gatling`, `_b`, `u_ironclad`, `_b`, `b_factory`.
+- **Team colour gotcha:** the rifleman and cuirassier came back in dark navy, which the game's `recolor` (needs blue as the strongest channel, chroma >= .12, saturation >= .25) skipped, so enemies stayed blue. `dev/art-pipeline/blueify.py NAME...` lifts navy cloth in `art/NAME.webp` to royal blue; run it on any new painting whose cloth is too dark. Ask for "bright royal blue" in prompts.
+- Tests: `dev/tests/node_ind.js` (advance, upgrades, factory income, fight, save/load), `node_show.js out.png PHASE units blds enemies` (posed showcase screenshot on open ground).
+
 ## Open requests from Matthew
-0. **Keep advancing the ages toward modern civilization, one accurate step per release** (see the v81 section for the ladder; Renaissance and Imperial are done; next is the Industrial age, 1780-1900). He was told about $20-25 more painting budget would allow period buildings and villagers per age; not yet funded.
+0. **Keep advancing the ages toward modern civilization, one accurate step per release** (see the v81 section for the ladder; Renaissance, Imperial and Industrial are done; next is the Great War era, 1900-1945, then Modern. Matthew said to keep going without stopping and to tell him if painting funds run out). He was told about $20-25 more painting budget would allow period buildings and villagers per age; not yet funded.
 1. Keep play-testing every mode and fixing flaws ("poke holes"). Use `t700.py` (all modes on autopilot with invariant checks), `t702.py` (save/load), `t80.py` (fuzz). Note: `t700.py` reports "stuck" ranged units that are actually firing between samples (sampling aliasing) — check before "fixing".
 2. Everything should match the painted style. Since v74 walls/palisades/gates, roads, fields and cliffs keep their drawn shapes (they join neighbours) but are covered in painted textures; merlons (wall-top teeth) are still plain shaded blocks.
 
