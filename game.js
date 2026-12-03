@@ -3084,7 +3084,7 @@ function storyTick(force){if(!S||(!running&&!force))return false;if(S.mission){c
 $('#tutSkip').onclick=()=>{if(S&&S.tut){S.tut=null;objBar(null);toast('Tutorial closed. Have fun!')}else if(S&&S.mission){$('#tutBar').classList.toggle('mini')}};
 function showMissions(){$('#missList').innerHTML=MISS.filter(m=>!m.camp).map((m,i)=>`<div class="ach ${missDone[m.id]?'got':''}"><b>${missDone[m.id]?'✅':'⚔'} ${m.n}</b><span>${m.d}</span><button class="big" data-mi="${m.id}" style="margin-top:6px">Play</button></div>`).join('');$('#missScr').hidden=false;
  $('#missList').querySelectorAll('[data-mi]').forEach(b=>b.onclick=()=>MISS.find(m=>m.id===b.dataset.mi).start())}
-$('#missBtn').onclick=showMissions;$('#missClose').onclick=()=>{$('#missScr').hidden=true};$('#tutBtn').onclick=startTutorial;
+$('#missBtn').onclick=showMissions;$('#missClose').onclick=()=>{$('#missScr').hidden=true};$('#tutBtn').onclick=startTutorial;try{if(!localStorage.getItem('boc-ach')&&!localStorage.getItem('boc-career'))$('#tutBtn').classList.add('hint')}catch(e){}
 
 /* ---------- save slots ---------- */
 const SLOTS=[['boc-save2','Autosave'],['boc-slot1','Slot 1'],['boc-slot2','Slot 2'],['boc-slot3','Slot 3']];
@@ -4040,7 +4040,8 @@ $('#menuBtn').onclick=()=>{paused=true;save();setSpeedUI();{const e=$('#perfLine
 $('#resumeBtn').onclick=()=>{paused=false;$('#pause').hidden=true;setSpeedLbl()};
 $('#quitBtn').onclick=()=>{save();showTitle()};
 $('#speed').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;S.speed=+b.dataset.s;setSpeedUI()};
-const helpOpen=()=>{$('#helpScr').hidden=false};$('#helpBtn').onclick=helpOpen;$('#help2Btn').onclick=helpOpen;$('#helpClose').onclick=()=>{$('#helpScr').hidden=true};
+const helpFilter=()=>{const f=$('#helpFind');if(!f)return;const q=f.value.trim().toLowerCase();for(const dt of document.querySelectorAll('#helpScr dl.help dt')){const dd=dt.nextElementSibling,ok=!q||dt.textContent.toLowerCase().includes(q)||(dd&&dd.textContent.toLowerCase().includes(q));dt.style.display=ok?'':'none';if(dd&&dd.tagName==='DD')dd.style.display=ok?'':'none'}};{const f=$('#helpFind');if(f)f.oninput=helpFilter}
+const helpOpen=()=>{const f=$('#helpFind');if(f){f.value='';helpFilter()}$('#helpScr').hidden=false};$('#helpBtn').onclick=helpOpen;$('#help2Btn').onclick=helpOpen;$('#helpClose').onclick=()=>{$('#helpScr').hidden=true};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&running){save();if(!paused){paused=true;$('#pause').hidden=false;setSpeedUI()}}});
 addEventListener('pagehide',save);addEventListener('resize',resize);
 
