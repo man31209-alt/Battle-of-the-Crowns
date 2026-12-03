@@ -1,6 +1,6 @@
 
 /* ---------- buildings ---------- */
-function trainList(b){const d=B[b.type];if(!d.train)return[];const p=P[b.o],civ=CIVS[p.civ];return d.train.map(t=>{t=t==='UU'?civ.uu:t==='HERO'?civ.hero:t;let n=0;while(p.upg&&p.upg[t]&&n++<4)t=p.upg[t];return t}).filter(t=>!(U[t]&&U[t].custom&&P[b.o].ai))}
+function trainList(b){const d=B[b.type];if(!d.train)return[];const p=P[b.o],civ=CIVS[p.civ];return d.train.map(t=>{t=t==='UU'?civ.uu:t==='HERO'?civ.hero:t;let n=0;while(p.upg&&p.upg[t]&&n++<12)t=p.upg[t];return t}).filter(t=>!(U[t]&&U[t].custom&&P[b.o].ai))}
 function spawn(b,type){const nav=!!U[type].nav;const p=freeAround(b,null,null,U[type].air?3:nav);
  if(type==='sheep'){const a=mkAnimal('sheep',p.x,p.y,b.o);a.hx=p.x;a.hy=p.y;P[b.o].st.trained++;return a}
  const u=mkUnit(type,b.o,p.x,p.y);P[b.o].st.trained++;if(b.o===0)sfx('ready');u.home={x:p.x,y:p.y};
@@ -18,7 +18,7 @@ function applyTech(p,id){const t=TECH[id];if(t.upg){p.upg=p.upg||{};p.upg[t.upg.
  p.techs.push(id);recomputeMods(p);for(const [b,f] of before)b.hp=f*bMaxHp(b);for(const [u,f] of ub)u.hp=f*uMaxHp(u);
  if(p.i===0)sfx('ready');panelDirty=true}
 const vis0=p=>true;
-function recomputeMods(p){p.m=newMods();p.m.bhp+=[0,0,.1,.25,.35,.45,.55,.65,.75][p.phase||0];CIVS[p.civ].mods(p.m);for(const k of p.techs)(TECH[k].fx&&TECH[k].fx(p.m))}
+function recomputeMods(p){p.m=newMods();p.m.bhp+=[0,0,.1,.25,.35,.45,.55,.65,.75,.85][p.phase||0];CIVS[p.civ].mods(p.m);for(const k of p.techs)(TECH[k].fx&&TECH[k].fx(p.m))}
 function inQueue(o,id){return blds.some(b=>b.o===o&&b.queue.some(q=>q.t===id))}
 function techOk(p,id){const t=TECH[id];if(t.up)return p.phase===t.ph&&!inQueue(p.i,id);return p.phase>=t.ph&&p.techs.indexOf(id)<0&&!inQueue(p.i,id)&&(!t.req||p.techs.indexOf(t.req)>=0)}
 function unitOk(p,type,b){const d=U[type];if(p.phase<d.ph)return false;if(d.hero){if(p.hero&&ents.has(p.hero))return false;if(blds.some(x=>x.o===p.i&&x.queue.some(q=>q.u===type)))return false}return true}
@@ -34,7 +34,7 @@ function updBld(b,dt){const d=B[b.type],p=P[b.o];
  if(b.gar.length){const h=(d.heal||1)*p.m.heal*dt;for(const id of b.gar){const u=ents.get(id);if(u&&u.hp<uMaxHp(u))u.hp=Math.min(uMaxHp(u),u.hp+h)}}
  if(!peace()&&b.built>=1&&(S.tick+b.id)%20===0&&((d.wall&&p.m.spikes)||(p.m.boil&&(b.type==='tower'||b.type==='castle'||b.type==='gate'))))scald(b,p);
  if(d.arr&&!peace()&&(!d.wall||b.gar.length)){b.cd-=dt;if(b.cd<=0){const r=d.arr.r+p.m.rng+(b.lvl&&UPG[b.type]&&UPG[b.type].rng||0)+Math.max(b.w,b.h)/2+((b.type==='tower'||b.type==='castle')?(p.m.towerRng||0):0);const c=ec(b);let e=null,bd=r;
-  for(const u of units){if(!isEnemy(b.o,u.o)||u.gar||(u.type==="spy"&&!(u.exposed>S.t)))continue;const dd=Math.hypot(u.x-c.x,u.y-c.y);if(dd<bd){bd=dd;e=u}}
+  for(const u of units){if(!isEnemy(b.o,u.o)||u.gar||(d.arr.air&&!u.air)||(u.type==="spy"&&!(u.exposed>S.t)))continue;const dd=Math.hypot(u.x-c.x,u.y-c.y);if(dd<bd){bd=dd;e=u}}
   if(e){const n=d.arr.fix?d.arr.n:Math.min(14,(b.lvl&&UPG[b.type]&&UPG[b.type].arr||0)+d.arr.n+(d.arr.n?p.m.towerArr*(b.type==='tower'||b.type==='sentry'?1:0):0)+b.gar.filter(id=>{const g=ents.get(id);return g&&ud(g).tag!=='vil'||b.type==='tc'}).length),a=d.arr.a+p.m.atk.p;
    for(let k=0;k<n;k++)shoot(c.x+(Math.random()-.5)*b.w*.6,c.y-.8-(Math.random()*.4),e,dmgTo(a,'p',d.arr.bon||null,e),b.o,b.id,d.arr.kind||'arrow',d.arr.kind==='ball'?.8:0);b.cd=d.arr.cd||2}else b.cd=.4}}}
 function scald(b,p){const dm=(b.type==='tower'||b.type==='castle'||b.type==='gate')&&p.m.boil?12:0,sp=B[b.type].wall&&p.m.spikes?2:0;const dmg=dm+sp;if(!dmg)return;
