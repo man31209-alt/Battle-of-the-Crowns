@@ -5,7 +5,7 @@ Read `CLAUDE.md` first for layout, build, tests and the painting pipeline. This 
 ## Owner preferences (standing)
 - Send a phone notification when an update goes live.
 - He plays on his phone; desktop is secondary (left-drag box-selects, right- or middle-drag scrolls).
-- Bump `sw.js` cache name every release (last released: `boc-v93`).
+- Bump `sw.js` cache name every release (last released: `boc-v94`).
 - Painting budget: he has funded the Vercel AI Gateway ($170 total so far, about $121.7 spent — see `dev/art-pipeline/ledger.txt`). Warn him before spend passes what he has funded.
 - He uses the Vercel AI Gateway key he created (unlimited budget). It is **not** in the repo and must never be (the repo is public, so anyone could spend the credit). Ask him for it and keep it in `~/.secrets/aigw`. Alternatively, if the Vercel MCP connector is linked to his account (team `personal-team-63df`), paint with its `generate_ai_gateway_image` tool and check spend with `get_ai_gateway_usage` — no key needed.
 
@@ -264,3 +264,10 @@ Matthew approved all twelve recommendations. Done in this release (ten of twelve
 - **Desktop mouse**: plain left-drag box-selects (Shift adds), right- or middle-drag scrolls. Touch is unchanged.
 - **AI age-up fix** (`p6_ai.js`): the AI used to stall at Kingdom/Imperial; villager thresholds are capped and it builds the buildings the next age needs.
 Still to do: campaign missions for the later ages (#11); AI using wire/trench/mines and railways; AI is still slow (gold-limited) to reach the last three ages; `manifest.json` entries for `b_trench`, `u_transport`, `u_transport_b`, `b_wonder_e3`.
+
+## boc-v94 — missions, quieter messages, new-player pass (Claude Code cloud session, 3 Dec 2026)
+- **Three later-age missions** in `MISS` (`p10d_story.js`): `line` Hold the Line (Great War, trench defence against waves; `spawnWave(n,cs,pool)` now takes a unit pool), `drop` Operation Skyfall (World War, paradrop on a wired and mined HQ in 20 min), `space` The Space Race (Modern, first to finish the Space Programme). This completes recommendation #11, so all twelve are done.
+- **Messages** (Matthew found the centre-screen toasts interrupting): default is now a small list at the lower left just above the panel (`body.msgS`, `--tb` set in `toast()`). Settings → Messages: Small / Warnings only / Off / Large (`SETS.msg`). He wants this choice kept in Settings only, not on the game screen.
+- **New-player pass**: Tutorial is the first button after New game; title labels fit on narrow phones; the build menu hides buildings more than one age ahead; tutorial wording adapts to mouse (`FINE`); toasts no longer cover the objective bar (`body.hasObj`).
+- Matthew's goal (3 Dec): "as user friendly and an enjoyable experience for any who decide to play". He asked about selling it later (itch.io / Play Store / Steam were explained; not now). Unreal Engine was discussed and ruled out.
+Ideas not done: AI using wire/trench/mines/railways; AI slow to reach the last three ages; manifest entries for the four v93 paintings.
