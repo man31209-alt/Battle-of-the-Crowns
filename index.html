@@ -430,10 +430,11 @@ body.bigui .ab{width:76px;height:80px}body.bigui .rb{width:58px;height:58px}body
   <div class="seg" id="chartTabs"><button data-k="0" class="on">Army</button><button data-k="1">Villagers</button><button data-k="2">Buildings</button><button data-k="3">Gathered</button></div>
   <canvas id="endChart" style="width:100%;height:150px;border-radius:8px;margin:6px 0"></canvas>
   <table class="stats" id="endStats"></table>
-  <div class="row"><button class="big" id="nextBtn" hidden>Next chapter</button><button class="big" id="cqBack" hidden>🗺 World map</button><button class="big alt" id="chronBtn2">📜 Read the chronicle</button></div><div class="row"><button class="big alt" id="endTitleBtn">Main menu</button><button class="big" id="againBtn">Play again</button></div>
+  <div class="row"><button class="big" id="nextBtn" hidden>Next chapter</button><button class="big" id="cqBack" hidden>🗺 World map</button><button class="big alt" id="chronBtn2">📜 Read the chronicle</button><button class="big alt" id="replayBtn" hidden>▶ Watch the battle</button></div><div class="row"><button class="big alt" id="endTitleBtn">Main menu</button><button class="big" id="againBtn">Play again</button></div>
  </div>
 </div>
 
+<div id="replayScr" class="screen" hidden style="background:#0c0905f4;z-index:40"><div class="card" style="max-width:600px;text-align:center;padding:10px 14px"><h2 style="margin:0;font-size:18px">The battle, replayed</h2><canvas id="replayCv" style="border-radius:8px;display:block;margin:4px auto"></canvas><div id="replayTrack" style="height:10px;background:rgba(255,255,255,.15);border-radius:5px;margin:6px 0;cursor:pointer"><div id="replayBar" style="height:10px;width:0;background:#f2cf6a;border-radius:5px"></div></div><p class="sub" id="replayLbl" style="margin:2px 0"></p><div class="row"><button class="big" id="replayPlay">⏸ Pause</button><button class="big alt" id="replayClose">Close</button></div></div></div>
 <script src="game.js"></script>
 <script>
 if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}

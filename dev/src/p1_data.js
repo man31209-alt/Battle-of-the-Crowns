@@ -213,6 +213,7 @@ const B={
  bunker:{n:'Bunker',w:1,h:1,hp:2800,cost:{stone:250,gold:150},tm:45,ph:7,los:10,arr:{n:3,r:8,a:15,kind:'shot',cd:.7,fix:1},d:'A concrete machine-gun pillbox. Shreds soldiers who come near; tanks and artillery are needed to crack it.'},
  refinery:{n:'Oil Refinery',w:3,h:3,hp:2200,cost:{wood:300,stone:300,gold:300},tm:60,ph:7,los:6,income:.5,d:'Pumps oil for your tanks, aircraft and warships, and earns a little gold. Without oil, engines cost extra gold to build and your vehicles slow down.'},
  powerplant:{n:'Power Station',w:3,h:3,hp:2400,cost:{stone:500,gold:500},tm:70,ph:8,los:6,tech:['grid','nuclear'],d:'Electricity for the whole realm. Research the Electric Grid and Nuclear Power here.'},
+ silo:{n:'Missile Silo',w:3,h:3,hp:2400,cost:{stone:450,gold:650},tm:80,ph:9,los:6,d:'Launches a long-range missile at any spot you have seen. Slow to reload and costly to fire; a Missile Battery near the target may shoot the missile down.'},
  radar:{n:'Radar Station',w:2,h:2,hp:1200,cost:{wood:200,stone:150,gold:250},tm:45,ph:8,los:22,d:'Sees a very long way in every direction, so nothing reaches you unannounced.'},
  wonder:{n:'Wonder',w:5,h:5,hp:6000,cost:{wood:1000,stone:1000,gold:1000},tm:300,ph:2,los:10,d:'A marvel of your age. Can win the game.'}
 };
@@ -233,7 +234,7 @@ const ERA_CONV=[[5,['archer','elitearcher','xbow'],'arquebus'],[5,['militia','ma
 const TECH_OUT={forge:6,iron:6,blast:6,ladders:6,boil:6,spikes:6,t_eliteuu:6,barding:7};
 const ERA_BLD=[[4,'palisade','wall'],[4,'pgate','gate'],[4,'sentry','tower'],[7,'btower','bunker']];
 const eraPick=(list,ph)=>{let r=null;if(list)for(const [p,v] of list)if(ph>=p)r=v;return r};
-const BUILD_TABS={eco:['house','farmstead','storehouse','field','road','rail','station','corral','well','dock','market','factory','refinery','powerplant','tc','wonder'],mil:['barracks','range','stable','smith','temple','workshop','airfield','castle'],def:['radar','sam','palisade','pgate','sentry','outpost','wall','gate','wire','trench','minefield','tower','btower','bunker','coastgun']};
+const BUILD_TABS={eco:['house','farmstead','storehouse','field','road','rail','station','corral','well','dock','market','factory','refinery','powerplant','tc','wonder'],mil:['barracks','range','stable','smith','temple','workshop','airfield','castle'],def:['radar','sam','silo','palisade','pgate','sentry','outpost','wall','gate','wire','trench','minefield','tower','btower','bunker','coastgun']};
 
 /* ---------- technologies ---------- */
 const TECH={

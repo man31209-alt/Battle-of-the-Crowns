@@ -22,8 +22,8 @@ const TAUNT={wave:['Your walls will crumble before us!','Our army marches. Pray 
  lose:['Enough! We will remember this.','You fight well... for now.','Our scouts warned us about you.'],
  mercy:['Mercy! Name your price and spare our town!','We yield! Let us speak of peace.','Stay your blades, we beg you!'],
  phase:['Our kingdom grows mighty. Tremble!','Behold our new age of glory!']};
-function taunt(p,kind){if(!p||!p.ai||S.spectate||!isEnemy(0,p.i)||SETS.adv===0)return;p.ai.tauntT=p.ai.tauntT||0;if(S.t-p.ai.tauntT<90&&kind!=='mercy')return;p.ai.tauntT=S.t;const l=TAUNT[kind];const m=l[(Math.random()*l.length)|0];
- toast(`${p.civN}: “${m}”`,'chat');if(SETS.voice!==0&&window.speechSynthesis&&AU.set.sfx)try{const ut=new SpeechSynthesisUtterance(m);const lang=VLANG[p.civ]||'en-GB';const v=pickVoice('en-GB');ut.lang='en-GB';if(v)ut.voice=v;ut.pitch=.6+((p.i*.13)%.3);ut.rate=1;ut.volume=.8;speechSynthesis.cancel();speechSynthesis.speak(ut)}catch(e){}}
+function taunt(p,kind){if(!p||!p.ai||S.spectate||!isEnemy(0,p.i)||SETS.adv===0)return;p.ai.tauntT=p.ai.tauntT||0;if(S.t-p.ai.tauntT<90&&kind!=='mercy')return;p.ai.tauntT=S.t;const l=TAUNT[kind];const m=(typeof leaderLine==='function'&&leaderLine(p,kind))||l[(Math.random()*l.length)|0];
+ toastH(`${leaderImg(p,34)}<b>${leaderName(p)}</b><br>“${m}”`,'chat');if(SETS.voice!==0&&window.speechSynthesis&&AU.set.sfx)try{const ut=new SpeechSynthesisUtterance(m);const lang=VLANG[p.civ]||'en-GB';const v=pickVoice('en-GB');ut.lang='en-GB';if(v)ut.voice=v;ut.pitch=.6+((p.i*.13)%.3);ut.rate=1;ut.volume=.8;speechSynthesis.cancel();speechSynthesis.speak(ut)}catch(e){}}
 function tauntTick(){if(!S||S.spectate||S.sandbox)return;for(const p of P){if(!p.ai||p.alive===false||!isEnemy(0,p.i))continue;const ai=p.ai;const nw=ai.waves?ai.waves.size:0;if(nw>3&&!(ai._wv>3))taunt(p,'wave');ai._wv=nw;
  if(ai._ph!=null&&p.phase>ai._ph)taunt(p,'phase');ai._ph=p.phase;
  const tc=blds.find(b=>b.o===p.i&&b.type==='tc');const army=units.filter(u=>u.o===p.i&&isMil(u)).length,mine=units.filter(u=>u.o===0&&isMil(u)).length;

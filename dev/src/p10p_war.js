@@ -14,7 +14,7 @@ function rallyAct(){const us=sel.map(id=>ents.get(id)).filter(u=>u&&u.k==='u'&&u
  if(n){sfx('horn');toast(`${n} soldier${n>1?'s':''} rallied!`,'good')}else toast('No fleeing troops to rally (each can be rallied once every 30 s).','bad');panelDirty=true}
 /* ---------- supply lines ---------- */
 const SUPPLY_R=32;let supToastT=-99;
-function supplied(u){const ok=b=>!isEnemy(u.o,b.o)&&(b.type==='tc'||b.type==='castle'||b.type==='outpost'||b.type==='tower'||b.type==='barracks'||b.type==='dock')&&b.built>=1;
+function supplied(u){if(S.mission&&S.mission.nosup)return true;const ok=b=>!isEnemy(u.o,b.o)&&(b.type==='tc'||b.type==='castle'||b.type==='outpost'||b.type==='tower'||b.type==='barracks'||b.type==='dock')&&b.built>=1;
  for(const b of blds)if(ok(b)&&Math.abs(b.x-u.x)<SUPPLY_R&&Math.abs(b.y-u.y)<SUPPLY_R&&Math.hypot(b.x+b.w/2-u.x,b.y+b.h/2-u.y)<SUPPLY_R)return true;
  for(const w of units)if(w.type==='wagon'&&!isEnemy(u.o,w.o)&&Math.abs(w.x-u.x)<12&&Math.abs(w.y-u.y)<12)return true;
  if(S.sites)for(const s of S.sites)if(s.kind==='village'&&s.o>=0&&!isEnemy(u.o,s.o)&&Math.hypot(s.x+2-u.x,s.y+2-u.y)<18)return true;return false}
