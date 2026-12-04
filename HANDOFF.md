@@ -415,3 +415,11 @@ Still to do, agreed with Matthew: (B) computer crossing water + loading dock bui
 - `wallModel0` (`p7_art.js`): only N+S or E+W masks draw a plain run; ends, corners, junctions and lone pieces get a turret (stone/sand/brick/concrete block `hw+15` high; palisade a thicker taller centre post). No paintings needed.
 - Sea walls (`p2_core.js`): `seaWallT` (wall, gate, gatev), `seaOk` (dry land within 8 tiles), `seaB(b)`, `seaCost` (double on water), `seaStand` (where a builder stands). `canPlace` allows them on water for human players only (the AI does not build them). `doBuild` lets a builder work a water piece from `seaStand`. `pass()` for ships lets a friendly, finished, unlocked gate through (`block===3`).
 - Not done: the computer does not deliberately attack sea walls that shut its ships out; palisades cannot go in water.
+
+## v112 (scripted leader chat)
+- New part `dev/src/p10zd_chat.js` (built after `p10zb_v103.js`). `#chatBtn` (small button left of the allies button) and `#chatScr` in `index.html`; `C`/`Enter` opens, `Escape` closes; the game pauses while open.
+- Each computer player keeps `ai.op` (-100..100, saved with the game). `chatSay(p,kind,typed)` handles tones (`CHAT_MOODS`) and requests (`CHAT_ASKS`: truce, alliance, gift 100 gold, demand tribute, ask plans); typed text is classified by keyword in `chatMood` (`CHAT_WORDS`). Ten lines per sitting, then the leader ends the talk for a while.
+- Effects: opinion shifts, insults/threats pull `ai.nextWave` forward, truce via `setTruce`, alliance via `joinTeam` at high opinion, tribute paid when liked or cowed. `chatTick` (once a second from the main loop) drifts opinion toward neutral; spontaneous truce offer at op>=50, grudge at <=-50.
+- Matthew wants this swappable for a real AI later: replace the reply picker in `chatSay` (keep the effects). A real AI needs a server-side key, so it cannot run from GitHub Pages alone.
+- Test: `dev/tests/chat112.js`.
+- Tabled by Matthew: online multiplayer, cheats.
