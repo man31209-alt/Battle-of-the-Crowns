@@ -54,13 +54,13 @@ function updUnit(u,dt){
  if(!t){if(u.path&&u.path.length){step(u,dt);return}idleThink(u,dt);return}
  switch(t.k){
  case 'move':{if(!u.path||!u.path.length){const d=Math.hypot(t.x-u.x,t.y-u.y);if(d<.35||(t.n||0)>3){u.task=null;u.path=null;u.home={x:u.x,y:u.y};return}if(u.rp>0||pathBusy(u))return;t.n=(t.n||0)+1;u.rp=.4;goPoint(u,t.x,t.y);if(!u.path.length){u.task=null}return}
-  step(u,dt);return}
+  if(stalled(u,'mv',dt,8)){u.path=null;if(!(P[u.o]&&P[u.o].ai))t.n=Math.max(0,(t.n||0)-1);return}step(u,dt);return}
  case 'dock':{towerDock(u,u.task,dt);break}
   case 'spy':{doSpy(u,u.task,dt);break}
   case 'patrol':{u.th-=dt;if(u.th<=0){u.th=.4;const e=nearestEnemy(u,ud(u).los+.5,true);if(e){u.task={k:'atk',id:e.id,auto:1,resume:t};u.path=null;return}}
   if(!u.path||!u.path.length){const tx=t.leg?t.bx:t.ax,ty=t.leg?t.by:t.ay;const d=Math.hypot(tx-u.x,ty-u.y);if(d<.8||(t.n||0)>3){t.leg=t.leg?0:1;t.n=0;u.rp=Math.max(u.rp,.3);return}if(u.rp>0||pathBusy(u))return;t.n=(t.n||0)+1;u.rp=.4;goPoint(u,tx,ty);return}step(u,dt);return}
  case 'amove':{u.th-=dt;if(u.th<=0){u.th=.4;const e=nearestEnemy(u,ud(u).los+.5,true);if(e){u.task={k:'atk',id:e.id,auto:1,resume:t};u.path=null;return}}
-  if(!u.path||!u.path.length){const d=Math.hypot(t.x-u.x,t.y-u.y);if(d<.6||(t.n||0)>3){u.task=null;u.home={x:u.x,y:u.y};return}if(u.rp>0||pathBusy(u))return;t.n=(t.n||0)+1;u.rp=.4;goPoint(u,t.x,t.y);return}step(u,dt);return}
+  if(!u.path||!u.path.length){const d=Math.hypot(t.x-u.x,t.y-u.y);if(d<.6||(t.n||0)>3){u.task=null;u.home={x:u.x,y:u.y};return}if(u.rp>0||pathBusy(u))return;t.n=(t.n||0)+1;u.rp=.4;goPoint(u,t.x,t.y);return}if(stalled(u,'mv',dt,8)){u.path=null;if(!(P[u.o]&&P[u.o].ai))t.n=Math.max(0,(t.n||0)-1);return}step(u,dt);return}
  case 'atk':return doAttack(u,t,dt);
  case 'gather':return doGather(u,t,dt);
  case 'hunt':return doHunt(u,t,dt);
@@ -94,9 +94,10 @@ function doAttack(u,t,dt){const e=ents.get(t.id);if(e&&e.type==='sniper'&&e.o!==
  const hg=hiGround(u,e);const rng=uRng(u)+(uRng(u)>0&&hg>0?1:0),d=edist(u,e),reach=(rng>0?rng:.35)+u.r*.8;const D=ud(u);
  // out of reach and not getting any closer for a while (target behind walls, on a cliff, across water)? pick something reachable instead
  if(d>reach){if(stalled(u,'a',dt,t.auto||t.wave?6:12)){{e.noR=e.noR||{};e.noR[u.o]=S.t+45;
+   if(t.wave){u._wf=(u._wf||0)+1;if(u._wf>=3){u._wf=0;u.noWave=S.t+90;u.path=null;u.task=null;return}}
    if(t.auto||t.wave){const n=nearestEnemy(u,D.los+3,true);u.path=null;if(n&&n!==e&&!(n.noR&&n.noR[u.o]>S.t)){u.task={k:'atk',id:n.id,auto:1,wave:t.wave,resume:t.resume};return}u.task=t.resume||null;if(t.resume)t.resume.n=0;return}
    u.path=null;u.rp=0;t.st=(t.st||0)+1;if(t.st>=3||P[u.o].ai){u.task=null;return}}}}
- if(d<=reach){u.path=null;const c=ec(e);u.face=c.x<u.x?-1:1;
+ if(d<=reach){u.path=null;u._wf=0;const c=ec(e);u.face=c.x<u.x?-1:1;
   if(u.cd<=0){u.cd=uRate(u);u.swing=.3;
    if(e.k==='b'&&capturer(u)&&capturable(e)&&!t.dmg){const cap=Math.max(.6,2.6*rankMul(u)*(u.aura==='atk'?1.2:1)-e.gar.length*.35)*uRate(u);e.cp-=cap;e.capT=S.t;e.capBy=u.o;if(e.o===0)alertAttack(e);gainXp(u,1.5);if(e.cp<=0)convert(e,u.o);return}
    let dm=dmgTo(uAtk(u),D.at,D.bon,e)*(hg>0?1.25:hg<0?.85:1);if(rng>0&&wxWet())dm*=.85;if(!(rng>0)&&e.k==='u'){if(D.tag==='cav'&&(u.chg||0)>3){dm*=1.8;fx.push({k:'dust',x:e.x,y:e.y,t:0,life:.6,s:.6});if(u.o===0)sfx('thud',e.x,e.y)}else if(e.task&&e.task.k==='atk'&&e.task.id!==u.id)dm*=1.2;else if(e.flee>S.t||(e.task&&e.task.k==='move'))dm*=1.25}u.chg=0;
@@ -107,7 +108,7 @@ function doAttack(u,t,dt){const e=ents.get(t.id);if(e&&e.type==='sniper'&&e.o!==
  t.rt=(t.rt||0)-dt;
  if(!u.path||!u.path.length||(t.rt<=0&&e.k!=='b')){if(u.rp<=0&&!pathBusy(u)){pathToEnt(u,e);u.rp=.5+Math.random()*.5;t.rt=1.2+Math.random()*.4+Math.min(4,d*.06);
    if(u.partial&&u.path.length<2){const w=nearestEnemyBld(u,2.6);if(w&&w!==e&&!u.nav){u.task={k:'atk',id:w.id,after:t.id,wave:t.wave,dmg:1};return}
-    if(!u.path.length){t.stuck=(t.stuck||0)+1;if(t.stuck>4){e.noR=e.noR||{};e.noR[u.o]=S.t+45;u.task=null;return}}}}}
+    if(!u.path.length){t.stuck=(t.stuck||0)+1;if(t.stuck>4){e.noR=e.noR||{};e.noR[u.o]=S.t+45;if(t.wave){u._wf=(u._wf||0)+1;if(u._wf>=3){u._wf=0;u.noWave=S.t+90}}u.task=t.resume||null;return}}else u._wf=0}}}
  step(u,dt)}
 function doGather(u,t,dt){if(t.ph==='ret')return doReturn(u,t,dt);
  const rt=RT[t.rt];let i=t.ty*W+t.tx;
