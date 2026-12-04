@@ -53,7 +53,9 @@ function mkUnit(type,o,x,y){const d=U[type];const u={id:S.nid++,k:'u',type,o,x,y
 function mkAnimal(type,x,y,o=-1){const a={id:S.nid++,k:'a',type,o,x,y,hp:type==='bandit'?60:type==='wolf'?45:type==='boar'?60:type==='deer'?20:12,food:type==='wolf'||type==='bandit'?0:type==='boar'?300:type==='deer'?150:100,carc:false,face:1,an:0,path:null,cd:0,th:Math.random()*3,r:.32,fl:0,hx:x,hy:y};animals.push(a);ents.set(a.id,a);return a}
 let roadM=null,roadDirty=true,brM=null;function roadSync(){roadDirty=false;bridgeSync();if(!roadM||roadM.length!==N)roadM=new Uint8Array(N);else roadM.fill(0);for(const b of blds)if(B[b.type].road&&b.built>=1)roadM[b.y*W+b.x]=b.type==='rail'?2:1}
 /* sea walls: stone walls and gates may stand in water, up to 8 tiles out from dry land; they cost double there and builders work on them from the shore */
-const seaWallT=t=>t==='wall'||t==='gate'||t==='gatev';
+const seaTowerT=t=>t==='tower'||t==='btower'||t==='bunker';const seaWallT=t=>t==='wall'||t==='gate'||t==='gatev'||seaTowerT(t);
+/* a tower in the water must stand beside a wall, gate or another tower */
+function seaTowerOk(x,y,o){for(let k=0;k<8;k++){const xx=x+DX[k],yy=y+DY[k];if(xx<0||yy<0||xx>=W||yy>=H)continue;const b=ents.get(occ[yy*W+xx]);if(b&&b.k==='b'&&!isEnemy(o,b.o)&&(B[b.type].wall||seaTowerT(b.type)))return true}return false}
 function seaOk(x,y){for(let r=1;r<=8;r++)for(let yy=y-r;yy<=y+r;yy++)for(let xx=x-r;xx<=x+r;xx++){if(Math.max(Math.abs(xx-x),Math.abs(yy-y))!==r||xx<0||yy<0||xx>=W||yy>=H)continue;const j=yy*W+xx;if(ter[j]!==1&&ter[j]!==4)return true}return false}
 const seaB=b=>{for(let y=b.y;y<b.y+b.h;y++)for(let x=b.x;x<b.x+b.w;x++)if(ter[y*W+x]===1)return true;return false};
 function seaCost(type,x,y){const d=B[type];if(!seaWallT(type))return d.cost;for(let yy=y;yy<y+d.h;yy++)for(let xx=x;xx<x+d.w;xx++)if(xx>=0&&yy>=0&&xx<W&&yy<H&&ter[yy*W+xx]===1){const o={};for(const r in d.cost)o[r]=d.cost[r]*2;return o}return d.cost}

@@ -430,3 +430,9 @@ Still to do, agreed with Matthew: (B) computer crossing water + loading dock bui
 - `doLand`: ferry cogs (`u.fer`) no longer unload when pathing fails; `ferryTick` tries another beach, and after 3 tries while still within 7 tiles of the pier it unloads, kills the pier and rebuilds elsewhere (`ai.pierN`).
 - Tests: `dev/tests/sea113.js` (10 fourcorners games; expect every `landedMax` > 0), `sea113d.js` (dumps a map when nothing lands). 18 of 18 landed after the fix (3 of 10 failed before).
 - Still open: AI does not attack sea walls; no AI airborne invasions.
+
+## v114 (AI airborne drops, AI ships attack sea walls)
+- `airborneTick` and `dropZone` at the end of `p6c_ferry.js` (called from `ferryTick`): from phase 8 each AI transport plane picks the nearest enemy tc/castle, flies to a drop zone 3-6 tiles off it (fewest towers/bunkers/SAMs within 6), calls `useAbil(t,'paradrop')`, puts the five new units in `ai.waves` with an attack order, and flies home. Needs 650 food / 450 gold (450/300 when `ai.overseas`), second plane bought when overseas. `ai.drops` counts drops. The old "drop if a building happens to be near" rule in `abilTick` is gone, and idle transports are no longer sent to attack by `p6_ai.js`.
+- `doAttack` (`p3_units.js`): an AI ship whose path is partial attacks the nearest enemy wall/gate standing in water within 9 tiles, then resumes its target (`after`).
+- Matthew chose: sea walls stay as tough as land walls (a 5x ship bonus was tried and removed). Instead towers can stand in water: `seaTowerT` (tower, btower, bunker) is part of `seaWallT`, so they get double cost and `seaStand` building; `seaTowerOk(x,y,o)` requires an adjacent friendly wall/gate/tower (checked in `canPlace`, message in `placeWhy`). Human players only, like sea walls.
+- Tests: `dev/tests/air114.js [map]`, `dev/tests/swall114.js`, `dev/tests/stower114.js`.
