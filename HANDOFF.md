@@ -436,3 +436,9 @@ Still to do, agreed with Matthew: (B) computer crossing water + loading dock bui
 - `doAttack` (`p3_units.js`): an AI ship whose path is partial attacks the nearest enemy wall/gate standing in water within 9 tiles, then resumes its target (`after`).
 - Matthew chose: sea walls stay as tough as land walls (a 5x ship bonus was tried and removed). Instead towers can stand in water: `seaTowerT` (tower, btower, bunker) is part of `seaWallT`, so they get double cost and `seaStand` building; `seaTowerOk(x,y,o)` requires an adjacent friendly wall/gate/tower (checked in `canPlace`, message in `placeWhy`). Human players only, like sea walls.
 - Tests: `dev/tests/air114.js [map]`, `dev/tests/swall114.js`, `dev/tests/stower114.js`.
+
+## v115 (mouse swap, Loading Docks removed)
+- Matthew asked for both. Mouse (`p10_input_base.js`): left- or middle-drag pans, right-drag box-selects; clicks unchanged (left select, right command); wall/road drags stay on the left button; the editor still paints with left and pans with right.
+- Loading Dock removed: `pier` is out of `BUILD_TABS` (its `B` entry and art stay so old saves load), `pierPurge()` in `beginPlay` deletes any pier. Boarding (`doBoard`): the ship has a mooring point `s.moor` (a coastal water tile, set by the board command in `p10_ui.js`, by `ferryTick` for AI cogs, or picked near the first boarder); troops take beach spots from `landSpots(moor)` and board one at a time when the ship is within 2.4 tiles; if the ship cannot reach the mooring in 25 s it re-moors where it lies.
+- `ferryTick` no longer builds piers; cogs moor near the dock (`shoreNear`). `seaSeals` still guards AI dock placement.
+- Tests: `dev/tests/mouse115.js`, `beach110.js` (expects 10 aboard), `sea113.js`. `pier110.js` is obsolete.
