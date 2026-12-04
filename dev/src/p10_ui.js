@@ -15,6 +15,7 @@ function animalAt(w){let best=null,bd=16;for(const a of animals){if(!vis[(a.y|0)
 function bldAt(w){let best=null,bk=-1e9;for(const b of blds){if(b.o!==0&&!explored[b.y*W+b.x])continue;if(B[b.type].mine&&b.o!==0&&isEnemy(0,b.o))continue;const zm=B[b.type].flat?0:(ZMX[b.type]||100)*.75;
  for(let zz=0;zz<=zm;zz+=5){const tx=(w.px/HW+(w.py+zz)/HH)/2,ty=((w.py+zz)/HH-w.px/HW)/2;if(tx>=b.x&&tx<b.x+b.w&&ty>=b.y&&ty<b.y+b.h){const k=b.x+b.y+(b.w+b.h)/2;if(k>bk){bk=k;best=b}break}}}return best}
 function tap(sx,sy,mode,shift){const w=toWorld(sx,sy);
+ if(missAim){const sb=ents.get(missAim);missAim=0;lastSig='';panelDirty=true;if(sb&&sb.o===0){if(w.x<1||w.y<1||w.x>=W-1||w.y>=H-1||!explored[(w.y|0)*W+(w.x|0)]){toast('Pick a spot you have seen.','bad');return}mslFire(sb,w.x,w.y)}return}
  if(placing){setGhost(w);if(mode!=='smart')confirmPlace();else{panelDirty=true;lastSig=''}return}
  const hu=unitAt(w);let hb=hu?null:bldAt(w);if(hb&&B[hb.type].road&&sel.some(id=>{const e=ents.get(id);return e&&e.k==='u'&&e.o===0}))hb=null;const ha=hu||hb?null:animalAt(w);const mine=S.spectate?[]:sel.map(id=>ents.get(id)).filter(e=>e&&e.k==='u'&&e.o===0);
  const hs=hu||hb||ha||cmdMode?null:siteAt(w);if(hs&&siteTap(hs,mine))return;
@@ -140,6 +141,7 @@ function renderPanel(){if(!S)return;const s=selection(),p=P[0];
   if(b.type==='tc')html+=p.bell?btn('clear','clear','All clear',null,true):btn('bell','bell',p.phase>=7?'Sound siren':p.phase>=6?'Sound alarm':'Ring bell',null,true);
   if(d.gar&&b.gar.length)html+=btn('unload','unload','Unload all',null,true);
   if(d.station&&b.o===0){const [sh,ss]=stationPanel(b);html+=sh;sig+=ss}
+  if(b.type==='silo'&&b.o===0){const [sh,ss]=siloPanel(b);html+=sh;sig+=ss}
   if(d.gate){html+=btn('lock','lock',b.locked?'Unlock gate':'Lock gate',null,true,b.locked?'ok':'');sig+=b.locked?'L':''}
   if(UPG[b.type]&&b.o===0&&b.built>=1&&!b.lvl&&(p.phase<6||b.upgT)){const U2=UPG[b.type];html+=btn('bupg','b_'+b.type,b.upgT?'Upgrading…':U2.n,b.upgT?null:U2.cost,!b.upgT&&p.phase>=U2.ph&&afford(p,U2.cost),'',p.phase<U2.ph?PHASE[U2.ph]:null);sig+=b.upgT?'U':'u'}
   if((b.type==='tc'||b.type==='castle')&&b.o===0&&b.built>=1&&!S.hot&&!S.mission&&!S.tut&&p.phase<6){const ok=tournOk()&&afford(p,{food:150,gold:100});html+=btn('tourn','u_knight','Tournament',tournOk()?{food:150,gold:100}:null,ok,'',p.phase<1?PHASE[1]:tournOk()?null:'Later');sig+=ok?'T':'t'}
@@ -168,7 +170,7 @@ function act(a){if(S&&S.spectate){toast('Spectating: the computer plays every ki
  if(k==='tech'){const tc=TECH[v];if(!techOk(p,v))return;if(tc.up&&!phaseReady(p,v)){toast(`You need ${tc.need} ${tc.ph?'Town-phase or later ':''}buildings first${tc.ph?'':' (houses and farmsteads count)'}`,'bad');return}const c=costOf(p,tc.cost,'t');if(!afford(p,c)){toast('Need '+need(p,c),'bad');return}pay(p,c);b.queue.push({t:v,p:0,cost:c});lastSig='';return}
  if(k==='cancel'){const it=b.queue[+v];if(!it)return;const c=it.cost||(it.u?costOf(p,U[it.u].cost,'u',it.u):costOf(p,TECH[it.t].cost,'t'));refund(p,c,it.done?1-it.done/(it.n||1):1);b.queue.splice(+v,1);lastSig='';return}
  if(k==='bell'){ringBell(0,true);lastSig='';return}if(k==='clear'){ringBell(0,false);lastSig='';return}
- if(k==='unload'){unload(b);lastSig='';return}if(k==='rsend'){trainSend(b,+v);lastSig='';return}
+ if(k==='unload'){unload(b);lastSig='';return}if(k==='msl'){mslAct(b);lastSig='';panelDirty=true;return}if(k==='rsend'){trainSend(b,+v);lastSig='';return}
  if(k==='lock'){b.locked=!b.locked;lastSig='';toast(b.locked?'Gate locked. Nobody can pass, not even your units.':'Gate unlocked');return}
  if(k==='autorep'){p.autoRep=!p.autoRep;lastSig='';toast(p.autoRep?'Auto-repair on: nearby villagers fix damaged buildings once the fighting stops there. Repairs cost a little of the building\'s price.':'Auto-repair off');return}
  if(k==='buy'||k==='sell'){if(!barter(p,v,k==='buy'))toast(k==='buy'?'Not enough gold':'Need 100 '+v,'bad');lastSig='';return}}

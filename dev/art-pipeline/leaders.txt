@@ -1,0 +1,19 @@
+english|Queen Aldith|an English queen in her forties with auburn braided hair, a gold crown and a calm, watchful expression
+french|King Renaud|a French king in his thirties with dark shoulder-length hair, a short beard, a gold fleur-styled crown and a proud smile
+germans|Emperor Konrad|a stern German emperor in his fifties with a grey beard, an imperial hoop crown and heavy fur-trimmed mantle
+castilians|Queen Jimena|a Castilian queen in her thirties with black hair under a jewelled coronet and veil, shrewd dark eyes
+byzantines|Empress Eudora|a Byzantine empress with a tall pearl-hung crown, olive skin, dark hair and a jewelled collar, serene expression
+saracens|Sultan Tariq|a Saracen sultan in his forties with a neat black beard, a white turban with a jewel and a thoughtful expression
+vikings|Jarl Sigrun|a Norse woman chieftain in her thirties with long blonde braids, a silver circlet, a wolf-fur cloak and a fierce grin
+celts|High King Bran|a Celtic high king with wild red hair, a long moustache, a gold torc around his neck and blue woad marks on one cheek
+japanese|Shogun Takeo|a Japanese shogun in his forties with a topknot, a thin moustache, lacquered armour shoulders and a composed expression
+chinese|Empress Lian|a Chinese empress with an elaborate gold phoenix headdress, black hair, silk robes and a faint knowing smile
+mongols|Khan Bolad|a Mongol khan in his forties with a weathered face, thin moustache, a fur-trimmed hat and a confident stare
+scots|King Alasdair|a Scottish king with a thick brown beard, a simple gold circlet, a wool plaid over one shoulder and a bold look
+poles|Prince Lech|a Polish prince in his thirties with fair hair, a moustache, a fur-trimmed cap with a feather and a steady gaze
+rus|Grand Prince Yaromir|a Rus grand prince with a full dark beard, a fur-rimmed jewelled cap and a heavy brocade coat, stern expression
+ottomans|Sultan Emre|an Ottoman sultan with a large white turban with a plume, a trimmed beard and richly patterned kaftan, composed expression
+persians|Shah Farhad|a Persian shah with a curled black beard, a tall jewelled crown and embroidered robes, a regal half-smile
+koreans|Queen Seon-a|a Korean queen with an ornate gold crown with dangling ornaments, black hair pinned up and silk robes, serene expression
+malians|Mansa Sekou|a Malian king in his forties with dark skin, a gold-embroidered cap, heavy gold necklaces and flowing robes, a generous smile
+ethiopians|Empress Selam|an Ethiopian empress with dark skin, braided hair under a gold crown with crosses, a white embroidered shawl and a dignified look

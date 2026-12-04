@@ -355,3 +355,15 @@ New file `dev/src/p10y_v101.js` (built before `p11_main.js`):
 - Enemy garrison counts no longer show through fog.
 Tests: `dev/tests/node_v101.js` (set pieces, loot, night, rocket), `node_bridge101.js` (AI bridge), `node_railgun101.js`.
 Still code-drawn on purpose (they tile with masks): walls, palisades, gates, wire, roads, rails, fields, minefields.
+
+## v102 (Last Stand, battles and missiles)
+New file `dev/src/p10z_v102.js` (built before `p11_main.js`), ticked from `v102Tick()` in the once-a-second block of `p11_main.js`:
+- **Last Stand** (`MISS` id `stand`, `standWave`, `standPool`, `standEnd`, bests in localStorage `boc-stand`): waves every 45-72 s; every third wave both sides advance an age through `applyTech(PHASE_UP[...])`.
+- **Historical battles** (`HB` array, ids `b1`-`b5`, `hbGo`, `hbClear`, `hbArmy`, `hbPlace`, `hbLand`, `hbSea`, `hbTick`): everything is wiped after `newGame`, armies are spawned, AI is off; enemy units flagged `hbA` attack-move at the player. `S.mission.nosup` turns off hunger (`supplied` in `p10p_war.js`). `showMissions` is replaced to show three groups.
+- **Missiles** (`B.silo` in `p1_data.js`, `MSL`, `siloPanel`, `mslAct`, `mslFire`, `mslTick`, `MSLDRAW`, `aiMissile`; flights in `S.msl`; `missAim` is the tap-to-aim mode checked first in `tap`). A `sam` within 10 tiles of the target has a 55% chance to intercept (25 s cooldown each).
+- **Replay** (`REPLAY`, `replayTick`, `showReplay`, `replayHook`; markup `#replayScr`, button `#replayBtn`): unit and building positions sampled every 6 s (not saved with the game).
+- **Leaders** (`LEADERS`, `leaderName`, `leaderImg`, `leaderCard`, `leaderLine`, `TAUNT_P`, `PERS_D`, `toastH` for HTML toasts): portraits `art/l_<civ>.webp` and `l_<civ>_e2.webp` (from Industrial). Play styles (`AIPERS`) and taunts already existed; this names them and shows them.
+- **Ally requests** (`allyAskTick`): help calls when an ally's town is attacked, resource requests through `dipAsk`, repayment through `ai.owe`. Sending resources and attack/defend requests already existed.
+- **Tech chart** (`treeChart` replaces the text `showTree` on both buttons).
+- **Firing** (`fireStamp` from `shoot`, `fireKick`, `fireFx` in the unit draw loop): recoil and a barrel flash; the smoke puff already existed.
+Painting scripts: `dev/art-pipeline/gen102.sh` with `leaders.txt`. Tests: `dev/tests/node_v102.js [hb|stand|msl]`.
