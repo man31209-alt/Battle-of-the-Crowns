@@ -27,7 +27,7 @@ Release: edit `dev/src/*`, build, bump `sw.js` cache name, commit, push. Matthew
 - Roads and railways are `flat:1,road:1` buildings (`roadM` 1 = road, 2 = rail); a building can require a tech with `tq`.
 - `p2_core.js` core helpers (`pay`, `refund`, `kill`, `isEnemy`, `calcPop`).
 - `p3_units.js` unit behaviour (gather, hunt, farm, build, attack). Has a `stalled()` helper so units that can't reach a target give up after ~6 s.
-- `p6_ai.js`, `p6d_ai2.js` computer players.
+- `p6_ai.js`, `p6d_ai2.js` computer players; `p6e_fort.js` their trenches, wire, minefields and railways (`aiFort`, `aiRail`).
 - `p9_render.js` main renderer; `p9j_art.js` painted art: walking (`walkDraw`, four-beat `horseWalk`), pose frames (`poseFrame`), portraits, painted nature, ground textures.
 - `p10_ui.js` panel and input; `p10_input_base.js` camera (desktop: left-drag box-selects, right- or middle-drag scrolls).
 - `p11_main.js` game loop, save/load, end checks, and `window.__boc` test hooks (`__boc.X(code)` evaluates inside the game closure).
