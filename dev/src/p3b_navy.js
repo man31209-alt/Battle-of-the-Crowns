@@ -15,8 +15,14 @@ function pierMoor(b){let best=null,bs=-1;for(let y=b.y-1;y<=b.y+b.h;y++)for(let 
 const pierMoored=(s,b)=>rectDist(s.x,s.y,b.x,b.y,b.w,b.h)<=3.2;
 function shipToPier(s,b){if(pierMoored(s,b))return;const m=pierMoor(b);if(m){s.task={k:'move',x:m.x,y:m.y};s.path=null}}
 /* any player who already has transports or a dock but no loading dock (old saves, mission set-ups) is given one beside it */
+/* would a building on these tiles wall ships into a small pocket of water? */
+function seaSeals(x,y,w,h){const inF=(xx,yy)=>xx>=x&&xx<x+w&&yy>=y&&yy<y+h,seenS=new Set();
+ for(let yy=y-1;yy<=y+h;yy++)for(let xx=x-1;xx<=x+w;xx++){if(inF(xx,yy)||xx<0||yy<0||xx>=W||yy>=H)continue;const s=yy*W+xx;if(ter[s]!==1||block[s]||seenS.has(s))continue;
+  const q=[s],mine=new Set([s]);let open=false;while(q.length){const i=q.pop(),cx=i%W,cy=(i/W)|0;if(mine.size>=90){open=true;break}for(let k=0;k<4;k++){const nx=cx+DX[k],ny=cy+DY[k];if(nx<0||ny<0||nx>=W||ny>=H||inF(nx,ny))continue;const j=ny*W+nx;if(ter[j]!==1||block[j]||mine.has(j))continue;if(seenS.has(j)){open=true;break}mine.add(j);q.push(j)}if(open)break}
+  if(!open)return true;for(const j of mine)seenS.add(j)}
+ return false}
 function pierGrant(){if(!S||S.editor)return;for(const p of P){if(p.alive===false||blds.some(b=>b.o===p.i&&b.type==='pier'))continue;const a=units.find(u=>u.o===p.i&&isTransport(u)&&!u.air)||blds.find(b=>b.o===p.i&&b.type==='dock');if(!a)continue;const ax=Math.floor(a.x),ay=Math.floor(a.y);let done=false;
-  for(let r=1;r<=14&&!done;r++)for(let y=ay-r;y<=ay+r&&!done;y++)for(let x=ax-r;x<=ax+r&&!done;x++){if(Math.max(Math.abs(x-ax),Math.abs(y-ay))!==r)continue;if(canPlace('pier',x,y,p.i||1,false)){mkBld('pier',p.i,x,y,true);if(p.i===0)for(let yy=y-2;yy<=y+3;yy++)for(let xx=x-2;xx<=x+3;xx++)if(xx>=0&&yy>=0&&xx<W&&yy<H)explored[yy*W+xx]=1;done=true}}}}
+  for(let r=1;r<=14&&!done;r++)for(let y=ay-r;y<=ay+r&&!done;y++)for(let x=ax-r;x<=ax+r&&!done;x++){if(Math.max(Math.abs(x-ax),Math.abs(y-ay))!==r)continue;if(canPlace('pier',x,y,p.i||1,false)&&!seaSeals(x,y,2,2)){mkBld('pier',p.i,x,y,true);if(p.i===0)for(let yy=y-2;yy<=y+3;yy++)for(let xx=x-2;xx<=x+3;xx++)if(xx>=0&&yy>=0&&xx<W&&yy<H)explored[yy*W+xx]=1;done=true}}}}
 function doBoard(u,t,dt){const s=ents.get(t.id);if(!s||s.dead||s.o!==u.o||(s.cargo||[]).length>=U[s.type].cap){u.task=null;return}
  let pr=t.pier?ents.get(t.pier):null;if(!pr||!pierOk(pr,u.o)){pr=pierFor(u.o,u.x,u.y);t.pier=pr?pr.id:0;t.px=null}
  if(!pr){if(u.o===0)toastOnce('nopier','Troops board ships at a Loading Dock. Build one on the shore.',20);u.task=null;u.path=null;return}
@@ -27,7 +33,7 @@ function doBoard(u,t,dt){const s=ents.get(t.id);if(!s||s.dead||s.o!==u.o||(s.car
  if(stalled(u,'bd',dt,12)){if(rectDist(u.x,u.y,pr.x,pr.y,pr.w,pr.h)<4){t.at=1;u.path=null;return}u.noFer=S.t+60;u.task=null;u.path=null;return}step(u,dt)}
 function doLand(u,t,dt){if(!t.sx){const sp=shoreNear(t.x,t.y);if(!sp){if(u.o===0)toast('No shore near there to land.','bad');u.task=null;return}t.sx=sp.x;t.sy=sp.y}
  if(Math.hypot(t.sx-u.x,t.sy-u.y)<.9){u.path=null;u.task=null;unloadShip(u);return}
- if(!u.path||!u.path.length){if(u.rp>0||pathBusy(u))return;t.n=(t.n||0)+1;if(t.n>5){u.task=null;unloadShip(u);return}u.rp=.5;goPoint(u,t.sx,t.sy)}step(u,dt)}
+ if(!u.path||!u.path.length){if(u.rp>0||pathBusy(u))return;t.n=(t.n||0)+1;if(t.n>5){u.task=null;if(!u.fer)unloadShip(u);return}u.rp=.5;goPoint(u,t.sx,t.sy)}step(u,dt)}
 function cargoFollow(){for(const s of units){if(!s.cargo||!s.cargo.length)continue;for(const id of s.cargo){const u=ents.get(id);if(u){u.x=s.x;u.y=s.y}}}}
 function demoBlast(u,e){const x=e.k==='b'?e.x+e.w/2:e.x,y=e.k==='b'?e.y+e.h/2:e.y;for(const q of [...units,...blds]){if(q===e||!isEnemy(u.o,q.o))continue;const d=q.k==='b'?rectDist(x,y,q.x,q.y,q.w,q.h):Math.hypot(q.x-x,q.y-y);if(d<1.8)hit(q,60*(1-d/2),u.o,u.id)}
  for(let k=0;k<8;k++)fx.push({k:'dust',x:x+(Math.random()-.5)*1.5,y:y+(Math.random()-.5)*1.5,t:0,life:.9,s:.7});sfx('crash',x,y);kill(u,u.o)}
