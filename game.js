@@ -496,6 +496,8 @@ function stratIcon(r){const c=document.createElement('canvas');c.width=c.height=
 // a unit that has stayed within half a tile of one spot for `lim` seconds while not working or swinging is stuck
 // tiles this unit found it can't reach: skipped for 90 s so it (and the AI) stop sending it back there
 function noReach(u,i){u._nr=u._nr||{};u._nr[i]=S.t+90}
+// a second tile of the same gold/stone/berry patch is unreachable too: give up on the whole patch for a while (it is walled or fenced off by trees)
+function noReachPatch(u,i,rt){noReach(u,i);if(rt===RT.wood||u.nav)return;const st=[i],seen=new Set([i]);while(st.length&&seen.size<60){const j=st.pop(),x=j%W,y=(j/W)|0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=W||yy>=H)continue;const k=yy*W+xx;if(seen.has(k)||resT[k]!==rt)continue;seen.add(k);st.push(k);u._nr[k]=S.t+150}}}
 // nearest resource tile this unit has not found unreachable lately; searches from (x,y) if given, else from the unit
 function nearestResFor(u,rt,maxR,x,y){if(x==null){x=u.x;y=u.y}const nr=u._nr;if(!nr)return nearestRes(rt,x,y,maxR,false,u.nav);const hid=[];let n=-1;
  for(let k=0;k<6;k++){n=nearestRes(rt,x,y,maxR,false,u.nav);if(n<0||!(nr[n]>S.t))break;hid.push([n,resT[n]]);resT[n]=0;n=-1}
@@ -531,7 +533,7 @@ function updAnimal(a,dt){if(a.carc||a.dead)return;a.mv=0;if(a.cd>0)a.cd-=dt;
 /* ---------- targeting ---------- */
 function canHitTarget(u,e){if(e.k==='u'&&e.air){const d=ud(u);return !!uRng(u)&&d.gun!==2&&(d.tag!=='sie'||d.gun===1)}if(e.k==='u'&&e.nav&&!uRng(u)&&!u.nav)return false;if(u.nav&&e.k==='u'&&!e.nav&&!uRng(u))return false;return true}
 function nearestEnemy(u,r,withBld){if(peace())return null;let best=null,bd=r;const rr=uRng(u)+1;for(const e of units){if(!isEnemy(u.o,e.o)||e.gar)continue;if(e.type==='spy'&&!(e.exposed>S.t)&&Math.abs(e.x-u.x)+Math.abs(e.y-u.y)>2)continue;if(e.type==='sniper'&&camoOn(e))continue;if(!canHitTarget(u,e))continue;const dx=e.x-u.x;if(dx>bd||dx<-bd)continue;const d=Math.hypot(dx,e.y-u.y);if(d<bd){if(d>rr&&e.noR&&e.noR[u.o]>S.t)continue;bd=d;best=e}}if(best)return best;
- if(!withBld)return null;for(const b of blds){if(!isEnemy(u.o,b.o)||B[b.type].flat||B[b.type].wall)continue;const d=rectDist(u.x,u.y,b.x,b.y,b.w,b.h);if(d<bd){bd=d;best=b}}return best}
+ if(!withBld)return null;for(const b of blds){if(!isEnemy(u.o,b.o)||B[b.type].flat||B[b.type].wall)continue;const d=rectDist(u.x,u.y,b.x,b.y,b.w,b.h);if(d<bd){if(d>rr&&b.noR&&b.noR[u.o]>S.t)continue;bd=d;best=b}}return best}
 function nearestEnemyBld(u,r){let best=null,bd=r;for(const b of blds){if(!isEnemy(u.o,b.o)||B[b.type].flat)continue;const d=rectDist(u.x,u.y,b.x,b.y,b.w,b.h);if(d<bd){bd=d;best=b}}return best}
 const capturer=u=>{const t=ud(u).tag;return (t==='inf'||t==='cav')&&!uRng(u)};
 const capturable=b=>!B[b.type].nocap&&b.built>=1;
@@ -549,13 +551,13 @@ function updUnit(u,dt){
  if(!t){if(u.path&&u.path.length){step(u,dt);return}idleThink(u,dt);return}
  switch(t.k){
  case 'move':{if(!u.path||!u.path.length){const d=Math.hypot(t.x-u.x,t.y-u.y);if(d<.35||(t.n||0)>3){u.task=null;u.path=null;u.home={x:u.x,y:u.y};return}if(u.rp>0||pathBusy(u))return;t.n=(t.n||0)+1;u.rp=.4;goPoint(u,t.x,t.y);if(!u.path.length){u.task=null}return}
-  step(u,dt);return}
+  if(stalled(u,'mv',dt,8)){u.path=null;if(!(P[u.o]&&P[u.o].ai))t.n=Math.max(0,(t.n||0)-1);return}step(u,dt);return}
  case 'dock':{towerDock(u,u.task,dt);break}
   case 'spy':{doSpy(u,u.task,dt);break}
   case 'patrol':{u.th-=dt;if(u.th<=0){u.th=.4;const e=nearestEnemy(u,ud(u).los+.5,true);if(e){u.task={k:'atk',id:e.id,auto:1,resume:t};u.path=null;return}}
   if(!u.path||!u.path.length){const tx=t.leg?t.bx:t.ax,ty=t.leg?t.by:t.ay;const d=Math.hypot(tx-u.x,ty-u.y);if(d<.8||(t.n||0)>3){t.leg=t.leg?0:1;t.n=0;u.rp=Math.max(u.rp,.3);return}if(u.rp>0||pathBusy(u))return;t.n=(t.n||0)+1;u.rp=.4;goPoint(u,tx,ty);return}step(u,dt);return}
  case 'amove':{u.th-=dt;if(u.th<=0){u.th=.4;const e=nearestEnemy(u,ud(u).los+.5,true);if(e){u.task={k:'atk',id:e.id,auto:1,resume:t};u.path=null;return}}
-  if(!u.path||!u.path.length){const d=Math.hypot(t.x-u.x,t.y-u.y);if(d<.6||(t.n||0)>3){u.task=null;u.home={x:u.x,y:u.y};return}if(u.rp>0||pathBusy(u))return;t.n=(t.n||0)+1;u.rp=.4;goPoint(u,t.x,t.y);return}step(u,dt);return}
+  if(!u.path||!u.path.length){const d=Math.hypot(t.x-u.x,t.y-u.y);if(d<.6||(t.n||0)>3){u.task=null;u.home={x:u.x,y:u.y};return}if(u.rp>0||pathBusy(u))return;t.n=(t.n||0)+1;u.rp=.4;goPoint(u,t.x,t.y);return}if(stalled(u,'mv',dt,8)){u.path=null;if(!(P[u.o]&&P[u.o].ai))t.n=Math.max(0,(t.n||0)-1);return}step(u,dt);return}
  case 'atk':return doAttack(u,t,dt);
  case 'gather':return doGather(u,t,dt);
  case 'hunt':return doHunt(u,t,dt);
@@ -589,9 +591,10 @@ function doAttack(u,t,dt){const e=ents.get(t.id);if(e&&e.type==='sniper'&&e.o!==
  const hg=hiGround(u,e);const rng=uRng(u)+(uRng(u)>0&&hg>0?1:0),d=edist(u,e),reach=(rng>0?rng:.35)+u.r*.8;const D=ud(u);
  // out of reach and not getting any closer for a while (target behind walls, on a cliff, across water)? pick something reachable instead
  if(d>reach){if(stalled(u,'a',dt,t.auto||t.wave?6:12)){{e.noR=e.noR||{};e.noR[u.o]=S.t+45;
+   if(t.wave){u._wf=(u._wf||0)+1;if(u._wf>=3){u._wf=0;u._wfN=(u._wfN||0)+1;u.noWave=S.t+90*Math.min(6,u._wfN);u.path=null;u.task=null;return}}
    if(t.auto||t.wave){const n=nearestEnemy(u,D.los+3,true);u.path=null;if(n&&n!==e&&!(n.noR&&n.noR[u.o]>S.t)){u.task={k:'atk',id:n.id,auto:1,wave:t.wave,resume:t.resume};return}u.task=t.resume||null;if(t.resume)t.resume.n=0;return}
    u.path=null;u.rp=0;t.st=(t.st||0)+1;if(t.st>=3||P[u.o].ai){u.task=null;return}}}}
- if(d<=reach){u.path=null;const c=ec(e);u.face=c.x<u.x?-1:1;
+ if(d<=reach){u.path=null;u._wf=0;u._wfN=0;const c=ec(e);u.face=c.x<u.x?-1:1;
   if(u.cd<=0){u.cd=uRate(u);u.swing=.3;
    if(e.k==='b'&&capturer(u)&&capturable(e)&&!t.dmg){const cap=Math.max(.6,2.6*rankMul(u)*(u.aura==='atk'?1.2:1)-e.gar.length*.35)*uRate(u);e.cp-=cap;e.capT=S.t;e.capBy=u.o;if(e.o===0)alertAttack(e);gainXp(u,1.5);if(e.cp<=0)convert(e,u.o);return}
    let dm=dmgTo(uAtk(u),D.at,D.bon,e)*(hg>0?1.25:hg<0?.85:1);if(rng>0&&wxWet())dm*=.85;if(!(rng>0)&&e.k==='u'){if(D.tag==='cav'&&(u.chg||0)>3){dm*=1.8;fx.push({k:'dust',x:e.x,y:e.y,t:0,life:.6,s:.6});if(u.o===0)sfx('thud',e.x,e.y)}else if(e.task&&e.task.k==='atk'&&e.task.id!==u.id)dm*=1.2;else if(e.flee>S.t||(e.task&&e.task.k==='move'))dm*=1.25}u.chg=0;
@@ -602,7 +605,7 @@ function doAttack(u,t,dt){const e=ents.get(t.id);if(e&&e.type==='sniper'&&e.o!==
  t.rt=(t.rt||0)-dt;
  if(!u.path||!u.path.length||(t.rt<=0&&e.k!=='b')){if(u.rp<=0&&!pathBusy(u)){pathToEnt(u,e);u.rp=.5+Math.random()*.5;t.rt=1.2+Math.random()*.4+Math.min(4,d*.06);
    if(u.partial&&u.path.length<2){const w=nearestEnemyBld(u,2.6);if(w&&w!==e&&!u.nav){u.task={k:'atk',id:w.id,after:t.id,wave:t.wave,dmg:1};return}
-    if(!u.path.length){t.stuck=(t.stuck||0)+1;if(t.stuck>4){e.noR=e.noR||{};e.noR[u.o]=S.t+45;u.task=null;return}}}}}
+    if(!u.path.length){t.stuck=(t.stuck||0)+1;if(t.stuck>4){e.noR=e.noR||{};e.noR[u.o]=S.t+45;if(t.wave){u._wf=(u._wf||0)+1;if(u._wf>=3){u._wf=0;u._wfN=(u._wfN||0)+1;u.noWave=S.t+90*Math.min(6,u._wfN)}}u.task=t.resume||null;return}}else u._wf=0}}}
  step(u,dt)}
 function doGather(u,t,dt){if(t.ph==='ret')return doReturn(u,t,dt);
  const rt=RT[t.rt];let i=t.ty*W+t.tx;
@@ -612,11 +615,11 @@ function doGather(u,t,dt){if(t.ph==='ret')return doReturn(u,t,dt);
   if(resA[i]<=.001)deplete(i);
   const cap=P[u.o].m.carry*(u.nav?2:1);if(u.carry>=cap){u.carry=cap;t.ph='ret';u.path=null}return}
  // stood still for a while without reaching it? switch to another patch of the same resource
- if(stalled(u,'g',dt,6)){{t.skip=t.skip||[];t.skip.push(i);noReach(u,i);let best=-1,bd=1e9;const R=12,x0=u.x|0,y0=u.y|0;
-   for(let y=Math.max(0,y0-R);y<Math.min(H,y0+R);y++)for(let x=Math.max(0,x0-R);x<Math.min(W,x0+R);x++){const j=y*W+x;if(resT[j]!==rt||resA[j]<=0||t.skip.includes(j))continue;const dd=Math.hypot(x+.5-u.x,y+.5-u.y);if(dd<bd){bd=dd;best=j}}
+ if(stalled(u,'g',dt,6)){{t.skip=t.skip||[];t.skip.push(i);if(u.partial&&(t.pf=(t.pf||0)+1)>=2)noReachPatch(u,i,rt);else noReach(u,i);let best=-1,bd=1e9;const R=12,x0=u.x|0,y0=u.y|0;
+   for(let y=Math.max(0,y0-R);y<Math.min(H,y0+R);y++)for(let x=Math.max(0,x0-R);x<Math.min(W,x0+R);x++){const j=y*W+x;if(resT[j]!==rt||resA[j]<=0||t.skip.includes(j)||u._nr[j]>S.t)continue;const dd=Math.hypot(x+.5-u.x,y+.5-u.y);if(dd<bd){bd=dd;best=j}}
    u.path=null;if(best>=0){t.tx=best%W;t.ty=(best/W)|0}else if(u.carry>0){t.ph='ret';t.end=1}else u.task=null;return}}
  if(!u.path||!u.path.length){if(u.rp>0||pathBusy(u))return;u.rp=.4;pathRect(u,t.tx,t.ty,t.tx,t.ty,true);
-  if(u.partial&&u.path.length<1){t.bad=(t.bad||0)+1;if(t.bad>3){noReach(u,i);const n=nearestResFor(u,rt,10);if(n>=0&&n!==i){t.tx=n%W;t.ty=(n/W)|0;t.bad=0}else u.task=null}}}
+  if(u.partial&&u.path.length<1){t.bad=(t.bad||0)+1;if(t.bad>3){if((t.pf=(t.pf||0)+1)>=2)noReachPatch(u,i,rt);else noReach(u,i);const n=nearestResFor(u,rt,10);if(n>=0&&n!==i){t.tx=n%W;t.ty=(n/W)|0;t.bad=0}else u.task=null}}}
  step(u,dt)}
 function doReturn(u,t,dt){let b=t.drop&&ents.get(t.drop);
  if(!b||b.dead||b.built<1||b.o!==u.o){b=nearestDrop(u.o,u.ct||'food',u.x,u.y,u.nav);t.drop=b?b.id:0;u.path=null;
@@ -987,7 +990,7 @@ function aiAssign(p,v,home,vils){const d=ud(v);
    if(f&&f.built<1){v.task={k:'build',id:f.id,q:[]};return}continue}
   const drops=blds.filter(b=>b.o===p.i&&b.built>=1&&b.type==='storehouse');let i=-1;
   for(const b of drops){const j=nearestResFor(v,RT[r],9,b.x+1,b.y+1);if(j>=0){i=j;break}}
-  if(i<0)i=nearestResFor(v,RT[r],r==='wood'?24:30,home.x,home.y);
+  if(i<0)i=nearestResFor(v,RT[r],r==='wood'?24:30,home.x,home.y);if(i<0&&r!=='wood'&&p.phase>=3)i=nearestResFor(v,RT[r],52,home.x,home.y);
   if(i>=0){v.task={k:'gather',rt:r,tx:i%W,ty:(i/W)|0};return}}}
 // Walkable regions: every tile a land unit could stand on right now (ice, floods, forests and ore piles counted;
 // buildings and walls ignored, since those are what attackers go for) is numbered by the connected piece of land it belongs to; redone every 5 s of game time. Attack waves only
@@ -1056,11 +1059,15 @@ function aiTick(p){const ai=p.ai,o=p.i;ai.t+=1;if(!ai.raid)ai.raid=[];if(ai.next
    if((pick==='commando'||pick==='sniper'||pick==='bazooka'||pick==='aagun')&&my.filter(u=>u.type===pick).length>=3+ai.diff*2){const alt=opts.filter(t=>t!==pick&&t!=='spy');if(!alt.length)continue;pick=alt[Math.floor(Math.random()*alt.length)]}
    if(b.type==='workshop'&&army.filter(u=>ud(u).tag==='sie'&&u.type!=='tank'&&u.type!=='mtank'&&u.type!=='mbt').length>=3)continue;if(b.type==='castle'){const h=opts.find(t=>isHero(t));pick=h&&Math.random()<.4?h:opts.find(t=>U[t].uu)||pick}
    const n=ai.diff>0&&U[pick].tag!=='sie'&&!isHero(pick)&&rm>=5&&R.food>600?5:1;const c0=costOf(p,U[pick].cost,'u',pick);const c={};for(const r in c0)c[r]=c0[r]*n;if(afford(p,c)&&!(ai.saving&&army.length>=6&&nextPh&&R4.some(r=>(c[r]||0)>0&&R[r]-c[r]<(TECH[nextPh].cost[r]||0)))){pay(p,c);b.queue.push({u:pick,p:0,n});rm-=n}}}
+ /* saving for the next age with a market: sell what is spare for the gold (and buy the stone) the age needs */
+ if(ai.saving&&nextPh&&ai.t%2===0&&has('market',1)[0]){const c=TECH[nextPh].cost,sh=r=>(c[r]||0)-R[r];
+  if(sh('gold')>0||sh('stone')>0){for(let n=0;n<3;n++){const s=['wood','food','stone'].filter(r=>R[r]>(c[r]||0)+400&&(p.barter[r]>26||R[r]>(c[r]||0)+2500)).sort((a,b)=>(R[b]-(c[b]||0))-(R[a]-(c[a]||0)))[0];if(!s)break;barter(p,s,false)}
+   if(sh('stone')>0&&sh('gold')<-p.barter.stone*1.3)barter(p,'stone',true)}}
  if(ai.t%12===0){const rich=R4.filter(r=>r!=='gold'&&R[r]>1400).sort((a,b)=>R[b]-R[a])[0],poor=R4.filter(r=>r!=='gold'&&R[r]<150)[0];const mk=has('market',1)[0];if(mk){if(rich)barter(p,rich,false);if(poor&&R.gold>500)barter(p,poor,true)}
   const rr=R4.filter(r=>R[r]>1000).sort((a,b)=>R[b]-R[a])[0],pr=R4.filter(r=>R[r]<150)[0];if(rr&&pr){let k=0;for(const v of vils){if(k>=2)break;const t=v.task;if(t&&((t.k==='gather'&&t.rt===rr)||(rr==='food'&&(t.k==='field'||t.k==='hunt')))&&t.ph!=='ret'){v.task=null;v.path=null;k++}}}}
  let threat=null,td=19;for(const e of units){if(!isEnemy(o,e.o)||e.gar||!isMil(e))continue;const d=Math.hypot(e.x-home.x,e.y-home.y);if(d<td){td=d;threat=e}}
  for(const b of mb)if(b.capT&&S.t-b.capT<2){let bd2=9;for(const e of units){if(!isEnemy(o,e.o)||e.gar)continue;const d=rectDist(e.x,e.y,b.x,b.y,b.w,b.h);if(d<bd2){bd2=d;threat=e;td=0}}}
- if(threat&&!peace()){for(const u of army){if(ai.waves.has(u.id)&&td>8)continue;if(!canHitTarget(u,threat)||(!uRng(u)&&threat.noR&&threat.noR[o]>S.t))continue;if(!u.task||u.task.auto||u.task.k==='move'||u.task.k==='gather'||u.task.k==='hunt'){if(u.task&&u.task.k==='gather')u.carry=0;u.task={k:'atk',id:threat.id,auto:1,def:1}}}}
+ if(threat&&!peace()){for(const u of army){if(ai.waves.has(u.id)&&td>8)continue;if(!canHitTarget(u,threat)||(threat.noR&&threat.noR[o]>S.t&&!(uRng(u)&&edist(u,threat)<=uRng(u)+1)))continue;if(u.task&&u.task.k==='atk'&&u.task.id===threat.id)continue;if(!u.task||u.task.auto||u.task.k==='move'||u.task.k==='gather'||u.task.k==='hunt'){if(u.task&&u.task.k==='gather')u.carry=0;u.task={k:'atk',id:threat.id,auto:1,def:1}}}}
  if(ai.diff>0&&threat&&!p.bell&&units.filter(e=>isEnemy(o,e.o)&&isMil(e)&&Math.hypot(e.x-home.x,e.y-home.y)<12).length>=6&&tcs.length)ringBell(o,true);
  if(p.bell&&(!threat||td>16))ringBell(o,false);
  const all=[...vils,...cits];for(const v of all)if(!v.task&&!v.gar&&!ai.waves.has(v.id))aiAssign(p,v,home,all);
@@ -1069,7 +1076,7 @@ function aiTick(p){const ai=p.ai,o=p.i;ai.t+=1;if(!ai.raid)ai.raid=[];if(ai.next
  for(const id of [...ai.waves])if(!ents.has(id))ai.waves.delete(id);
  aiRaid(p,army,home);aiRetreat(p,home);aiBreach(p);aiMode(p,army,home);if(p.i&&myTeam(p.i))aiAlly(p,army,home);
  if(!peace()&&ai.t>=ai.nextWave&&army.length>=ai.wave&&ai.t>=ai.regroup){ai.nextWave=ai.t+ai.gap;ai.wave+=3;ai.waveN=0;let k=0;for(const u of army){if(ud(u).cit&&k>=army.length*.7)continue;if(ai.raid.includes(u.id))continue;ai.waves.add(u.id);ai.waveN++;k++;if(u.task&&u.task.k==='gather')u.carry=0;u.task=null}}
- for(const id of ai.waves){const u=ents.get(id);if(!u||u.gar)continue;if(u.task&&(u.task.k==='atk'||u.task.k==='board'||u.task.k==='dock'))continue;const lc=u.nav?0:landAt(u.x,u.y);const t=aiNearestEnemyBld(p,{x:u.x,y:u.y},lc);if(t)u.task={k:'atk',id:t.id,wave:1,dmg:ud(u).tag==='sie'?1:0};else{let e=null;if(!lc)e=nearestEnemy(u,999,false);else if(!peace()){let bd=1e9;for(const v of units){if(v.gar||v.dead||v.nav||!isEnemy(u.o,v.o)||landAt(v.x,v.y)!==lc||(v.noR&&v.noR[u.o]>S.t)||(v.type==='spy'&&!(v.exposed>S.t))||!canHitTarget(u,v))continue;const d=Math.hypot(v.x-u.x,v.y-u.y);if(d<bd){bd=d;e=v}}}if(e)u.task={k:'atk',id:e.id,wave:1}}}}
+ for(const id of ai.waves){const u=ents.get(id);if(!u||u.gar||u.noWave>S.t)continue;if(u.task&&(u.task.k==='atk'||u.task.k==='board'||u.task.k==='dock'))continue;const lc=u.nav?0:landAt(u.x,u.y);const t=aiNearestEnemyBld(p,{x:u.x,y:u.y},lc);if(t)u.task={k:'atk',id:t.id,wave:1,dmg:ud(u).tag==='sie'?1:0};else{let e=null;if(!lc)e=nearestEnemy(u,999,false);else if(!peace()){let bd=1e9;for(const v of units){if(v.gar||v.dead||v.nav||!isEnemy(u.o,v.o)||landAt(v.x,v.y)!==lc||(v.noR&&v.noR[u.o]>S.t)||(v.type==='spy'&&!(v.exposed>S.t))||!canHitTarget(u,v))continue;const d=Math.hypot(v.x-u.x,v.y-u.y);if(d<bd){bd=d;e=v}}}if(e)u.task={k:'atk',id:e.id,wave:1}}}}
 
 /* ---------- placement ---------- */
 function swapWall(type,x,y,o){if(!B[type].gate||x<0||y<0||x>=W||y>=H)return null;const w=ents.get(occ[y*W+x]);if(!w||w.k!=='b'||w.o!==o||w.built<1)return null;const wood=type==='pgate';if(wood?w.type!=='palisade':(w.type!=='wall'&&w.type!=='palisade'))return null;return w}
@@ -1111,8 +1118,8 @@ function aiRaid(p,army,home){const ai=p.ai;ai.raid=ai.raid.filter(id=>ents.has(i
 function aiRetreat(p,home){const ai=p.ai;if(!ai.waves.size||ai.waveN<6)return;const ws=[...ai.waves].map(id=>ents.get(id)).filter(Boolean);
  if(ws.length>=ai.waveN*.35)return;let cx=0,cy=0;for(const u of ws){cx+=u.x;cy+=u.y}cx/=ws.length;cy/=ws.length;let foe=0;for(const e of units)if(isEnemy(p.i,e.o)&&isMil(e)&&!e.gar&&Math.hypot(e.x-cx,e.y-cy)<10)foe++;
  if(foe<ws.length*1.5)return;for(const u of ws){u.task={k:'move',x:home.x+(Math.random()-.5)*5,y:home.y+(Math.random()-.5)*5};u.path=null}ai.waves.clear();ai.waveN=0;ai.regroup=ai.t+90}
-function aiBreach(p){const ai=p.ai;if(!ai.waves.size||ai.t%3)return;for(const id of ai.waves){const u=ents.get(id);if(!u||!u.task||u.task.k!=='atk'||!u.partial)continue;const cur=ents.get(u.task.id);if(cur&&cur.k==='b'&&B[cur.type].wall)continue;
- let wb=null,wd=14;for(const b of blds){if(!isEnemy(p.i,b.o)||!B[b.type].wall)continue;const d=rectDist(u.x,u.y,b.x,b.y,b.w,b.h)+(b.type==='gate'?-3:0);if(d<wd){wd=d;wb=b}}if(wb){u.task={k:'atk',id:wb.id,wave:1,breach:1};u.path=null}}}
+function aiBreach(p){const ai=p.ai;if(!ai.waves.size||ai.t%3)return;for(const id of ai.waves){const u=ents.get(id);if(!u||!u.task||u.task.k!=='atk'||!u.partial||u.noWave>S.t)continue;const cur=ents.get(u.task.id);if(cur&&cur.k==='b'&&B[cur.type].wall)continue;
+ let wb=null,wd=14;for(const b of blds){if(!isEnemy(p.i,b.o)||!B[b.type].wall||(b.noR&&b.noR[p.i]>S.t))continue;const d=rectDist(u.x,u.y,b.x,b.y,b.w,b.h)+(b.type==='gate'?-3:0);if(d<wd){wd=d;wb=b}}if(wb){u.task={k:'atk',id:wb.id,wave:1,breach:1};u.path=null}}}
 
 /* ---------- neutral villages, mercenary camps, wolves, fires and wells ---------- */
 const MERC_POOL=[['landsknecht',3,180],['xbow',4,140],['jinete',3,170],['mangudai',2,150],['highlander',3,160],['janissary',3,190],['berserker',3,170],['hussar',2,180]];
@@ -3986,7 +3993,7 @@ function tick(){S.t+=DT;S.tick++;pathBudget=0;
  for(const a of animals.slice())if(!a.dead)updAnimal(a,DT);
  if(roadDirty)roadSync();cargoFollow();
  if(S.tick%2===0)separate();
- if(S.tick%20===3){eraTick();hillTick();relicTick();moraleTick();weatherTick();wildTick();spectTick();iceTick();siegeTick();afterTick();wxEventTick();routTick();upgTick();faithTick();sandboxTick();tournTick();if(S.tick%100===43)unrestTick();if(S.tick%200===123)marriageTick();if(S.tick%400===201)prisonAITick();if(S.tick%100===63)supplyTick();if(S.tick%600===301)aiSpyTick();if(!S.court&&!S.editor&&!S.spectate)courtInit();battleTick();eventTick();eventEffects();courtTick();if(S.tick%100===7)adviseTick();if(S.tick%200===3)dipTick()}if(S.tick%40===9)seaTradeTick();if(S.tick%10===5)wolfTick();if(S.tick%20===13)ferryTick();if(S.tick%10===0)abilTick();if(S.tick%20===7)oilTick(DT*20);if(S.tick%100===13)for(const q of P)if(q.alive===false&&q.i!==0)for(const u of units.slice())if(u.o===q.i&&!u.dead)kill(u,null,true);if(S.tick%4===1)mineTick();if(S.tick%40===21){aiSiegeTick();tauntTick()}if(S.tick%600===37)stratAITick();if(S.tick%600===0)histTick();if(S.tick%40===0)achTick();
+ if(S.tick%20===3){eraTick();hillTick();relicTick();moraleTick();weatherTick();wildTick();spectTick();iceTick();siegeTick();afterTick();wxEventTick();routTick();upgTick();faithTick();sandboxTick();tournTick();if(S.tick%100===43)unrestTick();if(S.tick%200===123)marriageTick();if(S.tick%400===201)prisonAITick();if(S.tick%100===63)supplyTick();if(S.tick%600===301)aiSpyTick();if(!S.court&&!S.editor&&!S.spectate)courtInit();battleTick();eventTick();eventEffects();courtTick();if(S.tick%100===7)adviseTick();if(S.tick%200===3)dipTick()}if(S.tick%40===9)seaTradeTick();if(S.tick%10===5)wolfTick();if(S.tick%20===13)ferryTick();if(S.tick%10===0)abilTick();if(S.tick%20===7)oilTick(DT*20);if(S.tick%200===31)for(const q of P)if(q.barter)for(const r in q.barter)q.barter[r]+=(100-q.barter[r])*.02;if(S.tick%100===13)for(const q of P)if(q.alive===false&&q.i!==0)for(const u of units.slice())if(u.o===q.i&&!u.dead)kill(u,null,true);if(S.tick%4===1)mineTick();if(S.tick%40===21){aiSiegeTick();tauntTick()}if(S.tick%600===37)stratAITick();if(S.tick%600===0)histTick();if(S.tick%40===0)achTick();
  if(S.tick%20===7)for(const p of P)if(p.alive)autoRepair(p);
  if(S.tick%20===11)freeTick();
  for(const p of projs){p.t+=DT;if(p.t>=p.dur){const t=ents.get(p.tid);if(p.boom)sfx('boom',p.tx,p.ty);if(p.boom)fx.push({k:'boom',x:p.tx,y:p.ty,t:0,life:.55+p.boom*.15,s:p.boom,air:t&&t.air?1:0});if(t&&!t.dead&&!(t.k==='u'&&t.gar)){hit(t,p.d,p.o,p.aid);if(p.kind==='rock'||p.kind==='ball')impact(p.tx,p.ty,t.k==='b'?3:1.5,t.k==='b'?5:0,t.k==='b'?debCol(t):DEBC_STONE,t.o===0&&t.k==='b'?18:0)}

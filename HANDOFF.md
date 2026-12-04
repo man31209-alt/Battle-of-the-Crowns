@@ -5,7 +5,7 @@ Read `CLAUDE.md` first for layout, build, tests and the painting pipeline. This 
 ## Owner preferences (standing)
 - Send a phone notification when an update goes live.
 - He plays on his phone; desktop is secondary (left-drag box-selects, right- or middle-drag scrolls).
-- Bump `sw.js` cache name every release (last released: `boc-v96`).
+- Bump `sw.js` cache name every release (last released: `boc-v97`).
 - Painting budget: he has funded the Vercel AI Gateway ($170 total so far, about $121.7 spent — see `dev/art-pipeline/ledger.txt`). Warn him before spend passes what he has funded.
 - He uses the Vercel AI Gateway key he created (unlimited budget). It is **not** in the repo and must never be (the repo is public, so anyone could spend the credit). Ask him for it and keep it in `~/.secrets/aigw`. Alternatively, if the Vercel MCP connector is linked to his account (team `personal-team-63df`), paint with its `generate_ai_gateway_image` tool and check spend with `get_ai_gateway_usage` — no key needed.
 
@@ -285,6 +285,18 @@ Known, minor: two villagers can idle on one field late in long games (rare `stuc
 - Units of an already-defeated player are removed every few seconds (a stray one could be left frozen).
 Matthew said testing stops after 4 pm on 3 Dec; the last full regression before that was clean.
 
-### Open after v96 (found by the last test round, not yet fixed)
+### Open after v96 (found by the last test round; fixed in v97, see below)
 In 24 long random games (no errors, no crashes) two rare stuck cases remained, both units holding an `atk` order without moving or firing for minutes: three AI knights on Black Forest (conquest, diff 1) and one AI ram on Nordic (regicide, diff 3). Likely another re-target path that ignores `noR` (wave orders at `p6_ai.js` line ~116 for unit targets, or the ram's `after`/`dmg` wall chain in `doAttack`). Reproduce with `dev/tests/node_stuck_trace.js` (CFG_x env) and read the dump. Also rare: `stuck: villager task field`.
 The AI still reaches only the Industrial/Great War ages in an hour on normal difficulty.
+
+## boc-v97 — last stuck-unit loops, AI economy (Claude Code cloud session, 4 Dec 2026)
+- **Trapped wave units**: a soldier that cannot path anywhere was handed one enemy building after another forever. After three failed wave targets it gets `u.noWave` for 90 s and is left alone (`doAttack` in `p3_units.js`, wave loop and `aiBreach` in `p6_ai.js`; `aiBreach` also skips walls marked `noR`).
+- **Defence orders** (`p6_ai.js` threat block): ranged units and ships were re-ordered every tick against a threat they could not reach; now respects `noR` unless already in range, and does not replace an identical order.
+- **Move / attack-move**: a unit holding a path but not moving for 8 s re-plans; the computer's units give up after four tries (players' orders are kept).
+- **AI economy**: late-game computers sat on 20-30 thousand food and wood with no gold. When saving for an age they now sell surplus at the market (and buy stone), and villagers walk up to 52 tiles for gold and stone from the Kingdom age on. Market prices drift back toward 100 over a few minutes for everyone (they used to stay at the floor forever). Result in hour-long tests: Imperial by ~25 min, Industrial by ~30, Great War possible within the hour (was stuck at Imperial/Industrial).
+- `manifest.json` now has the four v93 paintings. `dev/tests/node_aidiag.js` prints each computer player's resources, gatherers and age-up needs over a long game.
+- **Siege units and unreachable buildings**: the building half of `nearestEnemy` ignored the `noR` mark, so idle siege-tagged units (armoured cars, tanks, rams) re-picked the same unreachable dock or castle every few seconds and sat still. It now skips marked buildings unless they are already in range.
+- **Walled-off gold and stone**: a villager sent to a patch behind walls or a ring of trees tried every tile in turn. On the second unreachable tile of a patch `noReachPatch` marks the whole connected patch for 150 s (not used for wood, where interior trees are normally unreachable).
+- **Soldiers boxed in by trees**: the 90 s wave rest now grows each time it repeats (up to 9 min) and resets when the unit next gets a hit in (`u._wfN`).
+- Final regression on this build: 20-mode sweep, 36 random games (24 with late start ages), fuzz, menu crawl, late-age teardown, missions, save/load, and painting-key checks. One flag in 57 games (below).
+Still open: the computer does not build wire, trenches, mines or railways; it still rarely reaches World War/Modern in a normal-length game because wars shrink its economy; rare `stuck: villager task field`; once in 57 games two enemy light cavalry stood next to each other on a large islands map both holding `atk` without swinging (not reproduced in three reruns; `dev/tests/node_stuck_trace.js` now also prints the size of the pocket a stuck unit can walk in).
