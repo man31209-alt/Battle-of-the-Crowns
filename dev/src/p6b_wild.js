@@ -60,7 +60,8 @@ function siteSprite(kind,sk){const key=kind+sk;let c=siteSpC.get(key);if(c)retur
 function villageArt(g,s){if(typeof artOn!=='function'||!artOn())return false;
  if(s.o>=0&&P[s.o]){const sk=P[s.o].style,t=bTier(s.o),hs=bSprite('house',sk,s.o,t);if(!hs.art)return false;const wl=bSprite('well',sk,s.o,t);for(const [c,x,y] of [[hs,s.x,s.y],[hs,s.x+2,s.y],[hs,s.x,s.y+2],[wl,s.x+2.5,s.y+2.5]]){const p=PJ(x,y,0);g.drawImage(c,p[0]-c.ox,p[1]-c.oy,c.width/c.sc,c.height/c.sc)}return true}
  const er=eraOf(0),[n,im]=artPick([er?'b_village_'+er:'','b_village']);if(!n||!im)return false;const Wt=8*HW*1.04,sc=im.width/Wt,Ht=im.height/sc,p=PJ(s.x,s.y,0);g.drawImage(im,p[0]-Wt/2,p[1]-(Ht-8*HH-Wt*.018),Wt,Ht);return true}
-function drawSite(g,s){if(s.kind==='village'&&villageArt(g,s)){siteFlag(g,s);return}const sk=P[0]?P[0].style:'west';const c=siteSprite(s.kind,sk==='norse'?'norse':s.kind==='village'?'west':sk);const p=PJ(s.x,s.y,0);g.drawImage(c,p[0]-c.ox,p[1]-c.oy,c.width/c.sc,c.height/c.sc);
+function mercArt(g,s){if(typeof artOn!=='function'||!artOn())return false;const [n,im]=artPick([lateM()?'b_merccamp_e2':'','b_merccamp']);if(!n||!im)return false;const Wt=8*HW*1.04,sc=im.width/Wt,Ht=im.height/sc,p=PJ(s.x,s.y,0);g.drawImage(im,p[0]-Wt/2,p[1]-(Ht-8*HH-Wt*.018),Wt,Ht);return true}
+function drawSite(g,s){if(s.kind==='village'&&villageArt(g,s)){siteFlag(g,s);return}if(s.kind==='merc'&&mercArt(g,s))return;const sk=P[0]?P[0].style:'west';const c=siteSprite(s.kind,sk==='norse'?'norse':s.kind==='village'?'west':sk);const p=PJ(s.x,s.y,0);g.drawImage(c,p[0]-c.ox,p[1]-c.oy,c.width/c.sc,c.height/c.sc);
  const t=performance.now()/1000;
  if(s.kind==='merc'){const f=PJ(s.x+2.9,s.y+3.4,2);for(let k=0;k<4;k++){const ph=(t*1.6+k/4)%1;g.globalAlpha=1-ph;g.fillStyle=ph<.4?'#ffcf4a':'#ff7a2a';g.beginPath();g.arc(f[0]+Math.sin(ph*9+k)*2,f[1]-ph*12,3.2*(1-ph)+1,0,7);g.fill()}g.globalAlpha=1}
  siteFlag(g,s)}

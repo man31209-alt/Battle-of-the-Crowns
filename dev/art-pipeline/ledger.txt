@@ -1551,3 +1551,14 @@ b_village 0.053
 b_village_e1 0.053
 b_village_e2 0.053
 b_village_e3 0.053
+u_cog 0.053
+u_cog_b 0.053
+u_cog_e2 0.053
+u_cog_e2_b 0.053
+u_cog_e3 0.053
+u_cog_e3_b 0.053
+b_merccamp 0.053
+b_merccamp_e2 0.053
+e_rocket 0.053
+b_wonder_e3pad 0.065
+e_rocket2 0.065

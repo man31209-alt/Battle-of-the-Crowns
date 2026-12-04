@@ -342,3 +342,16 @@ Matthew picked six ideas. Several of them already existed in some form (story ca
 - Paintings: 9 (`u_atrain`, `u_awagon`, `u_railgun`, `u_torpboat`, each with `_b`, and `b_coastgun`), about $0.48; rail ones straightened with `railfix.py`. Prompts in `dev/art-pipeline/gen100.sh`.
 - Tests: `dev/tests/node_rail2.js` (armed trains, bridge), `node_v100.js` (campaign, stars, guard, report, editor), `node_naval100.js`.
 - **Neutral villages painted** (Matthew's request): `villageArt` in `p6b_wild.js`. Unheld villages draw `b_village` / `b_village_e1|e2|e3` (a neutral hamlet with no flags or team colour, picked by the human player's era); a held village draws three of the holder's own `house` sprites and a `well` through `bSprite`, so it matches that player's civilization and age. The procedural `siteSprite` remains as the fallback when paintings are off. 4 paintings (`gen100v.sh`), about $0.21; v100 total 13 paintings, about $0.69.
+
+## v101 (Bridges, raids and lift-off)
+New file `dev/src/p10y_v101.js` (built before `p11_main.js`):
+- `aiBridge(p,ai,home,my)` (called after `aiCoast` in `p6_ai.js`): when the nearest enemy town is on another island and a straight water span of 8 tiles or fewer exists, the computer lays road pieces across it (at most two bridges per player). `bridgeSync`/`bridgeGone` now reset `isleFor` so the island map is recomputed.
+- `aiRailGun(p,ai,st)` (from `aiArmTrain`): Hard and Hardest train one railway gun after their armoured train and roll it toward the nearest enemy building.
+- `trainLoot(u,by)` (from `kill`): an enemy goods train pays its killer 80 + 20 per completed run, capped at 320 gold.
+- `NIGHTX(n)` (inside `NIGHT`): searchlight beams from late-age towers/bunkers/SAM/radar/coastal battery/station and headlights on vehicles and trains. Day/night itself already existed (seasons on).
+- Space race: the wonder victory at World War or later already existed. Added `launchTick` (stage toasts, countdown horn), `launchDraw` (countdown number, rising rocket), `lifted`/`padSprite` (the building swaps to `b_wonder_e3pad`, the same painting without the rocket; `e_rocket` is the rocket cut from it). Victory is delayed by `LIFT` seconds so the launch is seen.
+- `fortLine`, `giveUnits`, `setPiece(id)` (called from the `CAMP2` setup wrapper): pre-built defences and starting forces for chapters k3, k4, k5.
+- Mercenary camp is painted (`b_merccamp`, `b_merccamp_e2`, `mercArt` in `p6b_wild.js`). Transport ships are painted (`u_cog`, `_e2`, `_e3` and back views).
+- Enemy garrison counts no longer show through fog.
+Tests: `dev/tests/node_v101.js` (set pieces, loot, night, rocket), `node_bridge101.js` (AI bridge), `node_railgun101.js`.
+Still code-drawn on purpose (they tile with masks): walls, palisades, gates, wire, roads, rails, fields, minefields.
