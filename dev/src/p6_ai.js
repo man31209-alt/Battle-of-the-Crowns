@@ -14,7 +14,7 @@ function aiInit(p,diff){const pk=Object.keys(AIPERS);const pers=pk[Math.floor(Ma
   autoRep0:p.autoRep=true,nextRaid:diff?S.peace+[0,520,380,300][diff]*(pers==='rusher'?.7:pers==='turtle'?1.6:1)+Math.random()*90:1e9,raid:[],raidT:0,waveN:0,regroup:0}}
 function aiSpot(o,type,cx,cy,r0,r1){const d=B[type];for(let r=r0;r<=r1;r++){const cand=[];const X=Math.round(cx),Y=Math.round(cy);for(let y=Y-r;y<=Y+r;y++)for(let x=X-r;x<=X+r;x++){if(Math.max(Math.abs(x-X),Math.abs(y-Y))!==r)continue;cand.push([x-(d.w>>1),y-(d.h>>1)])}
  for(let k=cand.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));const t=cand[k];cand[k]=cand[j];cand[j]=t}
- for(const [x,y] of cand)if(canPlace(type,x,y,o,!d.flat&&!d.water))return[x,y]}return null}
+ for(const [x,y] of cand)if(canPlace(type,x,y,o,!d.flat&&!d.water)&&!(d.water&&d.w>1&&seaSeals(x,y,d.w,d.h)))return[x,y]}return null}
 function aiBuild(p,type,cx,cy,r0,r1){for(const [ph,from,to] of ERA_BLD)if(type===from&&p.phase>=ph)type=to;if(B[type].ph>p.phase)return false;const c=B[type].cost;if(!afford(p,c))return false;if(p.ai&&p.ai.saving&&!['house','farmstead','storehouse','field','tc','dock'].includes(type)){const np=PHASE_UP[p.phase],pc=np&&TECH[np].cost;if(pc&&R4.some(r=>(c[r]||0)>0&&p.res[r]-(c[r]||0)<(pc[r]||0)))return false}const s=aiSpot(p.i,type,cx,cy,r0,r1);if(!s)return false;
  const ws=units.filter(u=>u.o===p.i&&canBuild(u)&&!u.gar&&(!u.task||u.task.k!=='build')&&!p.ai.waves.has(u.id));if(!ws.length)return false;
  ws.sort((a,b)=>Math.hypot(a.x-s[0],a.y-s[1])-Math.hypot(b.x-s[0],b.y-s[1]));const v=ws.find(u=>ud(u).tag==='vil'&&(!u.task||u.task.k==='gather'&&u.task.rt!=='gold'))||ws[0];

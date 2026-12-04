@@ -423,3 +423,10 @@ Still to do, agreed with Matthew: (B) computer crossing water + loading dock bui
 - Matthew wants this swappable for a real AI later: replace the reply picker in `chatSay` (keep the effects). A real AI needs a server-side key, so it cannot run from GitHub Pages alone.
 - Test: `dev/tests/chat112.js`.
 - Tabled by Matthew: online multiplayer, cheats.
+
+## v113 (AI ferry stall fixed)
+- Cause of the "cogs load and never sail" stall on fourcorners: the AI's pier, built next to its dock, sealed the dock's inlet, so cogs sat in a 3-tile pocket; `doLand` gave up after 6 failed paths and unloaded at home, forever.
+- `seaSeals(x,y,w,h)` (`p3b_navy.js`): true if a footprint would leave any neighbouring water in a pocket under 90 tiles. Used by `aiSpot` for water buildings wider than 1 tile and by `pierGrant`.
+- `doLand`: ferry cogs (`u.fer`) no longer unload when pathing fails; `ferryTick` tries another beach, and after 3 tries while still within 7 tiles of the pier it unloads, kills the pier and rebuilds elsewhere (`ai.pierN`).
+- Tests: `dev/tests/sea113.js` (10 fourcorners games; expect every `landedMax` > 0), `sea113d.js` (dumps a map when nothing lands). 18 of 18 landed after the fix (3 of 10 failed before).
+- Still open: AI does not attack sea walls; no AI airborne invasions.
