@@ -388,7 +388,7 @@ const canBuild=u=>{const d=ud(u);return d.tag==='vil'||!!d.cit};
 function costStr(c){const m={food:'cf',wood:'cw',gold:'cg',stone:'cs2',iron:'ci',horse:'ch'};return Object.keys(c).map(k=>`<i class="${m[k]}"></i>${c[k]}`).join('')}
 function need(p,c){const out=[];for(const r in c){const d=c[r]-(p.res[r]||0);if(d>0)out.push(Math.ceil(d)+' more '+r)}return out.join(' and ')}
 const land=i=>ter[i]!==1&&ter[i]!==4;
-const pass=(i,o,nav)=>{if(nav===3)return true;if(nav===2){if(ter[i]===4||(ter[i]===1&&!(S&&S.frozen&&iceM&&iceM[i]))||(ter[i]===2&&S&&S.flood>S.t&&!(S.frozen&&iceM&&iceM[i])))return false;const b=block[i];if(b===0)return true;if(overM&&overM[i]&&!isEnemy(o,overM[i]-1))return true;const g=ents.get(occ[i]);if(g&&B[g.type].wall&&!B[g.type].gate&&isEnemy(o,g.o))return true;if(b===3)return !!g&&g.o===o&&!g.locked;return false}
+const pass=(i,o,nav)=>{if(nav===3)return true;if(nav===2){if(ter[i]===4||(ter[i]===1&&!(S&&S.frozen&&iceM&&iceM[i]))||(ter[i]===2&&S&&S.flood>S.t&&!(S.frozen&&iceM&&iceM[i])))return false;const b=block[i];if(b===0)return true;if(overM&&overM[i]&&!isEnemy(o,overM[i]-1))return true;const g=ents.get(occ[i]);if(g&&B[g.type].wall&&!B[g.type].gate&&g.type!=='wire'&&isEnemy(o,g.o))return true;if(b===3)return !!g&&g.o===o&&!g.locked;return false}
  if(nav)return (ter[i]===1||ter[i]===2)&&block[i]===0&&!(S&&S.frozen&&iceM&&iceM[i]);if((ter[i]===1&&!(S&&S.frozen&&iceM&&iceM[i]))||ter[i]===4||(ter[i]===2&&S&&S.flood>S.t&&!(S.frozen&&iceM&&iceM[i])))return false;const b=block[i];if(b===0)return true;if(overM&&overM[i]&&!isEnemy(o,overM[i]-1))return true;if(b===3){const g=ents.get(occ[i]);return !!g&&g.o===o&&!g.locked}return false};
 const passXY=(x,y,o,nav)=>x>=0&&y>=0&&x<W&&y<H&&pass(y*W+x,o,nav);
 
@@ -810,13 +810,14 @@ function computeTerritory(){terrDirty=false;terr.fill(0);const best=new Float32A
 /* ---------- real sieges: siege towers, ladders, ram crews, splintering gates ---------- */
 let overM=null,overFor=null;
 function overMap(){if(overFor!==S||!overM||overM.length!==N){overFor=S;overM=new Uint8Array(N)}return overM}
-const isWallB=g=>g&&B[g.type]&&B[g.type].wall&&!B[g.type].gate;
+const isWallB=g=>g&&B[g.type]&&B[g.type].wall&&!B[g.type].gate&&g.type!=='wire';
 const mvNav=u=>u.air?3:u.nav?1:(P[u.o]&&P[u.o].m.ladders&&ud(u).tag==='inf'?2:0);
 function towerDock(u,t,dt){const w=ents.get(t.id);if(!w||w.dead||!isWallB(w)){undock(u);u.task=null;return}
  const d=rectDist(u.x,u.y,w.x,w.y,w.w,w.h);if(d<1.25){if(u.dockW!==w.id){undock(u);u.dockW=w.id;const m=overMap();m[w.y*W+w.x]=u.o+1;
    for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const g=ents.get(occ[(w.y+dy)*W+w.x+dx]);if(isWallB(g))m[g.y*W+g.x]=u.o+1}
    if(u.o===0)toast('Siege tower in place! Your soldiers can now climb over this wall.','good',{x:u.x,y:u.y});sfx('creak',u.x,u.y)}u.path=null;return}
- if(!u.path||!u.path.length){if(u.rp>0||pathBusy(u))return;t.n=(t.n||0)+1;if(t.n>8){u.task=null;return}u.rp=.8;pathRect(u,w.x,w.y,w.x,w.y,true)}step(u,dt)}
+ if(!u.path||!u.path.length){if(u.rp>0||pathBusy(u))return;t.n=(t.n||0)+1;if(t.n>8){u.task=null;return}u.rp=.8;pathRect(u,w.x,w.y,w.x,w.y,true)}
+ if(stalled(u,'dk',dt,10)){w.noR=w.noR||{};w.noR[u.o]=S.t+90;u.task=null;u.path=null;return}step(u,dt)}
 function undock(u){if(!u.dockW)return;const w=ents.get(u.dockW);const m=overMap();if(w){m[w.y*W+w.x]=0;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const g=ents.get(occ[(w.y+dy)*W+w.x+dx]);if(isWallB(g)&&m[g.y*W+g.x]===u.o+1)m[g.y*W+g.x]=0}}u.dockW=0}
 function siegeTick(){const m=overMap();for(const u of units){if(u.type!=='stower'||!u.dockW)continue;if(u.dead||!u.task||u.task.k!=='dock'){undock(u)}}
  for(const b of blds){if(!isWallB(b)||!m[b.y*W+b.x])continue;if(!units.some(u=>u.type==='stower'&&u.dockW===b.id))m[b.y*W+b.x]=0}}
@@ -1067,15 +1068,15 @@ function aiTick(p){const ai=p.ai,o=p.i;ai.t+=1;if(!ai.raid)ai.raid=[];if(ai.next
   const rr=R4.filter(r=>R[r]>1000).sort((a,b)=>R[b]-R[a])[0],pr=R4.filter(r=>R[r]<150)[0];if(rr&&pr){let k=0;for(const v of vils){if(k>=2)break;const t=v.task;if(t&&((t.k==='gather'&&t.rt===rr)||(rr==='food'&&(t.k==='field'||t.k==='hunt')))&&t.ph!=='ret'){v.task=null;v.path=null;k++}}}}
  let threat=null,td=19;for(const e of units){if(!isEnemy(o,e.o)||e.gar||!isMil(e))continue;const d=Math.hypot(e.x-home.x,e.y-home.y);if(d<td){td=d;threat=e}}
  for(const b of mb)if(b.capT&&S.t-b.capT<2){let bd2=9;for(const e of units){if(!isEnemy(o,e.o)||e.gar)continue;const d=rectDist(e.x,e.y,b.x,b.y,b.w,b.h);if(d<bd2){bd2=d;threat=e;td=0}}}
- if(threat&&!peace()){for(const u of army){if(ai.waves.has(u.id)&&td>8)continue;if(!canHitTarget(u,threat)||(threat.noR&&threat.noR[o]>S.t&&!(uRng(u)&&edist(u,threat)<=uRng(u)+1)))continue;if(u.task&&u.task.k==='atk'&&u.task.id===threat.id)continue;if(!u.task||u.task.auto||u.task.k==='move'||u.task.k==='gather'||u.task.k==='hunt'){if(u.task&&u.task.k==='gather')u.carry=0;u.task={k:'atk',id:threat.id,auto:1,def:1}}}}
+ if(threat&&!peace()){for(const u of army){if(u.gar||(ai.waves.has(u.id)&&td>8))continue;if(!canHitTarget(u,threat)||(threat.noR&&threat.noR[o]>S.t&&!(uRng(u)&&edist(u,threat)<=uRng(u)+1)))continue;if(u.task&&u.task.k==='atk'&&u.task.id===threat.id)continue;if(!u.task||u.task.auto||u.task.k==='move'||u.task.k==='gather'||u.task.k==='hunt'){if(u.task&&u.task.k==='gather')u.carry=0;u.task={k:'atk',id:threat.id,auto:1,def:1}}}}
  if(ai.diff>0&&threat&&!p.bell&&units.filter(e=>isEnemy(o,e.o)&&isMil(e)&&Math.hypot(e.x-home.x,e.y-home.y)<12).length>=6&&tcs.length)ringBell(o,true);
  if(p.bell&&(!threat||td>16))ringBell(o,false);
  const all=[...vils,...cits];for(const v of all)if(!v.task&&!v.gar&&!ai.waves.has(v.id))aiAssign(p,v,home,all);
  for(const bt of my.filter(u=>u.type==='fishboat'&&!u.task)){const i=nearestResFor(bt,5,30);if(i>=0)bt.task={k:'gather',rt:'fish',tx:i%W,ty:(i/W)|0}}
  for(const g of my.filter(u=>u.type==='galley'&&!u.task)){const e=nearestEnemy(g,25,true);if(e&&!(e.noR&&e.noR[o]>S.t))g.task={k:'atk',id:e.id,auto:1,def:1}}
  for(const id of [...ai.waves])if(!ents.has(id))ai.waves.delete(id);
- aiRaid(p,army,home);aiRetreat(p,home);aiBreach(p);aiMode(p,army,home);if(p.i&&myTeam(p.i))aiAlly(p,army,home);
- if(!peace()&&ai.t>=ai.nextWave&&army.length>=ai.wave&&ai.t>=ai.regroup){ai.nextWave=ai.t+ai.gap;ai.wave+=3;ai.waveN=0;let k=0;for(const u of army){if(ud(u).cit&&k>=army.length*.7)continue;if(ai.raid.includes(u.id))continue;ai.waves.add(u.id);ai.waveN++;k++;if(u.task&&u.task.k==='gather')u.carry=0;u.task=null}}
+ aiFort(p,ai,home,mb,army,R);aiRaid(p,army,home);aiRetreat(p,home);aiBreach(p);aiMode(p,army,home);if(p.i&&myTeam(p.i))aiAlly(p,army,home);
+ if(!peace()&&ai.t>=ai.nextWave&&army.length>=ai.wave&&ai.t>=ai.regroup){ai.nextWave=ai.t+ai.gap;ai.wave+=3;ai.waveN=0;let k=0;for(const u of army){if(ud(u).cit&&k>=army.length*.7)continue;if(ai.raid.includes(u.id)||u.gar||(u.task&&u.task.k==='gar'))continue;ai.waves.add(u.id);ai.waveN++;k++;if(u.task&&u.task.k==='gather')u.carry=0;u.task=null}}
  for(const id of ai.waves){const u=ents.get(id);if(!u||u.gar||u.noWave>S.t)continue;if(u.task&&(u.task.k==='atk'||u.task.k==='board'||u.task.k==='dock'))continue;const lc=u.nav?0:landAt(u.x,u.y);const t=aiNearestEnemyBld(p,{x:u.x,y:u.y},lc);if(t)u.task={k:'atk',id:t.id,wave:1,dmg:ud(u).tag==='sie'?1:0};else{let e=null;if(!lc)e=nearestEnemy(u,999,false);else if(!peace()){let bd=1e9;for(const v of units){if(v.gar||v.dead||v.nav||!isEnemy(u.o,v.o)||landAt(v.x,v.y)!==lc||(v.noR&&v.noR[u.o]>S.t)||(v.type==='spy'&&!(v.exposed>S.t))||!canHitTarget(u,v))continue;const d=Math.hypot(v.x-u.x,v.y-u.y);if(d<bd){bd=d;e=v}}}if(e)u.task={k:'atk',id:e.id,wave:1}}}}
 
 /* ---------- placement ---------- */
@@ -1216,15 +1217,15 @@ function ferryTick(){if(!S||S.editor)return;for(const p of P){if(!p.ai||p.alive=
 /* ---------- smarter AI: adapts to the player, uses siege towers, taunts ---------- */
 function aiScout(p){const ai=p.ai;if(ai.seenT&&S.t-ai.seenT<60)return ai.seen;ai.seenT=S.t;const foe=units.filter(u=>isEnemy(p.i,u.o)&&isMil(u)&&!u.gar);const n=foe.length||1;
  const c={cav:0,arc:0,inf:0,sie:0};for(const u of foe){const t=ud(u).tag;if(c[t]!=null)c[t]++}
- const forts=blds.filter(b=>isEnemy(p.i,b.o)&&(B[b.type].wall||b.type==='tower'||b.type==='sentry'||b.type==='castle')).length;
- const rush=lastHitBy0(p)<480;ai.seen={cav:c.cav/n,arc:c.arc/n,inf:c.inf/n,n:foe.length,forts,walls:blds.filter(b=>isEnemy(p.i,b.o)&&B[b.type].wall&&!B[b.type].gate).length,rush};return ai.seen}
+ const forts=blds.filter(b=>isEnemy(p.i,b.o)&&((B[b.type].wall&&b.type!=='wire')||b.type==='tower'||b.type==='sentry'||b.type==='castle')).length;
+ const rush=lastHitBy0(p)<480;ai.seen={cav:c.cav/n,arc:c.arc/n,inf:c.inf/n,n:foe.length,forts,walls:blds.filter(b=>isEnemy(p.i,b.o)&&isWallB(b)).length,rush};return ai.seen}
 function lastHitBy0(p){return p.ai.firstHit!=null?p.ai.firstHit:1e9}
 function aiCounterPick(p,opts,b){const s=aiScout(p);if(!s||!opts.length)return null;const w=opts.map(t=>{const d=U[t];let v=1;
   if(s.cav>.35&&(/spear|pike|halberd|mameluke/.test(t)))v*=3.2;if(s.arc>.35&&d.tag==='cav')v*=2.6;if(s.arc>.35&&/woad|samurai|militia|manatarms|longsword/.test(t))v*=1.4;if(s.inf>.5&&d.tag==='arc')v*=2.2;
   if(t==='stower')v*=s.walls>=6?2.5:0;if((t==='ram'||t==='treb'||t==='mangonel'||t==='bombard'||t==='fieldgun'||t==='artillery'||t==='howitzer'||t==='rocket')&&s.forts>=5)v*=2.2;if(d.ph>=4)v*=2.5;if(d.ph>=5)v*=1.6;if(d.ph>=6)v*=1.5;if(d.ph>=7)v*=1.5;if(d.ph>=8)v*=1.5;if(d.ph>=9)v*=1.5;if(t==='aagun')v*=.4;if(d.uu)v*=1.5;if(isHero(t))v*=.6;return v});
  const tot=w.reduce((a,b)=>a+b,0);if(!tot)return null;let r=Math.random()*tot;for(let i=0;i<opts.length;i++){r-=w[i];if(r<=0)return opts[i]}return opts[0]}
 function aiSiegeTick(){for(const u of units){if(u.type!=='stower'||!P[u.o]||!P[u.o].ai||u.dockW)continue;if(u.task&&u.task.k==='dock')continue;if(u.task&&u.task.k==='move'&&Math.random()<.5)continue;
-  let best=null,bd=1e9;for(const w of blds){if(!isWallB(w)||!isEnemy(u.o,w.o))continue;const d=Math.hypot(w.x-u.x,w.y-u.y);if(d<bd){bd=d;best=w}}if(best){u.task={k:'dock',id:best.id};u.path=null}}
+  let best=null,bd=1e9;for(const w of blds){if(!isWallB(w)||!isEnemy(u.o,w.o)||(w.noR&&w.noR[u.o]>S.t))continue;const d=Math.hypot(w.x-u.x,w.y-u.y);if(d<bd){bd=d;best=w}}if(best){u.task={k:'dock',id:best.id};u.path=null}}
  for(const p of P){if(!p.ai||p.alive===false)continue;aiScout(p);const s=p.ai.seen;if(!s)continue;
   if(p.phase>=2&&s.walls>=6){if(!blds.some(b=>b.o===p.i&&b.type==='workshop')&&p.res.wood>=320&&!p.ai.wsT){p.ai.wsT=1;const home=blds.find(b=>b.o===p.i&&b.type==='tc');if(home)aiBuild(p,'workshop',home.x+2+(Math.random()-.5)*14,home.y+2+(Math.random()-.5)*14)}const has=k=>p.techs.has?p.techs.has(k):p.techs.includes(k);
    if(!has('ladders')&&techOk(p,'ladders')){const br=blds.find(b=>b.o===p.i&&b.type==='barracks'&&b.built>=1&&!b.queue.length);const c=costOf(p,TECH.ladders.cost,'t');if(br&&afford(p,c)){pay(p,c);br.queue.push({t:'ladders',p:0})}}
@@ -1244,6 +1245,63 @@ function tauntTick(){if(!S||S.spectate||S.sandbox)return;for(const p of P){if(!p
  if(tc&&(tc.hp<bMaxHp(tc)*.4||army<3&&mine>15)&&S.t-(ai.mercyT||-999)>300){ai.mercyT=S.t;taunt(p,'mercy')}}}
 function noteAIKill(e,by){if(by==null||by===0||!P[by]||!P[by].ai)return;if(e.o===0&&e.k==='b'&&!B[e.type].wall)taunt(P[by],'win');}
 function noteP0Hit(t,ao){if(ao===0&&t.o>0&&P[t.o]&&P[t.o].ai&&P[t.o].ai.firstHit==null)P[t.o].ai.firstHit=S.t}
+
+/* ---------- computer players dig in: trenches with wire in front, minefields, and railways ---------- */
+// can the computer spend this without touching what it is saving for the next age?
+function aiSpare(p,c,k){if(!R4.every(r=>(p.res[r]||0)>=(c[r]||0)*(k||1)))return false;if(!p.ai.saving)return true;const np=PHASE_UP[p.phase],pc=np&&TECH[np].cost;return !pc||R4.every(r=>!(c[r]>0)||p.res[r]-c[r]*(k||1)>=(pc[r]||0))}
+// a free builder near a spot (same rule aiBuild uses), or null
+function aiBuilder(p,x,y,skip){const ws=units.filter(u=>u.o===p.i&&canBuild(u)&&!u.gar&&u!==skip&&(!u.task||u.task.k!=='build')&&!p.ai.waves.has(u.id));if(!ws.length)return null;
+ ws.sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y));return ws.find(u=>ud(u).tag==='vil'&&(!u.task||u.task.k==='gather'&&u.task.rt!=='gold'))||ws[0]}
+// pay for and lay a run of one-tile pieces (wire, track), one builder working down the queue
+function aiLay(p,type,tiles,max){if(!tiles.length)return 0;const v=aiBuilder(p,tiles[0][0],tiles[0][1]);if(!v)return 0;const c=B[type].cost,ids=[];
+ for(const [x,y] of tiles){if(ids.length>=max||!afford(p,c))break;if(!canPlace(type,x,y,p.i,false))continue;pay(p,c);ids.push(mkBld(type,p.i,x,y,false).id)}
+ if(!ids.length)return 0;const give=(u,list)=>{const prev=u.task&&u.task.k!=='build'?u.task:null;if(prev&&prev.ph!=='ret')prev.ph=null;u.task={k:'build',id:list[0],q:list.slice(1),prev};u.path=null};
+ give(v,ids);if(ids.length>14){const h=aiBuilder(p,tiles[tiles.length-1][0],tiles[tiles.length-1][1],v);if(h)give(h,ids.slice().reverse())}return ids.length}
+function aiFort(p,ai,home,mb,army,R){if(p.phase<6||ai.t%5!==2)return;const o=p.i;
+ // which way is the enemy? (looked up again every half minute)
+ if(ai.frT==null||ai.t-ai.frT>=30){ai.frT=ai.t;const e=aiNearestEnemyBld(p,home,0);ai.frA=e?Math.atan2(e.y+e.h/2-home.y,e.x+e.w/2-home.x):null;ai.frD=e?Math.hypot(e.x+e.w/2-home.x,e.y+e.h/2-home.y):0}
+ if(ai.frA==null)return;
+ aiRail(p,ai,home,mb,R);
+ if(ai.diff<1||p.phase<7)return;
+ const fa=ai.frA,has=t=>mb.filter(b=>b.type===t),pend=t=>mb.some(b=>b.type===t&&b.built<1),rich=aiSpare(p,{wood:260});
+ // trenches on the side facing the enemy, each held by a few riflemen
+ const tr=has('trench');
+ if(rich&&tr.length<1+ai.diff&&!pend('trench')&&R.wood>=260&&ai.t-(ai.trT||0)>=45){ai.trT=ai.t;const off=[0,.6,-.6,1.2,-1.2][tr.length%5],r=clamp(ai.frD*.4,9,13);aiBuild(p,'trench',home.x+Math.cos(fa+off)*r,home.y+Math.sin(fa+off)*r,0,4)}
+ for(const t of tr){if(t.built<1)continue;const want=Math.min(B.trench.gar,2+ai.diff);let need=want-t.gar.length-army.filter(u=>u.task&&u.task.k==='gar'&&u.task.id===t.id).length;if(need<=0)continue;
+  const c=army.filter(u=>!u.gar&&!u.nav&&!u.air&&uRng(u)>0&&ud(u).tag==='arc'&&!ud(u).hero&&!ud(u).cit&&!ai.raid.includes(u.id)&&Math.hypot(u.x-t.x,u.y-t.y)<(ai.waves.has(u.id)?22:40)&&(!u.task||u.task.k==='move'||(ai.waves.has(u.id)&&u.task.k==='atk'&&!u.swing&&u.cd<=0))).sort((a,b)=>(ai.waves.has(a.id)?50:0)-(ai.waves.has(b.id)?50:0)+Math.hypot(a.x-t.x,a.y-t.y)-Math.hypot(b.x-t.x,b.y-t.y));
+  // free riflemen first; when the whole army is out on the attack, keep back the ones still close to home
+  for(const u of c){if(need--<=0)break;ai.waves.delete(u.id);u.task={k:'gar',id:t.id};u.path=null}}
+ // a short belt of wire three tiles out in front of every trench and bunker (short, so our own people walk round the ends)
+ if(rich&&R.wood>=150&&has('wire').length<10+ai.diff*8){ai.wired=ai.wired||{};const f=mb.find(b=>(b.type==='trench'||b.type==='bunker')&&b.built>=1&&!ai.wired[b.id]);
+  if(f){ai.wired[f.id]=1;const cx=f.x+.5,cy=f.y+.5,a=Math.atan2(cy-home.y,cx-home.x),px=Math.floor(cx+Math.cos(a)*3),py=Math.floor(cy+Math.sin(a)*3),vx=Math.abs(Math.cos(a))>Math.abs(Math.sin(a))?0:1,vy=1-vx;
+   const tiles=[];for(let k=-2;k<=2;k++)tiles.push([px+vx*k,py+vy*k]);aiLay(p,'wire',tiles,5)}}
+ // hidden minefields scattered across the approach
+ if(p.phase>=8&&rich&&R.gold>=150&&R.wood>=90&&ai.t-(ai.mineT||0)>=40){const mn=has('minefield');if(mn.length<2+ai.diff*2&&!pend('minefield')){ai.mineT=ai.t;
+   const a=fa+(Math.random()-.5)*1.8,r=Math.min(14+Math.random()*7,ai.frD*.55),x=home.x+Math.cos(a)*r,y=home.y+Math.sin(a)*r;if(r>=10&&!mn.some(m=>Math.hypot(m.x-x,m.y-y)<3))aiBuild(p,'minefield',x,y,0,2)}}}
+// railways (after the Railways research): a spur from the town centre towards the front, then lines out to the far work sites
+function aiRail(p,ai,home,mb,R){if(ai.t%20!==7)return;
+ // the research first: walk back down what Railways needs and queue the first missing step at an idle market
+ if(p.techs.indexOf('railways')<0){let tid='railways';for(let k=0;k<6&&TECH[tid].req&&p.techs.indexOf(TECH[tid].req)<0;k++)tid=TECH[tid].req;
+  if(techOk(p,tid)){const bt=Object.keys(B).find(k=>B[k].tech&&B[k].tech.indexOf(tid)>=0),b=mb.find(x=>x.type===bt&&x.built>=1&&!x.queue.length),c=costOf(p,TECH[tid].cost,'t');if(b&&R4.every(r=>(R[r]||0)>=(c[r]||0)*1.1)){pay(p,c);b.queue.push({t:tid,p:0})}
+   // late computers run short of wood while sitting on gold: buy the planks for it
+   else if(b&&R.wood<(c.wood||0)*1.1&&R.gold>(c.gold||0)+1500){barter(p,'wood',true);barter(p,'wood',true)}}return}if(R.wood<260||R.stone<160)return;
+ const o=p.i,room=24+ai.diff*22-mb.filter(b=>b.type==='rail').length;if(room<4)return;const tc=mb.find(b=>b.type==='tc'&&b.built>=1);if(!tc)return;ai.railed=ai.railed||{};
+ let g=null;
+ if(!ai.railed.front&&ai.diff>=1){ai.railed.front=1;const r=clamp(ai.frD*.5,8,20),x=clamp(Math.round(home.x+Math.cos(ai.frA)*r),1,W-2),y=clamp(Math.round(home.y+Math.sin(ai.frA)*r),1,H-2);g=[x,y,x,y,false]}
+ else{const want=['storehouse','farmstead','market','factory','refinery','barracks','airfield','workshop','castle','stable','range'];let best=null,bd=8.9;
+  for(const b of mb){if(b.built<1||ai.railed[b.id]||want.indexOf(b.type)<0)continue;const d=Math.hypot(b.x+b.w/2-home.x,b.y+b.h/2-home.y);if(d>bd&&d<=38){bd=d;best=b}}
+  if(best){ai.railed[best.id]=1;g=[best.x,best.y,best.x+best.w-1,best.y+best.h-1,true]}}
+ if(!g)return;
+ // start on the free tile beside the town centre that is nearest the goal
+ let s=null,sd=1e9;for(let y=tc.y-1;y<=tc.y+tc.h;y++)for(let x=tc.x-1;x<=tc.x+tc.w;x++){if(x<0||y<0||x>=W||y>=H||!pass(y*W+x,o,0))continue;const d=Math.hypot(x-(g[0]+g[2])/2,y-(g[1]+g[3])/2);if(d<sd){sd=d;s=[x,y]}}
+ if(!s)return;const r=findPath(o,0,s[0]+.5,s[1]+.5,g[0],g[1],g[2],g[3],g[4]);if(r.pts.length<4)return;
+ // the path wanders and steps diagonally; track only joins edge to edge and looks best in long straight runs, so replace it with as few straight legs as will fit
+ const free=(x,y,strict)=>{if(x<0||y<0||x>=W||y>=H)return false;const i=y*W+x;return pass(i,o,0)&&(!strict||!occ[i]||(roadM&&roadM[i]===2))};
+ const leg=(a,b,xf,strict)=>{const out=[];let x=a[0],y=a[1];const sx=Math.sign(b[0]-x),sy=Math.sign(b[1]-y);for(let k=0;k<2;k++){if(k===0?xf:!xf){while(x!==b[0]){x+=sx;if(!free(x,y,strict))return null;out.push([x,y])}}else{while(y!==b[1]){y+=sy;if(!free(x,y,strict))return null;out.push([x,y])}}}return out};
+ const raw=[s];for(const q of r.pts)raw.push([q.x|0,q.y|0]);const tiles=[s];let i=0,xf=Math.abs(raw[raw.length-1][0]-s[0])>=Math.abs(raw[raw.length-1][1]-s[1]);
+ while(i<raw.length-1){let l=null,j=Math.min(raw.length-1,i+40);for(;j>i+1;j--){l=leg(raw[i],raw[j],xf,true)||leg(raw[i],raw[j],!xf,true);if(l)break}
+  if(!l){j=i+1;l=leg(raw[i],raw[j],xf,false)||leg(raw[i],raw[j],!xf,false)||[raw[j]]}for(const t of l)tiles.push(t);i=j}
+ aiLay(p,'rail',tiles,Math.min(room,40))}
 /* ---------- sprites: isometric 3D kit ---------- */
 const sprC=new Map();
 const HW=32,HH=16,ZS=32;

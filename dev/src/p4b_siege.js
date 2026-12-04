@@ -2,13 +2,14 @@
 /* ---------- real sieges: siege towers, ladders, ram crews, splintering gates ---------- */
 let overM=null,overFor=null;
 function overMap(){if(overFor!==S||!overM||overM.length!==N){overFor=S;overM=new Uint8Array(N)}return overM}
-const isWallB=g=>g&&B[g.type]&&B[g.type].wall&&!B[g.type].gate;
+const isWallB=g=>g&&B[g.type]&&B[g.type].wall&&!B[g.type].gate&&g.type!=='wire';
 const mvNav=u=>u.air?3:u.nav?1:(P[u.o]&&P[u.o].m.ladders&&ud(u).tag==='inf'?2:0);
 function towerDock(u,t,dt){const w=ents.get(t.id);if(!w||w.dead||!isWallB(w)){undock(u);u.task=null;return}
  const d=rectDist(u.x,u.y,w.x,w.y,w.w,w.h);if(d<1.25){if(u.dockW!==w.id){undock(u);u.dockW=w.id;const m=overMap();m[w.y*W+w.x]=u.o+1;
    for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const g=ents.get(occ[(w.y+dy)*W+w.x+dx]);if(isWallB(g))m[g.y*W+g.x]=u.o+1}
    if(u.o===0)toast('Siege tower in place! Your soldiers can now climb over this wall.','good',{x:u.x,y:u.y});sfx('creak',u.x,u.y)}u.path=null;return}
- if(!u.path||!u.path.length){if(u.rp>0||pathBusy(u))return;t.n=(t.n||0)+1;if(t.n>8){u.task=null;return}u.rp=.8;pathRect(u,w.x,w.y,w.x,w.y,true)}step(u,dt)}
+ if(!u.path||!u.path.length){if(u.rp>0||pathBusy(u))return;t.n=(t.n||0)+1;if(t.n>8){u.task=null;return}u.rp=.8;pathRect(u,w.x,w.y,w.x,w.y,true)}
+ if(stalled(u,'dk',dt,10)){w.noR=w.noR||{};w.noR[u.o]=S.t+90;u.task=null;u.path=null;return}step(u,dt)}
 function undock(u){if(!u.dockW)return;const w=ents.get(u.dockW);const m=overMap();if(w){m[w.y*W+w.x]=0;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const g=ents.get(occ[(w.y+dy)*W+w.x+dx]);if(isWallB(g)&&m[g.y*W+g.x]===u.o+1)m[g.y*W+g.x]=0}}u.dockW=0}
 function siegeTick(){const m=overMap();for(const u of units){if(u.type!=='stower'||!u.dockW)continue;if(u.dead||!u.task||u.task.k!=='dock'){undock(u)}}
  for(const b of blds){if(!isWallB(b)||!m[b.y*W+b.x])continue;if(!units.some(u=>u.type==='stower'&&u.dockW===b.id))m[b.y*W+b.x]=0}}

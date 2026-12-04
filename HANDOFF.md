@@ -5,7 +5,7 @@ Read `CLAUDE.md` first for layout, build, tests and the painting pipeline. This 
 ## Owner preferences (standing)
 - Send a phone notification when an update goes live.
 - He plays on his phone; desktop is secondary (left-drag box-selects, right- or middle-drag scrolls).
-- Bump `sw.js` cache name every release (last released: `boc-v97`).
+- Bump `sw.js` cache name every release (last released: `boc-v98`).
 - Painting budget: he has funded the Vercel AI Gateway ($170 total so far, about $121.7 spent — see `dev/art-pipeline/ledger.txt`). Warn him before spend passes what he has funded.
 - He uses the Vercel AI Gateway key he created (unlimited budget). It is **not** in the repo and must never be (the repo is public, so anyone could spend the credit). Ask him for it and keep it in `~/.secrets/aigw`. Alternatively, if the Vercel MCP connector is linked to his account (team `personal-team-63df`), paint with its `generate_ai_gateway_image` tool and check spend with `get_ai_gateway_usage` — no key needed.
 
@@ -300,3 +300,15 @@ The AI still reaches only the Industrial/Great War ages in an hour on normal dif
 - **Soldiers boxed in by trees**: the 90 s wave rest now grows each time it repeats (up to 9 min) and resets when the unit next gets a hit in (`u._wfN`).
 - Final regression on this build: 20-mode sweep, 36 random games (24 with late start ages), fuzz, menu crawl, late-age teardown, missions, save/load, and painting-key checks. One flag in 57 games (below).
 Still open: the computer does not build wire, trenches, mines or railways; it still rarely reaches World War/Modern in a normal-length game because wars shrink its economy; rare `stuck: villager task field`; once in 57 games two enemy light cavalry stood next to each other on a large islands map both holding `atk` without swinging (not reproduced in three reruns; `dev/tests/node_stuck_trace.js` now also prints the size of the pocket a stuck unit can walk in).
+
+## boc-v98 — the computer digs in and lays track (Claude Code cloud session, 4 Dec 2026)
+New source part `dev/src/p6e_fort.js` (added to `dev/build.sh` after `p6d_ai2.js`), called from `aiTick` as `aiFort(p,ai,home,mb,army,R)` every 5 s from the Industrial age.
+- **Front direction**: `ai.frA`/`ai.frD` = angle and distance from the town centre to the nearest enemy building, refreshed every 30 s.
+- **Trenches** (Great War, Normal+): up to `1+diff`, 9-13 tiles out on the enemy side, one every 45 s. Each is filled with `2+diff` riflemen (`tag:'arc'` with range) by a `gar` task; free soldiers first, otherwise wave soldiers still within 22 tiles (they leave `ai.waves`). Garrisoned soldiers are skipped by the wave launch and the threat-defence block in `p6_ai.js`.
+- **Barbed wire** (Great War, Normal+): one 5-tile belt three tiles outward of every trench and bunker (`ai.wired` remembers which), 10+8*diff pieces at most. Short on purpose: wire is a wall for its owner too, so everyone walks round the ends.
+- **Minefields** (World War, Normal+): `2+2*diff` hidden mines scattered 14-21 tiles out in a 100-degree fan towards the enemy, one every 40 s, re-laid after they go off.
+- **Railways** (all difficulties): `aiRail` first queues the research chain (caravan > banking > jointstock > railways) at an idle market, ignoring the age-up saving and buying wood with gold when wood is the only thing short. Then every 20 s it lays one line: a spur from the town centre towards the front (Normal+), then lines to the farthest work sites (storehouse, farmstead, market, factory, refinery, barracks, airfield...). The pathfinder route is replaced by straight legs with corners (`leg`), because track only joins edge to edge. Cap 24+22*diff pieces. `aiLay` pays for and queues a run of one-tile pieces for one builder (two for long runs).
+- `aiSpare(p,cost)` = can spend this without dipping into what is being saved for the next age.
+- Help topic "Trenches, wire and mines" tells the player to expect this. `dev/tests/node_ai_fort.js AGE DIFF MAP OUT.png ROUNDS` prints each player's trench garrisons, wire, mines, rails and takes pictures.
+- **Wire is not a wall to climb**: siege towers no longer dock on barbed wire and the computer no longer counts wire when deciding to build siege towers (`isWallB` in `p4b_siege.js`, `aiScout` in `p6d_ai2.js`); infantry with the Siege Ladders research can no longer walk through enemy wire (`pass` in `p2_core.js`). A siege tower that cannot reach its wall gives up after 10 s and marks it `noR` for 90 s.
+- Regression on the final build: 20-mode sweep, 24 late-age random games, fuzz, late-age teardown, save/load, all clean except one `stuck: villager task gather` on a large mountain pass (not reproduced in four reruns; the same rare case noted under v97).
