@@ -367,3 +367,10 @@ New file `dev/src/p10z_v102.js` (built before `p11_main.js`), ticked from `v102T
 - **Tech chart** (`treeChart` replaces the text `showTree` on both buttons).
 - **Firing** (`fireStamp` from `shoot`, `fireKick`, `fireFx` in the unit draw loop): recoil and a barrel flash; the smoke puff already existed.
 Painting scripts: `dev/art-pipeline/gen102.sh` with `leaders.txt`. Tests: `dev/tests/node_v102.js [hb|stand|msl]`.
+
+## v103 (gatehouses)
+Gates are one building three tiles long with one door across all three tiles. `gate`/`pgate` are 3x1; `gatev`/`pgatev` (made in `p1_data.js` right after `B`, `hidden:1`, `rot` = base type) are the same gate turned 1x3. Helpers `stoneGate(t)`, `gateBase(t)`, `wallDrag(d)` (walls that are laid by dragging: every wall except gates).
+`dev/src/p10zb_v103.js`: `gateTurn` (picks the orientation from the wall under the cursor; called from `setGhost`), `gateName`/`gateCanvas`/`gateSprite`/`gateDraw` (paintings `b_pgate`, `b_gate`, `b_gate_sand`, `b_gate_e1|e2|e3`, each with `_open`; flipped for the turned gate; closed and open cross-fade on `b.open`), `gateCode` (fallback with paintings off: three old code-drawn pieces), `gateFix` (old saves: one-tile gates grow along their wall or turn back into wall; new saves mark gates with `g3`).
+`canPlace` lets a gate cover own finished wall pieces (`swapWall` per tile); `confirmPlace` removes them. `fortressWalls` builds the ring from wall, then swaps one gatehouse into each side. All three tiles are `block` 3.
+Painting scripts: `dev/art-pipeline/gen103.sh`, `gopen.py` (puts an edited "open" picture back on the closed picture's canvas so the two line up).
+

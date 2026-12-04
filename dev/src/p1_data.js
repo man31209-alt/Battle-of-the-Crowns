@@ -190,7 +190,7 @@ const B={
  sentry:{n:'Sentry Tower',w:1,h:1,hp:500,cost:{wood:100},tm:20,ph:0,los:10,arr:{n:1,r:6,a:4},gar:3,d:'Cheap lookout tower.'},
  outpost:{n:'Outpost',w:1,h:1,hp:300,cost:{wood:40},tm:10,ph:0,los:14,any:1,d:'Sees far. Can be built outside your territory.'},
  road:{n:'Stone Road',w:1,h:1,hp:250,cost:{stone:3},tm:3,ph:0,los:0,flat:1,road:1,any:1,nocap:1,d:'Drag it across a river and it becomes a bridge. Units move 35% faster on roads, and pick roads when finding their way. Drag to lay a road.'},
- pgate:{n:'Palisade Gate',w:1,h:1,hp:500,cost:{wood:25},tm:8,ph:0,los:3,wall:1,gate:1,any:1,nocap:1,d:'Wooden gate. Your units pass, enemies cannot. Build it on top of a palisade to swap a piece out.'},
+ pgate:{n:'Palisade Gate',w:3,h:1,hp:1100,cost:{wood:60},tm:14,ph:0,los:4,wall:1,gate:1,wood:1,any:1,nocap:1,d:'A wide timber gatehouse, three wall pieces long, with one big door. Your units pass, enemies cannot. Place it across a palisade to swap three pieces out; it turns to match the wall.'},
  station:{n:'Railway Station',w:2,h:2,hp:1500,cost:{wood:260,stone:140},tm:36,ph:6,los:6,tq:'railways',gar:16,train:['train','atrain','railgun'],station:1,d:'Needs the Railways research. Build one beside your track, and a second farther down the line. Goods trains then run between them for gold, and soldiers sent inside can ride to any station on the line.'},
  rail:{n:'Railway',w:1,h:1,hp:400,cost:{wood:4,stone:2},tm:4,ph:6,los:0,flat:1,road:1,any:1,nocap:1,tq:'railways',d:'Drag it across a river and it becomes a bridge. Needs the Railways research. Everything on the ground moves almost twice as fast along the track, and takes it when finding its way. Drag to lay a line.'},
  palisade:{n:'Palisade',w:1,h:1,hp:350,cost:{wood:3},tm:4,ph:0,los:2,wall:1,any:1,nocap:1,d:'Wooden wall.'},
@@ -200,7 +200,7 @@ const B={
  workshop:{n:'Siege Workshop',w:3,h:3,hp:1500,cost:{wood:300},tm:40,ph:1,los:6,train:['ram','stower','mangonel','treb','bombard','fieldgun','gatling','aagun'],tech:['t_artillery','t_mg','t_howitzer','t_spg','t_rocket'],d:'Builds siege weapons.'},
  tower:{n:'Stone Tower',w:1,h:1,hp:1600,cost:{wood:100,stone:150},tm:40,ph:1,los:11,arr:{n:2,r:8,a:7},gar:5,d:'Strong tower. Garrison adds arrows.'},
  wall:{n:'Stone Wall',gar:2,arr:{n:0,r:6,a:6},w:1,h:1,hp:2200,cost:{stone:6},tm:6,ph:1,los:2,wall:1,any:1,nocap:1,d:'Thick stone wall.'},
- gate:{n:'Gate',gar:2,arr:{n:0,r:6,a:6},w:1,h:1,hp:2200,cost:{stone:30},tm:12,ph:1,los:3,wall:1,gate:1,any:1,nocap:1,d:'Your units can pass, enemies cannot. Build it on top of a wall to swap a piece out.'},
+ gate:{n:'Gate',gar:4,arr:{n:0,r:6,a:6},w:3,h:1,hp:4200,cost:{stone:80},tm:22,ph:1,los:4,wall:1,gate:1,any:1,nocap:1,d:'A gatehouse three wall pieces long with one big door. Your units pass, enemies cannot. Place it across a wall to swap three pieces out; it turns to match the wall.'},
  castle:{n:'Castle',w:4,h:4,hp:5000,cost:{stone:700},tm:150,ph:1,pop:20,los:12,arr:{n:4,r:9,a:9},train:['UU','HERO','treb','spy'],tech:['boil','murder','t_eliteuu','bastion','concrete'],gar:20,terr:12,d:'Fortress. Unique units and heroes. Claims territory.'},
  coastgun:{n:'Coastal Battery',w:2,h:2,hp:1700,cost:{stone:380,gold:300},tm:60,ph:7,los:15,arr:{n:1,r:14,a:85,kind:'ball',cd:5.5,fix:1,bon:{shp:160,sie:40}},d:'A great naval gun in a concrete emplacement. It outranges most warships and sinks landing ships before they reach the beach. Slow to fire, and weak against soldiers up close.'},
  btower:{n:'Bombard Tower',w:1,h:1,hp:2400,cost:{stone:220,gold:150},tm:50,ph:4,los:11,arr:{n:1,r:9,a:45,kind:'ball',cd:5,fix:1,bon:{sie:70,shp:35}},d:'A squat gun tower. Its cannon wrecks siege engines and ships. One slow, heavy shot.'},
@@ -232,7 +232,11 @@ const ERA_CONV=[[5,['archer','elitearcher','xbow'],'arquebus'],[5,['militia','ma
  [7,['dragoon','cuirassier'],'armcar'],[7,['carrack','shipline'],'ironclad'],[8,['ironclad'],'dreadnought'],[9,['howitzer'],'spg']];
 /* techs that leave the research menu (if not yet researched) once their subject is gone */
 const TECH_OUT={forge:6,iron:6,blast:6,ladders:6,boil:6,spikes:6,t_eliteuu:6,barding:7};
-const ERA_BLD=[[4,'palisade','wall'],[4,'pgate','gate'],[4,'sentry','tower'],[7,'btower','bunker']];
+/* gates are one building three tiles long; the 'v' twins are the same gate turned to run down the map */
+for(const k of ['gate','pgate'])B[k+'v']=Object.assign({},B[k],{w:1,h:3,hidden:1,rot:k});
+const stoneGate=t=>t==='gate'||t==='gatev',gateBase=t=>B[t].rot||t,wallDrag=d=>!!d.wall&&!d.gate;
+ERA_NAME.b.gatev=ERA_NAME.b.gate;
+const ERA_BLD=[[4,'palisade','wall'],[4,'pgate','gate'],[4,'pgatev','gatev'],[4,'sentry','tower'],[7,'btower','bunker']];
 const eraPick=(list,ph)=>{let r=null;if(list)for(const [p,v] of list)if(ph>=p)r=v;return r};
 const BUILD_TABS={eco:['house','farmstead','storehouse','field','road','rail','station','corral','well','dock','market','factory','refinery','powerplant','tc','wonder'],mil:['barracks','range','stable','smith','temple','workshop','airfield','castle'],def:['radar','sam','silo','palisade','pgate','sentry','outpost','wall','gate','wire','trench','minefield','tower','btower','bunker','coastgun']};
 
