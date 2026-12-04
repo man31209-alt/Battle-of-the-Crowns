@@ -16,7 +16,7 @@ function nearestRes(rt,x,y,maxR,human,nav){x|=0;y|=0;let best=-1,bd=1e9;for(let 
   if(resT[i]!==rt||resA[i]<=0)continue;if(human&&!explored[i])continue;if(!hasOpen(i,nav))continue;const d=Math.hypot(xx-x,yy-y);if(d<bd){bd=d;best=i}}}}return best}
 function deplete(i){resT[i]=0;resA[i]=0;if(block[i]===1)block[i]=0}
 function nearestDrop(o,res,x,y,nav){let best=null,bd=1e9;for(const b of blds){if(b.o!==o||b.built<1)continue;if(nav&&b.type!=='dock')continue;const d0=B[b.type].drop;if(!d0||d0.indexOf(res)<0)continue;const d=rectDist(x,y,b.x,b.y,b.w,b.h);if(d<bd){bd=d;best=b}}return best}
-function freeField(o,x,y,maxD=60){let best=null,bd=maxD;for(const b of blds){if(b.o!==o||b.type!=='field')continue;b.slots=b.slots.filter(id=>{const w=ents.get(id);return w&&w.task&&w.task.k==='field'&&w.task.id===b.id});if(b.slots.length>=5)continue;const d=rectDist(x,y,b.x,b.y,b.w,b.h);if(d<bd){bd=d;best=b}}return best}
+function freeField(o,x,y,maxD=60){let best=null,bd=maxD;for(const b of blds){if(b.o!==o||b.type!=='field'||b.badT>S.t)continue;b.slots=b.slots.filter(id=>{const w=ents.get(id);return w&&w.task&&w.task.k==='field'&&w.task.id===b.id});if(b.slots.length>=5)continue;const d=rectDist(x,y,b.x,b.y,b.w,b.h);if(d<bd){bd=d;best=b}}return best}
 function nearestHunt(u,x,y,r){let best=null,bd=r;for(const a of animals){if(a.dead||a.food<=0)continue;if(a.noR&&a.noR[u.o]>S.t)continue;if(a.o>=0&&a.o!==u.o)continue;const d=Math.hypot(a.x-x,a.y-y);if(d<bd){bd=d;best=a}}return best}
 function autoGather(u,types,near){let best=-1,bd=1e9,bt=null;const c=ec(near);for(const t of types){if(t==='hunt')continue;const i=nearestRes(RT[t],c.x,c.y,10,u.o===0,false);if(i>=0){const d=Math.hypot(i%W-c.x,((i/W)|0)-c.y);if(d<bd){bd=d;best=i;bt=t}}}
  if(best<0)return false;u.task={k:'gather',rt:bt,tx:best%W,ty:(best/W)|0};return true}
@@ -170,7 +170,7 @@ function doField(u,t,dt){if(t.ph==='ret')return doReturn(u,t,dt);const f=ents.ge
  if(Math.hypot(u.x-t.px,u.y-t.py)<.3){u.path=null;if(u.ct!=='food'){u.carry=0;u.ct='food'}u.carry+=gRate(u,'farm')*(isC?1.1:nearMill(f)?1.15:1)*(nearWell(f)?1.1:1)*droughtMul(u.o)*guildNear(u.o,f.x,f.y)*dt;u.work=1;u.an+=dt*6;
   if(u.carry>=P[u.o].m.carry){t.ph='ret';u.path=null}return}
  // can't reach its spot in the field? if it is on or right beside the field, farm from where it stands; otherwise try another field
- if(stalled(u,'f',dt,6)){const inF=u.x>f.x-.6&&u.x<f.x+f.w+.6&&u.y>f.y-.6&&u.y<f.y+f.h+.6;if(inF){t.px=u.x;t.py=u.y;return}f.slots=f.slots.filter(id=>id!==u.id);f.noR=f.noR||{};const g=freeField(u.o,u.x,u.y,20);if(g&&g!==f){t.id=g.id;t.px=0}else u.task=null;u.path=null;return}
+ if(stalled(u,'f',dt,6)){const inF=u.x>f.x-.6&&u.x<f.x+f.w+.6&&u.y>f.y-.6&&u.y<f.y+f.h+.6;if(inF){t.px=u.x;t.py=u.y;return}/* boxed in (a new building sealed a pocket)? hop to the nearest spot that can reach the field */if(u.partial&&(t.ub=(t.ub||0)+1)<=2&&unboxTo(u,f))return;f.slots=f.slots.filter(id=>id!==u.id);/* nobody can get to this field for now: leave it alone for a minute */f.badT=S.t+60;const g=freeField(u.o,u.x,u.y,20);if(g&&g!==f){t.id=g.id;t.px=0;t.ub=0}else u.task=null;u.path=null;return}
  if(!u.path||!u.path.length){if(u.rp>0||pathBusy(u))return;u.rp=.4;goPoint(u,t.px,t.py)}step(u,dt)}
 function doBuild(u,t,dt){const b=ents.get(t.id);
  if(!b||b.dead||b.o!==u.o||(b.built>=1&&b.hp>=bMaxHp(b)))return nextBuild(u,t,b);
