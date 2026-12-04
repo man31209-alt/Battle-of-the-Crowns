@@ -56,10 +56,15 @@ function siteSprite(kind,sk){const key=kind+sk;let c=siteSpC.get(key);if(c)retur
  else{FNS=true;shadow3(g,.3,.3,1.6,1.6,30);cone(g,1.1,1.1,0,.85,34,'#b8443a','plank');shadow3(g,2.2,1.6,1.4,1.4,26);cone(g,2.9,2.3,0,.7,28,'#e0d0a8','plank');cone(g,1.4,3,0,.6,24,'#4a6a9a','plank');
   cyl(g,2.9,3.4,0,.28,2,'#6a6058','stone','#3a2a1a');for(const [x,y] of [[3.5,.7],[3.75,.7]])box3(g,x,y,0,.06,.06,18,'#6b4a2c',null,'#7a5634');box3(g,3.4,.66,12,.5,.12,2,'#6b4a2c',null,'#7a5634');FNS=false}
  c=defineEdges(c,2,'#1c120a');siteSpC.set(key,c);return c}
-function drawSite(g,s){const sk=P[0]?P[0].style:'west';const c=siteSprite(s.kind,sk==='norse'?'norse':s.kind==='village'?'west':sk);const p=PJ(s.x,s.y,0);g.drawImage(c,p[0]-c.ox,p[1]-c.oy,c.width/c.sc,c.height/c.sc);
+/* painted villages: a neutral hamlet of the viewer's era until someone holds it, then the holder's own houses and well */
+function villageArt(g,s){if(typeof artOn!=='function'||!artOn())return false;
+ if(s.o>=0&&P[s.o]){const sk=P[s.o].style,t=bTier(s.o),hs=bSprite('house',sk,s.o,t);if(!hs.art)return false;const wl=bSprite('well',sk,s.o,t);for(const [c,x,y] of [[hs,s.x,s.y],[hs,s.x+2,s.y],[hs,s.x,s.y+2],[wl,s.x+2.5,s.y+2.5]]){const p=PJ(x,y,0);g.drawImage(c,p[0]-c.ox,p[1]-c.oy,c.width/c.sc,c.height/c.sc)}return true}
+ const er=eraOf(0),[n,im]=artPick([er?'b_village_'+er:'','b_village']);if(!n||!im)return false;const Wt=8*HW*1.04,sc=im.width/Wt,Ht=im.height/sc,p=PJ(s.x,s.y,0);g.drawImage(im,p[0]-Wt/2,p[1]-(Ht-8*HH-Wt*.018),Wt,Ht);return true}
+function drawSite(g,s){if(s.kind==='village'&&villageArt(g,s)){siteFlag(g,s);return}const sk=P[0]?P[0].style:'west';const c=siteSprite(s.kind,sk==='norse'?'norse':s.kind==='village'?'west':sk);const p=PJ(s.x,s.y,0);g.drawImage(c,p[0]-c.ox,p[1]-c.oy,c.width/c.sc,c.height/c.sc);
  const t=performance.now()/1000;
  if(s.kind==='merc'){const f=PJ(s.x+2.9,s.y+3.4,2);for(let k=0;k<4;k++){const ph=(t*1.6+k/4)%1;g.globalAlpha=1-ph;g.fillStyle=ph<.4?'#ffcf4a':'#ff7a2a';g.beginPath();g.arc(f[0]+Math.sin(ph*9+k)*2,f[1]-ph*12,3.2*(1-ph)+1,0,7);g.fill()}g.globalAlpha=1}
- const fp=PJ(s.x+3.6,s.y+.4,0);g.strokeStyle='#4a3420';g.lineWidth=1.6;g.beginPath();g.moveTo(fp[0],fp[1]);g.lineTo(fp[0],fp[1]-44);g.stroke();
+ siteFlag(g,s)}
+function siteFlag(g,s){const t=performance.now()/1000;const fp=PJ(s.x+3.6,s.y+.4,0);g.strokeStyle='#4a3420';g.lineWidth=1.6;g.beginPath();g.moveTo(fp[0],fp[1]);g.lineTo(fp[0],fp[1]-44);g.stroke();
  const col=s.kind==='merc'?'#c03a2a':s.o>=0?PCOL[s.o]:'#e8e0d0';g.fillStyle=col;g.beginPath();g.moveTo(fp[0],fp[1]-44);for(let k=0;k<=6;k++){const xx=fp[0]+k*3,yy=fp[1]-44+Math.sin(t*4+k*.8)*1.4;g.lineTo(xx,yy)}for(let k=6;k>=0;k--){const xx=fp[0]+k*3,yy=fp[1]-34+Math.sin(t*4+k*.8)*1.4;g.lineTo(xx,yy)}g.fill();g.strokeStyle='rgba(0,0,0,.4)';g.lineWidth=.6;g.stroke();
  if(s.cp>0&&s.cby>=0){const c2=PJ(s.x+2,s.y+2,0);g.fillStyle='rgba(0,0,0,.55)';g.fillRect(c2[0]-26,c2[1]-70,52,7);g.fillStyle=PCOL[s.cby];g.fillRect(c2[0]-25,c2[1]-69,50*Math.min(1,s.cp),5)}}
 function FIREFX(cull){const t=performance.now()/1000;for(const b of blds){if(b.dead||b.built<1)continue;const hf=b.hp/bMaxHp(b),nF=b.burn?3:hf<.25?3:hf<.5?2:hf<.7?1:0;if(!nF)continue;if(b.o!==0&&!vis[(b.y+1)*W+b.x+1])continue;const c=PJ(b.x+b.w/2,b.y+b.h/2,0);if(!cull(c[0],c[1],160))continue;const zm=(ZMX[b.type]||100)*.45;

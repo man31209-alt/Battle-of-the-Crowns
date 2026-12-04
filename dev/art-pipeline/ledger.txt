@@ -1538,3 +1538,16 @@ u_flatcar_e3 0.053
 u_flatcar_e3_b 0.053
 u_railcar 0.053
 u_railcar_b 0.053
+u_atrain 0.053
+u_atrain_b 0.053
+u_awagon 0.053
+u_awagon_b 0.053
+u_railgun 0.053
+u_railgun_b 0.053
+u_torpboat 0.053
+u_torpboat_b 0.053
+b_coastgun 0.053
+b_village 0.053
+b_village_e1 0.053
+b_village_e2 0.053
+b_village_e3 0.053

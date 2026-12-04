@@ -24,6 +24,7 @@ Release: edit `dev/src/*`, build, bump `sw.js` cache name and `VER`/`NEWS` in `d
 - `p1_data.js` civs (`CIVS`), units (`U`), buildings (`B`), techs. Ages are `PHASE` (names) and `PHASE_UP` (the tech that advances each one): Village, Town, City, Kingdom, Renaissance, Imperial, Industrial, Great War, World War, Modern — the ladder from medieval to modern is complete (see HANDOFF.md).
 - Era rules (`ERA_NAME`, `ERA_TRAIN`, `ERA_CONV`, `ERA_BLD`, `TECH_OUT` in `p1_data.js`; `eraShift`/`trainList` in `p4_bld.js`): as a player advances, old units convert to successors, train lists and the build menu change, and buildings/units are renamed. Era paintings are `b_<type>_e1|e2|e3` and `u_<type>_e1|e2|e3`.
 - `p10u_rail.js` stations and trains (`railLinks`, `trainRun`, `trainSend`, `drawTrain`, `aiStation`). `p10t_news.js` the what's-new card: **bump `VER` and add a `NEWS` entry on every release**, along with the `sw.js` cache name.
+- `p10v_rail2.js` armoured train and railway gun (`freeRun`, `railGo`), bridges (`bridgeOk`, `bridgeSync`, `brM`), `aiCoast`. `p10w_camp2.js` second campaign `CAMP2` and the Old Guard. `p10x_report.js` stars, medals, honour roll (`reportHook`).
 - `p2b_strat.js` strategic resources (iron, horses, oil; refineries, fuel). `p10n_abil.js` unit abilities, aircraft fuel, paratroopers, mines. `p10s_fun.js` quick battle (`quickTown`).
 - Roads and railways are `flat:1,road:1` buildings (`roadM` 1 = road, 2 = rail); a building can require a tech with `tq`.
 - `p2_core.js` core helpers (`pay`, `refund`, `kill`, `isEnemy`, `calcPop`).

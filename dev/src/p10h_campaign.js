@@ -25,9 +25,9 @@ const CAMP=[
 for(const c of CAMP){const ch=c;MISS.push({id:c.id,camp:1,n:c.n,d:c.goal,start(){startChapter(ch)},tick(){const m=S.mission;const r=ch.tick(m);if(r==='win'){missionWin(ch.outro);return true}if(typeof r==='string'){endGame(false,r);return true}objBar(r[0],r[1]);return false}})}
 function startChapter(c){$('#campScr').hidden=true;$('#storyTitle').textContent=c.n;$('#storyTxt').textContent=c.intro;$('#storyGoal').textContent=c.goal;$('#storyScr').hidden=false;
  $('#storyGo').onclick=()=>{$('#storyScr').hidden=true;launch(Object.assign({civ:SETUP.civ,pop:200,color:SETUP.color,roof:SETUP.roof,seasons:1},c.o),()=>{S.mission={id:c.id};c.setup()})}}
-function showCampaign(){let open=true;$('#campList').innerHTML=CAMP.map((c,i)=>{const done=missDone[c.id],av=open;open=open&&!!done;return `<div class="ach ${done?'got':''}" style="${av?'':'opacity:.45'}"><b>${done?'✅':av?'⚔':'🔒'} Chapter ${i+1}: ${c.n}</b><span>${av?c.goal:'Finish the chapter before to unlock.'}</span>${av?`<button class="big" data-ch="${i}" style="margin-top:6px">${done?'Play again':'Play'}</button>`:''}</div>`}).join('');
+function showCampaign0(){let open=true;$('#campList').innerHTML=CAMP.map((c,i)=>{const done=missDone[c.id],av=open;open=open&&!!done;return `<div class="ach ${done?'got':''}" style="${av?'':'opacity:.45'}"><b>${done?'✅':av?'⚔':'🔒'} Chapter ${i+1}: ${c.n}</b><span>${av?c.goal:'Finish the chapter before to unlock.'}</span>${av?`<button class="big" data-ch="${i}" style="margin-top:6px">${done?'Play again':'Play'}</button>`:''}</div>`}).join('');
  $('#campList').querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>startChapter(CAMP[+b.dataset.ch]));$('#campScr').hidden=false}
-$('#campBtn').onclick=showCampaign;$('#campClose').onclick=()=>{$('#campScr').hidden=true};
+$('#campClose').onclick=()=>{$('#campScr').hidden=true};
 /* ---------- daily challenge ---------- */
 const DMODS=[['rich','Rich start','Everyone starts with 1,000 of each resource.'],['poor','Lean times','Everyone starts with very little.'],['town','Head start','You and your rivals begin in the Town Phase.'],['wolves','The long winter','Three times the wolf packs roam the land.'],['blitz','Blitz','No ceasefire, and the rivals play one level harder.'],['mercs','War chest','You start with 800 extra gold. Mercenary camps are near.']];
 const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -57,6 +57,6 @@ function spectTick(){if(!S||!S.spectate)return;vis.fill(1);explored.fill(1);
 $('#watchBtn').onclick=startSpectate;
 /* ---------- end of game hooks ---------- */
 function endHook(win){$('#nextBtn').hidden=true;$('#cqBack').hidden=!S.conq;if(S.conq){cqResult(win);$('#cqBack').onclick=()=>{$('#end').hidden=true;showTitle();showConquest()}}if(S.spectate){$('#endTitle').textContent='Game over';return}
- if(win&&S.mission){missDone[S.mission.id]=1;try{localStorage.setItem('boc-missions',JSON.stringify(missDone))}catch(e){}const i=CAMP.findIndex(c=>c.id===S.mission.id);if(i>=0&&i<CAMP.length-1){$('#nextBtn').hidden=false;$('#nextBtn').onclick=()=>{$('#end').hidden=true;startChapter(CAMP[i+1])}}
-  if(i===CAMP.length-1)$('#endSub').textContent=CAMP[i].outro+' The campaign is complete!'}
+ if(win&&S.mission){missDone[S.mission.id]=1;try{localStorage.setItem('boc-missions',JSON.stringify(missDone))}catch(e){}const CC=CAMP2.some(c=>c.id===S.mission.id)?CAMP2:CAMP,i=CC.findIndex(c=>c.id===S.mission.id);if(i>=0&&i<CC.length-1){$('#nextBtn').hidden=false;$('#nextBtn').onclick=()=>{$('#end').hidden=true;startChapter(CC[i+1])}}
+  if(i===CC.length-1)$('#endSub').textContent=CC[i].outro+' The campaign is complete!'}
  if(S.daily){const r=DAILY[S.daily]||(DAILY[S.daily]={won:0,t:0,tries:1});if(win){r.won=1;r.t=r.t?Math.min(r.t,Math.floor(S.t)):Math.floor(S.t)}saveDaily();if(win)$('#endSub').textContent=`Daily challenge beaten in ${fmt(S.t)}! Streak: ${dailyStreak()} day${dailyStreak()===1?'':'s'}.`}}

@@ -19,7 +19,7 @@ function trainRoute(u){const st=(u.rt&&ents.get(u.rt.a))||trainSt(u);if(!st||st.
  u.rt={route:L[0].path,s:0,dir:1,a:st.id,b:L[0].b.id,wait:2,cut:0};trainPlace(u);return true}
 function trainGone(u){u.dead=true;ents.delete(u.id);const i=units.indexOf(u);if(i>=0)units.splice(i,1);P[u.o].pop--;const k=sel.indexOf(u.id);if(k>=0){sel.splice(k,1);panelDirty=true}}
 function trainUnload(u,b){const ids=(u.cargo||[]).filter(id=>ents.has(id));const at=b&&!b.dead?b:{x:u.x|0,y:u.y|0,w:1,h:1,o:u.o};for(const id of ids){const c=ents.get(id),p=freeAround(at)||{x:u.x,y:u.y};c.gar=0;c.x=p.x+(Math.random()-.5)*.5;c.y=p.y+(Math.random()-.5)*.5;c.path=null;c.task=null;c.home={x:c.x,y:c.y}}u.cargo=[]}
-function trainRun(u,dt){u.task=null;u.path=null;const r=u.rt;
+function trainRun(u,dt){if(U[u.type].rfree)return freeRun(u,dt);u.task=null;u.path=null;const r=u.rt;
  if(!r||!r.route||r.route.length<2){if(u.cargo&&u.cargo.length)trainUnload(u,null);if((u.rtT||0)>S.t)return;u.rtT=S.t+2.5;trainRoute(u);return}
  trainPlace(u);if(r.wait>0){r.wait-=dt;return}
  const n=r.route.length-1;let s=r.s+r.dir*uSpd(u)*dt;const look=r.route[clamp(Math.round(s+r.dir*.6),0,n)];
@@ -42,11 +42,11 @@ function stationPanel(b){if(b.built<1)return ['',''];const L=railLinks(b);let h=
 // draw: locomotive and two wagons strung along the route
 function trainPieces(u){const r=u.rt,out=[];if(!r||!r.route||r.route.length<2){out.push({x:u.x,y:u.y,mx:u.face<0?-1:1,my:0,k:0});return out}const n=r.route.length-1;
  const at=s=>{s=clamp(s,0,n);const i=Math.min(n-1,Math.floor(s)),f=s-i,a=r.route[i],b=r.route[i+1];return [a%W+.5+((b%W)-(a%W))*f,((a/W)|0)+.5+(((b/W)|0)-((a/W)|0))*f]};
- for(let k=0;k<(r.troop?4:3);k++){const s=r.s-r.dir*k*1.02;if(k&&(s<0||s>n))continue;const p=at(s),q=at(s+r.dir*.5),q0=at(s-r.dir*.5);let mx=q[0]-q0[0],my=q[1]-q0[1];if(Math.abs(mx)+Math.abs(my)<.01){mx=r.dir;my=0}out.push({x:p[0],y:p[1],mx,my,k})}return out}
+ for(let k=0;k<(u.type==='railgun'?2:r.troop?4:3);k++){const s=r.s-r.dir*k*1.02;if(k&&(s<0||s>n))continue;const p=at(s),q=at(s+r.dir*.5),q0=at(s-r.dir*.5);let mx=q[0]-q0[0],my=q[1]-q0[1];if(Math.abs(mx)+Math.abs(my)<.01){mx=r.dir;my=0}out.push({x:p[0],y:p[1],mx,my,k})}return out}
 function drawTrain(g,u){const ps=trainPieces(u).map(q=>{const p=PJ(q.x,q.y,0);return Object.assign(q,{px:p[0],py:p[1]})}).sort((a,b)=>a.py-b.py);const e3=P[u.o].phase>=8;
- for(const q of ps){const sx=q.mx-q.my,sy=q.mx+q.my,f=sx<-.001?-1:1,back=sy<-.001;/* troop trains: flat wagons of guns or tanks with a covered wagon for the men; goods trains carry a flat wagon from the Great War */const flat=q.k&&(u.rt&&u.rt.troop?q.k!==2:q.k===2&&P[u.o].phase>=7),base=!q.k?'u_train':flat?'u_flatcar':'u_railcar',nm=e3?[base+'_e3',base]:[base];let c=artOn()?(back?artSprite(nm.map(n=>n+'_b'),u.o):null)||artSprite(nm,u.o):null;
+ for(const q of ps){const sx=q.mx-q.my,sy=q.mx+q.my,f=sx<-.001?-1:1,back=sy<-.001;/* troop trains: flat wagons of guns or tanks with a covered wagon for the men; goods trains carry a flat wagon from the Great War */const flat=q.k&&(u.rt&&u.rt.troop?q.k!==2:q.k===2&&P[u.o].phase>=7),base=u.type==='atrain'?(q.k?'u_awagon':'u_atrain'):u.type==='railgun'&&q.k?'u_railgun':!q.k?'u_train':flat?'u_flatcar':'u_railcar',nm=e3?[base+'_e3',base]:[base];let c=artOn()?(back?artSprite(nm.map(n=>n+'_b'),u.o):null)||artSprite(nm,u.o):null;
   g.save();g.translate(q.px,q.py);g.fillStyle='rgba(0,0,0,.28)';g.beginPath();g.ellipse(0,0,19,6,0,0,7);g.fill();g.scale(f,1);
-  if(c){/* sized by length, so the engine and its wagons match */const w=(q.k?50:(e3?58:62))*(back?.86:1),Hh=w*c.height/c.width;g.drawImage(mipOf(c,Hh*cam.z*DPR),-w/2,-Hh*.8,w,Hh)}
+  if(c){/* sized by length, so the engine and its wagons match */const w=(u.type==='railgun'&&q.k?72:u.type==='atrain'?56:q.k?50:(e3?58:62))*(back?.86:1),Hh=w*c.height/c.width;g.drawImage(mipOf(c,Hh*cam.z*DPR),-w/2,-Hh*.8,w,Hh)}
   else{/* no painting yet: a simple engine or wagon */const col=PCOL[u.o]||'#888';g.fillStyle=q.k?'#5a4632':'#2c2c30';g.fillRect(-15,-17,30,13);g.fillStyle=col;g.fillRect(-15,-9,30,3);if(!q.k){g.fillStyle='#1c1c20';g.fillRect(7,-25,5,9);g.fillRect(-15,-24,11,8)}g.fillStyle='#15151a';for(const wx of [-10,0,10]){g.beginPath();g.arc(wx,-2.5,3.2,0,7);g.fill()}}
   g.restore()}}
 // the computer: a station at each end of its longest line, then goods trains for the gold
@@ -58,4 +58,5 @@ function aiStation(p,ai,mb,R){if(ai.t%30!==17||p.techs.indexOf('railways')<0)ret
     const ws=units.filter(u=>u.o===o&&ud(u).tag==='vil'&&!u.gar&&(!u.task||u.task.k==='gather'));if(!ws.length)break;ws.sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y));pay(p,B.station.cost);const b=mkBld('station',o,x,y,false),v=ws[0];v.task={k:'build',id:b.id,q:[],prev:v.task&&v.task.k!=='build'?v.task:null};v.path=null;done=true}
    if(done)break}ai.saving=sv;return}
  const built=sts.filter(b=>b.built>=1);if(built.length<2)return;const st=built.find(b=>railLinks(b).length);if(!st)return;const trains=units.filter(u=>u.o===o&&u.type==='train'&&!(u.rt&&u.rt.troop)).length+mb.reduce((a,b)=>a+b.queue.filter(q=>q.u==='train').length,0);
+ aiArmTrain(p,ai,st);
  if(trains<1+(ai.diff>1?1:0)&&p.popCap-p.pop>0){const c=costOf(p,U.train.cost,'u','train');if(afford(p,c)&&!st.queue.length){pay(p,c);st.queue.push({u:'train',p:0})}}}

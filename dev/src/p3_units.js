@@ -49,7 +49,7 @@ function convert(b,no){const old=b.o;for(const q of b.queue){}b.queue=[];ejectAl
 
 /* ---------- unit behaviour ---------- */
 function updUnit(u,dt){
- if(u.gar)return;if(u.cd>0)u.cd-=dt;if(u.rp>0)u.rp-=dt;if(u.swing>0)u.swing-=dt;u.mv=0;if(u.type==='train'){trainRun(u,dt);return}
+ if(u.gar)return;if(u.cd>0)u.cd-=dt;if(u.rp>0)u.rp-=dt;if(u.swing>0)u.swing-=dt;u.mv=0;if(U[u.type].rail){trainRun(u,dt);return}
  if(ud(u).regen&&u.hp<uMaxHp(u))u.hp=Math.min(uMaxHp(u),u.hp+ud(u).regen*dt);
  if(u.aura==='heal'&&u.hp<uMaxHp(u))u.hp=Math.min(uMaxHp(u),u.hp+dt);
  const t=u.task;
