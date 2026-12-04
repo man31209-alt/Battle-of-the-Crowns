@@ -50,7 +50,7 @@ function updBld(b,dt){const d=B[b.type],p=P[b.o];
  if(b.queue.length){const q=b.queue[0];const tm=qTime(q)/(q.u?p.m.train*(b.lvl&&UPG[b.type]&&UPG[b.type].train||1):1);
   if(q.p<tm){q.p+=dt;if(q.t&&q.p>=tm){b.queue.shift();applyTech(p,q.t)}}
   if(q.u&&q.p>=tm){const n=q.n||1;const room=q.u==='sheep'?n:p.popCap-p.pop;if(room>=1){const k=Math.min(n-(q.done||0),room);for(let i=0;i<k;i++)spawn(b,q.u);q.done=(q.done||0)+k;if(q.done>=n)b.queue.shift()}else if(b.o===0)toastOnce('house','You need more houses! Population is full.',20)}}
- if(d.gate&&b.built>=1){if((S.tick+b.id)%4===0){let near=false;if(!b.locked)for(const u of units){if(u.o!==b.o||u.gar)continue;if(rectDist(u.x,u.y,b.x,b.y,b.w,b.h)<1.5){near=true;break}}if(near&&!b.openT)sfx(stoneGate(b.type)?'chain':'creak',b.x+b.w/2,b.y+b.h/2);b.openT=near?1:0}b.open=(b.open||0)+clamp((b.openT||0)-(b.open||0),-dt*(stoneGate(b.type)?1.1:1.8),dt*(stoneGate(b.type)?1.1:1.8))}
+ if(d.gate&&b.built>=1){if((S.tick+b.id)%4===0){let near=false;if(!b.locked)for(const u of units){if(u.gar||u.air||!gateFriend(b,u.o))continue;if(rectDist(u.x,u.y,b.x,b.y,b.w,b.h)<1.5){near=true;break}}if(near&&!b.openT)sfx(stoneGate(b.type)?'chain':'creak',b.x+b.w/2,b.y+b.h/2);b.openT=near?1:0}b.open=(b.open||0)+clamp((b.openT||0)-(b.open||0),-dt*(stoneGate(b.type)?1.1:1.8),dt*(stoneGate(b.type)?1.1:1.8))}
  if(b.cp<cpMax(b)&&(!b.capT||S.t-b.capT>1.5))b.cp=Math.min(cpMax(b),b.cp+(3+b.gar.length*2)*dt);
  if(b.gar.length){const h=(d.heal||1)*p.m.heal*dt;for(const id of b.gar){const u=ents.get(id);if(u&&u.hp<uMaxHp(u))u.hp=Math.min(uMaxHp(u),u.hp+h)}}
  if(!peace()&&b.built>=1&&(S.tick+b.id)%20===0&&((d.wall&&p.m.spikes)||(p.m.boil&&(b.type==='tower'||b.type==='castle'||stoneGate(b.type)))))scald(b,p);

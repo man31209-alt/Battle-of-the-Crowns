@@ -374,3 +374,6 @@ Gates are one building three tiles long with one door across all three tiles. `g
 `canPlace` lets a gate cover own finished wall pieces (`swapWall` per tile); `confirmPlace` removes them. `fortressWalls` builds the ring from wall, then swaps one gatehouse into each side. All three tiles are `block` 3.
 Painting scripts: `dev/art-pipeline/gen103.sh`, `gopen.py` (puts an edited "open" picture back on the closed picture's canvas so the two line up).
 
+## v104
+`gateFriend(g,o)` in `p2_core.js`: gates pass (and open for) the owner and anyone on the owner's team. Placement ghost draws `gateSprite`.
+Play-test notes: on Hard, computer players of equal strength do not eliminate each other within an hour (they do beat an idle player in 14 to 22 minutes); fortress rings were checked to be sealed.
