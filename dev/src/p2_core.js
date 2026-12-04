@@ -53,7 +53,9 @@ function mkUnit(type,o,x,y){const d=U[type];const u={id:S.nid++,k:'u',type,o,x,y
 function mkAnimal(type,x,y,o=-1){const a={id:S.nid++,k:'a',type,o,x,y,hp:type==='bandit'?60:type==='wolf'?45:type==='boar'?60:type==='deer'?20:12,food:type==='wolf'||type==='bandit'?0:type==='boar'?300:type==='deer'?150:100,carc:false,face:1,an:0,path:null,cd:0,th:Math.random()*3,r:.32,fl:0,hx:x,hy:y};animals.push(a);ents.set(a.id,a);return a}
 let roadM=null,roadDirty=true,brM=null;function roadSync(){roadDirty=false;bridgeSync();if(!roadM||roadM.length!==N)roadM=new Uint8Array(N);else roadM.fill(0);for(const b of blds)if(B[b.type].road&&b.built>=1)roadM[b.y*W+b.x]=b.type==='rail'?2:1}
 /* sea walls: stone walls and gates may stand in water, up to 8 tiles out from dry land; they cost double there and builders work on them from the shore */
-const seaWallT=t=>t==='wall'||t==='gate'||t==='gatev';
+const seaTowerT=t=>t==='tower'||t==='btower'||t==='bunker';const seaWallT=t=>t==='wall'||t==='gate'||t==='gatev'||seaTowerT(t);
+/* a tower in the water must stand beside a wall, gate or another tower */
+function seaTowerOk(x,y,o){for(let k=0;k<8;k++){const xx=x+DX[k],yy=y+DY[k];if(xx<0||yy<0||xx>=W||yy>=H)continue;const b=ents.get(occ[yy*W+xx]);if(b&&b.k==='b'&&!isEnemy(o,b.o)&&(B[b.type].wall||seaTowerT(b.type)))return true}return false}
 function seaOk(x,y){for(let r=1;r<=8;r++)for(let yy=y-r;yy<=y+r;yy++)for(let xx=x-r;xx<=x+r;xx++){if(Math.max(Math.abs(xx-x),Math.abs(yy-y))!==r||xx<0||yy<0||xx>=W||yy>=H)continue;const j=yy*W+xx;if(ter[j]!==1&&ter[j]!==4)return true}return false}
 const seaB=b=>{for(let y=b.y;y<b.y+b.h;y++)for(let x=b.x;x<b.x+b.w;x++)if(ter[y*W+x]===1)return true;return false};
 function seaCost(type,x,y){const d=B[type];if(!seaWallT(type))return d.cost;for(let yy=y;yy<y+d.h;yy++)for(let xx=x;xx<x+d.w;xx++)if(xx>=0&&yy>=0&&xx<W&&yy<H&&ter[yy*W+xx]===1){const o={};for(const r in d.cost)o[r]=d.cost[r]*2;return o}return d.cost}
@@ -69,7 +71,7 @@ function evict(b){if(B[b.type].flat)return;for(const u of units){if(u.gar||u.nav
 function freeAround(b,px,py,nav){let best=null,bd=1e9;for(let r=0;r<7&&!best;r++){for(let y=b.y-1-r;y<=b.y+b.h+r;y++)for(let x=b.x-1-r;x<=b.x+b.w+r;x++){if(x>b.x-1-r&&x<b.x+b.w+r&&y>b.y-1-r&&y<b.y+b.h+r)continue;if(!passXY(x,y,b.o,nav))continue;const d=Math.hypot(x+.5-(px??b.x+b.w/2),y+.5-(py??b.y+b.h+1));if(d<bd){bd=d;best={x:x+.5,y:y+.5}}}}
  return best?{x:best.x+(Math.random()-.5)*.3,y:best.y+(Math.random()-.5)*.3}:{x:b.x+b.w/2,y:b.y+b.h+.5}}
 function gainXp(u,v){if(!u||u.k!=='u'||!isMil(u)||ud(u).hero)return;u.xp+=v;const r=u.xp>=RANKXP[3]?3:u.xp>=RANKXP[2]?2:u.xp>=RANKXP[1]?1:0;if(r>(u.rank||0)){const f=u.hp/uMaxHp(u);u.rank=r;u.hp=f*uMaxHp(u);promote(u,r);if(u.o===0)fx.push({k:'promo',x:u.x,y:u.y,t:0,life:1.2})}}
-function hit(t,d,ao,aid){if(t.dead)return;if(ao>=0)noteHit(t);if(t.k==='a')return hitAnimal(t,d,aid);noteP0Hit(t,ao);if(t.k==='b'&&t.type==='wire'){const a0=aid&&ents.get(aid);if(a0&&a0.k==='u'&&(isMotor(a0.type)||U[a0.type].eng))d*=8}if(t.k==='b'&&B[t.type].wall&&seaB(t)){/* ships ram and batter walls standing in the water */const a0=aid&&ents.get(aid);if(a0&&a0.k==='u'&&a0.nav&&!a0.air)d*=5}t.hp-=d;t.dmgT=S.t;const a=aid&&ents.get(aid);if(a)gainXp(a,d*.3);
+function hit(t,d,ao,aid){if(t.dead)return;if(ao>=0)noteHit(t);if(t.k==='a')return hitAnimal(t,d,aid);noteP0Hit(t,ao);if(t.k==='b'&&t.type==='wire'){const a0=aid&&ents.get(aid);if(a0&&a0.k==='u'&&(isMotor(a0.type)||U[a0.type].eng))d*=8}t.hp-=d;t.dmgT=S.t;const a=aid&&ents.get(aid);if(a)gainXp(a,d*.3);
  if(t.o===0&&ao!==0&&ao>=0)alertAttack(t);
  if(t.k==='u'&&t.hp>0&&a&&a.k==='u'&&canFight(t)&&ud(t).tag!=='sie'&&t.stance!=='pas'&&(!t.task||t.task.auto)&&!(a.nav&&!uRng(t))&&!(a.noR&&a.noR[t.o]>S.t&&!(t.task&&t.task.id===aid))&&canHitTarget(t,a)&&!(t.task&&t.task.k==='atk'&&t.task.id===aid))t.task={k:'atk',id:aid,auto:1,resume:t.task&&t.task.resume};
  if(t.hp<=0){if(a){gainXp(a,12);noteKill(a)}kill(t,ao)}}
