@@ -30,7 +30,7 @@ const CAMP2=[
   goal:'Defeat both enemy powers. Your ally fights with you.',outro:'The last enemy flag comes down. A century that began with a steam whistle ends in silence, and in peace.',
   o:{map:'highlands',size:'m',rivals:2,allies:1,diff:2,peace:5,res:'high',vmode:'conquest',startAge:9},setup(){},
   tick(){return ['<b>Ch. 5 · The Last Offensive</b>','Defeat both enemy powers.']}}];
-CAMP2.forEach((c,ci)=>{const ch=c,s0=c.setup;c.setup=function(){s0.call(c);guardArrive(ci)};MISS.push({id:c.id,camp:1,n:c.n,d:c.goal,start(){startChapter(ch)},tick(){const m=S.mission;const r=ch.tick(m);if(r==='win'){missionWin(ch.outro);return true}if(typeof r==='string'){endGame(false,r);return true}objBar(r[0],r[1]);return false}})});
+CAMP2.forEach((c,ci)=>{const ch=c,s0=c.setup;c.setup=function(){s0.call(c);setPiece(c.id);guardArrive(ci)};MISS.push({id:c.id,camp:1,n:c.n,d:c.goal,start(){startChapter(ch)},tick(){const m=S.mission;const r=ch.tick(m);if(r==='win'){missionWin(ch.outro);return true}if(typeof r==='string'){endGame(false,r);return true}objBar(r[0],r[1]);return false}})});
 const CAMPS=[{n:'The Crown of Ashford',sub:'A five-chapter medieval story.',c:CAMP},{n:'The Iron Century',sub:'Five chapters from the first railways to the jet age. Your best veterans, the Old Guard, follow you from chapter to chapter.',c:CAMP2}];
 let campTab=0;
 function showCampaign(k){if(typeof k==='number')campTab=k;const C=CAMPS[campTab];let open=true;$('#campScr h2').textContent=C.n;$('#campScr .sub').textContent=C.sub+' Uses the civilization, colour and roofs you picked.';

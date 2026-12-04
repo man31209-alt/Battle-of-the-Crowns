@@ -15,7 +15,7 @@ function NIGHT(){const n=nightF();const s=seasonIx();const snowing=seasonsOn()&&
  if(gold>=.02){ctx.globalCompositeOperation='soft-light';ctx.fillStyle=`rgba(255,128,40,${.55*gold})`;ctx.fillRect(0,0,VW,VH);ctx.globalCompositeOperation='source-over';const gr=ctx.createLinearGradient(0,0,0,VH);gr.addColorStop(0,`rgba(255,170,90,${.16*gold})`);gr.addColorStop(1,'rgba(255,170,90,0)');ctx.fillStyle=gr;ctx.fillRect(0,0,VW,VH)}
  if(n>=.02){ctx.fillStyle=`rgba(12,20,52,${.48*n})`;ctx.fillRect(0,0,VW,VH);if(!glowSp)glowSp=mkGlow();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.min(1,n*1.3)*.55;
   for(const b of blds){if(b.built<1||B[b.type].flat||B[b.type].wall&&b.type!=='gate')continue;if(b.o!==0&&!vis[b.y*W+b.x])continue;const c=PJ(b.x+b.w/2,b.y+b.h/2,10);const sx=(c[0]-cam.x)*cam.z,sy=(c[1]-cam.y)*cam.z;if(sx<-120||sy<-120||sx>VW+120||sy>VH+120)continue;
-   const r=(30+b.w*16)*cam.z*(1+.05*Math.sin(performance.now()/180+b.id));ctx.drawImage(glowSp,sx-r,sy-r*.7,r*2,r*1.4)}WINDOWS(n);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1}
+   const r=(30+b.w*16)*cam.z*(1+.05*Math.sin(performance.now()/180+b.id));ctx.drawImage(glowSp,sx-r,sy-r*.7,r*2,r*1.4)}WINDOWS(n);NIGHTX(n);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1}
  if(snowing){const t=performance.now()/1000;if(!flakes)flakes=Array.from({length:90},()=>({x:Math.random(),y:Math.random(),s:.6+Math.random()*1.6,v:.04+Math.random()*.06,p:Math.random()*6}));
   const edge=Math.min(1,(S.t%SEAS_LEN)/SEAS_LEN*6,(1-(S.t%SEAS_LEN)/SEAS_LEN)*6);ctx.fillStyle=`rgba(255,255,255,${.75*edge})`;
   for(const f of flakes){const y=(f.y+t*f.v)%1,x=(f.x+Math.sin(t*.8+f.p)*.01+t*.008)%1;ctx.beginPath();ctx.arc(x*VW,y*VH,f.s*1.4,0,7);ctx.fill()}}

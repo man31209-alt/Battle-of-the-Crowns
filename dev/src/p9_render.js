@@ -25,7 +25,7 @@ function scaffold(g,b,cy){const base=[[b.x+.05,b.y+.05],[b.x+b.w-.05,b.y+.05],[b
   g.strokeStyle='#5a3d22';g.lineWidth=1.6;g.beginPath();g.moveTo(a[0],ya);g.lineTo(c[0],yc);g.stroke();g.strokeStyle='#b08a58';g.lineWidth=2.6;g.globalAlpha=.9;g.beginPath();g.moveTo(a[0]+(c[0]-a[0])*.1,ya+(yc-ya)*.1+1.5);g.lineTo(a[0]+(c[0]-a[0])*.9,ya+(yc-ya)*.9+1.5);g.stroke();g.globalAlpha=1;
   if(k%2){g.strokeStyle='#6a4a2a';g.lineWidth=1;g.beginPath();g.moveTo(a[0],ya);g.lineTo(c[0],yc+11);g.stroke()}}}
  g.lineCap='butt'}
-function drawBld(g,b){const c=B[b.type].wall?bSprite(b.type,P[b.o].style,b.o,bTier(b.o),wallMask(b)):bSprite(b.type,P[b.o].style,b.o,bTier(b.o));const p=PJ(b.x,b.y,0);const X=p[0]-c.ox,Y=p[1]-c.oy,w=c.width/c.sc,h=c.height/c.sc;
+function drawBld(g,b){const c=B[b.type].wall?bSprite(b.type,P[b.o].style,b.o,bTier(b.o),wallMask(b)):(lifted(b)&&padSprite(b))||bSprite(b.type,P[b.o].style,b.o,bTier(b.o));const p=PJ(b.x,b.y,0);const X=p[0]-c.ox,Y=p[1]-c.oy,w=c.width/c.sc,h=c.height/c.sc;
  if(b.built<1){footprint(g,b.x,b.y,b.w,b.h);g.fillStyle='rgba(95,68,38,.55)';g.fill();g.setLineDash([4,3]);g.strokeStyle='#d6b47a';g.lineWidth=1.2;g.stroke();g.setLineDash([]);
   const bot=PJ(b.x+b.w,b.y+b.h,0)[1]+6,cy=bot-(bot-Y)*(.1+.9*b.built);
   const sil=bldSil(c);g.save();g.beginPath();g.rect(X,Y-2,w,Math.max(0,cy-Y+2));g.clip();g.globalAlpha=.1+.22*Math.min(1,b.built*2.5);g.drawImage(sil,X,Y,w,h);g.restore();
