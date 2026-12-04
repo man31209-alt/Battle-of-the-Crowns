@@ -121,5 +121,9 @@ function fortressWalls(tc){const cx=tc.x+2,cy=tc.y+2,R=12,V=[];for(let k=0;k<8;k
  const seen=new Set(),tiles=[];for(let k=0;k<8;k++){for(const [x,y] of wallLine(V[k][0],V[k][1],V[(k+1)%8][0],V[(k+1)%8][1])){const key=y*W+x;if(!seen.has(key)){seen.add(key);tiles.push([x,y])}}}
  const gateAt=(x,y)=>(Math.abs(x-cx)<=1&&Math.abs(y-cy)>R-3)||(Math.abs(y-cy)<=1&&Math.abs(x-cx)>R-3);
  for(const [x,y] of tiles){if(x<1||y<1||x>=W-1||y>=H-1)continue;const i=y*W+x;if(ter[i]===1||ter[i]===4||occ[i])continue;if(resT[i]===1)clearRes(i);if(block[i])continue;
-  if(animals.some(a=>(a.x|0)===x&&(a.y|0)===y))continue;mkBld(gateAt(x,y)?'gate':'wall',tc.o,x,y,true)}
- for(const [x,y] of V){if(x<1||y<1||x>=W-1||y>=H-1)continue;const i=y*W+x;const o=occ[i]&&ents.get(occ[i]);if(o&&o.type==='wall'){stampB(o,false);ents.delete(o.id);blds.splice(blds.indexOf(o),1)}if(!occ[i]&&!block[i]&&ter[i]!==1&&ter[i]!==4)mkBld('tower',tc.o,x,y,true)}}
+  if(animals.some(a=>(a.x|0)===x&&(a.y|0)===y))continue;  mkBld('wall',tc.o,x,y,true)}
+ for(const [x,y] of V){if(x<1||y<1||x>=W-1||y>=H-1)continue;const i=y*W+x;const o=occ[i]&&ents.get(occ[i]);if(o&&o.type==='wall'){stampB(o,false);ents.delete(o.id);blds.splice(blds.indexOf(o),1)}if(!occ[i]&&!block[i]&&ter[i]!==1&&ter[i]!==4)mkBld('tower',tc.o,x,y,true)}
+ /* one gatehouse a side: take the place of three wall pieces, as near the middle of the side as the ground allows */
+ const isW=(x,y)=>{if(x<0||y<0||x>=W||y>=H)return null;const e=occ[y*W+x]&&ents.get(occ[y*W+x]);return e&&e.type==='wall'&&e.o===tc.o?e:null};
+ for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){let done=false;for(const k of [0,1,-1,2,-2,3,-3]){for(let r=R-3;r<=R+1&&!done;r++){const mx=cx+dx*r+(dx?0:k),my=cy+dy*r+(dy?0:k);const ws=[-1,0,1].map(j=>isW(mx+(dx?0:j),my+(dy?0:j)));if(ws.some(w=>!w))continue;
+   for(const e of ws){stampB(e,false);ents.delete(e.id);blds.splice(blds.indexOf(e),1)}mkBld(dx?'gatev':'gate',tc.o,dx?mx:mx-1,dy?my:my-1,true);done=true}if(done)break}}}

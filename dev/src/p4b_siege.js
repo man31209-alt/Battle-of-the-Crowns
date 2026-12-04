@@ -19,7 +19,7 @@ function climbFx(g,u,p){if(u.nav)return;const i=(u.y|0)*W+(u.x|0);if(!block[i])r
 function bridgeFx(g,u,p){if(!u.dockW)return;const w=ents.get(u.dockW);if(!w)return;const q=PJ(w.x+.5,w.y+.5,(ZMX[w.type]||56)*.9);g.strokeStyle='#5a3b20';g.lineWidth=4;g.beginPath();g.moveTo(p[0],p[1]-62);g.lineTo(q[0],q[1]);g.stroke();g.strokeStyle='#8a6a42';g.lineWidth=2.4;g.beginPath();g.moveTo(p[0],p[1]-62);g.lineTo(q[0],q[1]);g.stroke()}
 /* splintered gates */
 function gateDamageFx(g,b){if(!B[b.type].gate||b.built<1)return;const f=b.hp/bMaxHp(b);if(f>.65)return;const c=PJ(b.x+b.w/2,b.y+b.h/2,(ZMX[b.type]||60)*.3);const n=f<.3?7:4;
- g.strokeStyle=b.type==='pgate'?'#3a2412':'#2a2620';g.lineWidth=1.2;for(let k=0;k<n;k++){const a=(b.id*37+k*71)%360/57.3,r=4+((b.id+k*13)%9);g.beginPath();g.moveTo(c[0]+Math.cos(a)*2,c[1]+Math.sin(a)*2);g.lineTo(c[0]+Math.cos(a)*r+((k%3)-1)*2,c[1]+Math.sin(a)*r*.7);g.lineTo(c[0]+Math.cos(a)*(r+4),c[1]+Math.sin(a)*(r+4)*.7);g.stroke()}
+ g.strokeStyle=B[b.type].wood?'#3a2412':'#2a2620';g.lineWidth=1.2;for(let k=0;k<n;k++){const a=(b.id*37+k*71)%360/57.3,r=4+((b.id+k*13)%9);g.beginPath();g.moveTo(c[0]+Math.cos(a)*2,c[1]+Math.sin(a)*2);g.lineTo(c[0]+Math.cos(a)*r+((k%3)-1)*2,c[1]+Math.sin(a)*r*.7);g.lineTo(c[0]+Math.cos(a)*(r+4),c[1]+Math.sin(a)*(r+4)*.7);g.stroke()}
  g.fillStyle='#8a6a42';for(let k=0;k<n;k++){const sx=c[0]+(((b.id+k*29)%19)-9),sy=c[1]+16+(((b.id+k*7)%7));g.save();g.translate(sx,sy);g.rotate(k*1.3);g.fillRect(-3,-.7,6,1.4);g.restore()}}
 /* lasting rubble */
 function drawRubble(r){const c=PJ(r.x+r.w/2,r.y+r.h/2,0);const fade=Math.min(1,(600-r.t)/60);ctx.globalAlpha=fade;footprint(ctx,r.x+.1,r.y+.1,r.w-.2,r.h-.2);ctx.fillStyle='rgba(72,58,42,.55)';ctx.fill();

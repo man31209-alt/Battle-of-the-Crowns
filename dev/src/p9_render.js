@@ -25,14 +25,13 @@ function scaffold(g,b,cy){const base=[[b.x+.05,b.y+.05],[b.x+b.w-.05,b.y+.05],[b
   g.strokeStyle='#5a3d22';g.lineWidth=1.6;g.beginPath();g.moveTo(a[0],ya);g.lineTo(c[0],yc);g.stroke();g.strokeStyle='#b08a58';g.lineWidth=2.6;g.globalAlpha=.9;g.beginPath();g.moveTo(a[0]+(c[0]-a[0])*.1,ya+(yc-ya)*.1+1.5);g.lineTo(a[0]+(c[0]-a[0])*.9,ya+(yc-ya)*.9+1.5);g.stroke();g.globalAlpha=1;
   if(k%2){g.strokeStyle='#6a4a2a';g.lineWidth=1;g.beginPath();g.moveTo(a[0],ya);g.lineTo(c[0],yc+11);g.stroke()}}}
  g.lineCap='butt'}
-function drawBld(g,b){const c=B[b.type].wall?bSprite(b.type,P[b.o].style,b.o,bTier(b.o),wallMask(b)):(lifted(b)&&padSprite(b))||bSprite(b.type,P[b.o].style,b.o,bTier(b.o));const p=PJ(b.x,b.y,0);const X=p[0]-c.ox,Y=p[1]-c.oy,w=c.width/c.sc,h=c.height/c.sc;
+function drawBld(g,b){const c=B[b.type].gate?gateSprite(b):B[b.type].wall?bSprite(b.type,P[b.o].style,b.o,bTier(b.o),wallMask(b)):(lifted(b)&&padSprite(b))||bSprite(b.type,P[b.o].style,b.o,bTier(b.o));const p=PJ(b.x,b.y,0);const X=p[0]-c.ox,Y=p[1]-c.oy,w=c.width/c.sc,h=c.height/c.sc;
  if(b.built<1){footprint(g,b.x,b.y,b.w,b.h);g.fillStyle='rgba(95,68,38,.55)';g.fill();g.setLineDash([4,3]);g.strokeStyle='#d6b47a';g.lineWidth=1.2;g.stroke();g.setLineDash([]);
   const bot=PJ(b.x+b.w,b.y+b.h,0)[1]+6,cy=bot-(bot-Y)*(.1+.9*b.built);
   const sil=bldSil(c);g.save();g.beginPath();g.rect(X,Y-2,w,Math.max(0,cy-Y+2));g.clip();g.globalAlpha=.1+.22*Math.min(1,b.built*2.5);g.drawImage(sil,X,Y,w,h);g.restore();
   if(b.built>0){g.save();g.beginPath();g.rect(X,cy,w,h);g.clip();g.drawImage(c,X,Y,w,h);g.restore()}
   scaffold(g,b,cy);return}
- g.drawImage(g===ctx&&typeof mipOf==='function'?mipOf(c,h*cam.z*DPR):c,X,Y,w,h);
- if(B[b.type].gate){drawGateLive(g,b);gateDamageFx(g,b)}
+ if(B[b.type].gate){gateDraw(g,b,c,X,Y,w,h);gateDamageFx(g,b)}else g.drawImage(g===ctx&&typeof mipOf==='function'?mipOf(c,h*cam.z*DPR):c,X,Y,w,h);
  if(b.type==='corral'&&b.built>=1){if(!b._sh)b._sh=[[.55,.8,0],[1.35,.6,1],[1.1,1.35,0]].map(([x,y,f])=>({type:'sheep',face:f,mv:0,an:0,x,y}));const n=Math.min(3,1+(b.slots?b.slots.length:0));const t=performance.now()/1000;for(let k=0;k<n;k++){const sh=b._sh[k];if((t*.25+k*.37+b.id*.1)%1<.02)sh.face^=1;const sp=animalSprite(sh),q=PJ(b.x+sh.x,b.y+sh.y,0);g.drawImage(sp,q[0]-sp.ox,q[1]-sp.oy,sp.w,sp.h)}}
  if(B[b.type].wall&&b.gar.length&&(b.o===0||vis[b.y*W+b.x])){const gu=ents.get(b.gar[0]);if(gu){const sp=unitSprite(gu,'idle'),q=PJ(b.x+.5,b.y+.5,(ZMX[b.type]||56)*.82);g.drawImage(sp,q[0]-sp.ox*.8,q[1]-sp.oy*.8,sp.w*.8,sp.h*.8)}}
  const f=b.hp/bMaxHp(b);if(f<.6&&!B[b.type].wall){const n=f<.3?3:1,cc=PJ(b.x+b.w/2,b.y+b.h/2,(ZMX[b.type]||100)*.35);for(let k=0;k<n;k++){const t=(performance.now()/1000+k*.7+b.id)%2;g.fillStyle=`rgba(60,55,50,${.5*(1-t/2)})`;g.beginPath();g.arc(cc[0]+(k-1)*12,cc[1]-t*20,5+t*7,0,7);g.fill()}
@@ -103,7 +102,7 @@ function render(){const z=cam.z;TT=performance.now()/1000;ctx.setTransform(DPR,0
  for(const b of blds)if(!selSet.has(b.id)&&b.built>=1&&b.hp<bMaxHp(b)&&S.t-(b.dmgT||-9)<5&&(b.o===0||vis[b.y*W+b.x]))hpBar(b);
  OVERLAYS(selSet);BIRDS();
  const sb=sel.length===1&&ents.get(sel[0]);if(sb&&sb.k==='b'&&sb.o===0&&sb.rally){const q=PJ(sb.rally.x,sb.rally.y,0);flagAt(q[0],q[1])}
- if(placing&&placing.tx!=null){const d=B[placing.type];const tiles=d.wall||d.road?wallLine(placing.ax??placing.tx,placing.ay??placing.ty,placing.tx,placing.ty):[[placing.tx,placing.ty]];
+ if(placing&&placing.tx!=null){const d=B[placing.type];const tiles=wallDrag(d)||d.road?wallLine(placing.ax??placing.tx,placing.ay??placing.ty,placing.tx,placing.ty):[[placing.tx,placing.ty]];
   tiles.sort((a,b)=>a[0]+a[1]-b[0]-b[1]);
   for(const [x,y] of tiles){const ok=canPlace(placing.type,x,y,0,false);footprint(ctx,x,y,d.w,d.h);ctx.fillStyle=ok?'rgba(110,230,90,.3)':'rgba(240,70,50,.4)';ctx.fill();ctx.strokeStyle=ok?'#9cff7c':'#ff6a50';ctx.lineWidth=1.5;ctx.stroke();
    ctx.globalAlpha=.6;if(d.road){const sp=placing.type==='rail'?railSprite(10):roadSprite(15),p=PJ(x,y,0);ctx.drawImage(sp,p[0]-sp.ox,p[1]-sp.oy,sp.w,sp.h)}else if(d.flat){const sp=farmSprite(d.w,d.h,0,false),p=PJ(x,y,0);ctx.drawImage(sp,p[0]-sp.ox,p[1]-sp.oy,sp.w,sp.h)}else{const c=bSprite(placing.type,P[0].style,0,bTier(0)),p=PJ(x,y,0);ctx.drawImage(c,p[0]-c.ox,p[1]-c.oy,c.width/c.sc,c.height/c.sc)}ctx.globalAlpha=1}}

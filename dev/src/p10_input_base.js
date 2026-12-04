@@ -20,7 +20,7 @@ cv.addEventListener('pointerdown',e=>{if(!S)return;cv.setPointerCapture(e.pointe
  if(ptrs.size===1){const mouse=e.pointerType==='mouse';gest={type:'pend',id:e.pointerId,sx:e.clientX,sy:e.clientY,cx:e.clientX,cy:e.clientY,mouse,btn:e.button,shift:e.shiftKey,cam0:{x:cam.x,y:cam.y}};
   if(mouse&&e.button===1)gest.type='pan';
   else if(S.editor&&!(mouse&&e.button===2)){gest.type=edTool==='start'?'pend':'paint';if(gest.type==='paint'){edStroke=new Set();edPaint(toWorld(e.clientX,e.clientY))}}
-  else if(placing&&running&&(B[placing.type].wall||B[placing.type].road)&&!(mouse&&e.button===2)){gest.type='wall';setGhost(toWorld(e.clientX,e.clientY));placing.ax=placing.tx;placing.ay=placing.ty;lastSig='';panelDirty=true}
+  else if(placing&&running&&(wallDrag(B[placing.type])||B[placing.type].road)&&!(mouse&&e.button===2)){gest.type='wall';setGhost(toWorld(e.clientX,e.clientY));placing.ax=placing.tx;placing.ay=placing.ty;lastSig='';panelDirty=true}
   if(!mouse&&running&&!placing)lpTimer=setTimeout(()=>{if(gest&&gest.type==='pend'){gest.type='box';if(SETS.vib&&navigator.vibrate)try{navigator.vibrate(12)}catch(_){}}},380)}
  else if(ptrs.size===2){if(gest&&gest.type==='paint')edStroke=null;const [a,b]=[...ptrs.values()];gest={type:'pinch',d0:Math.hypot(a.x-b.x,a.y-b.y),z0:cam.z,mx:(a.x+b.x)/2,my:(a.y+b.y)/2,cam0:{x:cam.x,y:cam.y}}}});
 cv.addEventListener('pointermove',e=>{if(!S)return;const p=ptrs.get(e.pointerId);
@@ -47,4 +47,4 @@ const keys=new Set();addEventListener('keydown',e=>{if(!running||paused)return;k
  if(k==='escape'){if(placing){placing=null;panelDirty=true}else{sel=[];panelDirty=true}}if(k==='delete')act('del2');if(k==='.')nextIdle();if(k==='h')goHome()});
 addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 function keyPan(dt){if(!keys.size)return;const s=700*dt/cam.z;if(keys.has('a')||keys.has('arrowleft'))cam.x-=s;if(keys.has('d')||keys.has('arrowright'))cam.x+=s;if(keys.has('w')||keys.has('arrowup'))cam.y-=s;if(keys.has('s')||keys.has('arrowdown'))cam.y+=s;clampCam()}
-function setGhost(w){if(!placing)return;const d=B[placing.type];placing.tx=Math.floor(w.x-(d.w-1)/2);placing.ty=Math.floor(w.y-(d.h-1)/2);if(d.w===1){placing.tx=Math.floor(w.x);placing.ty=Math.floor(w.y)}}
+function setGhost(w){if(!placing)return;if(B[placing.type].gate)placing.type=gateTurn(placing.type,Math.floor(w.x),Math.floor(w.y),0);const d=B[placing.type];placing.tx=Math.floor(w.x-(d.w-1)/2);placing.ty=Math.floor(w.y-(d.h-1)/2);if(d.w===1&&d.h===1){placing.tx=Math.floor(w.x);placing.ty=Math.floor(w.y)}}
