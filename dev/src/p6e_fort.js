@@ -55,3 +55,18 @@ function aiRail(p,ai,home,mb,R){if(ai.t%20!==7)return;
  while(i<raw.length-1){let l=null,j=Math.min(raw.length-1,i+40);for(;j>i+1;j--){l=leg(raw[i],raw[j],xf,true)||leg(raw[i],raw[j],!xf,true);if(l)break}
   if(!l){j=i+1;l=leg(raw[i],raw[j],xf,false)||leg(raw[i],raw[j],!xf,false)||[raw[j]]}for(const t of l)tiles.push(t);i=j}
  aiLay(p,'rail',tiles,Math.min(room,40))}
+
+// ---- trade: when the gold seams near home run out, the computer earns its gold the way a player does:
+// a second market a good walk from the first, trade carts between the two, and more factories.
+function aiTrade(p,ai,home,mb,my,R,room){if(p.phase<3||ai.t%10!==4)return;
+ if(ai.t%60===4||ai.dry==null)ai.dry=nearestRes(RT.gold,home.x,home.y,36,false,0)<0?1:0;const dry=ai.dry;
+ const mks=mb.filter(b=>b.type==='market'&&b.built>=1),pend=mb.some(b=>b.type==='market'&&b.built<1);
+ const want=dry?4+ai.diff*2:p.phase>=5?1+ai.diff:0;if(!want)return;const sv=ai.saving;
+ if(dry&&p.phase>=6&&mb.filter(b=>b.type==='factory').length<2+ai.diff&&afford(p,B.factory.cost)){ai.saving=false;aiBuild(p,'factory',home.x,home.y,7,18);ai.saving=sv}
+ if(mks.length===1&&!pend&&R.wood>=B.market.cost.wood+60){const m0=mks[0],lc=landAt(home.x,home.y),base=(ai.frA!=null?ai.frA:ai.t)+Math.PI;ai.saving=false;
+  out:for(const r of [28,23,18])for(const da of [0,.6,-.6,1.2,-1.2,1.9,-1.9,2.6,-2.6]){const x=Math.round(m0.x+Math.cos(base+da)*r),y=Math.round(m0.y+Math.sin(base+da)*r);if(x<4||y<4||x>W-5||y>H-5||landAt(x,y)!==lc)continue;
+   if(units.some(u=>isEnemy(p.i,u.o)&&Math.hypot(u.x-x,u.y-y)<10)||blds.some(b=>isEnemy(p.i,b.o)&&!B[b.type].flat&&Math.hypot(b.x-x,b.y-y)<14))continue;if(aiBuild(p,'market',x,y,0,5))break out}
+  ai.saving=sv;return}
+ if(mks.length<2)return;let a=mks[0],b=mks[1],bd=0;for(const m of mks)for(const n of mks){const d=Math.hypot(m.x-n.x,m.y-n.y);if(d>bd){bd=d;a=m;b=n}}if(bd<10)return;
+ const carts=my.filter(u=>u.type==='trader');for(const c of carts)if(!c.task&&!(c.noTr>S.t)){c.task={k:'trade',a:a.id,b:b.id,leg:0};c.path=null}
+ if(carts.length<want&&room>0&&!carts.some(c=>c.noTr>S.t)){const mk=mks.find(m=>m.queue.length<1),c=costOf(p,U.trader.cost,'u','trader');if(mk&&afford(p,c)&&unitOk(p,'trader',mk)){pay(p,c);mk.queue.push({u:'trader',p:0})}}}

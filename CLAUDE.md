@@ -18,16 +18,17 @@ Live at https://man31209-alt.github.io/Battle-of-the-Crowns/ (GitHub Pages serve
 bash dev/build.sh                      # rebuilds game.js and checks syntax
 python3 -m http.server 8765            # from the repo root, then open http://localhost:8765
 ```
-Release: edit `dev/src/*`, build, bump `sw.js` cache name, commit, push. Matthew likes a phone notification when an update is live.
+Release: edit `dev/src/*`, build, bump `sw.js` cache name and `VER`/`NEWS` in `dev/src/p10t_news.js`, commit, push. Matthew likes a phone notification when an update is live.
 
 ## Key source files
 - `p1_data.js` civs (`CIVS`), units (`U`), buildings (`B`), techs. Ages are `PHASE` (names) and `PHASE_UP` (the tech that advances each one): Village, Town, City, Kingdom, Renaissance, Imperial, Industrial, Great War, World War, Modern — the ladder from medieval to modern is complete (see HANDOFF.md).
 - Era rules (`ERA_NAME`, `ERA_TRAIN`, `ERA_CONV`, `ERA_BLD`, `TECH_OUT` in `p1_data.js`; `eraShift`/`trainList` in `p4_bld.js`): as a player advances, old units convert to successors, train lists and the build menu change, and buildings/units are renamed. Era paintings are `b_<type>_e1|e2|e3` and `u_<type>_e1|e2|e3`.
+- `p10u_rail.js` stations and trains (`railLinks`, `trainRun`, `trainSend`, `drawTrain`, `aiStation`). `p10t_news.js` the what's-new card: **bump `VER` and add a `NEWS` entry on every release**, along with the `sw.js` cache name.
 - `p2b_strat.js` strategic resources (iron, horses, oil; refineries, fuel). `p10n_abil.js` unit abilities, aircraft fuel, paratroopers, mines. `p10s_fun.js` quick battle (`quickTown`).
 - Roads and railways are `flat:1,road:1` buildings (`roadM` 1 = road, 2 = rail); a building can require a tech with `tq`.
 - `p2_core.js` core helpers (`pay`, `refund`, `kill`, `isEnemy`, `calcPop`).
 - `p3_units.js` unit behaviour (gather, hunt, farm, build, attack). Has a `stalled()` helper so units that can't reach a target give up after ~6 s.
-- `p6_ai.js`, `p6d_ai2.js` computer players; `p6e_fort.js` their trenches, wire, minefields and railways (`aiFort`, `aiRail`).
+- `p6_ai.js`, `p6d_ai2.js` computer players; `p6e_fort.js` their trenches, wire, minefields, railways and late-age trade (`aiFort`, `aiRail`, `aiTrade`).
 - `p9_render.js` main renderer; `p9j_art.js` painted art: walking (`walkDraw`, four-beat `horseWalk`), pose frames (`poseFrame`), portraits, painted nature, ground textures.
 - `p10_ui.js` panel and input; `p10_input_base.js` camera (desktop: left-drag box-selects, right- or middle-drag scrolls).
 - `p11_main.js` game loop, save/load, end checks, and `window.__boc` test hooks (`__boc.X(code)` evaluates inside the game closure).
