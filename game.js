@@ -242,7 +242,7 @@ const stoneGate=t=>t==='gate'||t==='gatev',gateBase=t=>B[t].rot||t,wallDrag=d=>!
 ERA_NAME.b.gatev=ERA_NAME.b.gate;
 const ERA_BLD=[[4,'palisade','wall'],[4,'pgate','gate'],[4,'pgatev','gatev'],[4,'sentry','tower'],[7,'btower','bunker']];
 const eraPick=(list,ph)=>{let r=null;if(list)for(const [p,v] of list)if(ph>=p)r=v;return r};
-const BUILD_TABS={eco:['house','farmstead','storehouse','field','road','rail','station','corral','well','dock','pier','market','factory','refinery','powerplant','tc','wonder'],mil:['barracks','range','stable','smith','temple','workshop','airfield','castle'],def:['radar','sam','silo','palisade','pgate','sentry','outpost','wall','gate','wire','trench','minefield','tower','btower','bunker','coastgun']};
+const BUILD_TABS={eco:['house','farmstead','storehouse','field','road','rail','station','corral','well','dock','market','factory','refinery','powerplant','tc','wonder'],mil:['barracks','range','stable','smith','temple','workshop','airfield','castle'],def:['radar','sam','silo','palisade','pgate','sentry','outpost','wall','gate','wire','trench','minefield','tower','btower','bunker','coastgun']};
 
 /* ---------- technologies ---------- */
 const TECH={
@@ -750,16 +750,18 @@ function seaSeals(x,y,w,h){const inF=(xx,yy)=>xx>=x&&xx<x+w&&yy>=y&&yy<y+h,seenS
   const q=[s],mine=new Set([s]);let open=false;while(q.length){const i=q.pop(),cx=i%W,cy=(i/W)|0;if(mine.size>=90){open=true;break}for(let k=0;k<4;k++){const nx=cx+DX[k],ny=cy+DY[k];if(nx<0||ny<0||nx>=W||ny>=H||inF(nx,ny))continue;const j=ny*W+nx;if(ter[j]!==1||block[j]||mine.has(j))continue;if(seenS.has(j)){open=true;break}mine.add(j);q.push(j)}if(open)break}
   if(!open)return true;for(const j of mine)seenS.add(j)}
  return false}
-function pierGrant(){if(!S||S.editor)return;for(const p of P){if(p.alive===false||blds.some(b=>b.o===p.i&&b.type==='pier'))continue;const a=units.find(u=>u.o===p.i&&isTransport(u)&&!u.air)||blds.find(b=>b.o===p.i&&b.type==='dock');if(!a)continue;const ax=Math.floor(a.x),ay=Math.floor(a.y);let done=false;
-  for(let r=1;r<=14&&!done;r++)for(let y=ay-r;y<=ay+r&&!done;y++)for(let x=ax-r;x<=ax+r&&!done;x++){if(Math.max(Math.abs(x-ax),Math.abs(y-ay))!==r)continue;if(canPlace('pier',x,y,p.i||1,false)&&!seaSeals(x,y,2,2)){mkBld('pier',p.i,x,y,true);if(p.i===0)for(let yy=y-2;yy<=y+3;yy++)for(let xx=x-2;xx<=x+3;xx++)if(xx>=0&&yy>=0&&xx<W&&yy<H)explored[yy*W+xx]=1;done=true}}}}
+/* Loading Docks were removed in v115: clear any left in an old save */
+function pierPurge(){if(!S)return;for(const b of blds.slice())if(b.type==='pier')kill(b,null,true)}
 function doBoard(u,t,dt){const s=ents.get(t.id);if(!s||s.dead||s.o!==u.o||(s.cargo||[]).length>=U[s.type].cap){u.task=null;return}
- let pr=t.pier?ents.get(t.pier):null;if(!pr||!pierOk(pr,u.o)){pr=pierFor(u.o,u.x,u.y);t.pier=pr?pr.id:0;t.px=null}
- if(!pr){if(u.o===0)toastOnce('nopier','Troops board ships at a Loading Dock. Build one on the shore.',20);u.task=null;u.path=null;return}
- if(t.px==null){const sp=landSpots({x:pr.x+pr.w/2,y:pr.y+pr.h/2},18);if(!sp.length){u.noFer=S.t+60;u.task=null;return}pr._qn=((pr._qn||0)+1)%sp.length;const q=sp[pr._qn];t.px=q.x;t.py=q.y;u.path=null}
- const moored=pierMoored(s,pr);if(!moored&&!s.task)shipToPier(s,pr);
- if(Math.hypot(t.px-u.x,t.py-u.y)<1.1||rectDist(u.x,u.y,pr.x,pr.y,pr.w,pr.h)<(moored?3:1.6)||t.at){u.path=null;u.face=pr.x+1-pr.y-1<u.x-u.y?-1:1;if(moored&&!(s.loadT>S.t)){s.loadT=S.t+.28;(s.cargo||(s.cargo=[])).push(u.id);u.gar=s.id;u.task=null;if(s.o===0)panelDirty=true}return}
- if(!u.path||!u.path.length){if(u.rp>0||pathBusy(u))return;t.n=(t.n||0)+1;if(t.n>6){if(rectDist(u.x,u.y,pr.x,pr.y,pr.w,pr.h)<4){t.at=1;return}if(u.o===0)toastOnce('board','Some units cannot reach the Loading Dock.');u.noFer=S.t+60;u.task=null;return}u.rp=.6;goPoint(u,t.px,t.py)}
- if(stalled(u,'bd',dt,12)){if(rectDist(u.x,u.y,pr.x,pr.y,pr.w,pr.h)<4){t.at=1;u.path=null;return}u.noFer=S.t+60;u.task=null;u.path=null;return}step(u,dt)}
+ /* the ship moors at a shore tile; troops form up on the beach beside it and go aboard one at a time */
+ if(!s.moor){const sp=shoreNear(u.x,u.y,20);if(!sp){u.noFer=S.t+60;u.task=null;return}s.moor={x:sp.x,y:sp.y};s.moorT=S.t}
+ let m=s.moor,moored=Math.hypot(s.x-m.x,s.y-m.y)<2.4;
+ if(!moored&&!s.task){if(S.t-(s.moorT||0)>25){/* the ship cannot get there: board where she lies */const sp=shoreNear(s.x,s.y,20);if(sp){s.moor=m={x:sp.x,y:sp.y};s.moorT=S.t}}s.task={k:'move',x:m.x,y:m.y};s.path=null}
+ if(t.px==null||t.mx!==m.x||t.my!==m.y){const sp=landSpots(m,18);if(!sp.length){u.noFer=S.t+60;u.task=null;return}s._qn=((s._qn||0)+1)%sp.length;const q=sp[s._qn];t.px=q.x;t.py=q.y;t.mx=m.x;t.my=m.y;t.n=0;t.at=0;u.path=null}
+ const dm=Math.hypot(u.x-m.x,u.y-m.y);
+ if(Math.hypot(t.px-u.x,t.py-u.y)<1.1||dm<(moored?3.2:1.8)||t.at){u.path=null;if(moored&&!(s.loadT>S.t)){s.loadT=S.t+.28;(s.cargo||(s.cargo=[])).push(u.id);u.gar=s.id;u.task=null;if(s.o===0)panelDirty=true}return}
+ if(!u.path||!u.path.length){if(u.rp>0||pathBusy(u))return;t.n=(t.n||0)+1;if(t.n>6){if(dm<5){t.at=1;return}if(u.o===0)toastOnce('board','Some units cannot reach the ship.');u.noFer=S.t+60;u.task=null;return}u.rp=.6;goPoint(u,t.px,t.py)}
+ if(stalled(u,'bd',dt,12)){if(dm<5){t.at=1;u.path=null;return}u.noFer=S.t+60;u.task=null;u.path=null;return}step(u,dt)}
 function doLand(u,t,dt){if(!t.sx){const sp=shoreNear(t.x,t.y);if(!sp){if(u.o===0)toast('No shore near there to land.','bad');u.task=null;return}t.sx=sp.x;t.sy=sp.y}
  if(Math.hypot(t.sx-u.x,t.sy-u.y)<.9){u.path=null;u.task=null;unloadShip(u);return}
  if(!u.path||!u.path.length){if(u.rp>0||pathBusy(u))return;t.n=(t.n||0)+1;if(t.n>5){u.task=null;if(!u.fer)unloadShip(u);return}u.rp=.5;goPoint(u,t.sx,t.sy)}step(u,dt)}
@@ -1276,17 +1278,12 @@ function ferryTick(){if(!S||S.editor)return;airborneTick();for(const p of P){if(
  const cogs=units.filter(u=>u.o===p.i&&u.type==='cog'),dock=blds.find(b=>b.o===p.i&&b.type==='dock'&&b.built>=1);
  if(dock&&!dock.queue.length&&cogs.length<(ai.diff>=1?2:1)&&p.phase>=0){const c=costOf(p,U.cog.cost,'u','cog');if(afford(p,c)&&p.pop<p.popCap){pay(p,c);dock.queue.push({u:'cog',p:0})}}
  const waiting=[...ai.waves].map(id=>ents.get(id)).filter(u=>u&&!u.gar&&!u.nav&&!(u.noFer>S.t)&&isleAt(u.x,u.y)===hi);
- /* nobody sails without a loading dock: build one by the dock, and wait for it */
- const pier=blds.find(b=>pierOk(b,p.i)&&b.o===p.i);if(!pier){const un=blds.find(b=>b.o===p.i&&b.type==='pier');if((ai.pierT||0)<=S.t){ai.pierT=S.t+20;
-   if(!un){if(dock){const sv=ai.saving;ai.saving=false;const r0=1+((ai.pierN||0)%4)*3;if(aiBuild(p,'pier',dock.x+1,dock.y+1,r0,r0+9))ai.pierAt=S.t;ai.saving=sv}}
-   else if(S.t-(ai.pierAt||0)>150&&un.built<.05){/* nobody can reach that spot: try another */ai.pierN=(ai.pierN||0)+1;refund(p,B.pier.cost);kill(un,null,true)}
-   else if(!units.some(u=>u.o===p.i&&u.task&&u.task.k==='build'&&u.task.id===un.id)){let v=null,bd=1e9;for(const u of units){if(u.o!==p.i||ud(u).tag!=='vil'||u.gar)continue;const d=Math.hypot(u.x-un.x,u.y-un.y);if(d<bd){bd=d;v=u}}if(v){v.task={k:'build',id:un.id,q:[]};v.path=null}}}continue}
  for(const c of cogs){const f=c.fer||(c.fer={st:'load',t0:S.t});const cargo=(c.cargo||[]).filter(id=>ents.has(id)).length;
-  if(f.st==='go'){if(!cargo&&!c.task){f.st='back';const home=dock||tc;c.task={k:'move',x:home.x+home.w/2,y:home.y+home.h/2};c.path=null}else if(cargo&&(!c.task||S.t-(f.g0||S.t)>140)){/* could not get ashore there: try another beach on the same island */f.g0=S.t;f.tries=(f.tries||0)+1;if(f.tries>=3&&Math.hypot(c.x-pier.x-1,c.y-pier.y-1)<7){/* never got out: the loading dock has walled us in. Put the men ashore and move it. */unloadShip(c);f.st='load';f.t0=S.t;f.tries=0;ai.pierN=(ai.pierN||0)+1;ai.pierT=S.t+5;kill(pier,null,true);continue}const T=ents.get(ai.ferTgt.id),sp=10+f.tries*8,alt=T?coastPoint(ai.ferTgt.isl,T.x+2+(Math.random()-.5)*sp,T.y+2+(Math.random()-.5)*sp):null,q=alt||ai.ferTgt.pt;c.task={k:'land',x:q.x,y:q.y};c.path=null}continue}
-  if(f.st==='back'){if(!c.task){f.st='load';f.t0=S.t}continue}
-  if(!c.task&&!pierMoored(c,pier))shipToPier(c,pier);if(!waiting.length&&!cargo)continue;
+  if(f.st==='go'){if(!cargo&&!c.task){f.st='back';const home=dock||tc;c.task={k:'move',x:home.x+home.w/2,y:home.y+home.h/2};c.path=null}else if(cargo&&(!c.task||S.t-(f.g0||S.t)>140)){/* could not get ashore there: try another beach on the same island */f.g0=S.t;f.tries=(f.tries||0)+1;const T=ents.get(ai.ferTgt.id),sp=10+f.tries*8,alt=T?coastPoint(ai.ferTgt.isl,T.x+2+(Math.random()-.5)*sp,T.y+2+(Math.random()-.5)*sp):null,q=alt||ai.ferTgt.pt;c.task={k:'land',x:q.x,y:q.y};c.path=null}continue}
+  if(f.st==='back'){if(!c.task){f.st='load';f.t0=S.t;c.moor=null}continue}
+  if(!c.moor){const sp=(dock&&shoreNear(dock.x+1,dock.y+1,14))||shoreNear(c.x,c.y,20);if(sp){c.moor={x:sp.x,y:sp.y};c.moorT=S.t}}if(c.moor&&!c.task&&Math.hypot(c.x-c.moor.x,c.y-c.moor.y)>2.2){if(S.t-(c.moorT||0)>40){const sp=shoreNear(c.x,c.y,20);if(sp){c.moor={x:sp.x,y:sp.y};c.moorT=S.t}}c.task={k:'move',x:c.moor.x,y:c.moor.y};c.path=null}if(!waiting.length&&!cargo)continue;
   const room=U.cog.cap-cargo;const boarding=waiting.filter(u=>u.task&&u.task.k==='board'&&u.task.id===c.id).length;let free=room-boarding;
-  for(const u of waiting){if(free<=0)break;if(u.task&&u.task.k==='board')continue;u.task={k:'board',id:c.id,pier:pier.id};u.path=null;free--}
+  for(const u of waiting){if(free<=0)break;if(u.task&&u.task.k==='board')continue;u.task={k:'board',id:c.id};u.path=null;free--}
   if(!cargo)f.t0=S.t;const still=waiting.some(u=>!(u.task&&u.task.k==='board'));
   if(cargo>0&&(room<=0||(!boarding&&!still)||S.t-f.t0>40)){f.st='go';f.g0=S.t;f.tries=0;c.task={k:'land',x:ai.ferTgt.pt.x,y:ai.ferTgt.pt.y};c.path=null}}}}
 
@@ -2873,7 +2870,7 @@ cv.addEventListener('pointermove',e=>{if(!S)return;const p=ptrs.get(e.pointerId)
  if(gest.id!==e.pointerId)return;gest.cx=e.clientX;gest.cy=e.clientY;const moved=Math.hypot(gest.cx-gest.sx,gest.cy-gest.sy);
  if(gest.type==='wall'){if(placing)setGhost(toWorld(e.clientX,e.clientY));return}
  if(gest.type==='paint'){edPaint(toWorld(e.clientX,e.clientY));return}
- if(gest.type==='pend'&&moved>9){clearTimeout(lpTimer);gest.type=(gest.mouse&&gest.btn===0&&!placing&&running&&!S.editor)||(boxMode&&!placing)?'box':'pan'}
+ if(gest.type==='pend'&&moved>9){clearTimeout(lpTimer);gest.type=(gest.mouse&&gest.btn===2&&!placing&&running&&!S.editor)||(boxMode&&!placing)?'box':'pan'}
  if(gest.type==='pan'){cam.x=gest.cam0.x-(gest.cx-gest.sx)/cam.z;cam.y=gest.cam0.y-(gest.cy-gest.sy)/cam.z;clampCam()}});
 function endPtr(e){if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);clearTimeout(lpTimer);if(!gest)return;
  if(gest.type==='pinch'){if(ptrs.size===0)gest=null;else gest={type:'none',id:-1};return}
@@ -2931,7 +2928,7 @@ function tap(sx,sy,mode,shift){const w=toWorld(sx,sy);
  command(mine,w,hu,hb,ha,mode)}
 function command(mine,w,hu,hb,ha,mode){
  if(hu&&hu.o===0&&isTransport(hu)){const lu=mine.filter(u=>!u.nav);if(lu.length){const room=U[hu.type].cap-(hu.cargo||[]).length;if(room<=0){toast('That transport is full.','bad');return}let cx=0,cy=0;for(const u of lu){cx+=u.x;cy+=u.y}cx/=lu.length;cy/=lu.length;
-  const pr=pierFor(0,cx,cy);if(!pr){toast(blds.some(b=>b.o===0&&b.type==='pier')?'The Loading Dock is not finished yet.':'Troops board ships at a Loading Dock. Build one on the shore (Economy tab).','bad');return}lu.slice(0,room).forEach(u=>{u.task={k:'board',id:hu.id,pier:pr.id};u.path=null});if(lu.length>room)toast('Only '+room+' fit; the rest stay.','bad');shipToPier(hu,pr);fx.push({k:'ring',x:pr.x+1,y:pr.y+1,t:0,life:.6,c:'#9fd0ff'});sfx('ackS');return}}
+  const near=Math.hypot(hu.x-cx,hu.y-cy)<7?shoreNear(hu.x,hu.y,5):null,sp=near||shoreNear(cx,cy,20);if(!sp){toast('No shore near those troops for the ship to pull in.','bad');return}hu.moor={x:sp.x,y:sp.y};hu.moorT=S.t;lu.slice(0,room).forEach(u=>{u.task={k:'board',id:hu.id};u.path=null});if(lu.length>room)toast('Only '+room+' fit; the rest stay.','bad');if(Math.hypot(hu.x-sp.x,hu.y-sp.y)>2){hu.task={k:'move',x:sp.x,y:sp.y};hu.path=null}fx.push({k:'ring',x:sp.x,y:sp.y,t:0,life:.6,c:'#9fd0ff'});sfx('ackS');return}}
  {const tr=mine.filter(u=>isTransport(u)&&(u.cargo||[]).length);const wi=Math.floor(w.y)*W+Math.floor(w.x);if(tr.length&&!hu&&ter[wi]!==1){for(const s of tr){s.task={k:'land',x:w.x,y:w.y};s.path=null}fx.push({k:'ring',x:w.x,y:w.y,t:0,life:.5,c:'#9fd0ff'});sfx('ackS');const rest=mine.filter(u=>!tr.includes(u));if(!rest.length)return;mine=rest}}{const rl=!hu&&!hb&&relicAt(w);const mk=mine.find(u=>u.type==='monk');if(rl&&mk){mk.task={k:'relic',rid:rl.id};mk.path=null;fx.push({k:'ring',x:rl.x,y:rl.y,t:0,life:.5,c:'#ffe58a'});sfx('ackV');return}}sfx(mine.some(isMil)?'ackS':'ackV');const tx=Math.floor(w.x),ty=Math.floor(w.y),i=ty*W+tx;let mark='#7fe06a';const ships=mine.filter(u=>u.nav),landU=mine.filter(u=>!u.nav);
  const attack=e=>{if(peace()){toast('Ceasefire! No fighting until it ends.','bad');return false}for(const u of mine){if(u.type==='spy'&&e.k==='b'){u.task={k:'spy',id:e.id};u.path=null;continue}if(u.type==='stower'){if(isWallB(e)){u.task={k:'dock',id:e.id};u.path=null}continue}if(!canFight(u))continue;u.task={k:'atk',id:e.id};u.path=null}voice('atk',mine.find(canFight)||mine[0]);return true};
  if(hu&&isEnemy(0,hu.o)){if(attack(hu))mark='#ff5a4a'}
@@ -3208,7 +3205,7 @@ function launch(o,after){if(o.wild==null)o.wild=false;$('#title').hidden=true;$(
 /* tutorial */
 const FINE=typeof matchMedia==='function'&&matchMedia('(pointer:fine)').matches&&!('ontouchstart' in window);
 const TUT=[
- [FINE?'Welcome! Hold the <b>right mouse button</b> and drag to look around (W A S D also works), and turn the wheel to zoom.':'Welcome! Drag with one finger to look around, and pinch to zoom.','Move the view a little to continue.',s=>Math.hypot(cam.x-s.cx,cam.y-s.cy)>60||cam.z!==s.cz],
+ [FINE?'Welcome! Hold the <b>left mouse button</b> and drag to look around (W A S D also works), and turn the wheel to zoom.':'Welcome! Drag with one finger to look around, and pinch to zoom.','Move the view a little to continue.',s=>Math.hypot(cam.x-s.cx,cam.y-s.cy)>60||cam.z!==s.cz],
  ['Tap one of your <b>villagers</b> (the people in plain clothes) to select them.','',()=>sel.some(id=>{const e=ents.get(id);return e&&e.k==='u'&&ud(e).tag==='vil'})],
  ['Now tap the <b>red berry bushes</b> near your town center. Villagers gather food and carry it home.','',()=>units.some(u=>u.o===0&&u.task&&u.task.k==='gather'&&u.task.rt==='food')],
  ['Select another villager and tap a <b>tree</b> to chop wood.','',()=>units.some(u=>u.o===0&&u.task&&u.task.k==='gather'&&u.task.rt==='wood')],
@@ -3216,7 +3213,7 @@ const TUT=[
  ['Select a villager, open <b>Economy</b> and build a <b>House</b>. Tap the ground, then press Place.','Houses raise your population limit.',()=>blds.some(b=>b.o===0&&b.type==='house')],
  ['Build a <b>Farmstead</b>, then a <b>Field</b> next to it.','Fields never run out, and a nearby farmstead makes them 15% better.',()=>blds.some(b=>b.o===0&&b.type==='field')],
  ['Open <b>Military</b> and build a <b>Barracks</b>.','',()=>blds.some(b=>b.o===0&&b.type==='barracks')],
- [(FINE?'Drag a box round your soldiers with the <b>left mouse button</b> (or tap the sword button on the left)':'Tap the <b>sword button</b> on the left to select your army')+', then tap <b>Patrol</b> or <b>Attack-move</b> and tap the map.','Hold the sword button to pick only idle soldiers.',()=>units.some(u=>u.o===0&&u.task&&(u.task.k==='patrol'||u.task.k==='amove'))],
+ [(FINE?'Drag a box round your soldiers with the <b>right mouse button</b> (or tap the sword button on the left)':'Tap the <b>sword button</b> on the left to select your army')+', then tap <b>Patrol</b> or <b>Attack-move</b> and tap the map.','Hold the sword button to pick only idle soldiers.',()=>units.some(u=>u.o===0&&u.task&&(u.task.k==='patrol'||u.task.k==='amove'))],
  ['With soldiers selected, <b>hold the 1 button</b> under the minimap to save them as group 1. Tap 1 later to select them again.','',()=>S.groups&&S.groups[0]&&S.groups[0].length>0],
  ['Pick a <b>wall</b> or <b>palisade</b> in the Defense tab and <b>drag</b> along the ground to lay it.','Lift your finger and your villagers build it.',()=>blds.some(b=>b.o===0&&B[b.type].wall)],
  ['That\'s the basics! Grow to 5 buildings and research the <b>Town Phase</b> at your town center to unlock more.','Tap the Under attack button whenever it shows. The tutorial is done — keep playing or quit from the menu.',()=>false]];
@@ -4170,8 +4167,9 @@ setTimeout(warmArt,300);setInterval(()=>{try{if(picQ||(performance.now()/100|0)%
 
 /* ---------- "What's new": a short card after an update, and from the Help screen ---------- */
 // newest first; add an entry (and raise VER) with every release
-const VER=114;
+const VER=115;
 const NEWS=[
+ [115,'Mouse buttons swapped, Loading Docks gone',['<b>Mouse on a computer.</b> Hold the <b>left</b> button and drag to move around the map. Hold the <b>right</b> button and drag to draw a box round your units. Single clicks are as before: left-click selects, right-click gives an order.','<b>Loading Docks are removed.</b> Troops board a transport ship from any beach again: tell them to board and the ship pulls in to the nearest shore, the soldiers form up beside it and go aboard one at a time. Any Loading Dock in a saved game is cleared away.']],
  [114,'Paratroopers, and towers in the water',['<b>The computer drops paratroopers.</b> From the World War age a computer player with an airfield flies its transport plane to your town, drops five paratroopers beside it (away from your towers where it can), flies home and comes back for more. Island powers keep a second plane. Anti-air and fighters stop them.','<b>Computer warships break sea walls.</b> A computer ship shut out by a wall or gate you built in the water now attacks it instead of sitting outside.','<b>Towers in the water.</b> You can now build a Stone Tower, Bombard Tower or Bunker in the water, as long as it stands right beside a wall, gate or another tower. Like sea walls they cost double, and builders work on them from the nearest bank. Use them to defend a wall across a cove.']],
  [113,'The computer\'s landings no longer stall',['<b>Transports get out of harbour.</b> On island maps the computer sometimes built its Loading Dock across the mouth of its own harbour and trapped its transports inside, so the army loaded up and never sailed. It now keeps the way to open sea clear, and if it ever does get boxed in it moves the Loading Dock.','<b>No more troops dumped at home.</b> A computer transport that cannot reach its beach picks another beach instead of unloading where it sits.']],
  [112,'Talk to the other leaders',['<b>Leader chat.</b> Tap the small speech-bubble button beside the allies button (or press <b>C</b> or <b>Enter</b> on a computer) to talk to any computer leader. The game pauses while you talk.','<b>Pick a tone or type your own words.</b> Be friendly, flatter, joke, boast, insult or threaten, or type anything you like and the leader reads the mood of it. Each leader answers in their own character.','<b>What you say matters.</b> Every leader keeps an opinion of you. Kind words and gifts of gold warm them up; insults and threats make them angry and can bring an attack sooner. A leader who likes you will agree to a truce, pay tribute, or even join your side; one who hates you will refuse.','<b>Ask their plans.</b> A friendly leader will tell you who they mean to attack next.']],
@@ -4760,7 +4758,7 @@ function showTitle(){running=false;paused=false;$('#hud').hidden=true;$('#setupS
  computeTerritory();explored.fill(1);buildTitle();cam.z=VW<700?.7:.9;const t0=blds[0];centerOn(t0.x+2,t0.y+2)}
 function startGame(){$('#title').hidden=true;$('#end').hidden=true;$('#loading').hidden=false;setTimeout(()=>{newGame(Object.assign({},SETUP),false);$('#loading').hidden=true;beginPlay();
  toast('Tap a villager, then tap a tree, bush or animal to start gathering.','good')},30)}
-function beginPlay(){running=true;paused=false;lastAtk=null;pierGrant();$('#chatBtn').hidden=!!S.spectate||!chatLeaders().length;chatLog={};if(S&&S.t<1&&!S.hot)hotSetup();$('#hotClock').hidden=!(S&&S.hot);$('#allyBtn').hidden=!(S.allies>0||P.length>1);$('#hud').hidden=false;lastSig='';panelDirty=true;{const hc=$('#hudArms');if(hc){hc.style.display='';const g=hc.getContext('2d');g.clearRect(0,0,hc.width,hc.height);paintArms(g,hc.width,hc.height,PROF)}}updTop();drawMini();setSpeedUI();setSpeedLbl();updGroups()}
+function beginPlay(){running=true;paused=false;lastAtk=null;pierPurge();$('#chatBtn').hidden=!!S.spectate||!chatLeaders().length;chatLog={};if(S&&S.t<1&&!S.hot)hotSetup();$('#hotClock').hidden=!(S&&S.hot);$('#allyBtn').hidden=!(S.allies>0||P.length>1);$('#hud').hidden=false;lastSig='';panelDirty=true;{const hc=$('#hudArms');if(hc){hc.style.display='';const g=hc.getContext('2d');g.clearRect(0,0,hc.width,hc.height);paintArms(g,hc.width,hc.height,PROF)}}updTop();drawMini();setSpeedUI();setSpeedLbl();updGroups()}
 function setSpeedUI(){$('#speed').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.s===S.speed))}
 $('#newBtn').onclick=startGame;
 $('#contBtn').onclick=()=>{$('#loading').hidden=false;setTimeout(()=>{const ok=load();$('#loading').hidden=true;if(ok){$('#title').hidden=true;beginPlay();toast('Welcome back.','good')}else{toast('That save could not be loaded','bad');$('#contBtn').hidden=true}},30)};

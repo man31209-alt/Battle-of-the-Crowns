@@ -29,14 +29,14 @@ Release: edit `dev/src/*`, build, bump `sw.js` cache name and `VER`/`NEWS` in `d
 - `p10y_v101.js` AI bridges and railway gun (`aiBridge`, `aiRailGun`), train raiding (`trainLoot`), night searchlights (`NIGHTX`), rocket lift-off (`launchTick`, `launchDraw`, `padSprite`), campaign set pieces (`fortLine`, `setPiece`).
 - `p10zb_v103.js` gatehouses: gates are one 3-tile building (`gate`/`pgate` 3x1, hidden twins `gatev`/`pgatev` 1x3), `gateTurn`, `gateSprite`/`gateDraw` (paintings `b_gate[_e1|_e2|_e3|_sand][_open]`, `b_pgate[_open]`), `gateFix` for old saves.
 - `p10zd_chat.js` scripted leader chat (`chatSay`, `chatMood`, `chatOp`, `chatTick`; opinion `ai.op`; button `#chatBtn`, screen `#chatScr`, hotkey C/Enter).
-- `p3b_navy.js` transports and the Loading Dock (`pier`): units board only at a friendly pier (`doBoard`, `pierFor`, `pierMoor`, `pierGrant`); `p6c_ferry.js` is the computer's sea crossings.
+- `p3b_navy.js` transports: a ship moors at a shore tile (`s.moor`) and troops queue on the beach and board one at a time (`doBoard`). The Loading Dock (`pier`) was removed in v115 (`pierPurge` clears old saves). `p6c_ferry.js` is the computer's sea crossings and paratrooper drops.
 - `p2b_strat.js` strategic resources (iron, horses, oil; refineries, fuel). `p10n_abil.js` unit abilities, aircraft fuel, paratroopers, mines. `p10s_fun.js` quick battle (`quickTown`).
 - Roads and railways are `flat:1,road:1` buildings (`roadM` 1 = road, 2 = rail); a building can require a tech with `tq`.
 - `p2_core.js` core helpers (`pay`, `refund`, `kill`, `isEnemy`, `calcPop`).
 - `p3_units.js` unit behaviour (gather, hunt, farm, build, attack). Has a `stalled()` helper so units that can't reach a target give up after ~6 s.
 - `p6_ai.js`, `p6d_ai2.js` computer players; `p6e_fort.js` their trenches, wire, minefields, railways and late-age trade (`aiFort`, `aiRail`, `aiTrade`).
 - `p9_render.js` main renderer; `p9j_art.js` painted art: walking (`walkDraw`, four-beat `horseWalk`), pose frames (`poseFrame`), portraits, painted nature, ground textures.
-- `p10_ui.js` panel and input; `p10_input_base.js` camera (desktop: left-drag box-selects, right- or middle-drag scrolls).
+- `p10_ui.js` panel and input; `p10_input_base.js` camera (desktop: left-click selects, right-click commands; left- or middle-drag scrolls, right-drag box-selects).
 - `p11_main.js` game loop, save/load, end checks, and `window.__boc` test hooks (`__boc.X(code)` evaluates inside the game closure).
 
 ## Tests that matter

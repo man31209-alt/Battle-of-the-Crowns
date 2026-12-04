@@ -21,16 +21,18 @@ function seaSeals(x,y,w,h){const inF=(xx,yy)=>xx>=x&&xx<x+w&&yy>=y&&yy<y+h,seenS
   const q=[s],mine=new Set([s]);let open=false;while(q.length){const i=q.pop(),cx=i%W,cy=(i/W)|0;if(mine.size>=90){open=true;break}for(let k=0;k<4;k++){const nx=cx+DX[k],ny=cy+DY[k];if(nx<0||ny<0||nx>=W||ny>=H||inF(nx,ny))continue;const j=ny*W+nx;if(ter[j]!==1||block[j]||mine.has(j))continue;if(seenS.has(j)){open=true;break}mine.add(j);q.push(j)}if(open)break}
   if(!open)return true;for(const j of mine)seenS.add(j)}
  return false}
-function pierGrant(){if(!S||S.editor)return;for(const p of P){if(p.alive===false||blds.some(b=>b.o===p.i&&b.type==='pier'))continue;const a=units.find(u=>u.o===p.i&&isTransport(u)&&!u.air)||blds.find(b=>b.o===p.i&&b.type==='dock');if(!a)continue;const ax=Math.floor(a.x),ay=Math.floor(a.y);let done=false;
-  for(let r=1;r<=14&&!done;r++)for(let y=ay-r;y<=ay+r&&!done;y++)for(let x=ax-r;x<=ax+r&&!done;x++){if(Math.max(Math.abs(x-ax),Math.abs(y-ay))!==r)continue;if(canPlace('pier',x,y,p.i||1,false)&&!seaSeals(x,y,2,2)){mkBld('pier',p.i,x,y,true);if(p.i===0)for(let yy=y-2;yy<=y+3;yy++)for(let xx=x-2;xx<=x+3;xx++)if(xx>=0&&yy>=0&&xx<W&&yy<H)explored[yy*W+xx]=1;done=true}}}}
+/* Loading Docks were removed in v115: clear any left in an old save */
+function pierPurge(){if(!S)return;for(const b of blds.slice())if(b.type==='pier')kill(b,null,true)}
 function doBoard(u,t,dt){const s=ents.get(t.id);if(!s||s.dead||s.o!==u.o||(s.cargo||[]).length>=U[s.type].cap){u.task=null;return}
- let pr=t.pier?ents.get(t.pier):null;if(!pr||!pierOk(pr,u.o)){pr=pierFor(u.o,u.x,u.y);t.pier=pr?pr.id:0;t.px=null}
- if(!pr){if(u.o===0)toastOnce('nopier','Troops board ships at a Loading Dock. Build one on the shore.',20);u.task=null;u.path=null;return}
- if(t.px==null){const sp=landSpots({x:pr.x+pr.w/2,y:pr.y+pr.h/2},18);if(!sp.length){u.noFer=S.t+60;u.task=null;return}pr._qn=((pr._qn||0)+1)%sp.length;const q=sp[pr._qn];t.px=q.x;t.py=q.y;u.path=null}
- const moored=pierMoored(s,pr);if(!moored&&!s.task)shipToPier(s,pr);
- if(Math.hypot(t.px-u.x,t.py-u.y)<1.1||rectDist(u.x,u.y,pr.x,pr.y,pr.w,pr.h)<(moored?3:1.6)||t.at){u.path=null;u.face=pr.x+1-pr.y-1<u.x-u.y?-1:1;if(moored&&!(s.loadT>S.t)){s.loadT=S.t+.28;(s.cargo||(s.cargo=[])).push(u.id);u.gar=s.id;u.task=null;if(s.o===0)panelDirty=true}return}
- if(!u.path||!u.path.length){if(u.rp>0||pathBusy(u))return;t.n=(t.n||0)+1;if(t.n>6){if(rectDist(u.x,u.y,pr.x,pr.y,pr.w,pr.h)<4){t.at=1;return}if(u.o===0)toastOnce('board','Some units cannot reach the Loading Dock.');u.noFer=S.t+60;u.task=null;return}u.rp=.6;goPoint(u,t.px,t.py)}
- if(stalled(u,'bd',dt,12)){if(rectDist(u.x,u.y,pr.x,pr.y,pr.w,pr.h)<4){t.at=1;u.path=null;return}u.noFer=S.t+60;u.task=null;u.path=null;return}step(u,dt)}
+ /* the ship moors at a shore tile; troops form up on the beach beside it and go aboard one at a time */
+ if(!s.moor){const sp=shoreNear(u.x,u.y,20);if(!sp){u.noFer=S.t+60;u.task=null;return}s.moor={x:sp.x,y:sp.y};s.moorT=S.t}
+ let m=s.moor,moored=Math.hypot(s.x-m.x,s.y-m.y)<2.4;
+ if(!moored&&!s.task){if(S.t-(s.moorT||0)>25){/* the ship cannot get there: board where she lies */const sp=shoreNear(s.x,s.y,20);if(sp){s.moor=m={x:sp.x,y:sp.y};s.moorT=S.t}}s.task={k:'move',x:m.x,y:m.y};s.path=null}
+ if(t.px==null||t.mx!==m.x||t.my!==m.y){const sp=landSpots(m,18);if(!sp.length){u.noFer=S.t+60;u.task=null;return}s._qn=((s._qn||0)+1)%sp.length;const q=sp[s._qn];t.px=q.x;t.py=q.y;t.mx=m.x;t.my=m.y;t.n=0;t.at=0;u.path=null}
+ const dm=Math.hypot(u.x-m.x,u.y-m.y);
+ if(Math.hypot(t.px-u.x,t.py-u.y)<1.1||dm<(moored?3.2:1.8)||t.at){u.path=null;if(moored&&!(s.loadT>S.t)){s.loadT=S.t+.28;(s.cargo||(s.cargo=[])).push(u.id);u.gar=s.id;u.task=null;if(s.o===0)panelDirty=true}return}
+ if(!u.path||!u.path.length){if(u.rp>0||pathBusy(u))return;t.n=(t.n||0)+1;if(t.n>6){if(dm<5){t.at=1;return}if(u.o===0)toastOnce('board','Some units cannot reach the ship.');u.noFer=S.t+60;u.task=null;return}u.rp=.6;goPoint(u,t.px,t.py)}
+ if(stalled(u,'bd',dt,12)){if(dm<5){t.at=1;u.path=null;return}u.noFer=S.t+60;u.task=null;u.path=null;return}step(u,dt)}
 function doLand(u,t,dt){if(!t.sx){const sp=shoreNear(t.x,t.y);if(!sp){if(u.o===0)toast('No shore near there to land.','bad');u.task=null;return}t.sx=sp.x;t.sy=sp.y}
  if(Math.hypot(t.sx-u.x,t.sy-u.y)<.9){u.path=null;u.task=null;unloadShip(u);return}
  if(!u.path||!u.path.length){if(u.rp>0||pathBusy(u))return;t.n=(t.n||0)+1;if(t.n>5){u.task=null;if(!u.fer)unloadShip(u);return}u.rp=.5;goPoint(u,t.sx,t.sy)}step(u,dt)}
