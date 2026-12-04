@@ -382,3 +382,7 @@ Play-test notes: on Hard, computer players of equal strength do not eliminate ea
 `hbTick`: the objective takes half damage (`m.hqHp` tracking) and shelling it from more than 4 tiles brings the nearest defenders out (`m.sallyT`, toast once). Player armies enlarged in b1, b3, b5; b2 and b4 enlarged on both sides. `S.mission.n0` = starting army; `starScore` loss star is `floor(n0/3)` for these battles; `PAR` 4 min (b2, b4) or 6 min.
 Tuning method: `/tmp` scripts replay each battle with a blind attack-move bot and a guns-first bot; target is blind = win with heavy losses (two stars), careful = three.
 Clips for Matthew are recorded with Playwright `recordVideo` and converted with ffmpeg (he cannot watch a live screen from the cloud session).
+
+## v106 (Space Race)
+Mission `space` no longer ends when the wonder is built: its `tick` waits for `600+LIFT` seconds after completion (the normal countdown) for either side. `p6_ai.js`: on diff >= 2 in `S.wonderWin` games the AI tops its treasury up to the wonder cost and builds it after `ai.t` > 240 s (space mission), 1500 s (Hard) or 1200 s (Hardest); wonder site search radius 6..30 (5x5 rarely fits within 16 of a full town).
+Checked and left alone: The Iron Road is winnable with time to spare (1500 gold in about 5 minutes once the line runs); gate garrison, arrows and ejection on destruction work.
