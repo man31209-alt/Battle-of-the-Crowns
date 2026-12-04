@@ -22,7 +22,7 @@ function decoSet(){const key=S.biome;if(decoCache[key])return decoCache[key];
  const cracks=v=>mk(20,10,(g)=>{const r=mulberry(260+v);g.strokeStyle='rgba(120,90,50,.45)';g.lineWidth=.7;for(let k=0;k<3;k++){let x=3+r()*14,y=2+r()*6;g.beginPath();g.moveTo(x,y);for(let j=0;j<3;j++){x+=(r()-.5)*7;y+=(r()-.5)*3;g.lineTo(x,y)}g.stroke()}});
  const set={tuft:[0,1,2,3].map(tuft),flowers:[0,1,2,3].map(flowers),pebbles:[0,1,2].map(pebbles),bush:[0,1,2].map(bush),mush:[0,1].map(mush),reeds:[0,1,2].map(reeds),lily:[0,1].map(lily),shells:[0,1].map(shells),scree:[0,1,2].map(scree),cracks:[0,1].map(cracks)};
  decoCache[key]=set;return set}
-function decoFor(i,x,y,h){const t=ter[i];if(resT[i]&&resT[i]!==5)return null;if(t===4)return null;if(occ[i])return null;const r=h%100;
+function decoFor(i,x,y,h){const t=ter[i];if(resT[i]&&resT[i]!==5)return null;if(t===4)return null;if(occ[i]||(stripM&&stripM[i]))return null;const r=h%100;
  const nearT=(tv)=>{for(let k=0;k<4;k++){const xx=x+DX[k],yy=y+DY[k];if(xx>=0&&yy>=0&&xx<W&&yy<H&&ter[yy*W+xx]===tv)return true}return false};
  if(t===1){if(resT[i])return null;if(S.biome!=='temp'||!nearT(3)&&!nearT(0))return null;return r<10?'lily':r<22?'reeds':null}
  if(t===2)return r<55?'reeds':null;

@@ -29,6 +29,7 @@ Release: edit `dev/src/*`, build, bump `sw.js` cache name and `VER`/`NEWS` in `d
 - `p10y_v101.js` AI bridges and railway gun (`aiBridge`, `aiRailGun`), train raiding (`trainLoot`), night searchlights (`NIGHTX`), rocket lift-off (`launchTick`, `launchDraw`, `padSprite`), campaign set pieces (`fortLine`, `setPiece`).
 - `p10zb_v103.js` gatehouses: gates are one 3-tile building (`gate`/`pgate` 3x1, hidden twins `gatev`/`pgatev` 1x3), `gateTurn`, `gateSprite`/`gateDraw` (paintings `b_gate[_e1|_e2|_e3|_sand][_open]`, `b_pgate[_open]`), `gateFix` for old saves.
 - `p10zd_chat.js` scripted leader chat (`chatSay`, `chatMood`, `chatOp`, `chatTick`; opinion `ai.op`; button `#chatBtn`, screen `#chatScr`, hotkey C/Enter).
+- `p10ze_air.js` airfield landing strip and aircraft take-off/landing/parking (`airfieldTick`, `stripM`, `flight`, `u.fl`, `u.gnd`, `u.alt`, `stripDraw`).
 - `p3b_navy.js` transports: a ship moors at a shore tile (`s.moor`) and troops queue on the beach and board one at a time (`doBoard`). The Loading Dock (`pier`) was removed in v115 (`pierPurge` clears old saves). `p6c_ferry.js` is the computer's sea crossings and paratrooper drops.
 - `p2b_strat.js` strategic resources (iron, horses, oil; refineries, fuel). `p10n_abil.js` unit abilities, aircraft fuel, paratroopers, mines. `p10s_fun.js` quick battle (`quickTown`).
 - Roads and railways are `flat:1,road:1` buildings (`roadM` 1 = road, 2 = rail); a building can require a tech with `tq`.

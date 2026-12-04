@@ -1627,3 +1627,4 @@ gate_edit 0.065
 gate_edit 0.065
 gate_edit 0.065
 3 x 0.05 pier paintings v110
+v116 b_airfield_e3 1 image ~$0.05

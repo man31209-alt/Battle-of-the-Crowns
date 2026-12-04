@@ -86,7 +86,7 @@ function stepPhase(o,H,quad){if(o._wx!=null){const mx=o.x-o._wx,my=o.y-o._wy,dpx
 
 const BIGSHIP={carrier:1,destroyer:1,dreadnought:1,ironclad:1,shipline:1,carrack:1};
 /* aircraft fly well above the treetops (a tree is about 80 high) */
-const AIRALT={jet:98,fighter:92,bomber:94,transport:90,biplane:82,heli:66};const airAlt=u=>u&&u.air?(AIRALT[u.type]||88):0;
+const AIRALT={jet:98,fighter:92,bomber:94,transport:90,biplane:82,heli:66};const airAlt=u=>u&&u.air?(AIRALT[u.type]||88)*(u.alt==null?1:u.alt):0;
 function artUnit(g,u,st,p){if(!artOn())return false;
  // which way is the unit heading on screen? remember it between frames
  if(u._ax!=null){const mx=u.x-u._ax,my=u.y-u._ay;if(Math.abs(mx)+Math.abs(my)>.002){const sx=(mx-my),sy=(mx+my);u._sf=sx<-.001?-1:sx>.001?1:(u._sf||1);u._sb=sy<-.001}}u._ax=u.x;u._ay=u.y;
@@ -98,7 +98,7 @@ function artUnit(g,u,st,p){if(!artOn())return false;
  if(st==='atk'){const k=clamp((u.swing||0)/.3,0,1);dx=k*2.2;tilt=k*.06}
  else if(st==='work'){const k=Math.max(0,Math.sin(u.an));tilt=k*.07}
  if(tg==='shp'){bob=Math.sin(t*1.4+u.id)*.7;tilt=Math.sin(t*1.1+u.id)*.025}
- if(d.air){bob=airAlt(u)+Math.sin(t*1.7+u.id)*1.6;tilt=Math.sin(t*.9+u.id)*.03;g.save();g.globalAlpha=.26;g.fillStyle='#000';g.beginPath();g.ellipse(p[0],p[1],H*.5,H*.14,0,0,7);g.fill();g.restore()}
+ if(d.air){const al=u.alt==null?1:u.alt;bob=airAlt(u)+Math.sin(t*1.7+u.id)*1.6*al;tilt=Math.sin(t*.9+u.id)*.03*al;g.save();g.globalAlpha=.26;g.fillStyle='#000';g.beginPath();g.ellipse(p[0],p[1],H*.5,H*.14,0,0,7);g.fill();g.restore()}
  if(tg==='shp'&&!d.air&&SETS.gfx>0){if(u._sx2!=null){const mx=u.x-u._sx2,my=u.y-u._sy2;if(Math.abs(mx)+Math.abs(my)>.0005){u._wk=Math.min(1,(u._wk||0)+.08);u._wd=[(mx-my)*HW,(mx+my)*HH]}else u._wk=Math.max(0,(u._wk||0)-.03)}u._sx2=u.x;u._sy2=u.y;
   if(u._wk>0&&u._wd){const L=Math.hypot(u._wd[0],u._wd[1])||1,dx=-u._wd[0]/L,dy=-u._wd[1]/L,nx=-dy,ny=dx,sz=H*.55;g.save();g.globalAlpha=.55*u._wk;g.strokeStyle='#f4fbff';g.lineCap='round';
    for(let k=0;k<3;k++){const ph=(t*1.2+k/3)%1,d=sz*(.3+ph*1.2),sp=sz*(.18+ph*.5);g.lineWidth=2.2*(1-ph);g.globalAlpha=.6*u._wk*(1-ph);g.beginPath();g.moveTo(p[0]+dx*d+nx*sp,p[1]+dy*d*.6+ny*sp*.5);g.lineTo(p[0]+dx*(d-sz*.15),p[1]+dy*(d-sz*.15)*.6);g.lineTo(p[0]+dx*d-nx*sp,p[1]+dy*d*.6-ny*sp*.5);g.stroke()}
