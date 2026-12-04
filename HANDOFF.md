@@ -449,3 +449,8 @@ Still to do, agreed with Matthew: (B) computer crossing water + loading dock bui
 - On the ground: `canHitTarget` treats `gnd` aircraft as ground units; `airTick` refuels/repairs only when `gnd`, burns no fuel, and lands aircraft that come home low on fuel. `separate` ignores aircraft in a flight sequence. Parked aircraft still run `idleThink` (they scramble).
 - Painting `b_airfield_e3` (World War / Modern), made with `dev/art-pipeline/gen116.sh`.
 - Tests: `dev/tests/air116.js [age]` (screenshots air116a-d), `dev/tests/car116.js` (carrier deck).
+
+## v117 (stuck farmer)
+- Sweep flagged once (1 in ~60 sandbox runs): `stuck: villager task field`. Not reproduced in 8 more runs; fixed by reading the code. `doField` had no boxed-in handling (unlike `doReturn`): a villager who could not path to the field dropped the task, was re-sent by the AI/autopilot, and looped. Now on a stall with a partial path it calls `unboxTo(u,f)` (max twice), and if that fails the field gets `badT=S.t+60`, which `freeField` skips.
+- Note `unboxTo` hops up to 4 tiles to a tile that can reach the target, so a farmer can end up inside a fully walled field (and hops out again to drop off). Accepted.
+- Tests: `dev/tests/farm117.js`, `dev/tests/stuck117.js CH copies mode` (dumps any unit the harness calls stuck).
