@@ -1547,3 +1547,7 @@ u_railgun_b 0.053
 u_torpboat 0.053
 u_torpboat_b 0.053
 b_coastgun 0.053
+b_village 0.053
+b_village_e1 0.053
+b_village_e2 0.053
+b_village_e3 0.053
