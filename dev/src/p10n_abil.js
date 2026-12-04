@@ -36,7 +36,11 @@ function airBase(u){let best=null,bd=1e9;for(const c of units)if(c.o===u.o&&c.ty
 /* sorties: planes carry fuel for about a minute and a half away from an airfield or carrier, then fly home, refuel and go back to what they were doing */
 const AIRFUEL={biplane:70,fighter:90,bomber:100,transport:110};
 function airTick(){const dt=DT*20;for(const u of units.slice()){if(!u.air||u.dead)continue;const mx=uMaxHp(u),fm=AIRFUEL[u.type]||0,b=airBase(u),going=u.task&&u.task.k==='move'&&u.task.rtb;
-  if(b&&b.d<2.6){if(u.hp<mx){u.hp=Math.min(mx,u.hp+mx*.06);if(S.tick%40===0)fx.push({k:'ring',x:u.x,y:u.y,t:0,life:.6,c:'#7ae87a'})}if(fm)u.fuel=fm;if(u.rtb&&u.hp>=mx*.95){u.rtb=0;if(u.back){const e=u.back.k==='atk'?ents.get(u.back.id):1;if(e&&!e.dead){u.task=u.back;u.path=null}u.back=null}}continue}
+  /* wheels down: refuel and repair beside the hangar or on the deck, then go back to what we were doing */
+  if(u.gnd){if(b&&b.d<5){if(u.hp<mx){u.hp=Math.min(mx,u.hp+mx*.06);if(S.tick%40===0)fx.push({k:'ring',x:u.x,y:u.y,t:0,life:.6,c:'#7ae87a'})}if(fm)u.fuel=fm;if(u.rtb&&u.hp>=mx*.95){u.rtb=0;if(u.back){const e=u.back.k==='atk'?ents.get(u.back.id):1;if(e&&!e.dead){u.task=u.back;u.path=null}u.back=null}}}continue}
+  if(u.fl)continue;
+  if(b&&b.d<2.6&&(u.rtb||(fm&&u.fuel<=0))){/* home: land */u.rtb=1;u.task=null;u.path=null;landStart(u);continue}
+  if(0){if(u.hp<mx){u.hp=Math.min(mx,u.hp+mx*.06);if(S.tick%40===0)fx.push({k:'ring',x:u.x,y:u.y,t:0,life:.6,c:'#7ae87a'})}if(fm)u.fuel=fm;if(u.rtb&&u.hp>=mx*.95){u.rtb=0;if(u.back){const e=u.back.k==='atk'?ents.get(u.back.id):1;if(e&&!e.dead){u.task=u.back;u.path=null}u.back=null}}continue}
   if(fm){if(u.fuel==null)u.fuel=fm;u.fuel-=dt}const low=fm>0&&u.fuel<=0,hurt=u.hp<mx*.35&&(u.o!==0||!u.task||u.task.k==='atk');
   if(!low&&!hurt){if(u.hp>=mx&&!going)u.rtb=0;continue}if(going)continue;
   if(b){if(low&&u.task&&(u.task.k==='atk'||u.task.k==='patrol'))u.back=u.task;u.rtb=1;u.task={k:'move',x:b.x,y:b.y,rtb:1};u.path=null;if(low&&u.o===0&&!(airTick.t>S.t&&airTick.t<S.t+60)){airTick.t=S.t+25;toast('Aircraft low on fuel are flying home to refuel.')}}
