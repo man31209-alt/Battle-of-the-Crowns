@@ -6,11 +6,25 @@ function shoreNear(x,y,maxR=14){let best=null,bd=1e9;const x0=Math.max(1,Math.fl
 function landSpots(s,n){const out=[];for(let r=1;r<=4&&out.length<n;r++)for(let dy=-r;dy<=r&&out.length<n;dy++)for(let dx=-r;dx<=r&&out.length<n;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;const x=Math.floor(s.x)+dx,y=Math.floor(s.y)+dy;if(x<1||y<1||x>=W-1||y>=H-1)continue;const i=y*W+x;if(ter[i]===1||ter[i]===4||block[i])continue;out.push({x:x+.5,y:y+.5})}return out}
 function unloadShip(s){const ids=(s.cargo||[]).filter(id=>ents.has(id));const sp=landSpots(s,ids.length);if(!sp.length){if(s.o===0)toast('Bring the transport next to the shore to unload.','bad');return false}
  ids.forEach((id,k)=>{const u=ents.get(id);const p=sp[k%sp.length];u.gar=0;u.x=p.x;u.y=p.y;u.path=null;u.task=null});s.cargo=[];if(s.o===0){sfx('ackS');panelDirty=true}return true}
+/* loading docks: land units board transports only at a friendly Loading Dock (pier). They form up on the shore beside it and go aboard one at a time
+   once the ship is moored there. Unloading still happens on any beach. */
+const pierOk=(b,o)=>b.type==='pier'&&b.built>=1&&!b.dead&&gateFriend(b,o);
+function pierFor(o,x,y){let best=null,bd=1e9;for(const b of blds){if(!pierOk(b,o))continue;const d=Math.hypot(b.x+1-x,b.y+1-y);if(d<bd){bd=d;best=b}}return best}
+function pierMoor(b){let best=null,bs=-1;for(let y=b.y-1;y<=b.y+b.h;y++)for(let x=b.x-1;x<=b.x+b.w;x++){if(x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h)continue;if(x<1||y<1||x>=W-1||y>=H-1)continue;const i=y*W+x;if(ter[i]!==1||block[i]||occ[i])continue;
+  let s=0;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const xx=x+dx,yy=y+dy;if(xx>=0&&yy>=0&&xx<W&&yy<H&&ter[yy*W+xx]===1&&!block[yy*W+xx])s++}if(s>bs){bs=s;best={x:x+.5,y:y+.5}}}return best}
+const pierMoored=(s,b)=>rectDist(s.x,s.y,b.x,b.y,b.w,b.h)<=3.2;
+function shipToPier(s,b){if(pierMoored(s,b))return;const m=pierMoor(b);if(m){s.task={k:'move',x:m.x,y:m.y};s.path=null}}
+/* any player who already has transports or a dock but no loading dock (old saves, mission set-ups) is given one beside it */
+function pierGrant(){if(!S||S.editor)return;for(const p of P){if(p.alive===false||blds.some(b=>b.o===p.i&&b.type==='pier'))continue;const a=units.find(u=>u.o===p.i&&isTransport(u)&&!u.air)||blds.find(b=>b.o===p.i&&b.type==='dock');if(!a)continue;const ax=Math.floor(a.x),ay=Math.floor(a.y);let done=false;
+  for(let r=1;r<=14&&!done;r++)for(let y=ay-r;y<=ay+r&&!done;y++)for(let x=ax-r;x<=ax+r&&!done;x++){if(Math.max(Math.abs(x-ax),Math.abs(y-ay))!==r)continue;if(canPlace('pier',x,y,p.i||1,false)){mkBld('pier',p.i,x,y,true);if(p.i===0)for(let yy=y-2;yy<=y+3;yy++)for(let xx=x-2;xx<=x+3;xx++)if(xx>=0&&yy>=0&&xx<W&&yy<H)explored[yy*W+xx]=1;done=true}}}}
 function doBoard(u,t,dt){const s=ents.get(t.id);if(!s||s.dead||s.o!==u.o||(s.cargo||[]).length>=U[s.type].cap){u.task=null;return}
- // within 2 tiles boards at once; a unit that has walked as close as the shore allows (a ship moored a little off the beach) boards from up to 3.3
- {const bd=Math.hypot(s.x-u.x,s.y-u.y);if(bd<2||(bd<3.3&&(t.n||0)>=2&&(!u.path||!u.path.length))){(s.cargo||(s.cargo=[])).push(u.id);u.gar=s.id;u.task=null;u.path=null;if(s.o===0)panelDirty=true;return}}
- if(!u.path||!u.path.length){if(u.rp>0||pathBusy(u))return;t.n=(t.n||0)+1;if(t.n>6){if(u.o===0)toastOnce('board','Some units cannot reach the transport. Move it next to the shore near them.');u.noFer=S.t+60;u.task=null;return}u.rp=.6;goPoint(u,s.x,s.y)}
- if(stalled(u,'bd',dt,12)){u.noFer=S.t+60;u.task=null;u.path=null;return}step(u,dt)}
+ let pr=t.pier?ents.get(t.pier):null;if(!pr||!pierOk(pr,u.o)){pr=pierFor(u.o,u.x,u.y);t.pier=pr?pr.id:0;t.px=null}
+ if(!pr){if(u.o===0)toastOnce('nopier','Troops board ships at a Loading Dock. Build one on the shore.',20);u.task=null;u.path=null;return}
+ if(t.px==null){const sp=landSpots({x:pr.x+pr.w/2,y:pr.y+pr.h/2},18);if(!sp.length){u.noFer=S.t+60;u.task=null;return}pr._qn=((pr._qn||0)+1)%sp.length;const q=sp[pr._qn];t.px=q.x;t.py=q.y;u.path=null}
+ const moored=pierMoored(s,pr);if(!moored&&!s.task)shipToPier(s,pr);
+ if(Math.hypot(t.px-u.x,t.py-u.y)<1.1||rectDist(u.x,u.y,pr.x,pr.y,pr.w,pr.h)<(moored?3:1.6)||t.at){u.path=null;u.face=pr.x+1-pr.y-1<u.x-u.y?-1:1;if(moored&&!(s.loadT>S.t)){s.loadT=S.t+.28;(s.cargo||(s.cargo=[])).push(u.id);u.gar=s.id;u.task=null;if(s.o===0)panelDirty=true}return}
+ if(!u.path||!u.path.length){if(u.rp>0||pathBusy(u))return;t.n=(t.n||0)+1;if(t.n>6){if(rectDist(u.x,u.y,pr.x,pr.y,pr.w,pr.h)<4){t.at=1;return}if(u.o===0)toastOnce('board','Some units cannot reach the Loading Dock.');u.noFer=S.t+60;u.task=null;return}u.rp=.6;goPoint(u,t.px,t.py)}
+ if(stalled(u,'bd',dt,12)){if(rectDist(u.x,u.y,pr.x,pr.y,pr.w,pr.h)<4){t.at=1;u.path=null;return}u.noFer=S.t+60;u.task=null;u.path=null;return}step(u,dt)}
 function doLand(u,t,dt){if(!t.sx){const sp=shoreNear(t.x,t.y);if(!sp){if(u.o===0)toast('No shore near there to land.','bad');u.task=null;return}t.sx=sp.x;t.sy=sp.y}
  if(Math.hypot(t.sx-u.x,t.sy-u.y)<.9){u.path=null;u.task=null;unloadShip(u);return}
  if(!u.path||!u.path.length){if(u.rp>0||pathBusy(u))return;t.n=(t.n||0)+1;if(t.n>5){u.task=null;unloadShip(u);return}u.rp=.5;goPoint(u,t.sx,t.sy)}step(u,dt)}

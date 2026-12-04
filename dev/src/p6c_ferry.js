@@ -14,11 +14,16 @@ function ferryTick(){if(!S||S.editor)return;for(const p of P){if(!p.ai||p.alive=
  const cogs=units.filter(u=>u.o===p.i&&u.type==='cog'),dock=blds.find(b=>b.o===p.i&&b.type==='dock'&&b.built>=1);
  if(dock&&!dock.queue.length&&cogs.length<(ai.diff>=1?2:1)&&p.phase>=0){const c=costOf(p,U.cog.cost,'u','cog');if(afford(p,c)&&p.pop<p.popCap){pay(p,c);dock.queue.push({u:'cog',p:0})}}
  const waiting=[...ai.waves].map(id=>ents.get(id)).filter(u=>u&&!u.gar&&!u.nav&&!(u.noFer>S.t)&&isleAt(u.x,u.y)===hi);
+ /* nobody sails without a loading dock: build one by the dock, and wait for it */
+ const pier=blds.find(b=>pierOk(b,p.i)&&b.o===p.i);if(!pier){const un=blds.find(b=>b.o===p.i&&b.type==='pier');if((ai.pierT||0)<=S.t){ai.pierT=S.t+20;
+   if(!un){if(dock){const sv=ai.saving;ai.saving=false;const r0=1+((ai.pierN||0)%4)*3;if(aiBuild(p,'pier',dock.x+1,dock.y+1,r0,r0+9))ai.pierAt=S.t;ai.saving=sv}}
+   else if(S.t-(ai.pierAt||0)>150&&un.built<.05){/* nobody can reach that spot: try another */ai.pierN=(ai.pierN||0)+1;refund(p,B.pier.cost);kill(un,null,true)}
+   else if(!units.some(u=>u.o===p.i&&u.task&&u.task.k==='build'&&u.task.id===un.id)){let v=null,bd=1e9;for(const u of units){if(u.o!==p.i||ud(u).tag!=='vil'||u.gar)continue;const d=Math.hypot(u.x-un.x,u.y-un.y);if(d<bd){bd=d;v=u}}if(v){v.task={k:'build',id:un.id,q:[]};v.path=null}}}continue}
  for(const c of cogs){const f=c.fer||(c.fer={st:'load',t0:S.t});const cargo=(c.cargo||[]).filter(id=>ents.has(id)).length;
-  if(f.st==='go'){if(!cargo&&!c.task){f.st='back';const home=dock||tc;c.task={k:'move',x:home.x+home.w/2,y:home.y+home.h/2};c.path=null}else if(cargo&&!c.task){c.task={k:'land',x:ai.ferTgt.pt.x,y:ai.ferTgt.pt.y};c.path=null}continue}
+  if(f.st==='go'){if(!cargo&&!c.task){f.st='back';const home=dock||tc;c.task={k:'move',x:home.x+home.w/2,y:home.y+home.h/2};c.path=null}else if(cargo&&(!c.task||S.t-(f.g0||S.t)>140)){/* could not get ashore there: try another beach on the same island */f.g0=S.t;f.tries=(f.tries||0)+1;const T=ents.get(ai.ferTgt.id),sp=10+f.tries*8,alt=T?coastPoint(ai.ferTgt.isl,T.x+2+(Math.random()-.5)*sp,T.y+2+(Math.random()-.5)*sp):null,q=alt||ai.ferTgt.pt;c.task={k:'land',x:q.x,y:q.y};c.path=null}continue}
   if(f.st==='back'){if(!c.task){f.st='load';f.t0=S.t}continue}
-  if(!waiting.length&&!cargo){if(!c.task&&dock&&Math.hypot(c.x-dock.x-1,c.y-dock.y-1)>5){c.task={k:'move',x:dock.x+1,y:dock.y+1};c.path=null}continue}
+  if(!c.task&&!pierMoored(c,pier))shipToPier(c,pier);if(!waiting.length&&!cargo)continue;
   const room=U.cog.cap-cargo;const boarding=waiting.filter(u=>u.task&&u.task.k==='board'&&u.task.id===c.id).length;let free=room-boarding;
-  for(const u of waiting){if(free<=0)break;if(u.task&&u.task.k==='board')continue;u.task={k:'board',id:c.id};u.path=null;free--}
+  for(const u of waiting){if(free<=0)break;if(u.task&&u.task.k==='board')continue;u.task={k:'board',id:c.id,pier:pier.id};u.path=null;free--}
   if(!cargo)f.t0=S.t;const still=waiting.some(u=>!(u.task&&u.task.k==='board'));
-  if(cargo>0&&(room<=0||(!boarding&&!still)||S.t-f.t0>40)){f.st='go';c.task={k:'land',x:ai.ferTgt.pt.x,y:ai.ferTgt.pt.y};c.path=null}}}}
+  if(cargo>0&&(room<=0||(!boarding&&!still)||S.t-f.t0>40)){f.st='go';f.g0=S.t;f.tries=0;c.task={k:'land',x:ai.ferTgt.pt.x,y:ai.ferTgt.pt.y};c.path=null}}}}
