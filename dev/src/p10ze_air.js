@@ -12,7 +12,7 @@ function stripTileOk(i,self){if(ter[i]===1||ter[i]===4||block[i]||resT[i])return
 function stripFind(b){let best=null;const tag=(b.id%250)+1;
  const sides=[[b.x-3,b.y+b.h,1,0],[b.x-3,b.y-1,1,0],[b.x+b.w,b.y-3,0,1],[b.x-1,b.y-3,0,1]];
  for(const [sx,sy,dx,dy] of sides){const ok=[];for(let k=0;k<9;k++){const x=sx+dx*k,y=sy+dy*k;ok.push(x>=1&&y>=1&&x<W-1&&y<H-1&&stripTileOk(y*W+x,tag))}
-  /* the run of free tiles that passes the field's own side (k 3..5) */if(!ok[4])continue;let a=4,z=4;while(a>0&&ok[a-1])a--;while(z<8&&ok[z+1])z++;while(z-a+1>7){if(4-a>z-4)a++;else z--}const n=z-a+1;if(n>=4&&(!best||n>best.n))best={x:sx+dx*a,y:sy+dy*a,dx,dy,n}}
+  /* the run of free tiles that passes the field's own side (k 3..5) */if(!ok[4])continue;let a=4,z=4;while(a>0&&ok[a-1])a--;while(z<8&&ok[z+1])z++;while(z-a+1>7){if(4-a>z-4)a++;else z--}const n=z-a+1,sc=n+(sy===b.y+b.h?1.6:sx===b.x+b.w?1.1:0);/* prefer the sides in front of the hangar, where the strip is in plain view */if(n>=4&&(!best||sc>best.sc))best={x:sx+dx*a,y:sy+dy*a,dx,dy,n,sc}}
  return best}
 function stripValid(b){const s=b._st;if(!s)return false;const tag=(b.id%250)+1;for(let k=0;k<s.n;k++){const i=(s.y+s.dy*k)*W+s.x+s.dx*k;if(!stripTileOk(i,tag))return false}return true}
 function airfieldTick(){if(!S||S.editor)return;if(!stripM||stripM.length!==N)stripM=new Uint8Array(N);else stripM.fill(0);
@@ -22,12 +22,15 @@ function airfieldTick(){if(!S||S.editor)return;if(!stripM||stripM.length!==N)str
   if(b._stT>S.t)continue;const s=stripFind(b);b._st=s||{n:0};b._stT=S.t+(s?0:20);if(s)for(let k=0;k<s.n;k++)stripM[(s.y+s.dy*k)*W+s.x+s.dx*k]=(b.id%250)+1}}
 const stripOf=b=>b&&b.type==='airfield'&&b._st&&b._st.n?b._st:null;
 /* parking spots: the ring of tiles round the hangar that is not runway and not blocked */
-function airSlots(b){const out=[];for(let y=b.y-1;y<=b.y+b.h;y++)for(let x=b.x-1;x<=b.x+b.w;x++){if(x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h)continue;if(x<1||y<1||x>=W-1||y>=H-1)continue;const i=y*W+x;if(ter[i]===1||ter[i]===4||block[i]||(stripM&&stripM[i]))continue;out.push({x:x+.5,y:y+.5})}
- /* nearest the strip first, so the taxi is short */const s=stripOf(b);if(s){const ex=s.x+s.dx*(s.n-1)+.5,ey=s.y+s.dy*(s.n-1)+.5;out.sort((p,q)=>Math.hypot(p.x-ex,p.y-ey)-Math.hypot(q.x-ex,q.y-ey))}return out}
+function airSlots(b){const c=[];for(let y=b.y-2;y<=b.y+b.h+1;y++)for(let x=b.x-2;x<=b.x+b.w+1;x++){if(x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h)continue;if(x<1||y<1||x>=W-1||y>=H-1)continue;const i=y*W+x;if(ter[i]===1||ter[i]===4||block[i]||resT[i]||(stripM&&stripM[i]))continue;const ring=Math.max(b.x-x,x-(b.x+b.w-1),b.y-y,y-(b.y+b.h-1));c.push({x:x+.5,y:y+.5,ring})}
+ /* nearest the far end of the strip first, so the taxi is short; keep them a wingspan apart */const s=stripOf(b),ex=s?s.x+s.dx*(s.n-1)+.5:b.x+1.5,ey=s?s.y+s.dy*(s.n-1)+.5:b.y+b.h+.5;c.sort((p,q)=>(p.ring-q.ring)*3+Math.hypot(p.x-ex,p.y-ey)-Math.hypot(q.x-ex,q.y-ey));
+ const out=[];for(const p of c){if(out.length>=12)break;if(out.every(q=>Math.hypot(q.x-p.x,q.y-p.y)>=1.9))out.push(p)}return out}
 function airSlotFor(u,b){const sl=airSlots(b);if(!sl.length)return{x:b.x+b.w/2,y:b.y+b.h+.5,i:0};const used=new Set();for(const o of units)if(o!==u&&o.fl&&o.fl.b===b.id&&o.fl.slot!=null)used.add(o.fl.slot);let i=0;while(used.has(i)&&i<sl.length-1)i++;return{x:sl[i].x,y:sl[i].y,i}}
 const DECK=[[-.5,-.2],[.4,.25],[-.1,.5],[.6,-.4],[0,0],[-.7,.4]];
 function airHome(u){let best=null,bd=1e9;for(const c of units)if(c.o===u.o&&c.type==='carrier'&&!c.dead){const d=Math.hypot(c.x-u.x,c.y-u.y);if(d<bd){bd=d;best=c}}for(const b of blds)if(b.o===u.o&&b.type==='airfield'&&b.built>=1&&!b.dead){const d=Math.hypot(b.x+1.5-u.x,b.y+1.5-u.y);if(d<bd){bd=d;best=b}}return best}
 function flyTo(u,x,y,spd,dt){const dx=x-u.x,dy=y-u.y,d=Math.hypot(dx,dy);if(d<1e-4)return 0;const m=Math.min(d,spd*dt);u.x+=dx/d*m;u.y+=dy/d*m;u.mv=1;if(d>.15)faceTo(u,x,y);return d-m}
+/* is another aircraft using this field's runway? (to=1: asking to taxi out) */
+function stripBusy(u,bid,to){for(const o of units){if(o===u||!o.fl||o.fl.b!==bid)continue;const st=o.fl.st;if(st==='final'||st==='out'||(st==='roll'&&(o.alt||0)<.35)||(!to&&st==='in'&&(o.fl.s||0)<1e9&&Math.hypot(o.x-o.fl.px,o.y-o.fl.py)>2.5))return true}return false}
 function landStart(u){const b=airHome(u);if(!b)return false;u.path=null;u.idl=0;
  if(b.k==='u'){const used=new Set();for(const o of units)if(o!==u&&o.fl&&o.fl.b===b.id)used.add(o.fl.slot);let i=0;while(used.has(i)&&i<DECK.length-1)i++;u.fl={st:'appr',b:b.id,slot:i,car:1,v:1};return true}
  const s=u.type==='heli'?null:stripOf(b),sl=airSlotFor(u,b);u.fl={st:'appr',b:b.id,slot:sl.i,px:sl.x,py:sl.y,v:s?0:1};return true}
@@ -40,21 +43,22 @@ function flight(u,dt){let f=u.fl;
  const b=ents.get(f.b),gone=!b||b.dead||(b.k==='b'&&b.o!==u.o),spd=uSpd(u),s=!gone&&!f.v?stripOf(b):null,want=!!u.task;
  /* an order while still in the air cancels the landing; on the ground it means take off */
  if(want&&(f.st==='appr'||((f.st==='final'||f.st==='down')&&(u.alt==null?1:u.alt)>.45))){u.fl=null;u.gnd=0;return false}
+ if(gone&&f.car){/* the carrier is gone: get airborne */u.fl=null;u.gnd=0;return false}
  if(gone&&f.st!=='park'&&f.st!=='up'&&f.st!=='roll'){if((u.alt==null?1:u.alt)>0){u.fl=null;u.gnd=0;return false}f.st='park'}
  const sx=s?s.x+.5:0,sy=s?s.y+.5:0,L=s?s.n-1:0;
  switch(f.st){
   case 'appr':{u.alt=1;u.gnd=0;if(f.car){const tx=b.x+DECK[f.slot][0],ty=b.y+DECK[f.slot][1];if(flyTo(u,tx,ty,spd,dt)<.3)f.st='down';break}
    if(!s){f.v=1;if(flyTo(u,f.px,f.py,spd,dt)<.2)f.st='down';break}
-   if(flyTo(u,sx-s.dx*3.5,sy-s.dy*3.5,spd,dt)<.25){f.st='final';f.s=0}break}
+   if(flyTo(u,sx-s.dx*3.5,sy-s.dy*3.5,spd,dt)<.25&&!stripBusy(u,f.b,0)){f.st='final';f.s=0}break}
   case 'final':{if(!s){f.v=1;f.st='appr';break}const tot=3.5+L*.8,k=clamp(f.s/tot,0,1),v=spd+(TAXI-spd)*k;f.s+=v*dt;const q=Math.min(f.s,tot)-3.5;u.x=sx+s.dx*q;u.y=sy+s.dy*q;u.mv=1;faceTo(u,u.x+s.dx,u.y+s.dy);
    u.alt=clamp(1-f.s/(3.5+L*.3),0,1);u.gnd=u.alt<=0?1:0;if(f.s>=tot){u.alt=0;u.gnd=1;f.st='in'}break}
   case 'down':{if(f.car){u.x=b.x+DECK[f.slot][0];u.y=b.y+DECK[f.slot][1]}u.alt=Math.max(0,(u.alt==null?1:u.alt)-dt/1.3);u.mv=1;if(u.alt<=0){u.gnd=1;f.st='park'}break}
   case 'in':{u.alt=0;u.gnd=1;if(want){f.st='out';break}if(flyTo(u,f.px,f.py,TAXI,dt)<.08){f.st='park';if(s)faceTo(u,u.x+s.dx,u.y+s.dy)}break}
   case 'park':{u.alt=0;u.gnd=1;if(f.car&&!gone){u.x=b.x+DECK[f.slot][0];u.y=b.y+DECK[f.slot][1]}
-   if(want){if(peace()&&u.task.k==='atk'){u.task=null;break}f.st=s?'out':'up';break}
+   if(want){if(peace()&&u.task.k==='atk'){u.task=null;break}if(s&&stripBusy(u,f.b,1))break;f.st=s?'out':'up';break}
    /* parked aircraft still keep watch, and scramble if an enemy comes close */idleThink(u,dt);break}
-  case 'out':{u.alt=0;u.gnd=1;if(!want){f.st='in';break}if(!s){f.st='up';break}if(flyTo(u,sx,sy,TAXI,dt)<.08){f.st='roll';f.s=0}break}
-  case 'roll':{if(!s){f.st='up';break}const tot=L+2.5,k=clamp(f.s/tot,0,1),v=TAXI*.6+(spd-TAXI*.6)*k*k+.4;f.s+=v*dt;u.x=sx+s.dx*f.s;u.y=sy+s.dy*f.s;u.x=clamp(u.x,.5,W-.5);u.y=clamp(u.y,.5,H-.5);u.mv=1;faceTo(u,u.x+s.dx,u.y+s.dy);
+  case 'out':{u.alt=0;u.gnd=1;if(!want){f.st='in';break}if(!s){f.st='up';break}if(flyTo(u,sx+s.dx*L,sy+s.dy*L,TAXI,dt)<.08){f.st='roll';f.s=0}break}
+  case 'roll':{if(!s){f.st='up';break}const tot=L+2.5,k=clamp(f.s/tot,0,1),v=TAXI*.6+(spd-TAXI*.6)*k*k+.4;f.s+=v*dt;u.x=clamp(sx+s.dx*(L-f.s),.5,W-.5);u.y=clamp(sy+s.dy*(L-f.s),.5,H-.5);u.mv=1;faceTo(u,u.x-s.dx,u.y-s.dy);
    u.alt=clamp((f.s-L*.6)/(L*.4+2.5),0,1);u.gnd=u.alt<=0?1:0;if(f.s>=tot){u.alt=1;u.gnd=0;u.fl=null;u.path=null;u.idl=0;return false}break}
   case 'up':{u.gnd=0;u.alt=Math.min(1,(u.alt||0)+dt/1.1);u.mv=1;if(u.alt>=1){u.fl=null;u.path=null;u.idl=0;return false}break}
   default:u.fl=null}
