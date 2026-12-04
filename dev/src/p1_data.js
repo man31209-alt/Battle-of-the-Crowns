@@ -345,7 +345,7 @@ const TECH={
 };
 const RATE={berry:.55,farm:.45,wood:.6,gold:.45,stone:.45,hunt:1.2,fish:.6,iron:.36,horse:.3};
 const RT={wood:1,gold:2,stone:3,food:4,fish:5,iron:6,horse:7},RTN=['','wood','gold','stone','food','food','iron','horse'];
-const RAMT=[0,200,500,400,200,400,320,140];
+const RAMT=[0,200,1500,1200,200,400,960,140];
 const viewPhase=()=>{try{return P&&P[0]?P[0].phase||0:0}catch(_){return 0}};
 /* researches that keep their effect but take a period name in later ages */
 ERA_NAME.t={hoardings:[[6,'Reinforced Masonry'],[8,'Reinforced Concrete']],plate:[[6,'Steel Breastplates']],bracer:[[6,'Marksmanship']],royal:[[6,'State Treasury'],[8,'National Bank']],twoman:[[6,'Steam Sawmill']],crop:[[6,'Scientific Farming']],banking:[[6,'Central Bank']],drill:[[8,'Basic Training']],bastion:[[7,'Fortified Lines']],carto:[[7,'Aerial Survey']]};

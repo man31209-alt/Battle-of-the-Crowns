@@ -375,6 +375,12 @@ const roadC={};
 const railC={};function railSprite(m){if(railC[m])return railC[m];const sc=2.5,pad=4,c=document.createElement('canvas');c.width=(HW*2+pad*2)*sc;c.height=(HH*2+pad*2)*sc;const g=c.getContext('2d');g.scale(sc,sc);g.translate(pad+HW,pad);const P2=(x,y)=>[(x-y)*HW,(x+y)*HH];
  const arms=[];if(m&1)arms.push([.5,.5,.5,0]);if(m&4)arms.push([.5,.5,.5,1]);if(m&8)arms.push([.5,.5,0,.5]);if(m&2)arms.push([.5,.5,1,.5]);if(!arms.length)arms.push([.5,.5,0,.5],[.5,.5,1,.5]);if(arms.length===1){const a=arms[0];arms.push([.5,.5,.5+(.5-a[2])*.7,.5+(.5-a[3])*.7])}
  const band=(x0,y0,x1,y1,hw,col)=>{const dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy)||1,px=-dy/L*hw,py=dx/L*hw,a=P2(x0+px,y0+py),b=P2(x1+px,y1+py),d=P2(x1-px,y1-py),e=P2(x0-px,y0-py);g.fillStyle=col;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.lineTo(d[0],d[1]);g.lineTo(e[0],e[1]);g.closePath();g.fill()};
+ if(m===3||m===6||m===12||m===9){/* a bend: the track sweeps round in a quarter circle instead of meeting at a right angle */
+  const cx=(m&2)?1:0,cy=(m&1)?0:1,a0=Math.atan2(.5-cy,.5-cx)-Math.PI/4,N=10,pt=(r,k)=>{const a=a0+Math.PI/2*k/N;return [cx+Math.cos(a)*r,cy+Math.sin(a)*r]};
+  const ring=(r0,r1,col)=>{g.fillStyle=col;g.beginPath();for(let k=0;k<=N;k++){const q=pt(r1,k<0?0:k),v=P2(q[0],q[1]);k?g.lineTo(v[0],v[1]):g.moveTo(v[0],v[1])}for(let k=N;k>=0;k--){const q=pt(r0,k),v=P2(q[0],q[1]);g.lineTo(v[0],v[1])}g.closePath();g.fill()};
+  ring(.2,.8,'#857d70');ring(.26,.74,'#978f82');for(let k=0;k<6;k++){const f=(k+.5)/6*N,a=pt(.28,f),b=pt(.72,f);band(a[0],a[1],b[0],b[1],.035,'#4c3a2a')}
+  for(const r of [.38,.62]){ring(r-.022,r+.022,'#2a2c30');ring(r-.008,r+.008,'#b4bac2')}
+  c.ox=pad+HW;c.oy=pad;c.w=c.width/sc;c.h=c.height/sc;railC[m]=c;return c}
  for(const [x0,y0,x1,y1] of arms)band(x0-(x1-x0)*.5,y0-(y1-y0)*.5,x1,y1,.3,'#857d70');for(const [x0,y0,x1,y1] of arms)band(x0-(x1-x0)*.4,y0-(y1-y0)*.4,x1,y1,.24,'#978f82');
  for(const [x0,y0,x1,y1] of arms){const dx=x1-x0,dy=y1-y0;for(let k=0;k<4;k++){const f=.08+k*.25,cx=x0+dx*f,cy=y0+dy*f,L=Math.hypot(dx,dy)||1;band(cx-dx/L*.035,cy-dy/L*.035,cx+dx/L*.035,cy+dy/L*.035,.22,'#4c3a2a')}}
  for(const [x0,y0,x1,y1] of arms){const dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy)||1,px=-dy/L*.12,py=dx/L*.12;for(const s of [-1,1]){band(x0+px*s,y0+py*s,x1+px*s,y1+py*s,.022,'#2a2c30');band(x0+px*s,y0+py*s,x1+px*s,y1+py*s,.008,'#b4bac2')}}
