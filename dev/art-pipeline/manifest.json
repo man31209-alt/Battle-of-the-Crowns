@@ -4183,5 +4183,25 @@
   "name": "u_spg_b",
   "kind": "u",
   "prompt": "Unit sprite for a realistic historical real-time strategy game: a Second World War self-propelled artillery gun of about 1943 as a museum piece: a tracked armoured chassis painted drab olive with an open-topped box fighting compartment and a long thick howitzer barrel raised at an angle, ammunition racks visible. No people. The whole vehicle, seen from an isometric three-quarter view from above (camera about 30 degrees down), facing away from the camera toward the upper right, so we see the back three-quarter view. Realistic proportions and realistic painterly detail, warm sunlight from the upper left. Team colour: a wide bright royal blue band painted around the hull and a small bright royal blue pennant. Centered, filling about 80% of the image height. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border."
+},
+{
+"name": "b_trench",
+"kind": "b",
+"prompt": "Isometric building sprite for a realistic historical real-time strategy game: a First World War trench strongpoint of about 1916: a short square earthwork dug into the ground, with walls of stacked tan sandbags around a sunken dug-out pit with wooden duckboards on the floor, a timber revetment, a firing step, a rolled coil of barbed wire on one corner and a few ammunition crates. No people. Detailed realistic painterly 3D-rendered look with rich textures, 2:1 isometric view from the south (camera about 30 degrees down; the square footprint appears as a diamond whose left, right and bottom corners touch the edges of the object), warm sunlight from the upper left. A small bright royal blue pennant on a short pole at one corner. The whole earthwork is visible and centered with a small margin, low and wide. Solid flat pure green (#00FF00) background filling the whole image, no cast shadow, no text, no border."
+},
+{
+"name": "u_transport",
+"kind": "u",
+"prompt": "Unit sprite for a realistic historical real-time strategy game: a Second World War twin-engine military transport aircraft of about 1943 in level flight: a rounded olive-drab fuselage with a row of small square windows and an open side cargo door, low straight wings with two radial engines and spinning propeller blurs, a single tall tail fin, retracted wheels. The whole aircraft, seen from an isometric three-quarter view from above (camera about 30 degrees down), facing toward the lower right. Realistic proportions and realistic painterly detail, warm sunlight from the upper left. Team colour: wide bright royal blue bands around the rear fuselage and on the wing tips, and a bright royal blue tail fin. Centered, filling about 80% of the image width. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border."
+},
+{
+"name": "u_transport_b",
+"kind": "u",
+"prompt": "Unit sprite for a realistic historical real-time strategy game: a Second World War twin-engine military transport aircraft of about 1943 in level flight: a rounded olive-drab fuselage with a row of small square windows and an open side cargo door, low straight wings with two radial engines and spinning propeller blurs, a single tall tail fin, retracted wheels. The whole aircraft, seen from an isometric three-quarter view from above (camera about 30 degrees down), facing away from the camera toward the upper right, so we see the back three-quarter view. Realistic proportions and realistic painterly detail, warm sunlight from the upper left. Team colour: wide bright royal blue bands around the rear fuselage and on the wing tips, and a bright royal blue tail fin. Centered, filling about 80% of the image width. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no cast shadow, no text, no border."
+},
+{
+"name": "b_wonder_e3",
+"kind": "b",
+"prompt": "Isometric building sprite for a realistic historical real-time strategy game: a 1960s space rocket launch complex: a tall white and black multi-stage rocket standing upright on a concrete launch pad, held by a red steel lattice service gantry tower with swing arms, flame trench below, spherical white fuel tanks, a low concrete blockhouse control bunker with antennas, floodlight masts and a small tracking radar dish, on a square concrete apron. Detailed realistic painterly 3D-rendered look with rich textures, 2:1 isometric view from the south (camera about 30 degrees down; the square footprint appears as a diamond whose left, right and bottom corners touch the edges of the object), warm sunlight from the upper left. A wide bright royal blue band is painted around the rocket and a bright royal blue flag flies on the blockhouse. The whole complex is visible and centered with a small margin, the rocket is the tallest thing. Solid flat pure green (#00FF00) background filling the whole image outside the concrete square, no cast shadow, no text, no border."
 }
 ]
