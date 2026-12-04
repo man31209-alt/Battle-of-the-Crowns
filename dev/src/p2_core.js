@@ -44,7 +44,7 @@ const land=i=>ter[i]!==1&&ter[i]!==4;
 /* your gates open for you and for your team-mates */
 const gateFriend=(g,o)=>g.o===o||(o>=0&&P[o]&&P[g.o]&&P[o].team!=null&&P[o].team===P[g.o].team);
 const pass=(i,o,nav)=>{if(nav===3)return true;if(nav===2){if(ter[i]===4||(ter[i]===1&&!(S&&S.frozen&&iceM&&iceM[i]))||(ter[i]===2&&S&&S.flood>S.t&&!(brM&&brM[i]===1)&&!(S.frozen&&iceM&&iceM[i])))return false;const b=block[i];if(b===0)return true;if(overM&&overM[i]&&!isEnemy(o,overM[i]-1))return true;const g=ents.get(occ[i]);if(g&&B[g.type].wall&&!B[g.type].gate&&g.type!=='wire'&&isEnemy(o,g.o))return true;if(b===3)return !!g&&gateFriend(g,o)&&!g.locked;return false}
- if(nav)return (ter[i]===1||ter[i]===2)&&block[i]===0&&!(S&&S.frozen&&iceM&&iceM[i]);if((ter[i]===1&&!(S&&S.frozen&&iceM&&iceM[i]))||ter[i]===4||(ter[i]===2&&S&&S.flood>S.t&&!(brM&&brM[i]===1)&&!(S.frozen&&iceM&&iceM[i])))return false;const b=block[i];if(b===0)return true;if(overM&&overM[i]&&!isEnemy(o,overM[i]-1))return true;if(b===3){const g=ents.get(occ[i]);return !!g&&gateFriend(g,o)&&!g.locked}return false};
+ if(nav){if(!(ter[i]===1||ter[i]===2)||(S&&S.frozen&&iceM&&iceM[i]))return false;if(block[i]===0)return true;/* a water gate lets its own side's ships through */if(block[i]===3){const g=ents.get(occ[i]);return !!g&&g.built>=1&&gateFriend(g,o)&&!g.locked}return false}if((ter[i]===1&&!(S&&S.frozen&&iceM&&iceM[i]))||ter[i]===4||(ter[i]===2&&S&&S.flood>S.t&&!(brM&&brM[i]===1)&&!(S.frozen&&iceM&&iceM[i])))return false;const b=block[i];if(b===0)return true;if(overM&&overM[i]&&!isEnemy(o,overM[i]-1))return true;if(b===3){const g=ents.get(occ[i]);return !!g&&gateFriend(g,o)&&!g.locked}return false};
 const passXY=(x,y,o,nav)=>x>=0&&y>=0&&x<W&&y<H&&pass(y*W+x,o,nav);
 
 /* ---------- entities ---------- */
@@ -52,6 +52,12 @@ function mkUnit(type,o,x,y){const d=U[type];const u={id:S.nid++,k:'u',type,o,x,y
  u.hp=uMaxHp(u);units.push(u);ents.set(u.id,u);P[o].pop++;if(d.hero)P[o].hero=u.id;return u}
 function mkAnimal(type,x,y,o=-1){const a={id:S.nid++,k:'a',type,o,x,y,hp:type==='bandit'?60:type==='wolf'?45:type==='boar'?60:type==='deer'?20:12,food:type==='wolf'||type==='bandit'?0:type==='boar'?300:type==='deer'?150:100,carc:false,face:1,an:0,path:null,cd:0,th:Math.random()*3,r:.32,fl:0,hx:x,hy:y};animals.push(a);ents.set(a.id,a);return a}
 let roadM=null,roadDirty=true,brM=null;function roadSync(){roadDirty=false;bridgeSync();if(!roadM||roadM.length!==N)roadM=new Uint8Array(N);else roadM.fill(0);for(const b of blds)if(B[b.type].road&&b.built>=1)roadM[b.y*W+b.x]=b.type==='rail'?2:1}
+/* sea walls: stone walls and gates may stand in water, up to 8 tiles out from dry land; they cost double there and builders work on them from the shore */
+const seaWallT=t=>t==='wall'||t==='gate'||t==='gatev';
+function seaOk(x,y){for(let r=1;r<=8;r++)for(let yy=y-r;yy<=y+r;yy++)for(let xx=x-r;xx<=x+r;xx++){if(Math.max(Math.abs(xx-x),Math.abs(yy-y))!==r||xx<0||yy<0||xx>=W||yy>=H)continue;const j=yy*W+xx;if(ter[j]!==1&&ter[j]!==4)return true}return false}
+const seaB=b=>{for(let y=b.y;y<b.y+b.h;y++)for(let x=b.x;x<b.x+b.w;x++)if(ter[y*W+x]===1)return true;return false};
+function seaCost(type,x,y){const d=B[type];if(!seaWallT(type))return d.cost;for(let yy=y;yy<y+d.h;yy++)for(let xx=x;xx<x+d.w;xx++)if(xx>=0&&yy>=0&&xx<W&&yy<H&&ter[yy*W+xx]===1){const o={};for(const r in d.cost)o[r]=d.cost[r]*2;return o}return d.cost}
+function seaStand(b,u){const cx=b.x+b.w/2,cy=b.y+b.h/2,ul=typeof landAt==='function'?landAt(u.x,u.y):0;let best=null,bd=1e9;for(let y=Math.max(1,b.y-11);y<=Math.min(H-2,b.y+b.h+10);y++)for(let x=Math.max(1,b.x-11);x<=Math.min(W-2,b.x+b.w+10);x++){if(!passXY(x,y,u.o,0))continue;if(ul&&landAt(x+.5,y+.5)!==ul)continue;const d=Math.hypot(x+.5-cx,y+.5-cy);if(d<bd){bd=d;best={x:x+.5,y:y+.5}}}return best}
 function stampB(b,on){const d=B[b.type];if(d.road)roadDirty=true;for(let y=b.y;y<b.y+b.h;y++)for(let x=b.x;x<b.x+b.w;x++){const i=y*W+x;occ[i]=on?b.id:0;if(!d.flat)block[i]=on?(d.gate?3:2):0}}
 function mkBld(type,o,x,y,done){const d=B[type];const b={id:S.nid++,k:'b',type,o,x,y,w:d.w,h:d.h,hp:1,built:done?1:0,queue:[],rally:null,gar:[],cd:Math.random(),started:0,dmgT:0,cp:0,slots:[],wonderT:0};
  blds.push(b);ents.set(b.id,b);stampB(b,true);b.cp=cpMax(b);if(done){b.hp=bMaxHp(b);onBuilt(b,true)}terrDirty=true;return b}

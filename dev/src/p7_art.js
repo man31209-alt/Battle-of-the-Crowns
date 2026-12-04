@@ -335,18 +335,19 @@ function wallModel0(g,type,sk,col,tier,m){const st=tierStyle(sk,tier);const N=m&
    for(const [a,b] of ps){box3(g,a-.1,b-.1,0,.2,.2,38,'#6e4a2a','pwood',null);hip(g,a-.1,b-.1,38,.2,.2,7,0,'#8a6239',null)}
    if(ax==='x')box3(g,.12,.42,30,.76,.16,4,'#6e4a2a','pwood','#7a5636');else box3(g,.42,.12,30,.16,.76,4,'#6e4a2a','pwood','#7a5636');
    FNS=false;const p=PJ(.5,.5,40);g.fillStyle=col;g.fillRect(p[0]-5,p[1]-3,10,5);return}
-  shadow3(g,.3,.3,.4,.4,20);FNS=true;pts.sort((p,q)=>p[0]+p[1]-q[0]-q[1]);for(const [a,b] of pts){const hh=22+Math.round((a*31+b*17)%3)*2;box3(g,a-.1,b-.1,0,.2,.2,hh,'#8a6239','pwood',null);hip(g,a-.1,b-.1,hh,.2,.2,7,0,'#a07648',null)}FNS=false;return}
+  shadow3(g,.3,.3,.4,.4,20);FNS=true;pts.sort((p,q)=>p[0]+p[1]-q[0]-q[1]);const ptw=!((N&&S&&!E&&!Wm)||(E&&Wm&&!N&&!S));for(const [a,b] of pts){const c=ptw&&a===.5&&b===.5,r=c?.15:.1,hh=c?36:22+Math.round((a*31+b*17)%3)*2;box3(g,a-r,b-r,0,r*2,r*2,hh,c?'#7c5630':'#8a6239','pwood',null);hip(g,a-r,b-r,hh,r*2,r*2,c?10:7,0,'#a07648',null)}FNS=false;return}
  const sc=WERA==='e3'?'#b4b4ae':WERA==='e2'?'#9c5646':st.stone,tex=WERA==='e3'?'pconc':WERA==='e2'?'pbrick':sk==='mid'?'psand':'pstone',top=shade(sc,.1);const hw=WERA==='e3'?22:26,t0=.27,tw=.46;
  if(type==='gate'){const ax=E||Wm||!(N||S)?'x':'y';shadow3(g,0,0,1,1,34);
   const T=.2,G0=t0-.1,GW=tw+.2,TH=50,MH=42;
   if(ax==='x'){box3(g,0,G0-.04,0,T,GW+.08,TH,sc,tex,top);box3(g,T,G0,0,1-2*T,GW,MH,shade(sc,-.04),tex,top);box3(g,1-T,G0-.04,0,T,GW+.08,TH,sc,tex,top);crenel(g,0,G0-.04,TH,T,GW+.08,'x',sc);crenel(g,1-T,G0-.04,TH,T,GW+.08,'x',sc);crenel(g,T,G0,MH,1-2*T,GW,'x',sc)}
   else{box3(g,G0-.04,0,0,GW+.08,T,TH,sc,tex,top);box3(g,G0,T,0,GW,1-2*T,MH,shade(sc,-.04),tex,top);box3(g,G0-.04,1-T,0,GW+.08,T,TH,sc,tex,top);crenel(g,G0-.04,0,TH,GW+.08,T,'y',sc);crenel(g,G0-.04,1-T,TH,GW+.08,T,'y',sc);crenel(g,G0,T,MH,GW,1-2*T,'y',sc)}
   banner(g,.5,.5,MH+6,col,13);return}
- const straightY=(N||S)&&!E&&!Wm,straightX=(E||Wm)&&!N&&!S;
+ /* a plain run only where the wall carries straight on; every end, corner and junction gets a raised turret */
+ const straightY=N&&S&&!E&&!Wm,straightX=E&&Wm&&!N&&!S;
  if(straightY){const y0=N?0:t0,y1=S?1:t0+tw;shadow3(g,t0,y0,tw,y1-y0,hw);box3(g,t0,y0,0,tw,y1-y0,hw,sc,tex,top);crenel(g,t0,y0,hw,tw,y1-y0,'y',sc);return}
  if(straightX){const x0=Wm?0:t0,x1=E?1:t0+tw;shadow3(g,x0,t0,x1-x0,tw,hw);box3(g,x0,t0,0,x1-x0,tw,hw,sc,tex,top);crenel(g,x0,t0,hw,x1-x0,tw,'x',sc);return}
  shadow3(g,0,0,1,1,hw);const arm=(x,y,w,d,ax)=>{box3(g,x,y,0,w,d,hw,sc,tex,top);crenel(g,x,y,hw,w,d,ax,sc)};
- if(N)arm(t0,0,tw,t0,'y');if(Wm)arm(0,t0,t0,tw,'x');const ph=m?hw+4:hw;box3(g,t0-.05,t0-.05,0,tw+.1,tw+.1,ph,shade(sc,.03),tex,top);if(!NOCREN)merlons(g,t0-.05,t0-.05,ph,tw+.1,tw+.1,sc);if(E)arm(t0+tw,t0,1-t0-tw,tw,'x');if(S)arm(t0,t0+tw,tw,1-t0-tw,'y')}
+ if(N)arm(t0,0,tw,t0,'y');if(Wm)arm(0,t0,t0,tw,'x');const ph=hw+15,tx=t0-.1,ts=tw+.2;box3(g,tx,tx,0,ts,ts,ph,shade(sc,.03),tex,top);if(!NOCREN)merlons(g,tx,tx,ph,ts,ts,sc);else box3(g,tx-.03,tx-.03,ph,ts+.06,ts+.06,3,shade(sc,-.1),null,shade(sc,.06));if(E)arm(t0+tw,t0,1-t0-tw,tw,'x');if(S)arm(t0,t0+tw,tw,1-t0-tw,'y')}
 function wallMask(b){let m=0;const D=[[0,-1,1],[1,0,2],[0,1,4],[-1,0,8]];for(const [dx,dy,bit] of D){const x=b.x+dx,y=b.y+dy;if(x<0||y<0||x>=W||y>=H)continue;const n=ents.get(occ[y*W+x]);if(n&&n.k==='b'&&n.o===b.o&&B[n.type].wall&&((n.type==='palisade'||!!B[n.type].wood)===(b.type==='palisade'||!!B[b.type].wood))&&((n.type==='wire')===(b.type==='wire')))m|=bit}return m}
 
 /* ---------- live gates: a portcullis that lifts and doors that swing ---------- */

@@ -134,7 +134,7 @@ function aiTick(p){const ai=p.ai,o=p.i;ai.t+=1;if(ai.vilT0==null)ai.vilT0=ai.vil
 /* ---------- placement ---------- */
 function swapWall(type,x,y,o){if(!B[type].gate||x<0||y<0||x>=W||y>=H)return null;const w=ents.get(occ[y*W+x]);if(!w||w.k!=='b'||w.o!==o||w.built<1)return null;const wood=!!B[type].wood;if(wood?w.type!=='palisade':(w.type!=='wall'&&w.type!=='palisade'))return null;return w}
 function canPlace(type,x,y,o,margin){const d=B[type];if(x<0||y<0||x+d.w>W||y+d.h>H)return false;let landN=0;
- for(let yy=y;yy<y+d.h;yy++)for(let xx=x;xx<x+d.w;xx++){const i=yy*W+xx;if(d.gate&&swapWall(type,xx,yy,o))continue;if(block[i]||occ[i])return false;if(d.water?ter[i]!==1:(ter[i]===1&&!(d.road&&bridgeOk(xx,yy))))return false;if(ter[i]===4)return false;if(o===0&&!explored[i])return false;if(!d.any&&o!==0&&terr[i]!==o+1)return false}
+ for(let yy=y;yy<y+d.h;yy++)for(let xx=x;xx<x+d.w;xx++){const i=yy*W+xx;if(d.gate&&swapWall(type,xx,yy,o))continue;if(block[i]||occ[i])return false;if(d.water?ter[i]!==1:(ter[i]===1&&!(d.road&&bridgeOk(xx,yy))&&!(seaWallT(type)&&!(P[o]&&P[o].ai)&&seaOk(xx,yy))))return false;if(ter[i]===4)return false;if(o===0&&!explored[i])return false;if(!d.any&&o!==0&&terr[i]!==o+1)return false}
  if(d.water){for(let yy=y-1;yy<=y+d.h;yy++)for(let xx=x-1;xx<=x+d.w;xx++){if(xx<0||yy<0||xx>=W||yy>=H)continue;const i=yy*W+xx;if(ter[i]!==1&&!block[i])landN++}if(!landN)return false}
  if(margin){for(let yy=y-1;yy<=y+d.h;yy++)for(let xx=x-1;xx<=x+d.w;xx++){if(xx<0||yy<0||xx>=W||yy>=H)return false;if(yy>=y&&yy<y+d.h&&xx>=x&&xx<x+d.w)continue;const i=yy*W+xx;if(block[i]>=2)return false;if(occ[i]&&!B[ents.get(occ[i]).type].flat)return false}}
  for(const u of units)if(u.o!==o&&!u.gar&&u.x>x&&u.x<x+d.w&&u.y>y&&u.y<y+d.h)return false;
@@ -146,17 +146,17 @@ function selWorkers(){return sel.map(id=>ents.get(id)).filter(u=>u&&u.k==='u'&&u
 function assignBuild(ws,ids){if(!ids.length)return;for(const v of ws){if(v.task&&v.task.k==='build'&&ents.has(v.task.id)){const q=v.task.q||(v.task.q=[]);for(const id of ids)if(id!==v.task.id&&!q.includes(id))q.push(id);continue}const prev=v.task&&(v.task.k==='gather'||v.task.k==='field'||v.task.k==='hunt')?v.task:null;if(prev&&prev.ph!=='ret')prev.ph=null;
  let best=ids[0],bd=1e9;for(const id of ids){const e=ents.get(id);const d=rectDist(v.x,v.y,e.x,e.y,e.w,e.h);if(d<bd){bd=d;best=id}}
  v.task={k:'build',id:best,q:ids.filter(i=>i!==best),prev};v.path=null}}
-function placeWhy(type,x,y){const d=B[type];for(let yy=y;yy<y+d.h;yy++)for(let xx=x;xx<x+d.w;xx++){if(xx<0||yy<0||xx>=W||yy>=H)return'off the map';const i=yy*W+xx;if(!explored[i])return'unexplored ground';if(d.water&&ter[i]!==1)return'docks go on water next to the shore';if(!d.water&&ter[i]===1)return'water';if(ter[i]===4)return'rocky mountain';if(block[i]||occ[i])return'something is in the way';}return'something is in the way'}
+function placeWhy(type,x,y){const d=B[type];for(let yy=y;yy<y+d.h;yy++)for(let xx=x;xx<x+d.w;xx++){if(xx<0||yy<0||xx>=W||yy>=H)return'off the map';const i=yy*W+xx;if(!explored[i])return'unexplored ground';if(d.water&&ter[i]!==1)return'docks go on water next to the shore';if(!d.water&&ter[i]===1)return seaWallT(type)?'too far out: sea walls reach 8 tiles from land':'water';if(ter[i]===4)return'rocky mountain';if(block[i]||occ[i])return'something is in the way';}return'something is in the way'}
 /* keep placing: with the toggle on (or Shift held on a keyboard) the same building stays in hand after each one is placed */
 let placeMore=false;function placeAgain(type){lastSig='';if(!(placeMore||(typeof keys!=='undefined'&&keys.has('shift'))))return null;if(!afford(P[0],B[type].cost)){toast('Out of '+Object.keys(B[type].cost).find(r=>P[0].res[r]<B[type].cost[r])+' for another '+B[type].n+'.','bad');return null}return {type,tx:null,ty:null,ax:null,ay:null,again:1}}
 function confirmPlace(){if(!placing||placing.tx==null)return;const p=P[0],d=B[placing.type];const ws=selWorkers();
  if(wallDrag(d)||d.road){if(placing.ax==null){placing.ax=placing.tx;placing.ay=placing.ty}
   const tiles=wallLine(placing.ax,placing.ay,placing.tx,placing.ty);const ids=[];
-  for(const [x,y] of tiles){if(!canPlace(placing.type,x,y,0,false))continue;if(!afford(p,d.cost)){toast('Not enough '+Object.keys(d.cost)[0]+' for the whole '+(d.road?'road':'wall'),'bad');break}pay(p,d.cost);const sw=swapWall(placing.type,x,y,0);if(sw)kill(sw,0,true);ids.push(mkBld(placing.type,0,x,y,false).id)}
+  for(const [x,y] of tiles){if(!canPlace(placing.type,x,y,0,false))continue;const d={cost:seaCost(placing.type,x,y),road:B[placing.type].road};if(!afford(p,d.cost)){toast('Not enough '+Object.keys(d.cost)[0]+' for the whole '+(d.road?'road':'wall'),'bad');break}pay(p,d.cost);const sw=swapWall(placing.type,x,y,0);if(sw)kill(sw,0,true);ids.push(mkBld(placing.type,0,x,y,false).id)}
   if(!ids.length){toast("Can't build there",'bad');placing.ax=placing.ay=null;lastSig='';return}assignBuild(ws,ids);placing=placeAgain(placing.type);panelDirty=true;return}
  if(!canPlace(placing.type,placing.tx,placing.ty,0,false)){toast("Can't build there: "+placeWhy(placing.type,placing.tx,placing.ty),'bad');return}
- if(!afford(p,d.cost)){toast('Need '+need(p,d.cost),'bad');return}
- pay(p,d.cost);if(d.gate)for(let yy=placing.ty;yy<placing.ty+d.h;yy++)for(let xx=placing.tx;xx<placing.tx+d.w;xx++){const sw=swapWall(placing.type,xx,yy,0);if(sw)kill(sw,0,true)}
+ const sc=seaCost(placing.type,placing.tx,placing.ty);if(!afford(p,sc)){toast('Need '+need(p,sc)+(sc!==d.cost?' (double in water)':''),'bad');return}
+ pay(p,sc);if(d.gate)for(let yy=placing.ty;yy<placing.ty+d.h;yy++)for(let xx=placing.tx;xx<placing.tx+d.w;xx++){const sw=swapWall(placing.type,xx,yy,0);if(sw)kill(sw,0,true)}
  const b=mkBld(placing.type,0,placing.tx,placing.ty,false);assignBuild(ws,[b.id]);
  fx.push({k:'ring',x:b.x+b.w/2,y:b.y+b.h/2,t:0,life:.6,c:'#7fe06a'});placing=placeAgain(placing.type);panelDirty=true}
 
