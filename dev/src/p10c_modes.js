@@ -47,12 +47,12 @@ function HILL(cull){const h=S.hill;if(!h)return;const c=PJ(h.x,h.y,0);if(!cull(c
  ctx.fillStyle=h.o>=0?PCOL[h.o]:'#e8dcc0';ctx.beginPath();ctx.moveTo(fp[0],fp[1]-22);ctx.quadraticCurveTo(fp[0]+9,fp[1]-20+Math.sin(performance.now()/200)*2,fp[0]+16,fp[1]-17);ctx.lineTo(fp[0],fp[1]-12);ctx.fill();
  if(h.o>=0){const left=Math.max(0,300-h.t);ctx.fillStyle='rgba(20,14,8,.85)';ctx.fillRect(c[0]-26,c[1]-112,52,16);ctx.fillStyle=PCOL[h.o];ctx.font='800 11px Alegreya Sans,sans-serif';ctx.textAlign='center';ctx.fillText(Math.floor(left/60)+':'+String(Math.floor(left%60)).padStart(2,'0')+(h.contested?' ⚔':''),c[0],c[1]-100)}ctx.restore()}
 /* history for the end-of-game graph */
-function histTick(){if(!S.hist)S.hist=[];S.hist.push(P.map(p=>{let a=0,v=0;for(const u of units)if(u.o===p.i){if(ud(u).tag==='vil')v++;else if(isMil(u))a++}return[a,v,blds.filter(b=>b.o===p.i&&!B[b.type].wall).length,Math.floor(p.st.gath)]}))}
+function histTick(){if(!S.hist)S.hist=[];S.hist.push(P.map(p=>{let a=0,v=0;for(const u of units)if(u.o===p.i){if(ud(u).tag==='vil')v++;else if(isMil(u))a++}return[a,v,blds.filter(b=>b.o===p.i&&!B[b.type].wall).length,Math.floor(p.st.gath),p.phase]}))}
 let chartK=0;
 function drawChart(){const cv=$('#endChart');if(!cv||!S||!S.hist||S.hist.length<2){if(cv)cv.hidden=true;return}cv.hidden=false;const dpr=Math.min(2,devicePixelRatio||1),w=cv.clientWidth||320,h=150;cv.width=w*dpr;cv.height=h*dpr;const g=cv.getContext('2d');g.scale(dpr,dpr);
  const H0=S.hist,n=H0.length;let mx=1;for(const row of H0)for(const v of row)mx=Math.max(mx,v[chartK]);g.fillStyle='#0006';g.fillRect(0,0,w,h);g.strokeStyle='#ffffff18';g.lineWidth=1;for(let k=1;k<4;k++){g.beginPath();g.moveTo(0,h*k/4);g.lineTo(w,h*k/4);g.stroke()}
  for(let o=0;o<P.length;o++){g.strokeStyle=PCOL[o];g.lineWidth=o===0?2.6:1.8;g.beginPath();H0.forEach((row,i)=>{const v=row[o]?row[o][chartK]:0;const x=6+(w-12)*i/(n-1),y=h-8-(h-20)*v/mx;i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke()}
- g.fillStyle='#e8dcc0';g.font='700 11px Alegreya Sans,sans-serif';g.fillText('max '+mx,6,13);g.textAlign='right';g.fillText(Math.floor(S.t/60)+' min',w-6,h-3);document.querySelectorAll('#chartTabs [data-k]').forEach(b=>b.classList.toggle('on',+b.dataset.k===chartK))}
+ g.fillStyle='#e8dcc0';g.font='700 11px Alegreya Sans,sans-serif';g.fillText('max '+mx,6,13);g.textAlign='right';g.fillText(Math.floor(S.t/60)+' min',w-6,h-3);chartAges(g,w,h,H0,n);document.querySelectorAll('#chartTabs [data-k]').forEach(b=>b.classList.toggle('on',+b.dataset.k===chartK))}
 document.querySelectorAll('#chartTabs [data-k]').forEach(b=>b.onclick=()=>{chartK=+b.dataset.k;drawChart()});
 /* achievements */
 const ACH=[['win','First Crown','Win a game.'],['hard','Iron Crown','Win on Hard.'],['three','Against All Odds','Win against 3 rivals.'],['untouch','Untouchable','Win without losing a single building.'],['quick','Swift Conquest','Win in under 25 minutes.'],
