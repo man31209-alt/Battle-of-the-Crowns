@@ -394,3 +394,13 @@ Mission `drop` (Skyfall): a scripted straight attack lost every unit without scr
 
 ## v108 (campaign pass)
 All ten campaign chapters played on autopilot (`dev/tests/node_camp108.js IDS`; chapters need the story screen's Go clicked): c1, c2 win in 6-9 minutes, no errors anywhere. `k3` enemy stockpile capped (900 food/wood/gold, 300 stone): it had 59 soldiers to the player's 41 at five minutes, now about 28 to 40. `checkEnd` shows a campaign chapter's `outro` on a plain conquest win (k2 can be won early by storming the passive enemy town). Autopilot does not finish conquest chapters (c3-c5, k3-k5) inside 42 minutes; that is the autopilot being a poor closer, as in skirmish. k4 (islands, diff 1): enemy reached 142 units to the autopilot's 34 - worth a hand-check if Matthew reports it too hard.
+
+## v109 (Matthew's list, part one)
+Matthew's list of eleven (see below for what is still open). Done here:
+- Resume building: `p10_ui.js` tap handler no longer ignores an unfinished own road/rail when a builder is selected; new `roadRest(b)` queues every connected unfinished piece of the same run (roads/rails or walls).
+- Rail bends: `railSprite` masks 3/6/12/9 draw a quarter-circle (`p7_art.js`).
+- `RAMT` gold 1500, stone 1200, iron 960 (3x). Oil is pumped, not mined, so unchanged.
+- Keep placing: `placeMore` toggle + `placeAgain(type)` in `p6_ai.js`; panel button `pmore`; Shift (`keys.has('shift')`) does the same on desktop and releasing it drops the ghost.
+- Group movement (`groupTask` in `p10_ui.js`): far-side spots are handed out first, ships and big units get every second tile (`spotsNear(w,n,nav,step)`), group pace `gs` = slowest non-siege, tasks carry `grp:1` so a unit within 0.8 of its spot after one retry counts as arrived, and parked units are pushed less by arriving ones (`separate`). Test `dev/tests/node_group109.js`.
+Still to do, agreed with Matthew: (B) computer crossing water + loading dock building (boarding only at a dock; landing on any beach stays); (C) raised wall ends/corners, walls and gates in water (deep water allowed at double stone); (D) scripted chat with leaders by mood, hotkey on desktop and a small unobtrusive button on phone; real-AI chat maybe later. Tabled: online multiplayer, cheats.
+- Facing: `faceTo(u,x,y)` in `p2_core.js` turns a unit by screen direction (x-y), not world x, and sets `u._wb` when the target is up-screen; `artUnit` then shows the `_b` back painting while working (no back work-pose frames exist yet: the back view only rocks. Painting `__mine1_b` etc. would finish this).
