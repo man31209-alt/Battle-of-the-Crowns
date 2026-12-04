@@ -71,7 +71,7 @@ function aiTick(p){const ai=p.ai,o=p.i;ai.t+=1;if(ai.vilT0==null)ai.vilT0=ai.vil
    for(let r=4;r<=44;r++)for(let k=0;k<64;k++){const a=k/64*6.28;const x=Math.round(home.x+Math.cos(a)*r),y=Math.round(home.y+Math.sin(a)*r);if(x<0||y<0||x>=W-1||y>=H-1||ter[y*W+x]!==1)continue;if((ai.dockBad||[]).some(q=>Math.abs(q[0]-x)+Math.abs(q[1]-y)<7))continue;if(big(y*W+x)&&canPlace('dock',x,y,o,false)){/* a builder must be able to walk there from home */let ok=false;for(let yy=y-1;yy<=y+2&&!ok;yy++)for(let xx=x-1;xx<=x+2&&!ok;xx++)if(xx>=0&&yy>=0&&xx<W&&yy<H&&ter[yy*W+xx]!==1&&landAt(xx+.5,yy+.5)===hl&&hl)ok=true;if(ok)return[x,y]}}return null})()}
  const wi=ai.dockWater;
  if(wi&&gatherers>=12&&!has('dock').length&&!pending('dock'))aiBuild(p,'dock',wi[0],wi[1],0,6);
- if(!peace())for(const u of my)if(u.air&&u.type!=='transport'&&!u.task&&!u.gar&&!u.rtb){const e=u.type==='bomber'?(nearestEnemyBld(u,999)||nearestEnemy(u,999,true)):nearestEnemy(u,999,true);if(e)u.task={k:'atk',id:e.id}}
+ if(!peace())aiAirWing(p,my,home);
  const docks=has('dock',1);if(docks.length){const boats=my.filter(u=>u.type==='fishboat').length,gal=my.filter(u=>u.type==='galley'||u.type==='torpboat'||u.type==='fireship'||u.type==='carrack'||u.type==='shipline'||u.type==='ironclad'||u.type==='dreadnought'||u.type==='submarine'||u.type==='destroyer'||u.type==='carrier').length;const dk=docks[0];
   if(!dk.queue.length&&boats<(ai.diff?5:3)){const c=costOf(p,U.fishboat.cost,'u','fishboat');if(afford(p,c)&&room>0){pay(p,c);dk.queue.push({u:'fishboat',p:0})}}
   else if(!dk.queue.length&&p.phase>=1&&gal<ai.diff+1&&!ai.saving){let st=p.phase>=8&&Math.random()<.2&&!my.some(u=>u.type==='carrier')?'carrier':p.phase>=9&&Math.random()<.5?'destroyer':p.phase>=8&&Math.random()<.35?'submarine':p.phase>=7&&Math.random()<.3?'torpboat':p.phase>=7&&Math.random()<.6?'dreadnought':p.phase>=6&&Math.random()<.6?'ironclad':p.phase>=5&&Math.random()<.6?'shipline':p.phase>=4&&Math.random()<.6?'carrack':Math.random()<.35?'fireship':'galley';const tl=trainList(dk).filter(t=>U[t].atk>0);if(tl.length&&tl.indexOf(st)<0)st=tl[Math.floor(Math.random()*tl.length)];const c=costOf(p,U[st].cost,'u',st);if(afford(p,c)&&room>0&&unitOk(p,st,dk)){pay(p,c);dk.queue.push({u:st,p:0})}}}
@@ -176,3 +176,19 @@ function aiRetreat(p,home){const ai=p.ai;if(!ai.waves.size||ai.waveN<6)return;co
  if(foe<ws.length*1.5)return;for(const u of ws){u.task={k:'move',x:home.x+(Math.random()-.5)*5,y:home.y+(Math.random()-.5)*5};u.path=null}ai.waves.clear();ai.waveN=0;ai.regroup=ai.t+90}
 function aiBreach(p){const ai=p.ai;if(!ai.waves.size||ai.t%3)return;for(const id of ai.waves){const u=ents.get(id);if(!u||!u.task||u.task.k!=='atk'||!u.partial||u.noWave>S.t)continue;const cur=ents.get(u.task.id);if(cur&&cur.k==='b'&&B[cur.type].wall)continue;
  let wb=null,wd=14;for(const b of blds){if(!isEnemy(p.i,b.o)||!B[b.type].wall||(b.noR&&b.noR[p.i]>S.t))continue;const d=rectDist(u.x,u.y,b.x,b.y,b.w,b.h)+(B[b.type].gate?-3:0);if(d<wd){wd=d;wb=b}}if(wb){u.task={k:'atk',id:wb.id,wave:1,breach:1};u.path=null}}}
+
+/* the computer's air wing: aircraft wait parked at the field, scramble when the town is threatened, and otherwise fly
+   out together (three or more, or alongside an army that is already fighting) instead of trickling off one by one */
+function aiAirWing(p,my,home){const ai=p.ai,ready=my.filter(u=>u.air&&u.type!=='transport'&&!u.task&&!u.gar&&!u.rtb&&!(u.fl&&u.fl.st!=='park')&&!(AIRFUEL[u.type]&&u.fuel!=null&&u.fuel<AIRFUEL[u.type]*.5&&u.gnd));if(!ready.length)return;
+ const near=(u,x,y,r)=>{let best=null,bd=r;for(const e of units){if(!isEnemy(p.i,e.o)||e.gar||camoOn(e)||!canHitTarget(u,e))continue;const d=Math.hypot(e.x-x,e.y-y);if(d<bd){bd=d;best=e}}return best};
+ const hx=home.x+(home.w||0)/2,hy=home.y+(home.h||0)/2;
+ /* scramble: raiders near the town */const raid=near(ready[0],hx,hy,15);
+ if(raid){for(const u of ready){const e=near(u,hx,hy,15)||raid;if(canHitTarget(u,e))u.task={k:'atk',id:e.id};else{const b=nearestEnemyBld(u,999);if(b&&u.type==='bomber'&&Math.hypot(b.x-hx,b.y-hy)<15)u.task={k:'atk',id:b.id}}}return}
+ /* support an army that is in a fight */let front=null;for(const id of ai.waves){const w=ents.get(id);if(w&&!w.gar&&w.task&&w.task.k==='atk'){const t=ents.get(w.task.id);if(t&&isEnemy(p.i,t.o)){front=t;break}}}
+ const all=my.filter(u=>u.air&&u.type!=='transport').length;
+ if(!front&&ready.length<Math.min(3,Math.max(1,all))){return}
+ if(!front&&(ai.airT||0)>ai.t)return;ai.airT=ai.t+25;
+ const fx0=front?(front.k==='b'?front.x+front.w/2:front.x):hx,fy0=front?(front.k==='b'?front.y+front.h/2:front.y):hy;
+ for(const u of ready){let e=null;if(u.type==='bomber'){e=front&&front.k==='b'?front:null;if(!e){let bd=1e9;for(const b of blds){if(!isEnemy(p.i,b.o)||B[b.type].flat||B[b.type].wall)continue;const d=Math.hypot(b.x-fx0,b.y-fy0);if(d<bd){bd=d;e=b}}}}
+  else e=near(u,fx0,fy0,front?14:999)||(front&&canHitTarget(u,front)?front:null)||near(u,fx0,fy0,999);
+  if(!e)e=nearestEnemyBld(u,999);if(e)u.task={k:'atk',id:e.id}}}
