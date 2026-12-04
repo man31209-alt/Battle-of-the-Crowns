@@ -388,7 +388,7 @@ const canBuild=u=>{const d=ud(u);return d.tag==='vil'||!!d.cit};
 function costStr(c){const m={food:'cf',wood:'cw',gold:'cg',stone:'cs2',iron:'ci',horse:'ch'};return Object.keys(c).map(k=>`<i class="${m[k]}"></i>${c[k]}`).join('')}
 function need(p,c){const out=[];for(const r in c){const d=c[r]-(p.res[r]||0);if(d>0)out.push(Math.ceil(d)+' more '+r)}return out.join(' and ')}
 const land=i=>ter[i]!==1&&ter[i]!==4;
-const pass=(i,o,nav)=>{if(nav===3)return true;if(nav===2){if(ter[i]===4||(ter[i]===1&&!(S&&S.frozen&&iceM&&iceM[i]))||(ter[i]===2&&S&&S.flood>S.t&&!(S.frozen&&iceM&&iceM[i])))return false;const b=block[i];if(b===0)return true;if(overM&&overM[i]&&!isEnemy(o,overM[i]-1))return true;const g=ents.get(occ[i]);if(g&&B[g.type].wall&&!B[g.type].gate&&isEnemy(o,g.o))return true;if(b===3)return !!g&&g.o===o&&!g.locked;return false}
+const pass=(i,o,nav)=>{if(nav===3)return true;if(nav===2){if(ter[i]===4||(ter[i]===1&&!(S&&S.frozen&&iceM&&iceM[i]))||(ter[i]===2&&S&&S.flood>S.t&&!(S.frozen&&iceM&&iceM[i])))return false;const b=block[i];if(b===0)return true;if(overM&&overM[i]&&!isEnemy(o,overM[i]-1))return true;const g=ents.get(occ[i]);if(g&&B[g.type].wall&&!B[g.type].gate&&g.type!=='wire'&&isEnemy(o,g.o))return true;if(b===3)return !!g&&g.o===o&&!g.locked;return false}
  if(nav)return (ter[i]===1||ter[i]===2)&&block[i]===0&&!(S&&S.frozen&&iceM&&iceM[i]);if((ter[i]===1&&!(S&&S.frozen&&iceM&&iceM[i]))||ter[i]===4||(ter[i]===2&&S&&S.flood>S.t&&!(S.frozen&&iceM&&iceM[i])))return false;const b=block[i];if(b===0)return true;if(overM&&overM[i]&&!isEnemy(o,overM[i]-1))return true;if(b===3){const g=ents.get(occ[i]);return !!g&&g.o===o&&!g.locked}return false};
 const passXY=(x,y,o,nav)=>x>=0&&y>=0&&x<W&&y<H&&pass(y*W+x,o,nav);
 
@@ -810,13 +810,14 @@ function computeTerritory(){terrDirty=false;terr.fill(0);const best=new Float32A
 /* ---------- real sieges: siege towers, ladders, ram crews, splintering gates ---------- */
 let overM=null,overFor=null;
 function overMap(){if(overFor!==S||!overM||overM.length!==N){overFor=S;overM=new Uint8Array(N)}return overM}
-const isWallB=g=>g&&B[g.type]&&B[g.type].wall&&!B[g.type].gate;
+const isWallB=g=>g&&B[g.type]&&B[g.type].wall&&!B[g.type].gate&&g.type!=='wire';
 const mvNav=u=>u.air?3:u.nav?1:(P[u.o]&&P[u.o].m.ladders&&ud(u).tag==='inf'?2:0);
 function towerDock(u,t,dt){const w=ents.get(t.id);if(!w||w.dead||!isWallB(w)){undock(u);u.task=null;return}
  const d=rectDist(u.x,u.y,w.x,w.y,w.w,w.h);if(d<1.25){if(u.dockW!==w.id){undock(u);u.dockW=w.id;const m=overMap();m[w.y*W+w.x]=u.o+1;
    for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const g=ents.get(occ[(w.y+dy)*W+w.x+dx]);if(isWallB(g))m[g.y*W+g.x]=u.o+1}
    if(u.o===0)toast('Siege tower in place! Your soldiers can now climb over this wall.','good',{x:u.x,y:u.y});sfx('creak',u.x,u.y)}u.path=null;return}
- if(!u.path||!u.path.length){if(u.rp>0||pathBusy(u))return;t.n=(t.n||0)+1;if(t.n>8){u.task=null;return}u.rp=.8;pathRect(u,w.x,w.y,w.x,w.y,true)}step(u,dt)}
+ if(!u.path||!u.path.length){if(u.rp>0||pathBusy(u))return;t.n=(t.n||0)+1;if(t.n>8){u.task=null;return}u.rp=.8;pathRect(u,w.x,w.y,w.x,w.y,true)}
+ if(stalled(u,'dk',dt,10)){w.noR=w.noR||{};w.noR[u.o]=S.t+90;u.task=null;u.path=null;return}step(u,dt)}
 function undock(u){if(!u.dockW)return;const w=ents.get(u.dockW);const m=overMap();if(w){m[w.y*W+w.x]=0;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const g=ents.get(occ[(w.y+dy)*W+w.x+dx]);if(isWallB(g)&&m[g.y*W+g.x]===u.o+1)m[g.y*W+g.x]=0}}u.dockW=0}
 function siegeTick(){const m=overMap();for(const u of units){if(u.type!=='stower'||!u.dockW)continue;if(u.dead||!u.task||u.task.k!=='dock'){undock(u)}}
  for(const b of blds){if(!isWallB(b)||!m[b.y*W+b.x])continue;if(!units.some(u=>u.type==='stower'&&u.dockW===b.id))m[b.y*W+b.x]=0}}
@@ -1216,15 +1217,15 @@ function ferryTick(){if(!S||S.editor)return;for(const p of P){if(!p.ai||p.alive=
 /* ---------- smarter AI: adapts to the player, uses siege towers, taunts ---------- */
 function aiScout(p){const ai=p.ai;if(ai.seenT&&S.t-ai.seenT<60)return ai.seen;ai.seenT=S.t;const foe=units.filter(u=>isEnemy(p.i,u.o)&&isMil(u)&&!u.gar);const n=foe.length||1;
  const c={cav:0,arc:0,inf:0,sie:0};for(const u of foe){const t=ud(u).tag;if(c[t]!=null)c[t]++}
- const forts=blds.filter(b=>isEnemy(p.i,b.o)&&(B[b.type].wall||b.type==='tower'||b.type==='sentry'||b.type==='castle')).length;
- const rush=lastHitBy0(p)<480;ai.seen={cav:c.cav/n,arc:c.arc/n,inf:c.inf/n,n:foe.length,forts,walls:blds.filter(b=>isEnemy(p.i,b.o)&&B[b.type].wall&&!B[b.type].gate).length,rush};return ai.seen}
+ const forts=blds.filter(b=>isEnemy(p.i,b.o)&&((B[b.type].wall&&b.type!=='wire')||b.type==='tower'||b.type==='sentry'||b.type==='castle')).length;
+ const rush=lastHitBy0(p)<480;ai.seen={cav:c.cav/n,arc:c.arc/n,inf:c.inf/n,n:foe.length,forts,walls:blds.filter(b=>isEnemy(p.i,b.o)&&isWallB(b)).length,rush};return ai.seen}
 function lastHitBy0(p){return p.ai.firstHit!=null?p.ai.firstHit:1e9}
 function aiCounterPick(p,opts,b){const s=aiScout(p);if(!s||!opts.length)return null;const w=opts.map(t=>{const d=U[t];let v=1;
   if(s.cav>.35&&(/spear|pike|halberd|mameluke/.test(t)))v*=3.2;if(s.arc>.35&&d.tag==='cav')v*=2.6;if(s.arc>.35&&/woad|samurai|militia|manatarms|longsword/.test(t))v*=1.4;if(s.inf>.5&&d.tag==='arc')v*=2.2;
   if(t==='stower')v*=s.walls>=6?2.5:0;if((t==='ram'||t==='treb'||t==='mangonel'||t==='bombard'||t==='fieldgun'||t==='artillery'||t==='howitzer'||t==='rocket')&&s.forts>=5)v*=2.2;if(d.ph>=4)v*=2.5;if(d.ph>=5)v*=1.6;if(d.ph>=6)v*=1.5;if(d.ph>=7)v*=1.5;if(d.ph>=8)v*=1.5;if(d.ph>=9)v*=1.5;if(t==='aagun')v*=.4;if(d.uu)v*=1.5;if(isHero(t))v*=.6;return v});
  const tot=w.reduce((a,b)=>a+b,0);if(!tot)return null;let r=Math.random()*tot;for(let i=0;i<opts.length;i++){r-=w[i];if(r<=0)return opts[i]}return opts[0]}
 function aiSiegeTick(){for(const u of units){if(u.type!=='stower'||!P[u.o]||!P[u.o].ai||u.dockW)continue;if(u.task&&u.task.k==='dock')continue;if(u.task&&u.task.k==='move'&&Math.random()<.5)continue;
-  let best=null,bd=1e9;for(const w of blds){if(!isWallB(w)||!isEnemy(u.o,w.o))continue;const d=Math.hypot(w.x-u.x,w.y-u.y);if(d<bd){bd=d;best=w}}if(best){u.task={k:'dock',id:best.id};u.path=null}}
+  let best=null,bd=1e9;for(const w of blds){if(!isWallB(w)||!isEnemy(u.o,w.o)||(w.noR&&w.noR[u.o]>S.t))continue;const d=Math.hypot(w.x-u.x,w.y-u.y);if(d<bd){bd=d;best=w}}if(best){u.task={k:'dock',id:best.id};u.path=null}}
  for(const p of P){if(!p.ai||p.alive===false)continue;aiScout(p);const s=p.ai.seen;if(!s)continue;
   if(p.phase>=2&&s.walls>=6){if(!blds.some(b=>b.o===p.i&&b.type==='workshop')&&p.res.wood>=320&&!p.ai.wsT){p.ai.wsT=1;const home=blds.find(b=>b.o===p.i&&b.type==='tc');if(home)aiBuild(p,'workshop',home.x+2+(Math.random()-.5)*14,home.y+2+(Math.random()-.5)*14)}const has=k=>p.techs.has?p.techs.has(k):p.techs.includes(k);
    if(!has('ladders')&&techOk(p,'ladders')){const br=blds.find(b=>b.o===p.i&&b.type==='barracks'&&b.built>=1&&!b.queue.length);const c=costOf(p,TECH.ladders.cost,'t');if(br&&afford(p,c)){pay(p,c);br.queue.push({t:'ladders',p:0})}}
