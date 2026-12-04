@@ -410,3 +410,8 @@ Still to do, agreed with Matthew: (B) computer crossing water + loading dock bui
 - AI (`p6c_ferry.js`): builds a pier by its dock, retries elsewhere if the foundation is never reached, moors cogs at it, and picks another beach when a landing fails (`f.tries`). `p6_ai.js`: `ai.dockWater` is now a real placeable dock spot on a big body of water that a builder can walk to (`ai.dockBad` remembers abandoned spots).
 - Only `fourcorners` is truly overseas ('islands' has sandbars). Tests `dev/tests/node_sea110*.js`: about 5 of 6 games end with the computer conquering an idle player's island; the odd one still stalls (cogs sit loaded) - not yet found.
 - Transport planes are still only used for the paradrop ability near enemy buildings; a proper AI airborne invasion is not done.
+
+## v111 (wall turrets, sea walls)
+- `wallModel0` (`p7_art.js`): only N+S or E+W masks draw a plain run; ends, corners, junctions and lone pieces get a turret (stone/sand/brick/concrete block `hw+15` high; palisade a thicker taller centre post). No paintings needed.
+- Sea walls (`p2_core.js`): `seaWallT` (wall, gate, gatev), `seaOk` (dry land within 8 tiles), `seaB(b)`, `seaCost` (double on water), `seaStand` (where a builder stands). `canPlace` allows them on water for human players only (the AI does not build them). `doBuild` lets a builder work a water piece from `seaStand`. `pass()` for ships lets a friendly, finished, unlocked gate through (`block===3`).
+- Not done: the computer does not deliberately attack sea walls that shut its ships out; palisades cannot go in water.
