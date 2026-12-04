@@ -104,7 +104,7 @@ function sroof(g,st,x,y,z,w,d,rh,ov,axis,wcol){const k=st.kind;
  if(k==='yurt')return hip(g,x,y,z,w,d,rh*.75,.03,st.roof,st.roofTex,false);
  merlons(g,x,y,z,w,d,shade(wcol,-.06))}
 function hut(g,st,x,y,w,d,h,rh,axis,o={}){const flat=st.kind==='flat';const wc=o.wall||st.wall;box3(g,x,y,0,w,d,h,wc,o.tex||st.wallTex,flat?st.roof:null,null,o.feat);sroof(g,st,x,y,h,w,d,rh,o.ov??.12,axis,wc)}
-const ZMX={wire:36,trench:30,btower:140,well:50,pgate:56,tc:150,castle:150,tower:140,palisade:46,wall:56,gate:78,field:10,farmstead:100,storehouse:70,dock:70,market:100,temple:170,sentry:100,outpost:80,corral:44,wonder:240,barracks:110,range:110,stable:100,smith:110,workshop:110,house:90};
+const ZMX={wire:36,trench:30,btower:140,well:50,pgate:56,tc:150,castle:150,tower:140,palisade:46,wall:56,gate:78,field:10,farmstead:100,storehouse:70,dock:70,pier:50,market:100,temple:170,sentry:100,outpost:80,corral:44,wonder:240,barracks:110,range:110,stable:100,smith:110,workshop:110,house:90};
 function model(g,type,sk,col,tier=2,o=-1){let st=tierStyle(sk,tier);if(o===0&&tier>=1&&S&&S.opts&&ROOFS[S.opts.roof]&&st.kind!=='flat')st=Object.assign({},st,ROOFS[S.opts.roof]);const bigO=(feat)=>({wall:st.big,tex:st.bigTex,feat});
  switch(type==='btower'?'tower':type==='factory'||type==='airfield'?'smith':type==='radar'||type==='sam'?'outpost':type==='bunker'||type==='coastgun'?'tower':type==='refinery'||type==='powerplant'?'smith':type==='station'?'storehouse':type){
  case 'well':{shadow3(g,.1,.1,.8,.8,30);cyl(g,.5,.5,0,.36,8,'#a09a8e','stone','#2c4a66');FNS=true;box3(g,.16,.46,0,.07,.07,24,'#6b4a2c',null,'#7a5634');box3(g,.78,.46,0,.07,.07,24,'#6b4a2c',null,'#7a5634');FNS=false;box3(g,.08,.34,24,.86,.32,4,'#7a4a2c','thatch','#9a6a3a');break}
@@ -163,6 +163,7 @@ case 'storehouse':{shadow3(g,.25,.25,1.5,1.1,40);for(const [a,b] of [[.3,.3],[1.
   rail([.15,.15],[1.85,.15],8);rail([.15,.15],[.15,1.85],8);rail([.15,.15],[1.85,.15],4);rail([.15,.15],[.15,1.85],4);
   for(const [a,b] of posts)box3(g,a-.04,b-.04,0,.08,.08,11,'#7a5634',null,'#9a7448');box3(g,.9,.6,0,.5,.22,5,'#6b4a2c','plank','#5a7ab0');box3(g,.4,1.1,0,.35,.3,7,'#cdb26a','thatch','#dcc27a');
   rail([1.85,.15],[1.85,1.85],8);rail([.15,1.85],[1.85,1.85],8);rail([1.85,.15],[1.85,1.85],4);rail([.15,1.85],[1.85,1.85],4);FNS=false;break}
+ case 'pier':{const deck='#8a6440';FNS=true;for(const [a,b] of [[.1,.1],[1.9,.1],[.1,1.9],[1.9,1.9]])box3(g,a-.06,b-.06,-6,.12,.12,12,'#5a4028');box3(g,0,0,5,2,2,2,deck);box3(g,1.3,.15,7,.5,.5,9,'#7a5a3a');break}
  case 'dock':{const deck='#8a6440';FNS=true;for(const [a,b] of [[.1,.1],[1.9,.1],[.1,1.9],[1.9,1.9],[1,.1],[.1,1],[1.9,1],[1,1.9]])box3(g,a-.06,b-.06,-6,.12,.12,12,'#5a3e26',null,null);FNS=false;
   box3(g,0,0,4,2,2,3,deck,'plank',deck,'plank');box3(g,.2,.2,7,.7,.7,14,st.wall,st.wallTex,st.kind==='flat'?st.roof:null);if(st.kind!=='flat')sroof(g,st,.2,.2,21,.7,.7,9,.06,'x',st.wall);
   const c=PJ(1.6,1.5,7),t=PJ(1.6,1.5,40);g.strokeStyle='#4a3020';g.lineWidth=2;g.beginPath();g.moveTo(c[0],c[1]);g.lineTo(t[0],t[1]);g.lineTo(t[0]-16,t[1]+6);g.stroke();g.lineWidth=.8;g.beginPath();g.moveTo(t[0]-16,t[1]+6);g.lineTo(t[0]-16,t[1]+20);g.stroke();

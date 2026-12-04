@@ -28,6 +28,7 @@ Release: edit `dev/src/*`, build, bump `sw.js` cache name and `VER`/`NEWS` in `d
 - `p10z_v102.js` Last Stand (`standWave`), fixed-army battles (`HB`, `hbTick`), missile silo (`mslFire`, `mslTick`, `MSLDRAW`), battle replay (`REPLAY`, `showReplay`), leaders (`LEADERS`, portraits `l_<civ>[_e2]`), ally requests (`allyAskTick`), tech chart (`treeChart`), firing recoil (`fireFx`).
 - `p10y_v101.js` AI bridges and railway gun (`aiBridge`, `aiRailGun`), train raiding (`trainLoot`), night searchlights (`NIGHTX`), rocket lift-off (`launchTick`, `launchDraw`, `padSprite`), campaign set pieces (`fortLine`, `setPiece`).
 - `p10zb_v103.js` gatehouses: gates are one 3-tile building (`gate`/`pgate` 3x1, hidden twins `gatev`/`pgatev` 1x3), `gateTurn`, `gateSprite`/`gateDraw` (paintings `b_gate[_e1|_e2|_e3|_sand][_open]`, `b_pgate[_open]`), `gateFix` for old saves.
+- `p3b_navy.js` transports and the Loading Dock (`pier`): units board only at a friendly pier (`doBoard`, `pierFor`, `pierMoor`, `pierGrant`); `p6c_ferry.js` is the computer's sea crossings.
 - `p2b_strat.js` strategic resources (iron, horses, oil; refineries, fuel). `p10n_abil.js` unit abilities, aircraft fuel, paratroopers, mines. `p10s_fun.js` quick battle (`quickTown`).
 - Roads and railways are `flat:1,road:1` buildings (`roadM` 1 = road, 2 = rail); a building can require a tech with `tq`.
 - `p2_core.js` core helpers (`pay`, `refund`, `kill`, `isEnemy`, `calcPop`).
