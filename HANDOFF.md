@@ -377,3 +377,8 @@ Painting scripts: `dev/art-pipeline/gen103.sh`, `gopen.py` (puts an edited "open
 ## v104
 `gateFriend(g,o)` in `p2_core.js`: gates pass (and open for) the owner and anyone on the owner's team. Placement ghost draws `gateSprite`.
 Play-test notes: on Hard, computer players of equal strength do not eliminate each other within an hour (they do beat an idle player in 14 to 22 minutes); fortress rings were checked to be sealed.
+
+## v105 (battle balance)
+`hbTick`: the objective takes half damage (`m.hqHp` tracking) and shelling it from more than 4 tiles brings the nearest defenders out (`m.sallyT`, toast once). Player armies enlarged in b1, b3, b5; b2 and b4 enlarged on both sides. `S.mission.n0` = starting army; `starScore` loss star is `floor(n0/3)` for these battles; `PAR` 4 min (b2, b4) or 6 min.
+Tuning method: `/tmp` scripts replay each battle with a blind attack-move bot and a guns-first bot; target is blind = win with heavy losses (two stars), careful = three.
+Clips for Matthew are recorded with Playwright `recordVideo` and converted with ffmpeg (he cannot watch a live screen from the cloud session).

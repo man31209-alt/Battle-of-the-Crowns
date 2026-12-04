@@ -17,7 +17,8 @@ function guildNear(o,x,y){for(const b of blds)if(b.o===o&&b.lvl&&UPG[b.type]&&UP
 function upgFx(g,b){if(!b.lvl&&!b.upgT)return;const p=PJ(b.x+b.w,b.y+b.h,0);if(b.upgT){const f=1-(b.upgT-S.t)/UPG[b.type].tm;g.fillStyle='rgba(0,0,0,.55)';g.fillRect(p[0]-22,p[1]-8,44,6);g.fillStyle='#f2cf6a';g.fillRect(p[0]-21,p[1]-7,42*clamp(f,0,1),4);return}
  footprint(g,b.x-.06,b.y-.06,b.w+.12,b.h+.12);g.strokeStyle='rgba(200,190,170,.85)';g.lineWidth=2.4;g.stroke();const q=PJ(b.x+b.w-.2,b.y+b.h-.2,0);g.strokeStyle='#3a2a18';g.lineWidth=1.4;g.beginPath();g.moveTo(q[0],q[1]);g.lineTo(q[0],q[1]-28);g.stroke();g.fillStyle='#f2cf6a';g.beginPath();g.moveTo(q[0],q[1]-28);g.lineTo(q[0]+9,q[1]-25);g.lineTo(q[0],q[1]-22);g.fill()}
 /* ---------- prisoners and ransom ---------- */
-function tryCapture(e,by){if(e.k!=='u'||by==null||by<0||by===e.o||!P[by]||!isEnemy(by,e.o))return false;const d=ud(e);if(!(d.hero||(e.rank||0)>=3)||d.tag==='kng'||e.nav)return false;if(Math.random()>.6)return false;
+function tryCapture(e,by){if(S.mission&&S.mission.nosup)return false; /* fixed-army battles have no town to ransom from */
+ if(e.k!=='u'||by==null||by<0||by===e.o||!P[by]||!isEnemy(by,e.o))return false;const d=ud(e);if(!(d.hero||(e.rank||0)>=3)||d.tag==='kng'||e.nav)return false;if(Math.random()>.6)return false;
  const p=P[by];p.prisoners=p.prisoners||[];p.prisoners.push({type:e.type,o:e.o,vn:e.vn||d.n,rank:e.rank||0,ve:e.ve,kills:e.kills||0,t:S.t});const nm=e.vn&&!d.hero?vetName(e):d.n;
  if(by===0){toast(`${nm} of the ${P[e.o].civN} has been taken prisoner! Ransom him from the 🤝 screen.`,'good',{x:e.x,y:e.y});if(typeof chron==='function')chron(`We captured ${nm} of the ${P[e.o].civN} in battle.`)}
  else if(e.o===0){toast(`${nm} has been captured by the ${p.civN}! You can pay his ransom from the 🤝 screen.`,'bad',{x:e.x,y:e.y});if(typeof chron==='function')chron(`${nm} was taken prisoner by the ${p.civN}.`)}return true}
