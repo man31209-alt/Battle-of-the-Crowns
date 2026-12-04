@@ -4,8 +4,8 @@ let STARS={};try{STARS=JSON.parse(localStorage.getItem('boc-stars')||'{}')}catch
 const PAR={c3:18,c4:25,c5:35,k3:22,k4:30,k5:40};
 const starTxt=id=>{const s=STARS[id];return s?`<span style="color:#f2cf6a;letter-spacing:1px">${'★'.repeat(s.s)}${'☆'.repeat(3-s.s)}</span>`:(missDone[id]?'<span style="color:#f2cf6a">★☆☆</span>':'')};
 const starTotal=()=>Object.values(STARS).reduce((a,s)=>a+(s.s||0),0);
-function starScore(){const m=S.mission,p=P[0],held=m.id==='k2'||m.id==='hold';/* missions where you must last the whole time cannot be won early */const par=PAR[m.id]?PAR[m.id]*60:m.end?m.end*.7:20*60,quick=held?p.st.lost<=20:S.t<=par,few=p.st.lost<=(held?10:12);
- return {s:1+(quick?1:0)+(few?1:0),rows:[['Victory',true],[held?'Lost 20 units or fewer':'Finished within '+Math.round(par/60)+' minutes',quick],['Lost '+(held?10:12)+' units or fewer',few]]}}
+function starScore(){const m=S.mission,p=P[0],held=m.id==='k2'||m.id==='hold';/* missions where you must last the whole time cannot be won early */const par=PAR[m.id]?PAR[m.id]*60:m.end?m.end*.7:20*60,quick=held?p.st.lost<=20:S.t<=par,cap=m.n0?Math.max(2,Math.floor(m.n0/3)):(held?10:12),few=p.st.lost<=cap;
+ return {s:1+(quick?1:0)+(few?1:0),rows:[['Victory',true],[held?'Lost 20 units or fewer':'Finished within '+Math.round(par/60)+' minutes',quick],['Lost '+cap+' units or fewer',few]]}}
 function medals(win){const p=P[0],st=p.st,out=[],t=S.t/60,add=(ic,n,d)=>out.push([ic,n,d]);
  if(win&&t<15)add('⚡','Lightning War','Won in under 15 minutes');if(t>=60)add('⏳','The Long War','Fought for more than an hour');
  if(st.kills>=20&&st.kills>=3*Math.max(1,st.lost))add('🛡','Iron Discipline','Three enemies fell for every soldier lost');if(win&&st.lost<5)add('🕊','Scarcely a Scratch','Won with fewer than five losses');
