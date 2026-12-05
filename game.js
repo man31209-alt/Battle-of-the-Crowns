@@ -361,7 +361,7 @@ const newMods=()=>({vhp:0,varm:[0,0],vspd:0,carry:10,bhp:1,build:1,train:1,rate:
 /* ---------- v120: new units and buildings (behaviour in p10zf_v120.js) ---------- */
 Object.assign(U,{
  theli:{n:'Transport Helicopter',hp:380,atk:0,at:'p',rng:0,arm:[2,8],spd:3,los:11,cost:{wood:200,gold:380},tm:34,ph:9,tag:'shp',rate:1,nav:1,air:1,lift:6,look:'galley',d:'Carries six soldiers. Send soldiers to it to board, fly it anywhere over land, and use Set down to land them.'},
- drone:{n:'Recon Drone',hp:90,atk:0,at:'p',rng:0,arm:[0,2],spd:4,los:15,cost:{gold:160},tm:18,ph:9,tag:'shp',rate:1,nav:1,air:1,look:'galley',d:'Unarmed eye in the sky. Send it somewhere and it circles there, showing you everything below.'},
+ drone:{n:'Recon Drone',hp:90,atk:0,at:'p',rng:0,arm:[0,2],spd:4,los:15,cost:{gold:160},tm:18,ph:9,tag:'shp',rate:1,nav:1,air:1,look:'galley',d:'Unarmed eye in the sky. Send it somewhere and it circles there, showing you everything below. Too small and high for ordinary guns: it takes anti-aircraft fire or a fighter to bring one down.'},
  minesweeper:{n:'Minesweeper',hp:420,atk:8,at:'p',rng:5,arm:[3,8],spd:2,los:10,cost:{wood:180,gold:140},tm:26,ph:7,tag:'shp',rate:1.4,bon:{shp:6},nav:1,gun:1,sweep:1,sonar:1,look:'galley',d:'Finds and clears enemy sea mines nearby, and its sonar hears submarines.'},
  repairship:{n:'Repair Ship',hp:520,atk:0,at:'p',rng:0,arm:[3,8],spd:1.7,los:8,cost:{wood:260,gold:200},tm:30,ph:7,tag:'shp',rate:1,nav:1,fixer:1,look:'cog',d:'A floating workshop. Ships near it are repaired at sea, so a fleet can stay out.'},
  flamer:{n:'Flamethrower',hp:120,atk:20,at:'m',rng:2,arm:[2,3],spd:1.15,los:7,cost:{food:80,gold:95},tm:22,ph:7,tag:'inf',rate:1.1,bon:{bld:14},gun:1,flame:1,look:'musketeer',d:'Short range, but burns out bunkers, trenches, towers and anything with soldiers inside. Weak in the open.'},
@@ -579,7 +579,7 @@ function updAnimal(a,dt){if(a.carc||a.dead)return;a.mv=0;if(a.cd>0)a.cd-=dt;
  if(passXY(Math.floor(nx),Math.floor(ny),-1,false)){a.x=nx;a.y=ny;a.mv=1;a.an+=dt*spd*5;if(Math.abs(a.dx)>.1)a.face=a.dx<0?-1:1}else{a.dx=-a.dx+(Math.random()-.5);a.dy=-a.dy+(Math.random()-.5);const l=Math.hypot(a.dx,a.dy)||1;a.dx/=l;a.dy/=l;a.fx=a.dx;a.fy=a.dy}}
 
 /* ---------- targeting ---------- */
-function canHitTarget(u,e){if(e.k==='u'&&e.air&&!e.gnd){const d=ud(u);return !!uRng(u)&&d.gun!==2&&(d.tag!=='sie'||d.gun===1)}if(e.k==='u'&&e.nav&&!uRng(u)&&!u.nav)return false;if(u.nav&&e.k==='u'&&!e.nav&&!uRng(u))return false;return true}
+function canHitTarget(u,e){if(e.k==='u'&&e.air&&!e.gnd){if(e.type==='drone'&&!(u.air||u.type==='aagun'))return false;const d=ud(u);return !!uRng(u)&&d.gun!==2&&(d.tag!=='sie'||d.gun===1)}if(e.k==='u'&&e.nav&&!uRng(u)&&!u.nav)return false;if(u.nav&&e.k==='u'&&!e.nav&&!uRng(u))return false;return true}
 function nearestEnemy(u,r,withBld){if(peace())return null;let best=null,bd=r;const rr=uRng(u)+1;for(const e of units){if(!isEnemy(u.o,e.o)||e.gar)continue;if(e.type==='spy'&&!(e.exposed>S.t)&&Math.abs(e.x-u.x)+Math.abs(e.y-u.y)>2)continue;if(camoOn(e))continue;if(!canHitTarget(u,e))continue;const dx=e.x-u.x;if(dx>bd||dx<-bd)continue;const d=Math.hypot(dx,e.y-u.y);if(d<bd){if(d>rr&&e.noR&&e.noR[u.o]>S.t)continue;bd=d;best=e}}if(best)return best;
  if(!withBld)return null;for(const b of blds){if(!isEnemy(u.o,b.o)||B[b.type].flat||B[b.type].wall)continue;const d=rectDist(u.x,u.y,b.x,b.y,b.w,b.h);if(d<bd){if(d>rr&&b.noR&&b.noR[u.o]>S.t)continue;bd=d;best=b}}return best}
 function nearestEnemyBld(u,r){let best=null,bd=r;for(const b of blds){if(!isEnemy(u.o,b.o)||B[b.type].flat)continue;const d=rectDist(u.x,u.y,b.x,b.y,b.w,b.h);if(d<bd){bd=d;best=b}}return best}
@@ -4896,7 +4896,9 @@ function cast120(u,k,x,y){const A=AB120[k];if(!A||abils120(u).indexOf(k)<0||cd12
  return false}
 
 /* ---- damage hook: smoke and flame ---- */
-function v120Hit(t,d,ao,aid){const a=aid&&ents.get(aid);if(!a)return d;
+function v120Hit(t,d,ao,aid){const a=aid&&ents.get(aid);
+ /* a drone is small and high: only anti-aircraft guns, missiles and other aircraft hit it properly */if(t.k==='u'&&t.type==='drone'&&!t.gnd&&!(a&&a.k==='u'&&(a.air||a.type==='aagun'))&&!(a&&a.k==='b'&&a.type==='sam'))return 0;
+ if(!a)return d;
  if(a.k==='u'&&U[a.type].flame&&t.k==='b'){const D=B[t.type];if(D.arr||D.gar||t.type==='trench'||t.type==='bunker'){d*=3;if(Math.random()<.3)fx.push({k:'smoke',x:bcx(t),y:bcy(t),t:0,life:1.4,s:1.2})}}
  const L=S.v120&&S.v120.smoke;if(L&&L.length){const tx=t.k==='b'?bcx(t):t.x,ty=t.k==='b'?bcy(t):t.y,ax=a.k==='b'?bcx(a):a.x,ay=a.k==='b'?bcy(a):a.y;if(Math.hypot(tx-ax,ty-ay)>2.6&&(inSmoke(tx,ty)||inSmoke(ax,ay)))d*=.3}
  return d}
@@ -5186,15 +5188,15 @@ function ai120Heli(p,h,my,v,tc,war){const ai=p.ai,o=p.i,st=h.h120||(h.h120={st:'
 function c3put(type,o,cx,cy,r0,r1){const s=aiSpot(o,type,cx,cy,r0,r1);if(!s)return null;const b=mkBld(type,o,s[0],s[1],true);b.hp=bMaxHp(b);return b}
 const CAMP3=[
  {id:'n1',n:'Eyes in the Sky',intro:'The great war is over, but nobody trusts the peace. Across the valley a rival state is fuelling a missile aimed at your capital. You cannot storm the place in time. You can find it, and you can call down fire on it.',
-  goal:'Destroy the enemy missile silo within 14 minutes. Send your recon drones to find it, then use the Command Post to call an artillery barrage or air strike on what they see.',outro:'The silo goes up in a column of smoke you can see from the capital. The countdown stops at four minutes.',
+  goal:'Destroy the enemy missile silo within 14 minutes. Agents have marked the town on your map. The guns need eyes on the target: fly a recon drone over it or buy a Satellite pass at the Command Post, then call an artillery barrage or an air strike on the silo.',outro:'The silo goes up in a column of smoke you can see from the capital. The countdown stops at four minutes.',
   o:{map:'mainland',size:'s',rivals:1,diff:1,peace:0,res:'high',vmode:'conquest',startAge:9},
-  setup(){const foe=P[1];foe.ai=null;const tc=blds.find(b=>b.o===0&&b.type==='tc'),ft=blds.find(b=>b.o===1&&b.type==='tc');if(!tc||!ft)return;
-   const silo=c3put('silo',1,ft.x+2,ft.y+2,5,10);S.mission.silo=silo?silo.id:0;S.mission.end=14*60;c3put('sam',1,ft.x+2,ft.y+2,4,8);for(let k=0;k<3;k++)c3put('bunker',1,(silo||ft).x+1,(silo||ft).y+1,3,6);
+  setup(){const foe=P[1];foe.ai=null;const tc=blds.find(b=>b.o===0&&b.type==='tc'),ft=blds.find(b=>b.o===1&&b.type==='tc');if(!tc||!ft)return;/* a garrison, not a town: nobody there mends the silo */for(const u of units.filter(u=>u.o===1&&ud(u).tag==='vil'))kill(u,null,true);
+   const silo=c3put('silo',1,ft.x+2,ft.y+2,5,10);S.mission.silo=silo?silo.id:0;S.mission.end=14*60;if(silo){silo.hp=Math.min(silo.hp,5000);const cx=silo.x+1,cy=silo.y+1;for(let y=Math.max(0,cy-13);y<Math.min(H,cy+14);y++)for(let x=Math.max(0,cx-13);x<Math.min(W,cx+14);x++)if(Math.hypot(x-cx,y-cy)<=13)explored[y*W+x]=1}for(let k=0;k<3;k++)c3put('bunker',1,(silo||ft).x+1,(silo||ft).y+1,3,6);
    for(const u of giveUnits(1,['infantry','infantry','infantry','infantry','infantry','infantry','mgun','mgun','bazooka','bazooka'].map(t=>eraType(foe,t)),{x:(silo||ft).x+1,y:(silo||ft).y+4},0))u.stance='def';
    c3put('cmdpost',0,tc.x+2,tc.y+2,4,9);giveUnits(0,['drone','drone'],{x:tc.x+2,y:tc.y-2},0);giveUnits(0,['howitzer','howitzer','infantry','infantry','infantry','infantry','infantry','infantry','sniper','engineer'].map(t=>eraType(P[0],t)),{x:tc.x+2,y:tc.y+6},0);P[0].res.gold+=1600;
-   toast('Two recon drones and a Command Post are yours. Send a drone over the enemy town to find the silo.','good')},
+   toast('Two recon drones and a Command Post are yours. Get eyes on the silo with a drone or a satellite pass, then call the strikes.','good')},
   tick(m){if(!blds.some(b=>b.o===0&&b.type==='tc'))return 'Your capital fell.';const s=ents.get(m.silo);if(!s||s.dead)return 'win';if(S.t>=m.end)return 'The missile flew. There was nothing left to defend.';const seen=explored[s.y*W+s.x];
-   return [`<b>Ch. 1 · Eyes in the Sky</b> · launch in ${fmt(m.end-S.t)}`,seen?`Silo found. It has ${Math.round(s.hp)} of ${bMaxHp(s)} strength left. Barrage 220 gold, air strike 320 gold.`:'Find the silo: select a drone and send it over the enemy town.']}},
+   return [`<b>Ch. 1 · Eyes in the Sky</b> · launch in ${fmt(m.end-S.t)}`,vis[s.y*W+s.x]?`Eyes on the silo: ${Math.round(s.hp)} strength left. Call the barrage (220 gold) or the air strike (320 gold) on it now.`:`Silo strength ${Math.round(s.hp)}. No eyes on it: send a drone over the enemy town or buy a Satellite pass, then strike.`]}},
  {id:'n2',n:'Air Cavalry',intro:'The rebels have dug in behind the hills, where no road goes and no tank can follow. The general has a new idea: soldiers who arrive from the sky, with fire in their hands.',
   goal:'Destroy the enemy town. Send soldiers to a transport helicopter to board, fly over the hills and use Set down. Flamethrowers burn out bunkers and towers.',outro:'The helicopters lift out of the smoke with every seat full. A new kind of war has begun.',
   o:{map:'highlands',size:'s',rivals:1,diff:1,peace:4,res:'high',vmode:'conquest',startAge:9},

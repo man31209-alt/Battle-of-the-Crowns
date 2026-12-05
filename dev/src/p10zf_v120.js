@@ -43,7 +43,9 @@ function cast120(u,k,x,y){const A=AB120[k];if(!A||abils120(u).indexOf(k)<0||cd12
  return false}
 
 /* ---- damage hook: smoke and flame ---- */
-function v120Hit(t,d,ao,aid){const a=aid&&ents.get(aid);if(!a)return d;
+function v120Hit(t,d,ao,aid){const a=aid&&ents.get(aid);
+ /* a drone is small and high: only anti-aircraft guns, missiles and other aircraft hit it properly */if(t.k==='u'&&t.type==='drone'&&!t.gnd&&!(a&&a.k==='u'&&(a.air||a.type==='aagun'))&&!(a&&a.k==='b'&&a.type==='sam'))return 0;
+ if(!a)return d;
  if(a.k==='u'&&U[a.type].flame&&t.k==='b'){const D=B[t.type];if(D.arr||D.gar||t.type==='trench'||t.type==='bunker'){d*=3;if(Math.random()<.3)fx.push({k:'smoke',x:bcx(t),y:bcy(t),t:0,life:1.4,s:1.2})}}
  const L=S.v120&&S.v120.smoke;if(L&&L.length){const tx=t.k==='b'?bcx(t):t.x,ty=t.k==='b'?bcy(t):t.y,ax=a.k==='b'?bcx(a):a.x,ay=a.k==='b'?bcy(a):a.y;if(Math.hypot(tx-ax,ty-ay)>2.6&&(inSmoke(tx,ty)||inSmoke(ax,ay)))d*=.3}
  return d}

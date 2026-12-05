@@ -469,7 +469,25 @@ Still to do, agreed with Matthew: (B) computer crossing water + loading dock bui
 - Tests: `dev/tests/isle119.js ID TICKS [expr]`, `dev/tests/camp119.js IDS`, `dev/tests/beach119.js` (scripted human-style Breakwater: expect cogs on open sea, 40 aboard, troops ashore on the enemy island).
 - Not changed: Breakwater is still very hard (a blind frontal attack by the 37 landed troops is wiped out by bunkers and mines); the autopilot ferries only 10-20 at a time and does not win the sea chapters.
 
-## v120 work list (Matthew's picks, one big release; tick off as done)
-1 big escorted AI invasions; 2 Modern campaign (third); 3 transport helicopter; 4 Breakwater rework + shore bombardment; 5 queued orders; 7 AI carriers with invasions; 8 sea mines, minesweeper, depth charges; 9 call-in strikes; 10 smoke screens; 11 supply trucks; 12 save file backup; 16 recon drone + spy satellite; 17 flares; 18 flamethrower; 19 repair ship; 20 lighthouse; 21 tunnels; 22 name your units; 23 offshore oil rigs; 26 amphibious tank + scout motorcycle; 27 embargo; 28 refugees; 29 code-breaking; 30 canals and dams; 35 bulldozer; 39 radio jamming; 41 building plans.
-He wants every feature to work for both the player and the computer, and tested, before it ships.
-Added by Matthew mid-build: 42 bigger modern airfield with at least two runways, several aircraft taking off and landing at once. Also: "test it thoroughly make sure the game is not buggy or full of holes".
+## v120 (the big update: air, sea and signals)
+Everything Matthew picked shipped in one release. State that must survive a save is in `S.v120` (plain data) and a few unit fields
+(`nm` name, `oq` queued orders, `c120` cooldowns, `orb`, `bomb`, `ref`, `lift`, `tun`). Old code calls into the new file through one-line hooks.
+- `p10zf_v120.js` player mechanics: `AB120`/`cast120` (smoke, flare, bombard, depth charges, set down), `CALL`/`callIn`/`strikeTick`
+  (command post barrage, air strike, satellite), `jammed`, `seaMineTick`, `fixTick` (repair ship; supply wagon mends vehicles from age 7),
+  `liftTick` (transport helicopter, `u.lift`), `droneTick`, `dozeTick`, `canalTick`, `flood120`/`damOpen`, `tunnelTick` (`u.tun`),
+  `v120Kill` (refugees, burst dam), `embMul`/`embargoSet`/`embargoTick`, `cipherTick`, `planAdd`/`planTick` (building plans),
+  `orderTick` (queued orders), `seaBuildTick` (sea mines and oil rigs build themselves), `resCard`/`resAtTap` (tap a resource: small banner),
+  backup (`backupSave`/`backupApply`, Settings).
+- `p10zg_ai120.js` computer use: `ai120p` trains the special units (`AI120_ONLY` keeps them out of the ordinary random production), builds
+  lighthouse, command post, cipher, oil rig, sea mines, dam, tunnel pair; casts abilities; calls strikes; `ai120Heli` helicopter raids.
+  Canals are the one thing the computer does not dig.
+- `p6c_ferry.js`: `ferWant` (up to 4 transports), `fleetGo` (fleet sails together with escorts, a carrier and swimming tanks).
+- `p3b_navy.js`: `moorFor` picks a mooring on the ship's own sea whose beach is on the soldier's own land (fixed a Breakwater boarding stall).
+- `p10zh_camp3.js`: third campaign `CAMP3` (n1..n5); `campOf(id)` finds the campaign a chapter belongs to.
+- `p10ze_air.js`: the airfield is a 5x5 air base with two runways (`baseFind`, `airSlots`, `stripPick`, `airGround`, `airGrow` for old saves).
+- New nav modes in `pass`: 4 amphibious (amtank), 5 bulldozer (drives through trees). Drones can only be hit by AA guns, missile batteries and aircraft.
+- Things that already existed and were not rebuilt: supply wagons (they gained vehicle repair), villager build queues.
+- Tests: `f120.js` (43 player-side checks), `ai120.js` (what computer players used; `RICH=1` keeps them funded), `beach120.js`,
+  `n1_120.js`, `res120.js`, `base120.js`, `heli120.js`, `show120.js` (pictures).
+- Known soft spots: a mainland map with scarce stone can leave a computer player without a factory, so no amtank/dozer/jammer there;
+  autopilot loses campaign chapters n1 and n3 on the timer (they need the player's own tools), both are winnable by hand/script.
