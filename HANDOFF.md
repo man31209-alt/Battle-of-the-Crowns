@@ -454,3 +454,10 @@ Still to do, agreed with Matthew: (B) computer crossing water + loading dock bui
 - Sweep flagged once (1 in ~60 sandbox runs): `stuck: villager task field`. Not reproduced in 8 more runs; fixed by reading the code. `doField` had no boxed-in handling (unlike `doReturn`): a villager who could not path to the field dropped the task, was re-sent by the AI/autopilot, and looped. Now on a stall with a partial path it calls `unboxTo(u,f)` (max twice), and if that fails the field gets `badT=S.t+60`, which `freeField` skips.
 - Note `unboxTo` hops up to 4 tiles to a tile that can reach the target, so a farmer can end up inside a fully walled field (and hops out again to drop off). Accepted.
 - Tests: `dev/tests/farm117.js`, `dev/tests/stuck117.js CH copies mode` (dumps any unit the harness calls stuck).
+
+## v118 (air play-test fixes)
+- `useAbil` paradrop refused when `u.gnd` or `u.alt<1` (it used to work from a parked plane).
+- `aiAirWing(p,my,home)` at the end of `p6_ai.js` replaces "every idle plane attacks the nearest enemy anywhere": parked planes scramble at enemies within 15 of home, support a wave that is fighting, or sortie when 3+ are ready (25 s between sorties).
+- AI trains aircraft with `n=1` (the 5-batch was never affordable, so it had 2-3 planes all game); transports are bought only by the separate rule and do not count toward the cap `3+diff*2`.
+- `airborneTick`: a parked transport is not sent "home" (slots can be >3 tiles from the field centre, which made a take-off/land loop).
+- Tests: `dev/tests/airsoak118.js [map:age,…]` (expect `probs []`), `dev/tests/sky118.js` (Skyfall).
