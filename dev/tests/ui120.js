@@ -19,7 +19,7 @@ let pass = 0, fail = 0; const ok = (n, c, i) => { c ? pass++ : fail++; console.l
   let r3 = await X("(()=>{const b=blds.find(b=>b.o===0&&b.type==='oilrig');const v=units.filter(u=>u.o===0&&u.task&&u.task.k==='build'&&u.task.id===b.id).length;return {built:b.built,hp:Math.round(b.hp),max:bMaxHp(b),stuckBuilders:v}})()");
   ok('oil rig placed from the build menu and builds itself', r === 'oilrig' && r2.made && r3.built >= 1 && r3.hp === r3.max && r3.stuckBuilders === 0, [r, r2, r3]);
   // 2 sea mine likewise
-  r = await X("(()=>{placing=null;const v=units.find(u=>u.o===0&&u.type==='villager');sel=[v.id];act('build:seamine');const s={x:rg.x+5,y:rg.y};window.sm=s;return placing&&placing.type})()"); await tapW('sm.x+.5', 'sm.y+.5', 'smart');
+  r = await X("(()=>{placing=null;const v=units.find(u=>u.o===0&&u.type==='villager');sel=[v.id];act('build:seamine');let s=null;for(let d=4;d<14&&!s;d++)for(const [dx,dy] of [[d,0],[0,d],[-d,0],[0,-d],[d,d],[-d,-d]])if(!s&&canPlace('seamine',rg.x+dx,rg.y+dy,0,false))s={x:rg.x+dx,y:rg.y+dy};window.sm=s;return placing&&placing.type})()"); await tapW('sm.x+.5', 'sm.y+.5', 'smart');
   r2 = await X("(()=>{confirmPlace();placing=null;return blds.filter(b=>b.o===0&&b.type==='seamine').length})()"); await run(200);
   r3 = await X("blds.filter(b=>b.o===0&&b.type==='seamine'&&b.built>=1).length");
   ok('sea mine placed and armed', r === 'seamine' && r2 >= 1 && r3 >= 1, [r, r2, r3]);
