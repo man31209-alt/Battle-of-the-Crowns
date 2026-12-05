@@ -1,0 +1,7 @@
+# CodeRabbit: review the source parts, not the built file or the paintings
+reviews:
+  path_filters:
+    - "!game.js"
+    - "!art/**"
+    - "!dev/art-pipeline/**"
+    - "!dev/tests/**"
