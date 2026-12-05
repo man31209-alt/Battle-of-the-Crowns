@@ -73,7 +73,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #tutBar.mini small{display:none}
 #missScr .card{max-height:88vh;overflow:auto}
 #missScr,#achScr,#allyScr,#treeScr{background:#0c0905ee;z-index:30}
-#treeScr .card{max-height:88vh;overflow:auto}#treeList .ach span{margin-top:3px}#treeList i{font-style:normal;margin-right:3px}#treeList i.ok{color:#7fe06a}#treeList i.av{color:#ffd34a}#treeList small{color:var(--dim)}
+#treeScr .card{max-height:88vh;overflow:auto}#treeScr .row{position:sticky;bottom:-22px;background:#1e140c;padding:8px 0 22px;margin-bottom:-22px}#treeList .ach span{margin-top:3px}#treeList i{font-style:normal;margin-right:3px}#treeList i.ok{color:#7fe06a}#treeList i.av{color:#ffd34a}#treeList small{color:var(--dim)}
 #allyBtn{position:fixed;z-index:4;right:calc(var(--sar) + 8px);top:calc(var(--sat) + 230px);width:44px;height:36px;font-size:18px}
 #chatBtn{position:fixed;z-index:4;right:calc(var(--sar) + 58px);top:calc(var(--sat) + 230px);width:36px;height:36px;font-size:16px;opacity:.85}body.lefty #chatBtn{right:auto;left:calc(var(--sal) + 58px)}
 .row.wrap{flex-wrap:wrap}
@@ -141,6 +141,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .seg{display:flex;gap:6px}
 .seg button{flex:1;height:44px;border-radius:9px;border:2px solid #6b4a2b;background:#0004;font-weight:800;font-size:16px}
 .seg button.on{border-color:var(--gold);color:var(--gold);background:#e0b04a1f}
+#victory{flex-wrap:wrap}#victory button{flex:1 1 30%;white-space:nowrap;font-size:14px;padding:0 4px}
 .row{display:flex;gap:8px;margin-top:20px}
 .big{flex:1;height:52px;border-radius:10px;border:2px solid var(--gold);background:linear-gradient(#e7bd5b,#b98a2c);color:#24180f;font:900 18px Cinzel,serif}
 .big.alt{background:linear-gradient(#4b3321,#2e1f13);color:var(--gold)}
@@ -269,6 +270,7 @@ body.bigui .ab{width:76px;height:80px}body.bigui .rb{width:58px;height:58px}body
    <button class="big alt" id="contBtn" hidden>Continue</button>
    <button class="big" id="setupBtn">New game</button>
    <button class="big alt" id="tutBtn">Tutorial</button>
+   <button class="big alt" id="trainBtn">Training ground</button>
    <button class="big alt" id="quickBtn">Quick battle</button>
    <button class="big alt" id="campBtn">Campaign</button>
    <button class="big alt" id="cqBtn">Conquest</button>
@@ -341,7 +343,7 @@ body.bigui .ab{width:76px;height:80px}body.bigui .rb{width:58px;height:58px}body
  <div class="card">
   <h2>Paused</h2>
   <h3>Game speed</h3>
-  <div class="seg" id="speed"><button data-s="1">Slow</button><button data-s="1.5">Normal</button><button data-s="2">Fast</button></div>
+  <div class="seg" id="speed"><button data-s="1">Slow 1×</button><button data-s="1.5">Normal 1.5×</button><button data-s="2">Fast 2×</button><button data-s="3">Very fast 3×</button></div>
   <div class="row"><button class="seg1" data-snd="sfx">Sound: On</button><button class="seg1" data-snd="music">Music: On</button></div>
   <div class="row"><button class="big alt" id="treeBtn">Tech tree</button><button class="big alt" id="saveSlotBtn">Save game</button><button class="big alt" id="photoBtn">Photo mode</button></div><div class="row"><button class="big alt" id="courtBtn">👑 Court</button><button class="big alt" id="chronBtn">📜 Chronicle</button><button class="big alt" id="setBtn2">Settings</button></div>
   <div class="row"><button class="big" id="resumeBtn">Resume</button></div>

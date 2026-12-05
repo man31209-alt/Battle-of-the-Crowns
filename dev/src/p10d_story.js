@@ -1,7 +1,7 @@
 
 /* ---------- optional tutorial and scenario missions ---------- */
 let missDone={};try{missDone=JSON.parse(localStorage.getItem('boc-missions')||'{}')}catch(e){}
-function objBar(txt,sub){const b=$('#tutBar');document.body.classList.toggle('hasObj',!!txt);if(!txt){b.hidden=true;return}b.hidden=false;$('#tutTxt').innerHTML=txt;$('#tutSub').textContent=sub||''}
+function objBar(txt,sub){const b=$('#tutBar');document.body.classList.toggle('hasObj',!!txt);if(!txt){b.hidden=true;$('#tutTxt').textContent='';$('#tutSub').textContent='';return}b.hidden=false;$('#tutTxt').innerHTML=txt;$('#tutSub').textContent=sub||''}
 const fmt=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function launch(o,after){if(o.wild==null)o.wild=false;$('#title').hidden=true;$('#end').hidden=true;$('#missScr').hidden=true;$('#loading').hidden=false;setTimeout(()=>{newGame(o,false);after();$('#loading').hidden=true;beginPlay();storyTick(true)},30)}
 /* tutorial */
@@ -9,17 +9,17 @@ const FINE=typeof matchMedia==='function'&&matchMedia('(pointer:fine)').matches&
 const TUT=[
  [FINE?'Welcome! Hold the <b>left mouse button</b> and drag to look around (W A S D also works), and turn the wheel to zoom.':'Welcome! Drag with one finger to look around, and pinch to zoom.','Move the view a little to continue.',s=>Math.hypot(cam.x-s.cx,cam.y-s.cy)>60||cam.z!==s.cz],
  ['Tap one of your <b>villagers</b> (the people in plain clothes) to select them.','',()=>sel.some(id=>{const e=ents.get(id);return e&&e.k==='u'&&ud(e).tag==='vil'})],
- ['Now tap the <b>red berry bushes</b> near your town center. Villagers gather food and carry it home.','',()=>units.some(u=>u.o===0&&u.task&&u.task.k==='gather'&&u.task.rt==='food')],
- ['Select another villager and tap a <b>tree</b> to chop wood.','',()=>units.some(u=>u.o===0&&u.task&&u.task.k==='gather'&&u.task.rt==='wood')],
+ [(FINE?'Now <b>right-click</b>':'Now tap')+' the <b>red berry bushes</b> near your town center (the map is flashing there). Villagers gather food and carry it home. Hunting animals counts too.','',t=>{if(!t.bush){t.bush=1;const tc=blds.find(b=>b.o===0&&b.type==='tc');let best=null,bd=1e9;if(tc)for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(resT[y*W+x]===4){const dd=Math.hypot(x-tc.x,y-tc.y);if(dd<bd){bd=dd;best={x,y}}}if(best){t.bx=best.x;t.by=best.y;explored[best.y*W+best.x]=1;centerOn((best.x+tc.x+1)/2,(best.y+tc.y+1)/2);}}if(t.bx!=null&&(!t.pt||S.t>t.pt)){t.pt=S.t+4;pings.push({x:t.bx+.5,y:t.by+.5,t:S.t})}return units.some(u=>u.o===0&&u.task&&(u.task.k==='gather'&&(u.task.rt==='food'||u.task.rt==='fish')||u.task.k==='hunt'||u.task.k==='farm'))}],
+ ['Select another villager and '+(FINE?'<b>right-click</b>':'tap')+' a <b>tree</b> to chop wood.','',()=>units.some(u=>u.o===0&&u.task&&u.task.k==='gather'&&u.task.rt==='wood')],
  ['Tap your <b>Town Center</b> (the big building) and press <b>Villager</b> to train a new one.','More villagers means a faster economy.',()=>blds.some(b=>b.o===0&&b.type==='tc'&&b.queue.some(q=>q.u==='villager'))||P[0].st.trained>0],
- ['Select a villager, open <b>Economy</b> and build a <b>House</b>. Tap the ground, then press Place.','Houses raise your population limit.',()=>blds.some(b=>b.o===0&&b.type==='house')],
+ ['Select a villager, open <b>Economy</b> and build a <b>House</b>. '+(FINE?'Click the ground where you want it.':'Tap the ground, then press Place.'),'Houses raise your population limit.',()=>blds.some(b=>b.o===0&&b.type==='house')],
  ['Build a <b>Farmstead</b>, then a <b>Field</b> next to it.','Fields never run out, and a nearby farmstead makes them 15% better.',()=>blds.some(b=>b.o===0&&b.type==='field')],
  ['Open <b>Military</b> and build a <b>Barracks</b>.','',()=>blds.some(b=>b.o===0&&b.type==='barracks')],
- [(FINE?'Drag a box round your soldiers with the <b>right mouse button</b> (or tap the sword button on the left)':'Tap the <b>sword button</b> on the left to select your army')+', then tap <b>Patrol</b> or <b>Attack-move</b> and tap the map.','Hold the sword button to pick only idle soldiers.',()=>units.some(u=>u.o===0&&u.task&&(u.task.k==='patrol'||u.task.k==='amove'))],
+ [(FINE?'Drag a box round your soldiers with the <b>right mouse button</b> (or tap the sword button on the left)':'Tap the <b>sword button</b> on the left to select your army')+', then '+(FINE?'click':'tap')+' <b>Patrol</b> or <b>Attack-move</b> and '+(FINE?'click':'tap')+' the map.','Hold the sword button to pick only idle soldiers.',()=>units.some(u=>u.o===0&&u.task&&(u.task.k==='patrol'||u.task.k==='amove'))],
  ['With soldiers selected, <b>hold the 1 button</b> under the minimap to save them as group 1. Tap 1 later to select them again.','',()=>S.groups&&S.groups[0]&&S.groups[0].length>0],
  ['Pick a <b>wall</b> or <b>palisade</b> in the Defense tab and <b>drag</b> along the ground to lay it.','Lift your finger and your villagers build it.',()=>blds.some(b=>b.o===0&&B[b.type].wall)],
  ['That\'s the basics! Grow to 5 buildings and research the <b>Town Phase</b> at your town center to unlock more.','Tap the Under attack button whenever it shows. The tutorial is done — keep playing or quit from the menu.',()=>false]];
-function startTutorial(){launch({civ:SETUP.civ,map:'mainland',size:'s',rivals:1,diff:0,peace:30,vmode:'conquest',res:'std',pop:200,color:SETUP.color,roof:SETUP.roof,seasons:0,tut:1},()=>{S.tut={i:0,cx:cam.x,cy:cam.y,cz:cam.z};S.tut.t0=0})}
+function startTutorial(){launch({civ:SETUP.civ,map:'mainland',size:'s',rivals:1,diff:0,peace:30,vmode:'conquest',res:'std',pop:200,color:SETUP.color,roof:SETUP.roof,seasons:0,tut:1},()=>{S.tut={i:0,cx:cam.x,cy:cam.y,cz:cam.z};S.tut.t0=0;P[0].res.wood+=350})}
 /* missions */
 const MISS=[
  {id:'hold',n:'Hold the Castle',d:'Your castle stands alone on the frontier. Waves of raiders, then rams and trebuchets, will come for 15 minutes. Train troops, man the walls and keep the castle standing.',start(){launch({civ:SETUP.civ,map:'highlands',size:'s',rivals:1,diff:1,peace:0,vmode:'conquest',res:'high',pop:200,color:SETUP.color,roof:SETUP.roof,seasons:1},()=>{

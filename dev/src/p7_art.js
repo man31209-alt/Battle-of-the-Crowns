@@ -9,12 +9,13 @@ function mul(hex,f){const n=parseInt(hex.slice(1),16);return`rgb(${Math.min(255,
 function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
 let SOFTE=true;
 /* material grain: fine and medium noise plus grime toward the base, so flat paint reads as stone, wood, cloth */
-function grainPass(c,o={}){const w=c.width,h=c.height;if(!w||!h)return c;const g=c.getContext('2d',{willReadFrequently:true});const id=g.getImageData(0,0,w,h),d=id.data;const fine=o.fine??.07,med=o.med??.06,grime=o.grime??.12,sc=o.sc||3;
+function grainPass(c,o={}){const w=c.width,h=c.height;if(!w||!h)return c;const g=c.getContext('2d');const id=readPx(c,0,0,w,h),d=id.data;const fine=o.fine??.07,med=o.med??.06,grime=o.grime??.12,sc=o.sc||3;
  const hsh=(x,y)=>{let n=(x*374761393+y*668265263)|0;n=(n^(n>>>13))*1274126177|0;return ((n^(n>>>16))>>>0)/4294967295};const vn=(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),fx=x-xi,fy=y-yi;const a=hsh(xi,yi),b=hsh(xi+1,yi),c2=hsh(xi,yi+1),e=hsh(xi+1,yi+1);const ux=fx*fx*(3-2*fx),uy=fy*fy*(3-2*fy);return (a*(1-ux)+b*ux)*(1-uy)+(c2*(1-ux)+e*ux)*uy};
  let y0=h,y1=0;for(let y=0;y<h;y++)for(let x=0;x<w;x+=3)if(d[(y*w+x)*4+3]>200){if(y<y0)y0=y;y1=y;break}const inv=1/Math.max(1,y1-y0);
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const o4=(y*w+x)*4;if(d[o4+3]<200)continue;const f=1+(hsh(x,y)-.5)*2*fine+(vn(x/(sc*2.2),y/(sc*2.2))-.5)*2*med-Math.max(0,(y-y0)*inv-.7)/.3*grime-(o.streak?Math.max(0,vn(x/(sc*1.1)+50,y/(sc*14))-.62)*o.streak:0);d[o4]*=f;d[o4+1]*=f;d[o4+2]*=f}
  g.putImageData(id,0,0);return c}
-function defineEdges(c,px,col){const g=c.getContext('2d'),w=c.width,h=c.height;const id=g.getImageData(0,0,w,h),d=id.data;const m=new Uint8Array(w*h);
+/* read pixels through a scratch canvas made for reading, so sprite canvases stay fast to draw */let PXC=null,PXG=null;function readPx(c,x,y,w,h){x=Math.round(x);y=Math.round(y);w=Math.max(1,Math.round(w));h=Math.max(1,Math.round(h));if(!PXC){PXC=document.createElement('canvas');PXG=PXC.getContext('2d',{willReadFrequently:true})}if(PXC.width<w||PXC.height<h){PXC.width=Math.max(PXC.width,w);PXC.height=Math.max(PXC.height,h)}PXG.clearRect(0,0,w,h);PXG.drawImage(c,x,y,w,h,0,0,w,h);return PXG.getImageData(0,0,w,h)}
+function defineEdges(c,px,col){const g=c.getContext('2d'),w=c.width,h=c.height;const id=readPx(c,0,0,w,h),d=id.data;const m=new Uint8Array(w*h);
  for(let i=0;i<w*h;i++)m[i]=d[i*4+3]>150?1:0;const n=parseInt(col.slice(1),16),cr=n>>16,cg=n>>8&255,cb=n&255;const r2=px*px+.5;
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(m[i])continue;let hit=false;
   for(let dy=-px;dy<=px&&!hit;dy++){const yy=y+dy;if(yy<0||yy>=h)continue;for(let dx=-px;dx<=px;dx++){if(dx*dx+dy*dy>r2)continue;const xx=x+dx;if(xx>=0&&xx<w&&m[yy*w+xx]){hit=true;break}}}
@@ -209,7 +210,7 @@ const eraOf=o=>{const ph=typeof P!=='undefined'&&P&&P[o]?P[o].phase||0:0;return 
 function bSprite(type,sk,o,tier=2,mask,civ){const cv=civ||(typeof P!=='undefined'&&P&&P[o]?P[o].civ:'');const er=civ?'':eraOf(o);const k=type+'|'+sk+'|'+o+'|'+tier+'|'+cv+'|'+er+(mask!=null?'|m'+mask:'');let c=sprC.get(k);if(!c){const a=mask==null&&typeof artBld==='function'?artBld(type,sk,o,cv,er):null;if(a&&a!=='wait')c=a;else{WERA=er;try{c=makeBSprite(type,sk,o,tier,mask,cv)}finally{WERA=''}if(a==='wait')c.artMiss=1}sprC.set(k,c)}return c}
 const treeV=[],resV={2:[],3:[],4:[]};
 /* lighting pass: rim light from the top-left, core shadow on the bottom-right, ambient occlusion toward the feet, a touch more colour */
-function lightPass(c,o={}){const w=c.width,h=c.height;if(!w||!h)return c;const g=c.getContext('2d',{willReadFrequently:true});const id=g.getImageData(0,0,w,h),d=id.data;
+function lightPass(c,o={}){const w=c.width,h=c.height;if(!w||!h)return c;const g=c.getContext('2d');const id=readPx(c,0,0,w,h),d=id.data;
  const k=o.k||3,rim=o.rim??.2,sh=o.sh??.16,top=o.top??.06,bot=o.bot??.16,sat=o.sat??1.1;let y0=h,y1=0;for(let y=0;y<h;y++){const r=y*w*4;for(let x=0;x<w;x++)if(d[r+x*4+3]>200){if(y<y0)y0=y;y1=y;break}}if(y1<=y0)return c;
  const A=(x,y)=>x<0||y<0||x>=w||y>=h?0:d[(y*w+x)*4+3];const inv=1/(y1-y0);
  for(let y=y0;y<=y1;y++){const gy=1+top-(top+bot)*(y-y0)*inv;for(let x=0;x<w;x++){const o4=(y*w+x)*4;if(d[o4+3]<200)continue;let f=gy;

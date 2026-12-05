@@ -522,3 +522,37 @@ Everything Matthew picked shipped in one release. State that must survive a save
 - Not done: the computer does not dig moats, use the bridge-layer, auto-scout or the cave pass. The controller was tested with a simulated pad only.
   `b_beacon_lit.webp` is painted but unused (the flame is drawn).
 - Tests: `dev/tests/f121.js` (36 feature checks), `ui121.js` (13 UI checks + pictures), `ai121.js` (computer usage), `smoke121.js`.
+
+## v122 (the Training Ground)
+`p10zk_train.js`: eight practice lessons `TRAIN` (`t1`..`t8`), registered like a campaign (`CAMPS.push({..., free:1})`: `free` means no chapter locking and
+the rows say "Lesson"). Main-menu button `#trainBtn` opens that tab. A lesson is `{id,n,intro,goal,outro,o,setup(),steps:[[text,done(m)]],keep?(m)}`;
+`trTick` tops up resources and aircraft fuel, holds the rival at home, advances `S.mission.step` and wins when the steps run out.
+`S.mission.did[ability]` counts what the player does: the file wraps `cast120`, `callIn`, `giveUnit` and `allyPing` to record it (so those four are
+reassigned function bindings; keep that in mind if you rename them). `S.mission.train` also lets the Give to ally button show inside a mission.
+Helpers: `trBase`, `trUnits`, `trAir` (spawns a plane already flying), `trSpot`, `trBld`, `trHuts` (weak enemy houses as targets), `trHas`, `trTech`.
+To add a lesson for a new feature, append to `TRAIN` and add its steps to `dev/tests/train122.js`, which plays every lesson through the player's own
+commands and expects a win. `pirateTick` now still clears sunk pirates inside missions (it only skips spawning there).
+
+### v122 bug-report fixes (same release)
+- **Tutorial step 9**: Patrol/Attack-move are no longer refused in a ceasefire (`p10_ui.js`); the tutorial also starts with +350 wood.
+- **Autosave**: `save()` skips the autosave when `S.spectate||S.demo`, `endGame` leaves `boc-save2` alone for those, and a `pagehide` listener no longer passes its event as the key (junk `[object …]` keys are removed).
+- **Objective bar**: `newGame`/`load` call `objBar(null)` so a finished tutorial or mission bar cannot leak into the next game.
+- **Controls**: fight orders come first in the soldier panel (`ordFirst`; citizen soldiers such as the Swordsman still get the build tabs by design, with a hint); `actsSet` resets panel scroll when the buttons change; minimap takes the order when `cmdMode` is amove/patrol; `treeUnder` lets a click on a tree's canopy chop it; mouse pick radius 24.
+- **`window.__boc`** is removed on the live site; it stays on localhost and with `?dev=1` (tests need it).
+- Test: `dev/tests/bugs122.js` (14 checks).
+- Not changed: the repeated canvas warning (`getImageData` on sprite canvases; setting `willReadFrequently` would slow drawing), unit outlines behind buildings, house size, the tutorial rival's pace.
+
+### Release flow from v122 on: pull request + CodeRabbit
+- CodeRabbit is installed on the repo (`.coderabbit.yaml` skips `game.js`, `art/`, `dev/art-pipeline/`, `dev/tests/`).
+- Release: push the release tree to a `release-vNNN` branch cut from `main`, open a pull request to `main` (REST: `gh api repos/<owner>/<repo>/pulls`), read CodeRabbit's findings (issue comments + review comments), fix the valid ones, then merge. Pages deploys from `main` as before.
+- v122 findings fixed: lesson pirates no longer sail away (`pirateTick`), rivals never attack in lessons (`trHold` in `p2_core.js`, used by `p6_ai.js`, `ai120`, `ai121`), tunnel/set-down lesson steps record the event when it happens, the lesson cave is drawn on its own tile, `treeUnder` rejects off-map tiles, panel scroll resets between identical selections, lessons never write or clear the Continue save.
+
+### v122 second playtest fixes
+- Tutorial step 3 (`p10d_story.js`): pings and centres on the nearest berry bush, accepts hunt/farm/fish.
+- Minimap right-click orders selected units (`p10_ui.js`). Speed menu has 1×/1.5×/2×/3× rows (`index.html`).
+- `showTitle` hides the weather chip `#x21Chip` and clears the objective bar; `objBar(null)` empties its text.
+- `render` fills outside the map with a darkened biome ground colour instead of near-black.
+- `convert` (capture) refunds the building's queue to the old owner.
+- All pixel reads go through `readPx` (`p7_art.js`), a scratch canvas made with `willReadFrequently`; sprite canvases themselves no longer carry that flag, so the console warning is gone and they stay GPU-drawn.
+- Tech tree: sticky Close row, Escape closes it anywhere. Editor: `edChanged` + confirm on Exit.
+- Test: `dev/tests/play122.js` (11 checks). Suggestions not built: "Play now" button, send-all-idle-villagers button, default ceasefire, larger text on big screens.
