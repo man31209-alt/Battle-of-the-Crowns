@@ -510,6 +510,11 @@ Everything Matthew picked shipped in one release. State that must survive a save
   - Capture the flag `VMODES.ctf` (`ctfSetup`, `ctfTick`, `CTF_WIN=3`). Nomad start `SETUP.nomad` (`nomadStart`, `nomadTick`).
 - `p10zj_pad.js` game controller (`padLoop`), the random civilisation button, how computer players use v121 (`ai121p`: counters `ai.cruises/naps/sups/abmHits`),
   and the stealth campaign `CAMP4` (`q1`, `q2`; `sneakBase`, `sneakGuards`).
+  Stealth rules live in `sneakSeen(m,a)`: the agent cannot die (`S.mission.soft=0` zeroes damage in `v121Hit`, health is refilled each tick); a soldier within
+  two tiles (Manhattan) raises an alarm, every further 5 s in sight raises another, 3 = caught, one alarm fades after 30 quiet seconds; the agent can strike or
+  plant only after 5 s unseen; hunters move at 55% (`u.slow21` in `uSpd`) and drop the chase beyond 3 tiles. The computer's base defence (`p6_ai.js` threat
+  scan) ignores an unexposed `sneak` unit. `dev/tests/sneak121.js` replays both chapters with a straight-walking bot (must be caught) and a careful bot
+  (wins chapter 2 about 2 in 3, chapter 1 about 1 in 5: the bot dithers, a person does better).
 - **Tick rule:** `v120Tick` (and so `v121Tick`) only runs when `S.tick%4===2`. Any `S.tick%N===k` test inside them must have `k%4===2` and `N%4===0`
   (e.g. `%20===10`, `%40===34`), or it never fires.
 - Already existed before v121 (do not rebuild): ally "send 100 of a resource" and "attack where I'm looking / defend my town". v121 only added

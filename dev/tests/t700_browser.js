@@ -11,7 +11,7 @@ window.__INV = () => __boc.X(`(()=>{const bad=[];const add=(k,m)=>{if(bad.length
   else if(!u.gar&&!u.nav&&!u.cargoIn&&U[u.type].tag!=='shp'){const t=ter[(u.y|0)*W+(u.x|0)];if(t===1&&!(S.frozen&&typeof iced==='function'&&iced((u.y|0)*W+(u.x|0)))&&!u.dockW&&!(S.t-(u._wt||0)<3)){u._ws=(u._ws||0)+1;if(u._ws>3)add('in-water',u.type+' o'+u.o+' '+u.x.toFixed(1)+','+u.y.toFixed(1))}else u._ws=0}
   if(u.hp>uMaxHp(u)+.5)add('overheal',u.type+' '+u.hp+'/'+uMaxHp(u));if(u.dead)add('dead-listed',u.type);if(!ents.has(u.id))add('no-ent',u.type);
   // a ranged unit reloading (cd>0) is firing between samples, not stuck
-  if(u.task&&!u.mv&&!u.work&&!(u.swing>0)&&!u.gar&&!(u.task.k==='atk'&&u.cd>0)){const k=u.task.k;u._idleT=(u._idleT||0)+1;if(u._idleT>8&&k!=='garrison'&&k!=='hold'&&k!=='guard'&&k!=='patrol'&&k!=='spy'&&k!=='heal'&&k!=='dock'/* a siege tower docked against a wall is doing its job */)add('stuck',u.type+' o'+u.o+' task '+k+' at '+u.x.toFixed(1)+','+u.y.toFixed(1)+' id'+u.id)}else u._idleT=0}
+  if(u.task&&!u.mv&&!u.work&&!(u.swing>0)&&!u.gar&&!(u.task.k==='atk'&&u.cd>0)){const k=u.task.k;u._idleT=(u._idleT||0)+1;if(u._idleT>8&&k!=='garrison'&&k!=='hold'&&k!=='guard'&&k!=='patrol'&&k!=='spy'&&k!=='heal'&&k!=='dock'/* a siege tower docked against a wall is doing its job */)add('stuck',u.type+' o'+u.o+' task '+k+' at '+u.x.toFixed(1)+','+u.y.toFixed(1)+' id'+u.id+(u._idleT===9?' '+JSON.stringify(u.task).slice(0,120)+' x21 '+JSON.stringify(u.x21||0)+' path '+(u.path?u.path.length:'-')+' stall '+(u._st||u.stall||0)+' ter '+ter[(u.y|0)*W+(u.x|0)]:''))}else u._idleT=0}
  for(const b of blds){if(!isFinite(b.hp))add('bnan',b.type);if(b.hp>bMaxHp(b)+1)add('b-overhp',b.type+' '+b.hp+'/'+bMaxHp(b));if(b.built>1.001)add('built>1',b.type);if(!ents.has(b.id))add('b-no-ent',b.type);if(b.hp<=0&&!b.dead)add('b-zero-hp',b.type)}
  for(const p of P){const n=units.filter(u=>u.o===p.i&&!u.dead).length;if(p.alive!==false&&p.popCap&&n>p.popCap+60)add('pop',p.i+' '+n+'/'+p.popCap)}
  for(const a of animals){if(!isFinite(a.x)||!isFinite(a.y))add('anan',a.type)}
@@ -38,6 +38,9 @@ window.__SC = {
  spectate: "startSpectate()", sandbox: "startSandbox()", daily: "startDaily()",
  camp1: "startChapter(CAMP[0])", camp2: "startChapter(CAMP[1])", camp3: "startChapter(CAMP[2])", camp4: "startChapter(CAMP[3]);document.getElementById('storyGo').click()", camp5: "startChapter(CAMP[4])",
  m_hold: "MISS.find(m=>m.id==='hold').start()", m_rebuild: "MISS.find(m=>m.id==='rebuild').start()", m_canyon: "MISS.find(m=>m.id==='canyon').start()",
+ ctf: "newGame({civ:'japanese',map:'highlands',size:'s',rivals:1,diff:2,peace:0,vmode:'ctf',res:'std',pop:200,seasons:1},false);beginPlay()",
+ nomad: "newGame({civ:'persians',map:'mainland',size:'s',rivals:2,diff:2,peace:0,vmode:'conquest',res:'std',pop:200,seasons:1,nomad:1},false);beginPlay()",
+ pirates: "newGame({civ:'byzantines',map:'islands',size:'s',rivals:1,diff:2,peace:0,vmode:'conquest',res:'high',pop:200,seasons:1,startAge:3},false);beginPlay()",
  conquestcamp: "cqNew();cqBattle(Object.keys(CQ.t||{}).find(k=>CQ.t[k].o!==0)||0,'attack')",
 };
 window.__run = async (name, CH = 36) => {

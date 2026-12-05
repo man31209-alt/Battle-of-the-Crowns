@@ -73,6 +73,7 @@ let tramp21=0;
 function ignite(e,o,secs,dps){const L=V1().burn;const q=L.find(z=>z.id===e.id);if(q){q.until=Math.max(q.until,S.t+secs);q.dps=Math.max(q.dps,dps)}else if(L.length<160)L.push({id:e.id,until:S.t+secs,o,dps})}
 function panic21(u,from){const q=X21(u);if(q.pan>S.t)return;q.pan=S.t+6;let dx=u.x-(from?from.x:u.x+1),dy=u.y-(from?from.y:u.y);const l=Math.hypot(dx,dy)||1;u.task={k:'move',x:clamp(u.x+dx/l*7,1,W-2),y:clamp(u.y+dy/l*7,1,H-2),x21p:1};u.path=null;if(u.o===0&&S.t-(panic21.t||-99)>12){panic21.t=S.t;toast('An elephant panics and runs!','bad',{x:u.x,y:u.y})}}
 function v121Hit(t,d,ao,a){const v=S.v121;
+ if(t.k==='u'&&U[t.type].sneak&&S.mission&&S.mission.soft!=null)d*=S.mission.soft;
  if(t.k==='u'&&moatM&&moatM.length===N){const mo=moatM[(t.y|0)*W+(t.x|0)];if(mo&&groundU(t)&&isEnemy(mo-1,t.o))d*=1.5}
  if(!a)return d;
  if(a.k==='u'){const D=U[a.type];
