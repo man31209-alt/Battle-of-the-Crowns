@@ -31,7 +31,7 @@ function airborneTick(){if(peace())return;for(const p of P){if(!p.ai||p.alive===
   /* an island power keeps a second plane */if(ai.overseas&&ai.diff>=1&&planes.length===1&&p.res.gold>1200&&p.res.wood>500&&p.pop<p.popCap-6){const af=blds.find(b=>b.o===p.i&&b.type==='airfield'&&b.built>=1&&!b.queue.length),c=costOf(p,U.transport.cost,'u','transport');if(af&&afford(p,c)){pay(p,c);af.queue.push({u:'transport',p:0})}}
   const needF=ai.overseas?450:650,needG=ai.overseas?300:450;
   for(const t of planes){if(t.rtb||t.gar)continue;const ready=(t.abCd||0)<=S.t+12&&p.res.food>=needF&&p.res.gold>=needG&&p.pop+5<=p.popCap;
-   if(!ready){if(t.dz){t.dz=null}if(!t.task||t.task.k==='atk'){const b=airBase(t);if(b&&b.d>3){t.task={k:'move',x:b.x,y:b.y};t.path=null}else if(t.task)t.task=null}continue}
+   if(!ready){if(t.dz){t.dz=null}if(!t.gnd&&!t.fl&&(!t.task||t.task.k==='atk')){const b=airBase(t);if(b&&b.d>3){t.task={k:'move',x:b.x,y:b.y};t.path=null}else if(t.task)t.task=null}continue}
    let T=t.dz&&ents.get(t.dz.id);if(!T||T.dead||!isEnemy(p.i,T.o)){t.dz=null;const foes=blds.filter(b=>isEnemy(p.i,b.o)&&b.built>=1&&(b.type==='tc'||b.type==='castle'));const pool=foes.length?foes:blds.filter(b=>isEnemy(p.i,b.o)&&!B[b.type].flat&&!B[b.type].wall);if(!pool.length)continue;
     T=pool.sort((a,b)=>Math.hypot(a.x-t.x,a.y-t.y)-Math.hypot(b.x-t.x,b.y-t.y))[0];const z=dropZone(p.i,T);if(!z)continue;t.dz={id:T.id,x:z.x,y:z.y}}
    const d=Math.hypot(t.dz.x-t.x,t.dz.y-t.y);
