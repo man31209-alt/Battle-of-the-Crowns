@@ -468,3 +468,8 @@ Still to do, agreed with Matthew: (B) computer crossing water + loading dock bui
 - New game option `deep:1` (p11_main.js, after `genMap`): shallows become deep water. Set on campaign chapters `c4` and `k4`, where the islands-map sandbar let armies walk across.
 - Tests: `dev/tests/isle119.js ID TICKS [expr]`, `dev/tests/camp119.js IDS`, `dev/tests/beach119.js` (scripted human-style Breakwater: expect cogs on open sea, 40 aboard, troops ashore on the enemy island).
 - Not changed: Breakwater is still very hard (a blind frontal attack by the 37 landed troops is wiped out by bunkers and mines); the autopilot ferries only 10-20 at a time and does not win the sea chapters.
+
+## v120 work list (Matthew's picks, one big release; tick off as done)
+1 big escorted AI invasions; 2 Modern campaign (third); 3 transport helicopter; 4 Breakwater rework + shore bombardment; 5 queued orders; 7 AI carriers with invasions; 8 sea mines, minesweeper, depth charges; 9 call-in strikes; 10 smoke screens; 11 supply trucks; 12 save file backup; 16 recon drone + spy satellite; 17 flares; 18 flamethrower; 19 repair ship; 20 lighthouse; 21 tunnels; 22 name your units; 23 offshore oil rigs; 26 amphibious tank + scout motorcycle; 27 embargo; 28 refugees; 29 code-breaking; 30 canals and dams; 35 bulldozer; 39 radio jamming; 41 building plans.
+He wants every feature to work for both the player and the computer, and tested, before it ships.
+Added by Matthew mid-build: 42 bigger modern airfield with at least two runways, several aircraft taking off and landing at once. Also: "test it thoroughly make sure the game is not buggy or full of holes".
