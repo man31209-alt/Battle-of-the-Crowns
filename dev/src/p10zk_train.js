@@ -2,7 +2,7 @@
    Each lesson is a campaign chapter (so it uses startChapter / MISS / missionWin) with a list of steps. A step is [text, done(m)].
    S.mission = {id, train:1, did:{ability:count}, step, ...}. The wrappers below count what the player does. The rival is kept at home,
    resources and aircraft fuel are topped up, and nothing here can be lost. */
-{const c0=cast120;cast120=function(u,k,x,y){const r=c0(u,k,x,y);if(r&&u.o===0&&S&&S.mission&&S.mission.did)S.mission.did[k]=(S.mission.did[k]||0)+1;return r};
+{const c0=cast120;cast120=function(u,k,x,y){const r=c0(u,k,x,y);if(r&&u.o===0&&S&&S.mission&&S.mission.did){const m=S.mission;m.did[k]=(m.did[k]||0)+1;if(k==='setdown'&&m.hx!=null&&Math.hypot(u.x-m.hx,u.y-m.hy)>11)m.did.setfar=1}return r};
  const ci0=callIn;callIn=function(b,k,x,y){const r=ci0(b,k,x,y);if(r&&b.o===0&&S&&S.mission&&S.mission.did)S.mission.did['call_'+k]=1;return r};
  const g0=giveUnit;giveUnit=function(u,to){const mine=u.o===0;g0(u,to);if(mine&&S&&S.mission&&S.mission.did)S.mission.did.give=1};
  const p0=allyPing;allyPing=function(i,k,x,y){p0(i,k,x,y);if(S&&S.mission&&S.mission.did&&P[i]&&P[i].ai&&P[i].ai.req)S.mission.did.ping=1}}
@@ -20,6 +20,7 @@ const trHutsLeft=m=>(m.huts||[]).filter(id=>{const b=ents.get(id);return b&&!b.d
 const trHas=(t,n)=>blds.filter(b=>b.o===0&&b.type===t&&b.built>=1).length>=(n||1);
 function trTech(...ts){const p=P[0];for(const t of ts){const q=B[t]&&B[t].tq;if(q&&p.techs.indexOf(q)<0)p.techs.push(q)}}
 function trTick(m,L){const p=P[0];for(const q of P){if(q.ai){q.ai.nextWave=q.ai.t+600;if(q.ai.waves&&q.ai.waves.size)q.ai.waves=new Set()}}
+ for(const u of units)if(u.air&&trHold(u.o)&&u.task&&(u.task.k==='attack'||u.task.k==='amove')){u.task=null;u.path=null}
  for(const r of ['food','wood','gold','stone'])if(p.res[r]<1500)p.res[r]=1500;if(p.res.oil!=null&&p.res.oil<300)p.res.oil=300;
  for(const u of units)if(u.o===0&&u.air&&u.fuel!=null&&AIRFUEL[u.type]&&u.fuel<AIRFUEL[u.type]*.5)u.fuel=AIRFUEL[u.type];
  if(L.keep)L.keep(m);
@@ -42,7 +43,7 @@ const TRAIN=[
   setup(){const m=S.mission,tc=trBase();trTech('tunnel');/* a short stream to bridge */const s=trSpot(tc.x-2,tc.y+12,7,3,0);if(s){const y=s.y+1;for(let k=2;k<=4;k++){const i=y*W+s.x+k;clearRes(i);ter[i]=1}m.rx=s.x+3.5;m.ry=y+.5;if(typeof renderGround==='function')renderGround(S.seed);
     const u=mkUnit('bridgelayer',0,s.x+.5,y+.5);u.hp=uMaxHp(u)}trUnits(['mortar','mortar','infantry','infantry','infantry'],tc.x+6,tc.y+7);trHuts(m,tc.x+10,tc.y+16,1);
    if(m.rx)pings.push({x:m.rx,y:m.ry,t:S.t});toast('The bridge-layer is parked beside a small stream south of the town.','good',m.rx?{x:m.rx,y:m.ry}:null)},
-  keep(m){if(!m.tun&&units.some(u=>u.o===0&&u.tun))m.tun=1},
+  keep(m){if(!m.tun&&m.did.tunnel)m.tun=1},
   steps:[['Select the Bridge-Layer, press Lay bridge, then tap the water of the stream.',m=>!!m.did.laybridge],
    ['Select the Mortar Teams and tap the red practice hut. Mortars lob shells over walls.',m=>trHutsLeft(m)===0],
    ['Select a villager, open Build and put up two Tunnel Entrances, some way apart.',()=>trHas('tunnel',2)],
@@ -54,7 +55,7 @@ const TRAIN=[
   steps:[['Select the Bomber, press Napalm run and tap some empty ground away from the town.',m=>!!m.did.napalm],
    ['Select the Transport plane, press Supply drop and tap beside your wounded soldiers. The crate heals them.',m=>!!m.did.supply],
    ['Select the soldiers and tap the Transport Helicopter to send them aboard (it carries six).',m=>{const h=ents.get(m.h);return !h||(h.cargo||[]).length>=3}],
-   ['Select the helicopter, fly it well away from the town, then press Set down.',m=>{const h=ents.get(m.h);return !h||(!!m.did.setdown&&Math.hypot(h.x-m.hx,h.y-m.hy)>11)}]]},
+   ['Select the helicopter, fly it well away from the town, then press Set down.',m=>{const h=ents.get(m.h);return !h||!!m.did.setfar}]]},
  {id:'t4',n:'The command post',o:TR_O(),
   intro:'Artillery barrages, air strikes and satellite passes called from the Command Post, and the recon drone.',goal:'Follow the steps at the top of the screen.',outro:'In a real game each call costs gold and takes a while to be ready again.',
   setup(){const m=S.mission,tc=trBase();const b=trBld('cmdpost',0,tc.x+7,tc.y+6,3);m.cp=b&&b.id;trUnits(['drone'],tc.x+2,tc.y+7);trHuts(m,tc.x-2,tc.y+17,2);if(b)pings.push({x:bcx(b),y:bcy(b),t:S.t});
@@ -73,7 +74,7 @@ const TRAIN=[
    ['Tap your Town Centre, press Name and give the town a name.',()=>blds.some(b=>b.o===0&&b.nm)]]},
  {id:'t6',n:'Scouts and caves',o:TR_O({startAge:3}),
   intro:'Scouts that explore on their own, and the caves scattered over the land.',goal:'Follow the steps at the top of the screen.',outro:'In a real game some caves hide gold, some hide trouble, and some run right through a mountain.',
-  setup(){const m=S.mission,tc=trBase(),v=V1();trUnits(['scout','spear','spear'],tc.x+2,tc.y+7);const s=trSpot(tc.x+3,tc.y+14,3,3,0);if(s){v.caves.push({x:s.x+1,y:s.y+1,m:0,k:'gold',amt:400});m.cv=v.caves.length-1;pings.push({x:s.x+1.5,y:s.y+1.5,t:S.t})}
+  setup(){const m=S.mission,tc=trBase(),v=V1();trUnits(['scout','spear','spear'],tc.x+2,tc.y+7);const s=trSpot(tc.x+3,tc.y+14,3,3,0);if(s){v.caves.push({x:s.x+1,y:s.y+1,m:(s.y+1)*W+s.x+1,k:'gold',amt:400});m.cv=v.caves.length-1;pings.push({x:s.x+1.5,y:s.y+1.5,t:S.t})}
    toast('A scout and two spearmen wait south of the town. There is a cave a little further south.','good',s?{x:s.x+1.5,y:s.y+1.5}:null)},
   steps:[['Select the Scout and press Explore. It rides off to uncover the map by itself; any order stops it.',m=>!!m.did.explore],
    ['Select a spearman and tap the cave mouth south of the town to send him in.',m=>{const c=V1().caves[m.cv];return !c||!!c.done}]]},

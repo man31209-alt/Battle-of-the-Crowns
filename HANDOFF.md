@@ -541,3 +541,8 @@ commands and expects a win. `pirateTick` now still clears sunk pirates inside mi
 - **`window.__boc`** is removed on the live site; it stays on localhost and with `?dev=1` (tests need it).
 - Test: `dev/tests/bugs122.js` (14 checks).
 - Not changed: the repeated canvas warning (`getImageData` on sprite canvases; setting `willReadFrequently` would slow drawing), unit outlines behind buildings, house size, the tutorial rival's pace.
+
+### Release flow from v122 on: pull request + CodeRabbit
+- CodeRabbit is installed on the repo (`.coderabbit.yaml` skips `game.js`, `art/`, `dev/art-pipeline/`, `dev/tests/`).
+- Release: push the release tree to a `release-vNNN` branch cut from `main`, open a pull request to `main` (REST: `gh api repos/<owner>/<repo>/pulls`), read CodeRabbit's findings (issue comments + review comments), fix the valid ones, then merge. Pages deploys from `main` as before.
+- v122 findings fixed: lesson pirates no longer sail away (`pirateTick`), rivals never attack in lessons (`trHold` in `p2_core.js`, used by `p6_ai.js`, `ai120`, `ai121`), tunnel/set-down lesson steps record the event when it happens, the lesson cave is drawn on its own tile, `treeUnder` rejects off-map tiles, panel scroll resets between identical selections, lessons never write or clear the Continue save.

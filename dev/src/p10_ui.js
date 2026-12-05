@@ -132,7 +132,7 @@ function renderPanel(){if(!S)return;const s=selection(),p=P[0];
   if(trd)html+=btn('trade','trade','Trade route',null,true,cmdMode==='trade'?'ok':'');
   html+=btn('stop','stop','Stop',null,true)+btn(da?'del2':'del','del',da?'Sure?':'Delete',null,true);
   if(cmdMode)html+=`<div class="hint">${cmdMode==='patrol'?'Tap a spot. Your soldiers walk back and forth between here and there, fighting any enemy they spot.':cmdMode==='amove'?'Tap a spot. Your soldiers fight anything they meet on the way.':cmdMode==='gar'?'Tap a tower, castle, town center, barracks or monastery to go inside. Units inside heal and add arrows.':'Tap one of your markets.'}</div>`;
-  if(sig!==lastSig){lastSig=sig;actsSet(html)}return}
+  if(sig!==lastSig||sel.join(',')!==actsKey){lastSig=sig;actsSet(html)}return}
  const b=s.es[0],d=B[b.type],mx=bMaxHp(b),f=b.hp/mx;let st='';
  if(b.built<1)st=`Building <b>${Math.floor(b.built*100)}%</b>`;else if(d.pop)st=`Houses <b>${d.pop}</b>`;
  if(d.gar)st+=` · Inside <b>${b.gar.length}/${d.gar}</b>`;if(b.type==='field')st+=` · Farmers <b>${b.slots.length}/5</b>`;
@@ -191,4 +191,4 @@ function updTop(){const p=P[0];{const mo=p.phase>=7,eo=$('#r-oil'),ei=$('#r-iron
  const army=units.filter(u=>u.o===0&&isMil(u)).length;const ba=$('#bArmy .badge');ba.textContent=army||'';ba.style.background=army?'#3f6ea8':''}
 
 /* the tile of a tree whose leaves cover tile x,y on screen (a tree is drawn up-screen from its trunk), or -1 */
-function treeUnder(x,y){for(const [dx,dy] of [[1,1],[1,0],[0,1]]){const xx=x+dx,yy=y+dy;if(xx>=W||yy>=H)continue;const j=yy*W+xx;if(resT[j]===1)return j}return -1}
+function treeUnder(x,y){for(const [dx,dy] of [[1,1],[1,0],[0,1]]){const xx=x+dx,yy=y+dy;if(x<0||y<0||xx>=W||yy>=H)continue;const j=yy*W+xx;if(resT[j]===1)return j}return -1}

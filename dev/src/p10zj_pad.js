@@ -27,7 +27,7 @@ if(typeof requestAnimationFrame==='function')requestAnimationFrame(padLoop);
 {const r=$('#civRnd');if(r)r.onclick=()=>{const k=CKEYS[(Math.random()*CKEYS.length)|0],b=document.querySelector('#civs [data-c="'+k+'"]');if(b){b.click();if(b.scrollIntoView)b.scrollIntoView({block:'nearest'})}}}
 
 /* --- computer players --- */
-function ai121(){if(!S||S.editor)return;for(const p of P){if(!p.ai||p.alive===false)continue;ai121p(p)}}
+function ai121(){if(!S||S.editor)return;for(const p of P){if(!p.ai||p.alive===false||trHold(p.i))continue;ai121p(p)}}
 function ai121p(p){const ai=p.ai,o=p.i,v=ai.v121||(ai.v121={n:o*2});v.n++;const tc=blds.find(b=>b.o===o&&(b.type==='tc'||b.type==='castle')&&b.built>=1);if(!tc)return;
  const hx=bcx(tc),hy=bcy(tc),d=ai.diff,war=!peace();
  const cnt=t=>{let n=0;for(const u of units)if(u.o===o&&u.type===t)n++;for(const b of blds)if(b.o===o&&b.queue)for(const q of b.queue)if(q.u===t)n++;return n};
