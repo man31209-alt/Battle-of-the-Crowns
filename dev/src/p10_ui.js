@@ -9,7 +9,7 @@ let lastAlert=-99;
 function alertAttack(t){if(!S||S.spectate||S.t-lastAlert<15)return;lastAlert=S.t;const c=ec(t);pings.push({x:c.x,y:c.y,t:S.t});noteAttack(c);sfx('horn');const name=t.k==='u'?unitTitle(t):B[t.type].n;toast(`Your ${name.toLowerCase()} is under attack! Tap to look.`,'bad',c)}
 
 /* ---------- picking ---------- */
-function unitAt(w){let best=null,bd=19;for(const u of units){if(u.gar)continue;if(u.o!==0&&isEnemy(0,u.o)&&camoOn(u))continue;if(u.o!==0&&!vis[(u.y|0)*W+(u.x|0)])continue;const p=PJ(u.x,u.y,0),tg=ud(u).tag;const off=(tg==='cav'?20:tg==='sie'||tg==='shp'?18:15)+airAlt(u);
+function unitAt(w){let best=null,bd=FINE?24:19;for(const u of units){if(u.gar)continue;if(u.o!==0&&isEnemy(0,u.o)&&camoOn(u))continue;if(u.o!==0&&!vis[(u.y|0)*W+(u.x|0)])continue;const p=PJ(u.x,u.y,0),tg=ud(u).tag;const off=(tg==='cav'?20:tg==='sie'||tg==='shp'?18:15)+airAlt(u);
  const d=Math.hypot(w.px-p[0],w.py-(p[1]-off))-(u.o===0?3:0);if(d<bd){bd=d;best=u}}return best}
 function animalAt(w){let best=null,bd=16;for(const a of animals){if(!vis[(a.y|0)*W+(a.x|0)])continue;const p=PJ(a.x,a.y,0);const d=Math.hypot(w.px-p[0],w.py-(p[1]-8));if(d<bd){bd=d;best=a}}return best}
 /* the unfinished pieces of the same road, railway or wall run as b, nearest first: tapping one piece resumes the whole job */
@@ -23,7 +23,7 @@ function tap(sx,sy,mode,shift){const w=toWorld(sx,sy);const rp0=resPick;resPick=
  if(!hu&&!hb&&!ha&&!mine.length&&!cmdMode){const ab=airAt(w);if(ab&&(ab.o===0||explored[ab.y*W+ab.x]))hb=ab}const hs=hu||hb||ha||cmdMode?null:siteAt(w);if(hs&&siteTap(hs,mine))return;
  if(cmdMode&&mine.length){const m=cmdMode;cmdMode=null;lastSig='';
   sfx(mine.some(isMil)?'ackS':'ackV');
-  if(m==='patrol'){if(peace()){toast('Ceasefire! Patrols start when it ends.','bad');return}const fs=mine.filter(canFight);groupTask(fs,w,'patrol');for(const u of fs){const t=u.task;t.ax=u.x;t.ay=u.y;t.bx=t.x;t.by=t.y;t.leg=1}fx.push({k:'ring',x:w.x,y:w.y,t:0,life:.5,c:'#ffd34a'});cmdMode=null;lastSig='';panelDirty=true;return}
+  if(m==='patrol'){if(peace())toast('Ceasefire: they will patrol, but not fight until it ends.');const fs=mine.filter(canFight);groupTask(fs,w,'patrol');for(const u of fs){const t=u.task;t.ax=u.x;t.ay=u.y;t.bx=t.x;t.by=t.y;t.leg=1}fx.push({k:'ring',x:w.x,y:w.y,t:0,life:.5,c:'#ffd34a'});cmdMode=null;lastSig='';panelDirty=true;return}
   if(m==='amove'){amoveGroup(mine,w);fx.push({k:'ring',x:w.x,y:w.y,t:0,life:.5,c:'#ff8a4a'});return}
   if(m==='gar'){if(hb&&hb.o===0&&B[hb.type].gar){for(const u of mine){if(u.nav)continue;u.task={k:'gar',id:hb.id};u.path=null}fx.push({k:'ring',x:hb.x+hb.w/2,y:hb.y+hb.h/2,t:0,life:.5,c:'#7fc0ff'})}else toast('Tap one of your towers, castles, barracks, monasteries or town centers');return}
   if(m==='trade'){if(hb&&hb.o===0&&hb.type==='market')setTrade(mine,hb);else toast('Tap one of your markets');return}}
@@ -40,7 +40,7 @@ function tap(sx,sy,mode,shift){const w=toWorld(sx,sy);const rp0=resPick;resPick=
 function command(mine,w,hu,hb,ha,mode){if(v120Command(mine,w,hu,hb,ha,mode))return;
  if(hu&&hu.o===0&&isTransport(hu)){const lu=mine.filter(u=>!u.nav);if(lu.length){const room=U[hu.type].cap-(hu.cargo||[]).length;if(room<=0){toast('That transport is full.','bad');return}let cx=0,cy=0;for(const u of lu){cx+=u.x;cy+=u.y}cx/=lu.length;cy/=lu.length;
   const near=Math.hypot(hu.x-cx,hu.y-cy)<7?shoreNear(hu.x,hu.y,5):null,sp=near||shoreNear(cx,cy,20);if(!sp){toast('No shore near those troops for the ship to pull in.','bad');return}hu.moor={x:sp.x,y:sp.y};hu.moorT=S.t;lu.slice(0,room).forEach(u=>{u.task={k:'board',id:hu.id};u.path=null});if(lu.length>room)toast('Only '+room+' fit; the rest stay.','bad');if(Math.hypot(hu.x-sp.x,hu.y-sp.y)>2){hu.task={k:'move',x:sp.x,y:sp.y};hu.path=null}fx.push({k:'ring',x:sp.x,y:sp.y,t:0,life:.6,c:'#9fd0ff'});sfx('ackS');return}}
- {const tr=mine.filter(u=>isTransport(u)&&(u.cargo||[]).length);const wi=Math.floor(w.y)*W+Math.floor(w.x);if(tr.length&&!hu&&ter[wi]!==1){for(const s of tr){s.task={k:'land',x:w.x,y:w.y};s.path=null}fx.push({k:'ring',x:w.x,y:w.y,t:0,life:.5,c:'#9fd0ff'});sfx('ackS');const rest=mine.filter(u=>!tr.includes(u));if(!rest.length)return;mine=rest}}{const rl=!hu&&!hb&&relicAt(w);const mk=mine.find(u=>u.type==='monk');if(rl&&mk){mk.task={k:'relic',rid:rl.id};mk.path=null;fx.push({k:'ring',x:rl.x,y:rl.y,t:0,life:.5,c:'#ffe58a'});sfx('ackV');return}}sfx(mine.some(isMil)?'ackS':'ackV');const tx=Math.floor(w.x),ty=Math.floor(w.y),i=ty*W+tx;let mark='#7fe06a';const ships=mine.filter(u=>u.nav),landU=mine.filter(u=>!u.nav);
+ {const tr=mine.filter(u=>isTransport(u)&&(u.cargo||[]).length);const wi=Math.floor(w.y)*W+Math.floor(w.x);if(tr.length&&!hu&&ter[wi]!==1){for(const s of tr){s.task={k:'land',x:w.x,y:w.y};s.path=null}fx.push({k:'ring',x:w.x,y:w.y,t:0,life:.5,c:'#9fd0ff'});sfx('ackS');const rest=mine.filter(u=>!tr.includes(u));if(!rest.length)return;mine=rest}}{const rl=!hu&&!hb&&relicAt(w);const mk=mine.find(u=>u.type==='monk');if(rl&&mk){mk.task={k:'relic',rid:rl.id};mk.path=null;fx.push({k:'ring',x:rl.x,y:rl.y,t:0,life:.5,c:'#ffe58a'});sfx('ackV');return}}sfx(mine.some(isMil)?'ackS':'ackV');let tx=Math.floor(w.x),ty=Math.floor(w.y),i=ty*W+tx;let mark='#7fe06a';const ships=mine.filter(u=>u.nav),landU=mine.filter(u=>!u.nav);
  const attack=e=>{if(peace()){toast('Ceasefire! No fighting until it ends.','bad');return false}for(const u of mine){if(u.type==='spy'&&e.k==='b'){u.task={k:'spy',id:e.id};u.path=null;continue}if(u.type==='stower'){if(isWallB(e)){u.task={k:'dock',id:e.id};u.path=null}continue}if(!canFight(u))continue;u.task={k:'atk',id:e.id};u.path=null}voice('atk',mine.find(canFight)||mine[0]);return true};
  if(hu&&isEnemy(0,hu.o)){if(attack(hu))mark='#ff5a4a'}
  else if(hb&&isEnemy(0,hb.o)){if(attack(hb))mark='#ff5a4a'}
@@ -56,7 +56,7 @@ function command(mine,w,hu,hb,ha,mode){if(v120Command(mine,w,hu,hb,ha,mode))retu
   else if(B[hb.type].gar&&hb.built>=1&&(landU.every(isMil)||(hb.type==='tc'&&P[0].bell))&&landU.length){for(const u of landU){u.task={k:'gar',id:hb.id};u.path=null}mark='#7fc0ff'}
   else if(mode==='smart'){sel=[hb.id];panelDirty=true;return}
   else moveGroup(mine,w)}
- else if(resT[i]&&explored[i]){const rt=resT[i];const k=rt===5?'fish':rt===4?'berry':RTN[rt];const g=mine.filter(u=>canGather(u,k));for(const v of g){v.task={k:'gather',rt:rt===5?'fish':RTN[rt],tx,ty};v.path=null}const rest=mine.filter(u=>!canGather(u,k));if(rest.length)moveGroup(rest,w)}
+ else if((resT[i]||treeUnder(tx,ty)>=0)&&explored[resT[i]?i:treeUnder(tx,ty)]){if(!resT[i]){const j=treeUnder(tx,ty);i=j;tx=j%W;ty=(j/W)|0}const rt=resT[i];const k=rt===5?'fish':rt===4?'berry':RTN[rt];const g=mine.filter(u=>canGather(u,k));for(const v of g){v.task={k:'gather',rt:rt===5?'fish':RTN[rt],tx,ty};v.path=null}const rest=mine.filter(u=>!canGather(u,k));if(rest.length)moveGroup(rest,w)}
  else moveGroup(mine,w);
  fx.push({k:'ring',x:w.x,y:w.y,t:0,life:.5,c:mark})}
 function setTrade(trs,mk){const others=blds.filter(b=>b.o===0&&b.type==='market'&&b!==mk&&b.built>=1);if(!others.length){toast('Build a second market far away to start trading','bad');return}
@@ -81,7 +81,7 @@ function groupTask(us,w,k){if(us.length&&us[0].o===0)voice(k==='move'?'move':'at
  for(const sp of spots){if(!rem.length)break;let bi=0,bd=1e9;rem.forEach((u,k2)=>{const d=Math.hypot(u.x-sp.x,u.y-sp.y);if(d<bd){bd=d;bi=k2}});const u=rem.splice(bi,1)[0];u.task={k,x:sp.x,y:sp.y,gs:L>5?gs:0,grp:1};u.path=null;u.home={x:sp.x,y:sp.y}}
  for(const u of rem){u.task={k,x:w.x,y:w.y,grp:1};u.path=null}}}
 const moveGroup=(us,w)=>groupTask(us,w,'move');
-const amoveGroup=(us,w)=>{if(peace()){toast('Ceasefire! Moving without attacking.');return groupTask(us,w,'move')}groupTask(us.filter(canFight),w,'amove');groupTask(us.filter(u=>!canFight(u)),w,'move')};
+const amoveGroup=(us,w)=>{if(peace())toast('Ceasefire: they will not fight until it ends.');groupTask(us.filter(canFight),w,'amove');groupTask(us.filter(u=>!canFight(u)),w,'move')};
 function visibleUnits(){const x0=cam.x,y0=cam.y,x1=cam.x+VW/cam.z,y1=cam.y+VH/cam.z;return units.filter(u=>{if(u.gar)return false;const p=PJ(u.x,u.y,0);return p[0]>=x0&&p[0]<=x1&&p[1]>=y0&&p[1]<=y1})}
 function boxSelect(sx,sy,ex,ey,shift){const a=toWorld(Math.min(sx,ex),Math.min(sy,ey)),b=toWorld(Math.max(sx,ex),Math.max(sy,ey));
  let us=units.filter(u=>{if(u.o!==0||u.gar)return false;const p=PJ(u.x,u.y,0);return p[0]>=a.px-6&&p[0]<=b.px+6&&p[1]-14>=a.py-10&&p[1]-14<=b.py+10});
@@ -89,7 +89,7 @@ function boxSelect(sx,sy,ex,ey,shift){const a=toWorld(Math.min(sx,ex),Math.min(s
  if(!us.length){if(!shift)sel=[];panelDirty=true;return}sel=(shift?sel.concat(us.map(u=>u.id)):us.map(u=>u.id)).slice(0,80);panelDirty=true}
 function nextIdle(){const idle=units.filter(u=>u.o===0&&ud(u).tag==='vil'&&!u.task&&!u.gar);if(!idle.length){toast('No idle villagers');return}S.idleIx=((S.idleIx||0)+1)%idle.length;const u=idle[S.idleIx];sel=[u.id];centerOn(u.x,u.y);panelDirty=true}
 function goHome(){const b=blds.find(b=>b.o===0&&b.type==='tc')||blds.find(b=>b.o===0);if(b)centerOn(b.x+b.w/2,b.y+b.h/2)}
-mini.addEventListener('pointerdown',e=>{if(!S)return;const r=mini.getBoundingClientRect();const go=ev=>{const mx=(ev.clientX-r.left)/r.width*288,my=(ev.clientY-r.top)/r.height*144;const a=144/W;const u=(mx-144)/a,v=my*2/a;centerOn((v+u)/2,(v-u)/2)};go(e);mini.setPointerCapture(e.pointerId);mini.onpointermove=ev=>{if(ev.buttons||ev.pointerType!=='mouse')go(ev)};mini.onpointerup=()=>{mini.onpointermove=null}});
+mini.addEventListener('pointerdown',e=>{if(!S)return;const r=mini.getBoundingClientRect();if((cmdMode==='amove'||cmdMode==='patrol')&&!S.spectate){const mine=sel.map(id=>ents.get(id)).filter(q=>q&&q.k==='u'&&q.o===0);if(mine.length){const mx=(e.clientX-r.left)/r.width*288,my=(e.clientY-r.top)/r.height*144,a=144/W,u=(mx-144)/a,v=my*2/a,w={x:clamp((v+u)/2,1,W-2),y:clamp((v-u)/2,1,H-2)};if(cmdMode==='amove')amoveGroup(mine,w);else{if(peace())toast('Ceasefire: they will patrol, but not fight until it ends.');const fs=mine.filter(canFight);groupTask(fs,w,'patrol');for(const q of fs){const t=q.task;if(t&&t.k==='patrol'){t.ax=q.x;t.ay=q.y;t.bx=t.x;t.by=t.y;t.leg=1}}}pings.push({x:w.x,y:w.y,t:S.t});cmdMode=null;lastSig='';panelDirty=true;e.preventDefault();return}}const go=ev=>{const mx=(ev.clientX-r.left)/r.width*288,my=(ev.clientY-r.top)/r.height*144;const a=144/W;const u=(mx-144)/a,v=my*2/a;centerOn((v+u)/2,(v-u)/2)};go(e);mini.setPointerCapture(e.pointerId);mini.onpointermove=ev=>{if(ev.buttons||ev.pointerType!=='mouse')go(ev)};mini.onpointerup=()=>{mini.onpointermove=null}});
 $('#bIdle').onclick=nextIdle;$('#bHome').onclick=goHome;
 $('#bArmy').onclick=()=>{const a=units.filter(u=>u.o===0&&isMil(u)&&!u.gar);if(!a.length){toast('You have no army yet');return}const same=a.length===sel.length&&a.every(u=>sel.includes(u.id));sel=a.map(u=>u.id).slice(0,80);if(same){let x=0,y=0;for(const u of a){x+=u.x;y+=u.y}centerOn(x/a.length,y/a.length)}panelDirty=true};
 $('#bBox').onclick=()=>{boxMode=!boxMode;$('#bBox').classList.toggle('on',boxMode);toast(boxMode?'Box select on: drag to select. Pinch or the minimap to move.':'Box select off')};
@@ -121,16 +121,18 @@ function renderPanel(){if(!S)return;const s=selection(),p=P[0];
   if(s.k==='enemy'){if(lastSig!=='en'){lastSig='en';acts.innerHTML=''}return}
   const nB=es.filter(canBuild).length,nF=es.filter(u=>isMil(u)&&!canBuild(u)&&canFight(u)).length,workers=nB>0&&nB>=nF,mil=es.some(u=>isMil(u)&&canFight(u)),trd=es.some(u=>u.type==='trader');const da=delArm>performance.now();
   let html='',sig='u'+(S.form||'')+workers+mil+tab+p.phase+(da?'d':'')+(cmdMode||'')+es.map(u=>u.stance).join('');
-  if(workers){html+=`<div class="tabs"><button data-a="tab:eco" class="${tab==='eco'?'on':''}">Economy</button><button data-a="tab:mil" class="${tab==='mil'?'on':''}">Military</button><button data-a="tab:def" class="${tab==='def'?'on':''}">Defense</button></div>`;
+  const ordFirst=mil&&!es.some(u=>ud(u).tag==='vil'),ordBtns=()=>btn('amove','amove','Attack-move',null,true,cmdMode==='amove'?'ok':'')+btn('patrol','patrol','Patrol',null,true,cmdMode==='patrol'?'ok':'');
+  if(ordFirst)html+=ordBtns();
+  if(workers){if(ordFirst)html+=`<div class="hint">Swordsmen are citizen soldiers: they can also build.</div>`;html+=`<div class="tabs"><button data-a="tab:eco" class="${tab==='eco'?'on':''}">Economy</button><button data-a="tab:mil" class="${tab==='mil'?'on':''}">Military</button><button data-a="tab:def" class="${tab==='def'?'on':''}">Defense</button></div>`;
    for(const t of BUILD_TABS[tab]){const d=B[t];if(d.out&&p.phase>=d.out)continue;if(d.ph>p.phase+1)continue;if(d.ph>p.phase){html+=`<button class="ab no" data-a="lock:${t}"><img src="${ICON['b_'+t]}" alt="">${nmSpan(d.n)}<span class="cs">${PHASE[d.ph]}</span></button>`;continue}if(d.tq&&p.techs.indexOf(d.tq)<0){html+=`<button class="ab no" data-a="lock:${t}"><img src="${ICON['b_'+t]}" alt="">${nmSpan(d.n)}<span class="cs">${TECH[d.tq].n}</span></button>`;continue}const ok=afford(p,d.cost);sig+=ok?1:0;html+=btn('build:'+t,'b_'+t,d.n,d.cost,ok)}}
   html+=abilButtons(es);{const [vh,vs]=v120UnitBtns(es);html+=vh;sig+=vs}if(es.some(u=>u.k==='u'&&u.o===0&&u.flee>S.t))html+=btn('rally','st_agg','Rally',null,true,'ok');
-  if(mil){const st=es.find(u=>isMil(u)).stance;for(const k of ['agg','def','hold','pas'])html+=btn('stance:'+k,'st_'+k,STN[k],null,true,st===k?'ok':'');html+=btn('amove','amove','Attack-move',null,true,cmdMode==='amove'?'ok':'');html+=btn('patrol','patrol','Patrol',null,true,cmdMode==='patrol'?'ok':'');html+=btn('form','form_'+(S.form||'loose'),'Form: '+FORMS[S.form||'loose'],null,true,'');}
+  if(mil){const st=es.find(u=>isMil(u)).stance;if(!ordFirst)html+=ordBtns();for(const k of ['agg','def','hold','pas'])html+=btn('stance:'+k,'st_'+k,STN[k],null,true,st===k?'ok':'');html+=btn('form','form_'+(S.form||'loose'),'Form: '+FORMS[S.form||'loose'],null,true,'');}
   {const trs=es.filter(u=>u.k==='u'&&isTransport(u));const n=trs.reduce((a,s)=>a+(s.cargo||[]).length,0);if(trs.length){html+=btn('unloadship','unload','Unload ('+n+')',null,n>0);sig+='T'+n}}
   if(es.some(u=>!u.nav))html+=btn('gar','gar','Garrison',null,true,cmdMode==='gar'?'ok':'');
   if(trd)html+=btn('trade','trade','Trade route',null,true,cmdMode==='trade'?'ok':'');
   html+=btn('stop','stop','Stop',null,true)+btn(da?'del2':'del','del',da?'Sure?':'Delete',null,true);
   if(cmdMode)html+=`<div class="hint">${cmdMode==='patrol'?'Tap a spot. Your soldiers walk back and forth between here and there, fighting any enemy they spot.':cmdMode==='amove'?'Tap a spot. Your soldiers fight anything they meet on the way.':cmdMode==='gar'?'Tap a tower, castle, town center, barracks or monastery to go inside. Units inside heal and add arrows.':'Tap one of your markets.'}</div>`;
-  if(sig!==lastSig){lastSig=sig;acts.innerHTML=html}return}
+  if(sig!==lastSig){lastSig=sig;actsSet(html)}return}
  const b=s.es[0],d=B[b.type],mx=bMaxHp(b),f=b.hp/mx;let st='';
  if(b.built<1)st=`Building <b>${Math.floor(b.built*100)}%</b>`;else if(d.pop)st=`Houses <b>${d.pop}</b>`;
  if(d.gar)st+=` · Inside <b>${b.gar.length}/${d.gar}</b>`;if(b.type==='field')st+=` · Farmers <b>${b.slots.length}/5</b>`;
@@ -155,7 +157,8 @@ function renderPanel(){if(!S)return;const s=selection(),p=P[0];
   if(d.market){for(const r of ['food','wood','stone']){const pr=p.barter[r];html+=btn('buy:'+r,r,'Buy 100',null,p.res.gold>=Math.round(pr*(1+.2*p.m.barter)),'',Math.round(pr*(1+.2*p.m.barter))+' gold')+btn('sell:'+r,r,'Sell 100',null,p.res[r]>=100,'',Math.round(pr*(1-.25*p.m.barter))+' gold')}sig+=JSON.stringify(p.barter)+Math.floor(p.res.gold/50)}}
  html+=btn(da?'del2':'del','del',da?'Sure?':'Delete',null,true);
  if(d.train&&b.built>=1)html+=`<div class="hint">Tap the map to set a rally point. Tap a tree, mine or field to send new workers straight there.</div>`;
- if(sig!==lastSig){lastSig=sig;acts.innerHTML=html}}
+ if(sig!==lastSig){lastSig=sig;actsSet(html)}}
+let actsKey='';function actsSet(html){acts.innerHTML=html;const k=sel.join(',');if(k!==actsKey){actsKey=k;acts.scrollTop=0;acts.scrollLeft=0;const pn=$('#panel');if(pn){pn.scrollTop=0;pn.scrollLeft=0}}}
 function act(a){if(S&&S.spectate){toast('Spectating: the computer plays every kingdom.');return}const p=P[0];const [k,v]=a.split(':');const s=selection();
  if(k==='tab'){tab=v;lastSig='';return}
  if(k==='lock'&&v&&B[v]){if(B[v].tq&&P[0].phase>=B[v].ph){toast(B[v].n+' needs the '+TECH[B[v].tq].n+' research (Market)');return}toast(B[v].n+' unlocks in the '+PHASE[B[v].ph]+' Phase');return}if(k==='lockU'){toast(U[v].n+' unlocks in the '+PHASE[U[v].ph]+' Phase');return}
@@ -186,3 +189,6 @@ function updTop(){const p=P[0];{const mo=p.phase>=7,eo=$('#r-oil'),ei=$('#r-iron
  $('#age b').textContent=ag;const t=Math.floor(S.t);const pc=peace()?' · Peace '+Math.floor((S.peace-S.t)/60)+':'+String(Math.floor((S.peace-S.t)%60)).padStart(2,'0'):'';$('#age small').textContent=(seasonsOn()?SEAS[seasonIx()]+(nightF()>.3?' night':'')+(wxWet()?(S.wx.k==='storm'?' storm':' rain'):'')+' · ':'')+Math.floor(t/60)+':'+String(t%60).padStart(2,'0')+pc;
  const idle=units.filter(u=>u.o===0&&ud(u).tag==='vil'&&!u.task&&!u.gar).length;const bi=$('#bIdle .badge');bi.textContent=idle||'';
  const army=units.filter(u=>u.o===0&&isMil(u)).length;const ba=$('#bArmy .badge');ba.textContent=army||'';ba.style.background=army?'#3f6ea8':''}
+
+/* the tile of a tree whose leaves cover tile x,y on screen (a tree is drawn up-screen from its trunk), or -1 */
+function treeUnder(x,y){for(const [dx,dy] of [[1,1],[1,0],[0,1]]){const xx=x+dx,yy=y+dy;if(xx>=W||yy>=H)continue;const j=yy*W+xx;if(resT[j]===1)return j}return -1}

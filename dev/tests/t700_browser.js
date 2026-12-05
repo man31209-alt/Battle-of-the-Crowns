@@ -41,6 +41,7 @@ window.__SC = {
  ctf: "newGame({civ:'japanese',map:'highlands',size:'s',rivals:1,diff:2,peace:0,vmode:'ctf',res:'std',pop:200,seasons:1},false);beginPlay()",
  nomad: "newGame({civ:'persians',map:'mainland',size:'s',rivals:2,diff:2,peace:0,vmode:'conquest',res:'std',pop:200,seasons:1,nomad:1},false);beginPlay()",
  pirates: "newGame({civ:'byzantines',map:'islands',size:'s',rivals:1,diff:2,peace:0,vmode:'conquest',res:'high',pop:200,seasons:1,startAge:3},false);beginPlay()",
+ train3: "MISS.find(m=>m.id==='t3').start();document.getElementById('storyGo').click()", train7: "MISS.find(m=>m.id==='t7').start();document.getElementById('storyGo').click()",
  conquestcamp: "cqNew();cqBattle(Object.keys(CQ.t||{}).find(k=>CQ.t[k].o!==0)||0,'attack')",
 };
 window.__run = async (name, CH = 36) => {
