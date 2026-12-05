@@ -41,7 +41,7 @@ let lastTapT=0,lastTapId=0;
 // layers draw only this part instead of the whole map every frame
 function viewTiles(){const c=[toWorld(0,0),toWorld(VW,0),toWorld(0,VH),toWorld(VW,VH)];let x0=W,y0=H,x1=0,y1=0;for(const q of c){if(q.x<x0)x0=q.x;if(q.x>x1)x1=q.x;if(q.y<y0)y0=q.y;if(q.y>y1)y1=q.y}
  x0=Math.max(0,Math.floor(x0)-3);y0=Math.max(0,Math.floor(y0)-3);x1=Math.min(W,Math.ceil(x1)+3);y1=Math.min(H,Math.ceil(y1)+3);return [x0,y0,Math.max(1,x1-x0),Math.max(1,y1-y0)]}
-function render(){const z=cam.z;TT=performance.now()/1000;ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#0c0905';ctx.fillRect(0,0,VW,VH);if(!S)return;const sh=shk();
+function render(){const z=cam.z;TT=performance.now()/1000;ctx.setTransform(DPR,0,0,DPR,0,0);{let fc='#0c0905';if(S&&!S.editor){const bg=(BIOME[S.biome]||BIOME.temp).g;fc='rgb('+Math.round(bg[0]*.42)+','+Math.round(bg[1]*.42)+','+Math.round(bg[2]*.42)+')'}ctx.fillStyle=fc}ctx.fillRect(0,0,VW,VH);if(!S)return;const sh=shk();
  ctx.setTransform(DPR*z,0,0,DPR*z,(-cam.x*z+sh[0])*DPR,(-cam.y*z+sh[1])*DPR);ctx.imageSmoothingEnabled=true;
  const S2=groundCv.width/W,VT=viewTiles();ctx.save();ctx.transform(HW/S2,HH/S2,-HW/S2,HH/S2,0,0);ctx.drawImage(groundCv,VT[0]*S2,VT[1]*S2,VT[2]*S2,VT[3]*S2,VT[0]*S2,VT[1]*S2,VT[2]*S2,VT[3]*S2);ctx.restore();GROUNDDETAIL();SEASONTINT();WATERFX();ICE();WXFX();
  const cs=[toWorld(0,0),toWorld(VW,0),toWorld(0,VH),toWorld(VW,VH)];

@@ -546,3 +546,13 @@ commands and expects a win. `pirateTick` now still clears sunk pirates inside mi
 - CodeRabbit is installed on the repo (`.coderabbit.yaml` skips `game.js`, `art/`, `dev/art-pipeline/`, `dev/tests/`).
 - Release: push the release tree to a `release-vNNN` branch cut from `main`, open a pull request to `main` (REST: `gh api repos/<owner>/<repo>/pulls`), read CodeRabbit's findings (issue comments + review comments), fix the valid ones, then merge. Pages deploys from `main` as before.
 - v122 findings fixed: lesson pirates no longer sail away (`pirateTick`), rivals never attack in lessons (`trHold` in `p2_core.js`, used by `p6_ai.js`, `ai120`, `ai121`), tunnel/set-down lesson steps record the event when it happens, the lesson cave is drawn on its own tile, `treeUnder` rejects off-map tiles, panel scroll resets between identical selections, lessons never write or clear the Continue save.
+
+### v122 second playtest fixes
+- Tutorial step 3 (`p10d_story.js`): pings and centres on the nearest berry bush, accepts hunt/farm/fish.
+- Minimap right-click orders selected units (`p10_ui.js`). Speed menu has 1×/1.5×/2×/3× rows (`index.html`).
+- `showTitle` hides the weather chip `#x21Chip` and clears the objective bar; `objBar(null)` empties its text.
+- `render` fills outside the map with a darkened biome ground colour instead of near-black.
+- `convert` (capture) refunds the building's queue to the old owner.
+- All pixel reads go through `readPx` (`p7_art.js`), a scratch canvas made with `willReadFrequently`; sprite canvases themselves no longer carry that flag, so the console warning is gone and they stay GPU-drawn.
+- Tech tree: sticky Close row, Escape closes it anywhere. Editor: `edChanged` + confirm on Exit.
+- Test: `dev/tests/play122.js` (11 checks). Suggestions not built: "Play now" button, send-all-idle-villagers button, default ceasefire, larger text on big screens.
