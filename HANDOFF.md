@@ -532,3 +532,12 @@ reassigned function bindings; keep that in mind if you rename them). `S.mission.
 Helpers: `trBase`, `trUnits`, `trAir` (spawns a plane already flying), `trSpot`, `trBld`, `trHuts` (weak enemy houses as targets), `trHas`, `trTech`.
 To add a lesson for a new feature, append to `TRAIN` and add its steps to `dev/tests/train122.js`, which plays every lesson through the player's own
 commands and expects a win. `pirateTick` now still clears sunk pirates inside missions (it only skips spawning there).
+
+### v122 bug-report fixes (same release)
+- **Tutorial step 9**: Patrol/Attack-move are no longer refused in a ceasefire (`p10_ui.js`); the tutorial also starts with +350 wood.
+- **Autosave**: `save()` skips the autosave when `S.spectate||S.demo`, `endGame` leaves `boc-save2` alone for those, and a `pagehide` listener no longer passes its event as the key (junk `[object …]` keys are removed).
+- **Objective bar**: `newGame`/`load` call `objBar(null)` so a finished tutorial or mission bar cannot leak into the next game.
+- **Controls**: fight orders come first in the soldier panel (`ordFirst`; citizen soldiers such as the Swordsman still get the build tabs by design, with a hint); `actsSet` resets panel scroll when the buttons change; minimap takes the order when `cmdMode` is amove/patrol; `treeUnder` lets a click on a tree's canopy chop it; mouse pick radius 24.
+- **`window.__boc`** is removed on the live site; it stays on localhost and with `?dev=1` (tests need it).
+- Test: `dev/tests/bugs122.js` (14 checks).
+- Not changed: the repeated canvas warning (`getImageData` on sprite canvases; setting `willReadFrequently` would slow drawing), unit outlines behind buildings, house size, the tutorial rival's pace.
