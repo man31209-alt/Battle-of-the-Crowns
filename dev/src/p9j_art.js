@@ -10,8 +10,8 @@ function ptexReset(){for(const k of [...sprC.keys()]){const t=k.split('|')[0];if
 function artPick(list){for(const n of list){if(ARTS.has(n)){const im=artImg(n);return im?[n,im]:[n,null]}}return [null,null]}
 function hexHsl(h){const n=parseInt(h.slice(1),16);let r=(n>>16)/255,g=(n>>8&255)/255,b=(n&255)/255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b);let H=0,S=0;const L=(mx+mn)/2;if(mx!==mn){const d=mx-mn;S=L>.5?d/(2-mx-mn):d/(mx+mn);H=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;H/=6}return [H,S,L]}
 /* team colour: shift the painted royal-blue cloth to the player's colour */
-function recolor(im,col){const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);if(!col)return c;
- const [TH,TS,TL]=hexHsl(col);if(Math.abs(TH-hexHsl('#2f6fe0')[0])<.01)return c;const id=g.getImageData(0,0,c.width,c.height),d=id.data;
+function recolor(im,col){const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);if(!col)return c;
+ const [TH,TS,TL]=hexHsl(col);if(Math.abs(TH-hexHsl('#2f6fe0')[0])<.01)return c;const id=readPx(c,0,0,c.width,c.height),d=id.data;
  for(let i=0;i<d.length;i+=4){if(d[i+3]<20)continue;const r=d[i]/255,gg=d[i+1]/255,b=d[i+2]/255;const mx=Math.max(r,gg,b),mn=Math.min(r,gg,b);if(mx!==b||mx-mn<.12)continue;const dl=mx-mn,L=(mx+mn)/2,S=L>.5?dl/(2-mx-mn):dl/(mx+mn);let H=(r-gg)/dl+4;H/=6;if(H<.53||H>.72||S<.25)continue;
   const nS=Math.min(1,S*(.55+TS*.6)),nL=Math.min(.95,Math.max(.04,L+(TL-.48)*.55));const q=nL<.5?nL*(1+nS):nL+nS-nL*nS,p2=2*nL-q;const hf=t=>{t=(t+1)%1;return t<1/6?p2+(q-p2)*6*t:t<.5?q:t<2/3?p2+(q-p2)*(2/3-t)*6:p2};
   d[i]=hf(TH+1/3)*255;d[i+1]=hf(TH)*255;d[i+2]=hf(TH-1/3)*255}
@@ -27,7 +27,7 @@ const ART_AH={sheep:15,deer:22,boar:16,wolf:17,bandit:30,pirate:46};
 const REGFB={steppe:'east',africa:'mid',norse:'west',east:'west',mid:'west'};
 function unitArtName(u){if(u.type==='sheep')return ['a_sheep'];if(U[u.type]&&U[u.type].art)u={type:U[u.type].art,o:u.o};const t=u.type==='cog'?'merchant':u.type==='mangonel_'?'':u.type,civ=P[u.o]&&P[u.o].civ,reg=PEOPLE[civ]||'west';const fb=REGFB[reg],er=typeof eraOf==='function'?eraOf(u.o):'';return [er?'u_'+t+'_'+er:null,er==='e3'?'u_'+t+'_e2':null,'u_'+t+'_'+civ,'u_'+t+'_'+reg,fb?'u_'+t+'_'+fb:null,'u_'+t].filter(Boolean)}
 function artSprite(names,o){const key=names.join(',')+'|'+o;let c=artC.get(key);if(c)return c;const [n,im]=artPick(names);if(!n||!im){if(!n)artC.set(key,null);return null}c=recolor(im,o!=null&&o>=0?PCOL[o]:null);c.bf=(typeof ARTMETA!=='undefined'&&ARTMETA[n])||1;c.lc=legCentre(c);artC.set(key,c);return c}
-function legCentre(c){try{const h=c.height,w=c.width,y0=Math.floor(h*.8),d=c.getContext('2d').getImageData(0,y0,w,h-y0).data;let sx=0,n=0;for(let y=0;y<h-y0;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>100){sx+=x;n++}return n?sx/n/w:.5}catch(_){return .5}}
+function legCentre(c){try{const h=c.height,w=c.width,y0=Math.floor(h*.8),d=readPx(c,0,y0,w,h-y0).data;let sx=0,n=0;for(let y=0;y<h-y0;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>100){sx+=x;n++}return n?sx/n/w:.5}catch(_){return .5}}
 // Real walking: the legs of the painting are cut into strips and swung like pendulums from the hip,
 // the forward leg lifting as it swings; horses alternate front and back legs. Phase follows ground distance.
 // Paintings are much bigger than they appear on screen (a 256 px soldier is drawn about 50 px tall, a 640 px building
@@ -66,7 +66,7 @@ function actDraw(g,c,w,H,y0,quad,mode,p){const k=H/c.height,cw=c.width,ch=c.heig
  const whole=quad?m.dx*.35:0;g.drawImage(c,0,hy-1,cw,ch-hy+1,-w/2+whole,y0+(hy-1)*k,w,(ch-hy+1)*k);
  const px=-w/2+lc*k+whole,py=y0+hy*k;g.save();g.translate(px+(m.dx||0)*(quad?.6:.5),py+(m.dy||0)*(quad?.3:.5));g.rotate(m.a*(quad?.8:1));g.drawImage(c,0,0,cw,hy+4,-lc*k,-hy*k,w,(hy+4)*k);g.restore()}
 // Horses walk in four beats: each leg column (hind-outer, hind-inner, front-inner, front-outer) swings on its own quarter of the cycle.
-function legCuts(c){if(c._cuts)return c._cuts;let cuts=[.3,.5,.7];try{const h=c.height,w=c.width,lf=.31*(c.bf||1),y0=Math.floor(h*(1-lf*.45)),d=c.getContext('2d').getImageData(0,y0,w,h-y0).data;const col=new Float32Array(w);let tot=0;
+function legCuts(c){if(c._cuts)return c._cuts;let cuts=[.3,.5,.7];try{const h=c.height,w=c.width,lf=.31*(c.bf||1),y0=Math.floor(h*(1-lf*.45)),d=readPx(c,0,y0,w,h-y0).data;const col=new Float32Array(w);let tot=0;
   for(let y=0;y<h-y0;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>110){col[x]++;tot++}if(tot>50){const q=[.25,.5,.75],r=[];let acc=0,k=0;for(let x=0;x<w&&k<3;x++){acc+=col[x];while(k<3&&acc>=tot*q[k]){r.push(x/w);k++}}if(r.length===3)cuts=r}}catch(_){}c._cuts=cuts;return cuts}
 function horseWalk(g,c,w,H,y0,back,ph,gfx){const k=H/c.height,cw=c.width,ch=c.height,lf=.31*(c.bf||1),hy=Math.round(ch*(1-lf)),Lh=ch-hy,cu=legCuts(c).map(v=>Math.round(v*cw)),xs=[0,cu[0],cu[1],cu[2],cw];
  const PH=[0,Math.PI,Math.PI*1.5,Math.PI*.5],rise=(.5+.5*Math.cos(ph*2))*.6;
@@ -122,7 +122,7 @@ const PORT=new Map();
 function artPortrait(kind,type,o){if(!artOn()||!P[o])return null;const key=kind+type+'|'+o;if(PORT.has(key))return PORT.get(key);
  let c=null,sx=0,sy=0,sw=0,sh=0;
  if(kind==='u'){c=artSprite(unitArtName({type,o}),o);if(!c)return null;const bodyTop=c.height*(1-(c.bf||1)),bh=c.height-bodyTop,s=Math.min(c.width,bh*(U[type]&&U[type].tag==='cav'?.62:.5));
-  let cx=c.width/2;try{const d=c.getContext('2d').getImageData(0,Math.round(bodyTop),c.width,Math.round(s*.35)).data;let n=0,t=0;for(let y=0;y<Math.round(s*.35);y++)for(let x=0;x<c.width;x++)if(d[(y*c.width+x)*4+3]>120){t+=x;n++}if(n)cx=t/n}catch(_){}
+  let cx=c.width/2;try{const d=readPx(c,0,Math.round(bodyTop),c.width,Math.round(s*.35)).data;let n=0,t=0;for(let y=0;y<Math.round(s*.35);y++)for(let x=0;x<c.width;x++)if(d[(y*c.width+x)*4+3]>120){t+=x;n++}if(n)cx=t/n}catch(_){}
   sx=clamp(cx-s/2,0,c.width-s);sy=Math.max(0,bodyTop-s*.06);sw=sh=s}
  else{const d=B[type];if(!d||d.wall||d.flat||d.road)return null;const [n,im]=artPick([eraOf(o)?'b_'+type+'_'+eraOf(o):'','b_'+type+'_'+P[o].civ,'b_'+type+'_'+P[o].style,'b_'+type]);if(!n||!im)return null;c=recolor(im,PCOL[o]);const s=Math.max(c.width,c.height);sx=(c.width-s)/2;sy=(c.height-s)/2;sw=sh=s}
  const q=document.createElement('canvas');q.width=q.height=112;const g=q.getContext('2d');const gr=g.createRadialGradient(56,46,8,56,56,80);gr.addColorStop(0,'#5a4a34');gr.addColorStop(1,'#1e1710');g.fillStyle=gr;g.fillRect(0,0,112,112);
