@@ -491,3 +491,34 @@ Everything Matthew picked shipped in one release. State that must survive a save
   `n1_120.js`, `res120.js`, `base120.js`, `heli120.js`, `show120.js` (pictures).
 - Known soft spots: a mainland map with scarce stone can leave a computer player without a factory, so no amtank/dozer/jammer there;
   autopilot loses campaign chapters n1 and n3 on the timer (they need the player's own tools), both are winnable by hand/script.
+
+## v121 (elephants, pirates and plots)
+28 features Matthew picked from three suggestion lists, shipped as one release. State that must survive a save is in `S.v121`
+(`V1()`: `caves, crates, fire, burn, flags, pir, ctf`), per-unit extras in `u.x21`, per-building extras in `b.x21` (plus `b.nm` town name).
+- `p10zi_v121.js` everything for the player. It hangs off the v120 hooks (`abils120`→`abils121`, `cast120`→`cast121`, `v120Hit`→`v121Hit`,
+  `v120Tap`→`v121Tap`, `v120Command`→`v121Command`, `v120Act`→`v121Act`, `v120Panel`→`v121Panel`, `v120Tick`→`v121Tick`, `v120Kill`→`v121Kill`).
+  - Units: `mortar`, `awacs`, `bridgelayer`, `assassin` (campaign only, `sneak`), and civ-limited `elephant`, `chariot`, `horsearcher`
+    (`U[t].civs` lists who may train them; `trainList` filters on it).
+  - Buildings: `abm` (interceptor, `abmTick`), `shelter` (`shelterTick`), `fueldepot` (+400 oil storage in `oilCap`), `ammodump` (+15% damage nearby,
+    `depotTick`; both depots explode in `v121Kill`), `beacon` (`beaconTick`, chain within 22 tiles), `seafort`, `moat` + `drawbridge`
+    (`moatSync`, `moatMul` slows walkers; drawn by `V121GROUND`, and `moat` is skipped in the flat-building sprite loop in `p9_render.js`).
+  - Abilities (added to `AB120`): `explore` (`scoutTick`), `laybridge` (`layBridge`), `cruise`, `napalm`, `supply` (`crateTick`), `give` (`giveUnit`;
+    never the king or a hero; health is clamped to the new owner's maximum).
+  - Fire: techs `firearrow` (range) and `greekfire` (dock); `ignite`, `burnTick`, `fireHit`.
+  - Weather forecast `wxForecast` (chip `#x21Chip` via `hudChip`). Betrayal and vassals `realmTick`/`leaveTeam`. Ally pings `allyPing` (sets `ai.req`).
+  - Pirates are animals of type `pirate` (`pirateTick`, `pirateUpd`, `pirateHit`, `pirateLoot`); skipped in missions. Caves `caveGen`/`caveEnter`.
+  - Capture the flag `VMODES.ctf` (`ctfSetup`, `ctfTick`, `CTF_WIN=3`). Nomad start `SETUP.nomad` (`nomadStart`, `nomadTick`).
+- `p10zj_pad.js` game controller (`padLoop`), the random civilisation button, how computer players use v121 (`ai121p`: counters `ai.cruises/naps/sups/abmHits`),
+  and the stealth campaign `CAMP4` (`q1`, `q2`; `sneakBase`, `sneakGuards`).
+  Stealth rules live in `sneakSeen(m,a)`: the agent cannot die (`S.mission.soft=0` zeroes damage in `v121Hit`, health is refilled each tick); a soldier within
+  two tiles (Manhattan) raises an alarm, every further 5 s in sight raises another, 3 = caught, one alarm fades after 30 quiet seconds; the agent can strike or
+  plant only after 5 s unseen; hunters move at 55% (`u.slow21` in `uSpd`) and drop the chase beyond 3 tiles. The computer's base defence (`p6_ai.js` threat
+  scan) ignores an unexposed `sneak` unit. `dev/tests/sneak121.js` replays both chapters with a straight-walking bot (must be caught) and a careful bot
+  (wins chapter 2 about 2 in 3, chapter 1 about 1 in 5: the bot dithers, a person does better).
+- **Tick rule:** `v120Tick` (and so `v121Tick`) only runs when `S.tick%4===2`. Any `S.tick%N===k` test inside them must have `k%4===2` and `N%4===0`
+  (e.g. `%20===10`, `%40===34`), or it never fires.
+- Already existed before v121 (do not rebuild): ally "send 100 of a resource" and "attack where I'm looking / defend my town". v121 only added
+  tap-a-spot requests and giving units.
+- Not done: the computer does not dig moats, use the bridge-layer, auto-scout or the cave pass. The controller was tested with a simulated pad only.
+  `b_beacon_lit.webp` is painted but unused (the flame is drawn).
+- Tests: `dev/tests/f121.js` (36 feature checks), `ui121.js` (13 UI checks + pictures), `ai121.js` (computer usage), `smoke121.js`.

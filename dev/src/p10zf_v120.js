@@ -21,7 +21,7 @@ function abils120(u){const d=ud(u),t=u.type,out=[];if(u.o<0)return out;
  if(d.lift)out.push('setdown');
  if(d.eng||ARTY[t]||GUNSHIP[t])out.push('smoke');
  if((ARTY[t]||GUNSHIP[t]||d.rail&&d.atk)&&uRng(u)>=8)out.push('bombard');
- if(ARTY[t]||COVER_U[t]||t==='sniper')out.push('flare');
+ if(ARTY[t]||COVER_U[t]||t==='sniper')out.push('flare');abils121(u,out);
  if(d.sonar||t==='torpboat'||t==='cruiser')out.push('depth');
  return out}
 const cd120=(u,k)=>Math.max(0,((u.c120&&u.c120[k])||0)-S.t);
@@ -40,15 +40,15 @@ function cast120(u,k,x,y){const A=AB120[k];if(!A||abils120(u).indexOf(k)<0||cd12
  if(k==='depth'){if(peace())return false;let n=0;for(const e of units.slice()){if(e.type!=='submarine'||!isEnemy(u.o,e.o)||e.dead)continue;if(Math.hypot(e.x-u.x,e.y-u.y)<4.5){hit(e,240,u.o,u.id);n++}}
   for(let j=0;j<4;j++){const a=j*1.57+Math.random();fx.push({k:'sink',x:u.x+Math.cos(a)*2.4,y:u.y+Math.sin(a)*2.4,t:0,life:1.4,c:'#ffffff'})}sfx('boom',u.x,u.y);setCd(u,k);if(me)toast(n?'Depth charges away: '+n+' submarine'+(n>1?'s':'')+' hit.':'Depth charges away. Nothing down there.',n?'good':'');return true}
  if(k==='setdown'){const ids=(u.cargo||[]).filter(id=>ents.has(id));if(!ids.length){if(me)toast('Nobody aboard.','bad');return false}if(!landSpots(u,1).length){if(me)toast('No open ground below to set down on.','bad');return false}unloadShip(u);setCd(u,k);fx.push({k:'dust',x:u.x,y:u.y,t:0,life:1,s:1.4});return true}
- return false}
+ return cast121(u,k,x,y)}
 
 /* ---- damage hook: smoke and flame ---- */
 function v120Hit(t,d,ao,aid){const a=aid&&ents.get(aid);
  /* a drone is small and high: only anti-aircraft guns, missiles and other aircraft hit it properly */if(t.k==='u'&&t.type==='drone'&&!t.gnd&&!(a&&a.k==='u'&&(a.air||a.type==='aagun'))&&!(a&&a.k==='b'&&a.type==='sam'))return 0;
- if(!a)return d;
+ if(!a)return v121Hit(t,d,ao,null);
  if(a.k==='u'&&U[a.type].flame&&t.k==='b'){const D=B[t.type];if(D.arr||D.gar||t.type==='trench'||t.type==='bunker'){d*=3;if(Math.random()<.3)fx.push({k:'smoke',x:bcx(t),y:bcy(t),t:0,life:1.4,s:1.2})}}
  const L=S.v120&&S.v120.smoke;if(L&&L.length){const tx=t.k==='b'?bcx(t):t.x,ty=t.k==='b'?bcy(t):t.y,ax=a.k==='b'?bcx(a):a.x,ay=a.k==='b'?bcy(a):a.y;if(Math.hypot(tx-ax,ty-ay)>2.6&&(inSmoke(tx,ty)||inSmoke(ax,ay)))d*=.3}
- return d}
+ return v121Hit(t,d,ao,a)}
 
 /* ---- fog: flares, satellite passes, jammed radar ---- */
 function v120Fog(mark){const v=S.v120;if(!v)return;for(const q of v.flare||[])if(q.until>S.t&&myTeam(q.o))mark(q.x,q.y,q.r);for(const q of v.eyes||[])if(q.until>S.t&&myTeam(q.o))mark(q.x,q.y,q.r)}
@@ -109,7 +109,7 @@ function liftTick(){for(const u of units){if(!u.lift)continue;const h=ents.get(u
   if(!t||Math.abs(t.x-h.x)>.6||Math.abs(t.y-h.y)>.6){if(!t&&d<3.2&&(u._lw=(u._lw||0)+1)>12){u.lift=0;u._lw=0;continue}u.task={k:'move',x:h.x,y:h.y,lift:h.id};u.path=null}}}
 
 /* ---- recon drone: circles the place it was sent to ---- */
-function droneTick(){for(const u of units){if(u.type!=='drone'||u.dead)continue;if(u.gnd||u.fl){if(u.task&&!u.task.orb)u.orb=null;continue}
+function droneTick(){for(const u of units){if(!ud(u).circ||u.dead)continue;if(u.gnd||u.fl){if(u.task&&!u.task.orb)u.orb=null;continue}
   if(u.task&&!u.task.orb){u.orb={x:u.task.x,y:u.task.y,a:0};continue}if(!u.orb)continue;const h=airBase(u);if(h&&Math.hypot(u.orb.x-h.x,u.orb.y-h.y)<6){u.orb=null;continue}
   if(!u.task){u.orb.a+=.9;u.task={k:'move',x:clamp(u.orb.x+Math.cos(u.orb.a)*2.6,1,W-2),y:clamp(u.orb.y+Math.sin(u.orb.a)*2.6,1,H-2),orb:1};u.path=null}u.idl=0}}
 
@@ -137,7 +137,7 @@ function tunnelTick(){for(const u of units){const T=u.tun;if(!T)continue;const t
 const swims=u=>!!ud(u).amph&&ter[(u.y|0)*W+(u.x|0)]===1;
 
 /* ---- refugees ---- */
-function v120Kill(e,by,silent){if(e.k!=='b')return;
+function v120Kill(e,by,silent){v121Kill(e,by,silent);if(!silent)pirateLoot(e);if(e.k!=='b')return;
  if(B[e.type].dam&&!silent&&by!=null)flood120(-1,bcx(e),bcy(e));
  if(e.type==='tc'&&!silent&&by!=null&&by>=0&&by!==e.o&&!S.editor){const hl=landAt(bcx(e),e.y+e.h+.5);let best=null,bd=1e9;for(const b of blds){if(b.type!=='tc'||b.built<1||b.dead||b.o===by||b===e||b.o<0)continue;if(isEnemy(b.o,e.o)&&b.o!==e.o)continue;if(landAt(bcx(b),b.y+b.h+.5)!==hl)continue;const d=Math.hypot(b.x-e.x,b.y-e.y);if(d<bd){bd=d;best=b}}
   if(!best)return;const p=P[best.o],n=Math.min(5,Math.max(0,p.popCap-p.pop));if(n<=0)return;const sp=spotsNear({x:bcx(e),y:bcy(e)},n+4,0);let made=0;for(let k=0;k<n&&k<sp.length;k++){const u=mkUnit('villager',best.o,sp[k].x,sp[k].y);if(!u)continue;u.hp=uMaxHp(u);u.ref=1;u.task={k:'move',x:bcx(best)+(k-2)*.8,y:best.y+best.h+1.2};made++}
@@ -176,10 +176,12 @@ function orderTick(){for(const u of units){if(u.o!==0||!u.oq||!u.oq.length||u.ta
 /* aimed abilities and call-ins: the next tap on the map is the target */
 function v120Tap(w){if(!aim120)return false;const a=aim120;aim120=null;lastSig='';panelDirty=true;
  if(w.x<1||w.y<1||w.x>=W-1||w.y>=H-1){toast('Pick a spot on the map.','bad');return true}
+ if(v121Tap(a,w))return true;
  if(a.call){const b=ents.get(a.id);if(!b||b.o!==0)return true;if(!explored[(w.y|0)*W+(w.x|0)]){toast('Pick a spot you have seen.','bad');return true}if(a.call!=='sat'&&!vis[(w.y|0)*W+(w.x|0)]){toast('The guns need a spotter: pick a spot you can see right now.','bad');return true}callIn(b,a.call,w.x,w.y);return true}
  const us=sel.map(id=>ents.get(id)).filter(u=>u&&u.k==='u'&&u.o===0);let n=0;for(const u of us)if(cast120(u,a.k,w.x,w.y)){n++;if(a.k!=='bombard')break}
  if(n){fx.push({k:'ring',x:w.x,y:w.y,t:0,life:.6,c:'#ffb04a'});if(us[0])voice('atk',us[0])}return true}
 function v120Command(mine,w,hu,hb,ha,mode){for(const u of mine)if(u.bomb&&!(queueOn||shiftQ))u.bomb=null;
+ if(v121Command(mine,w,hu,hb,ha,mode))return true;
  /* board a transport helicopter */
  if(hu&&hu.o===0&&ud(hu).lift&&!mine.includes(hu)){const lu=mine.filter(canLift);if(lu.length){const room=U[hu.type].lift-(hu.cargo||[]).length-units.filter(q=>q.lift===hu.id).length;if(room<=0){toast('The helicopter is full.','bad');return true}lu.slice(0,room).forEach(u=>{u.lift=hu.id;u.task={k:'move',x:hu.x,y:hu.y,lift:hu.id};u.path=null});if(lu.length>room)toast('Only '+room+' fit; the rest stay.','bad');fx.push({k:'ring',x:hu.x,y:hu.y,t:0,life:.6,c:'#9fd0ff'});sfx('ackS');return true}}
  /* walk into a tunnel */
@@ -189,7 +191,7 @@ function v120Command(mine,w,hu,hb,ha,mode){for(const u of mine)if(u.bomb&&!(queu
  if(!qBusy)for(const u of mine)if(u.oq)u.oq=null;
  return false}
 function safeName(s){return String(s||'').replace(/[<>&"'`]/g,'').trim().slice(0,18)}
-function v120Act(v,s){const [k,arg]=v.split('.');const us=s.es.filter(u=>u.k==='u'&&u.o===0),b=s.es.find(e=>e.k==='b');
+function v120Act(v,s){const [k,arg]=v.split('.');const us=s.es.filter(u=>u.k==='u'&&u.o===0),b=s.es.find(e=>e.k==='b');if(v121Act(k,arg,s))return;
  if(k==='ab'){const A=AB120[arg];if(!A)return;if(A.aim){aim120=aim120&&aim120.k===arg?null:{k:arg};if(aim120)toast(A.d);lastSig='';return}let n=0,wait=1e9;for(const u of us){if(abils120(u).indexOf(arg)<0)continue;const c=cd120(u,arg);if(c>0){wait=Math.min(wait,c);continue}if(cast120(u,arg))n++}if(!n&&wait<1e9)toast(A.n+' is ready in '+Math.ceil(wait)+' s.','bad');lastSig='';panelDirty=true;return}
  if(k==='queue'){queueOn=!queueOn;toast(queueOn?'Queue on: each order you give is added after the last one. Tap again to turn it off.':'Queue off: a new order replaces the old one.');lastSig='';return}
  if(k==='name'){const u=us[0];if(!u)return;const r=typeof prompt==='function'?prompt('Name this '+ud(u).n.toLowerCase()+' (leave empty to remove the name):',u.nm||''):null;if(r==null)return;u.nm=safeName(r)||undefined;lastSig='';panelDirty=true;return}
@@ -210,6 +212,7 @@ function v120Panel(b){let html='',sig='';if(b.o!==0||b.built<1)return [html,sig]
   if(aim120&&aim120.call)html+='<div class="hint">Tap the target on the map.</div>'}
  if(B[b.type].dam){const left=Math.max(0,Math.ceil((v.cd[b.id+'dam']||0)-S.t));html+=btn('v120:dam','unload','Open sluices',null,!left,'',left?left+'s':'Floods fords');sig+='d'+left}
  if(B[b.type].tun){const m=tunnelMate(b);html+=`<div class="hint">${m?'Joined to the entrance '+where(bcx(m),bcy(m))+'. Send foot soldiers here to come out there.':'No partner yet: build a second entrance.'}</div>`;sig+=m?m.id:'x'}
+ {const r=v121Panel(b);html+=r[0];sig+=r[1]}
  return [html,sig]}
 
 /* ---- per-tick driver ---- */
@@ -224,10 +227,11 @@ function v120Tick(){if(!S||S.editor)return;const v=V(),t=S.t;
   if(groundDirty120&&S.tick%100===2){groundDirty120=0;if(typeof renderGround==='function')renderGround(S.seed)}
   if(resPick>=0)panelDirty=true;  if(sel.length&&sel.some(id=>{const u=ents.get(id);return u&&u.c120}))panelDirty=true;if(sel.length===1){const b=ents.get(sel[0]);if(b&&b.k==='b'&&(b.type==='cmdpost'||B[b.type].dam))panelDirty=true}}
  if(S.tick%100===6){cipherTick();embargoTick()}
- if(S.tick%40===14&&typeof ai120==='function')ai120()}
+ if(S.tick%40===14&&typeof ai120==='function')ai120();
+ v121Tick()}
 
 /* ---- drawing ---- */
-function V120GROUND(cull,showAll){const v=S&&S.v120;
+function V120GROUND(cull,showAll){const v=S&&S.v120;V121GROUND(cull,showAll);
  for(const b of blds){if(!B[b.type].canal)continue;if(!showAll&&b.o!==0&&!explored[b.y*W+b.x])continue;const c=PJ(b.x+.5,b.y+.5,0);if(!cull(c[0],c[1],0))continue;footprint(ctx,b.x,b.y,1,1);ctx.fillStyle='rgba(70,52,30,'+(.35+.4*b.built)+')';ctx.fill();ctx.strokeStyle='rgba(120,180,220,.8)';ctx.lineWidth=1;ctx.setLineDash([3,3]);ctx.stroke();ctx.setLineDash([])}
  if(v&&v.plans&&v.plans.length&&!S.spectate){for(const q of v.plans){const d=B[q.type];if(!d)continue;const c=PJ(q.x+d.w/2,q.y+d.h/2,0);if(!cull(c[0],c[1],0))continue;footprint(ctx,q.x,q.y,d.w,d.h);ctx.fillStyle='rgba(120,170,255,.16)';ctx.fill();ctx.strokeStyle='rgba(150,195,255,.95)';ctx.lineWidth=1.3;ctx.setLineDash([6,4]);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='rgba(225,238,255,.95)';ctx.font='600 9px system-ui,sans-serif';ctx.textAlign='center';ctx.fillText(d.n,c[0],c[1]+3)}ctx.textAlign='left'}}
 function V120DRAW(cull){if(S&&resPick>=0){if(!resT[resPick]){resPick=-1;panelDirty=true;lastSig=''}else{footprint(ctx,resPick%W,(resPick/W)|0,1,1);ctx.strokeStyle='rgba(255,236,150,.95)';ctx.lineWidth=1.6;ctx.setLineDash([4,3]);ctx.stroke();ctx.setLineDash([])}}const v=S&&S.v120;if(!v)return;const T=performance.now()/1000;

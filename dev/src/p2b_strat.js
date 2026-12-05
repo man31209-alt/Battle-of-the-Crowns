@@ -6,9 +6,9 @@ const STRAT=['iron','oil'],STRATG={iron:4,horse:5,oil:5};
    vehicle costs gold instead (5 per barrel) and a dry army crawls at three-quarter speed. */
 const NOMOTOR={mgun:1,howitzer:1,aagun:1,gatling:1,artillery:1,fieldgun:1};
 function isMotor(key){const d=U[key];return !!d&&d.ph>=7&&!NOMOTOR[key]&&(!!d.air||d.tag==='sie'||key==='armcar'||(d.tag==='shp'&&key!=='fishboat'&&key!=='merchant'&&key!=='cog'))}
-function oilCap(p){return 300+200*(p._refN||0)}
+function oilCap(p){return 300+200*(p._refN||0)+400*(p._fdN||0)}
 function oilTick(dt){for(const p of P){if(p.alive===false||p.phase<7)continue;if(p.res.oil==null)p.res.oil=0;let n=0,mv=0;for(const u of units)if(u.o===p.i&&isMotor(u.type)){n++;if(u.mv)mv++}
-  p._refN=blds.filter(b=>b.o===p.i&&(b.type==='refinery'||b.type==='oilrig')&&b.built>=1).length;p.res.oil=Math.max(0,Math.min(Math.max(p.res.oil,oilCap(p)),p.res.oil+(p._refN*.9-mv*.05)*dt));
+  p._fdN=blds.filter(b=>b.o===p.i&&b.type==='fueldepot'&&b.built>=1).length;p._refN=blds.filter(b=>b.o===p.i&&(b.type==='refinery'||b.type==='oilrig')&&b.built>=1).length;p.res.oil=Math.max(0,Math.min(Math.max(p.res.oil,oilCap(p)),p.res.oil+(p._refN*.9-mv*.05)*dt));
   const dry=p.res.oil<=0&&n>0;if(dry&&!p.dry&&p.i===0&&S.t>5)toast(p._refN?'Out of oil! Your vehicles are slowing down. Build more refineries.':'No oil! Build an Oil Refinery to fuel your vehicles.','bad');p.dry=dry}}
 
 function stratReq(kind,key){if(kind==='u'){const d=U[key];if(!d||d.hero)return null;const o={};if(isMotor(key)){o.oil=d.air?40:d.tag==='shp'?60:30;return o}if(d.ph>=6)return null;if(d.tag==='cav')o.horse=(d.cost.gold||0)>=60?20:10;

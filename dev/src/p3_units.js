@@ -22,11 +22,11 @@ function autoGather(u,types,near){let best=-1,bd=1e9,bt=null;const c=ec(near);fo
  if(best<0)return false;u.task={k:'gather',rt:bt,tx:best%W,ty:(best/W)|0};return true}
 
 /* ---------- animals ---------- */
-function hitAnimal(a,d,aid){if(a.carc||a.dead)return;a.hp-=d;const at=aid&&ents.get(aid);
+function hitAnimal(a,d,aid){if(a.carc||a.dead)return;a.hp-=d;const at=aid&&ents.get(aid);if(a.type==='pirate')pirateHit(a,at);
  if(a.type==='deer'||a.type==='sheep'){a.fl=3;if(at){const dx=a.x-at.x,dy=a.y-at.y,l=Math.hypot(dx,dy)||1;a.fx=dx/l;a.fy=dy/l}}
  if((a.type==='boar'||a.type==='wolf'||a.type==='bandit')&&at)a.tgt=at.id;
  if(a.hp<=0){a.carc=true;a.path=null;a.tgt=0}}
-function updAnimal(a,dt){if(a.carc||a.dead)return;a.mv=0;if(a.cd>0)a.cd-=dt;
+function updAnimal(a,dt){if(a.type==='pirate')return pirateUpd(a,dt);if(a.carc||a.dead)return;a.mv=0;if(a.cd>0)a.cd-=dt;
  const spd=a.type==='deer'?(a.fl>0?2.6:.6):a.type==='boar'?(a.tgt?1.8:.5):a.type==='wolf'?(a.tgt?2.2:.55):a.type==='bandit'?(a.tgt?1.2:.6):.5;
  if((a.type==='wolf'||a.type==='bandit')&&!a.tgt&&a.cd<=0&&!peaceWolf()){a.cd=.5;let best=null,bd=a.type==='bandit'?6:4.5;for(const u of units){if(u.gar||ud(u).tag==='shp'||ud(u).tag==='sie')continue;const dx=u.x-a.x,dy=u.y-a.y;if(dx>bd||dx<-bd||dy>bd||dy<-bd)continue;const d=Math.hypot(dx,dy)-(ud(u).tag==='vil'?1:0);if(d<bd){bd=d;best=u}}if(best)a.tgt=best.id}
  if((a.type==='boar'||a.type==='wolf'||a.type==='bandit')&&a.tgt){const t=ents.get(a.tgt);if(!t||t.dead||t.gar||Math.hypot(t.x-a.x,t.y-a.y)>9){a.tgt=0}else{const d=Math.hypot(t.x-a.x,t.y-a.y);if(d<.75){if(a.cd<=0){a.cd=a.type==='wolf'?1.2:a.type==='bandit'?1.3:1.5;hit(t,Math.max(1,(a.type==='wolf'?5:a.type==='bandit'?7:6)-uArm(t,'m')),-1,0)}a.face=t.x<a.x?-1:1;return}a.dx=(t.x-a.x)/d;a.dy=(t.y-a.y)/d}}
@@ -37,7 +37,7 @@ function updAnimal(a,dt){if(a.carc||a.dead)return;a.mv=0;if(a.cd>0)a.cd-=dt;
 
 /* ---------- targeting ---------- */
 function canHitTarget(u,e){if(e.k==='u'&&e.air&&!e.gnd){if(e.type==='drone'&&!(u.air||u.type==='aagun'))return false;const d=ud(u);return !!uRng(u)&&d.gun!==2&&(d.tag!=='sie'||d.gun===1)}if(e.k==='u'&&e.nav&&!uRng(u)&&!u.nav)return false;if(u.nav&&e.k==='u'&&!e.nav&&!uRng(u))return false;return true}
-function nearestEnemy(u,r,withBld){if(peace())return null;let best=null,bd=r;const rr=uRng(u)+1;for(const e of units){if(!isEnemy(u.o,e.o)||e.gar)continue;if(e.type==='spy'&&!(e.exposed>S.t)&&Math.abs(e.x-u.x)+Math.abs(e.y-u.y)>2)continue;if(camoOn(e))continue;if(!canHitTarget(u,e))continue;const dx=e.x-u.x;if(dx>bd||dx<-bd)continue;const d=Math.hypot(dx,e.y-u.y);if(d<bd){if(d>rr&&e.noR&&e.noR[u.o]>S.t)continue;bd=d;best=e}}if(best)return best;
+function nearestEnemy(u,r,withBld){if(peace())return null;let best=null,bd=r;const rr=uRng(u)+1;for(const e of units){if(!isEnemy(u.o,e.o)||e.gar)continue;if((e.type==='spy'||U[e.type].sneak)&&!(e.exposed>S.t)&&Math.abs(e.x-u.x)+Math.abs(e.y-u.y)>2)continue;if(camoOn(e))continue;if(!canHitTarget(u,e))continue;const dx=e.x-u.x;if(dx>bd||dx<-bd)continue;const d=Math.hypot(dx,e.y-u.y);if(d<bd){if(d>rr&&e.noR&&e.noR[u.o]>S.t)continue;bd=d;best=e}}if(best)return best;
  if(!withBld)return null;for(const b of blds){if(!isEnemy(u.o,b.o)||B[b.type].flat||B[b.type].wall)continue;const d=rectDist(u.x,u.y,b.x,b.y,b.w,b.h);if(d<bd){if(d>rr&&b.noR&&b.noR[u.o]>S.t)continue;bd=d;best=b}}return best}
 function nearestEnemyBld(u,r){let best=null,bd=r;for(const b of blds){if(!isEnemy(u.o,b.o)||B[b.type].flat)continue;const d=rectDist(u.x,u.y,b.x,b.y,b.w,b.h);if(d<bd){bd=d;best=b}}return best}
 const capturer=u=>{const t=ud(u).tag;return (t==='inf'||t==='cav')&&!uRng(u)};

@@ -44,7 +44,7 @@ function command(mine,w,hu,hb,ha,mode){if(v120Command(mine,w,hu,hb,ha,mode))retu
  const attack=e=>{if(peace()){toast('Ceasefire! No fighting until it ends.','bad');return false}for(const u of mine){if(u.type==='spy'&&e.k==='b'){u.task={k:'spy',id:e.id};u.path=null;continue}if(u.type==='stower'){if(isWallB(e)){u.task={k:'dock',id:e.id};u.path=null}continue}if(!canFight(u))continue;u.task={k:'atk',id:e.id};u.path=null}voice('atk',mine.find(canFight)||mine[0]);return true};
  if(hu&&isEnemy(0,hu.o)){if(attack(hu))mark='#ff5a4a'}
  else if(hb&&isEnemy(0,hb.o)){if(attack(hb))mark='#ff5a4a'}
- else if(ha&&(ha.type==='wolf'||ha.type==='bandit')){for(const u of mine.filter(canFight)){u.task={k:'atk',id:ha.id};u.path=null}}
+ else if(ha&&(ha.type==='wolf'||ha.type==='bandit'||ha.type==='pirate')){for(const u of mine.filter(canFight)){u.task={k:'atk',id:ha.id};u.path=null}}
  else if(ha){const hunters=mine.filter(u=>canGather(u,'hunt'));for(const u of hunters){u.task={k:'hunt',id:ha.id};u.path=null}const rest=mine.filter(u=>!canGather(u,'hunt'));if(rest.length)moveGroup(rest,w)}
  else if(hb&&hb.o===0){const ws=landU.filter(canBuild),traders=landU.filter(u=>u.type==='trader');if(ws.length&&(hb.built<1||B[hb.type].drop||hb.type==='field'||hb.type==='corral'))voice('work',ws[0]);
   if(traders.length&&hb.type==='market'){setTrade(traders,hb);return}
