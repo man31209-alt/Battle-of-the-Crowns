@@ -38,7 +38,7 @@ const wxWet=()=>!!(S&&S.wx&&(S.wx.k==='rain'||S.wx.k==='storm'));
 let flash=0,rainDrops=null;
 function weatherTick(){if(!S)return;if(!S.wx)S.wx={k:'clear',until:0,next:S.t+200+Math.random()*200};const w=S.wx;if(!seasonsOn()){w.k='clear';return}
  if(w.k!=='clear'&&S.t>=w.until){w.k='clear';w.next=S.t+150+Math.random()*180;if(running)toast('The weather clears.')}
- else if(w.k==='clear'&&S.t>=w.next){if(seasonIx()===3){w.next=S.t+120;return}w.k=Math.random()<.3?'storm':'rain';w.until=S.t+60+Math.random()*70;if(running)toast(w.k==='storm'?'A storm rolls in: everyone moves slower, ships much slower, and arrows fly poorly.':'It starts to rain: units move a little slower and arrows do less damage.')}
+ else if(w.k==='clear'&&S.t>=w.next){if(seasonIx()===3){w.next=S.t+120;return}w.k=w.nk||(Math.random()<.3?'storm':'rain');w.nk=null;w.told=0;w.until=S.t+60+Math.random()*70;if(running)toast(w.k==='storm'?'A storm rolls in: everyone moves slower, ships much slower, and arrows fly poorly.':'It starts to rain: units move a little slower and arrows do less damage.')}
  if(w.k==='storm'&&Math.random()<.12){flash=1;sfx('thunder')}}
 function WEATHER(){if(!wxWet())return;const storm=S.wx.k==='storm';ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle=storm?'rgba(18,24,40,.28)':'rgba(30,40,60,.16)';ctx.fillRect(0,0,VW,VH);
  if(!rainDrops)rainDrops=Array.from({length:160},()=>({x:Math.random(),y:Math.random(),l:.6+Math.random()*.8,v:.9+Math.random()*.6}));const t=performance.now()/1000;ctx.strokeStyle=storm?'rgba(200,215,235,.55)':'rgba(190,205,230,.45)';ctx.lineWidth=1;ctx.beginPath();
