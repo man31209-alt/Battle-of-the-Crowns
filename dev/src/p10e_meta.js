@@ -36,7 +36,7 @@ function startEditor(data){setTimeout(()=>{edChanged=0},0);$('#title').hidden=tr
  explored.fill(1);vis.fill(1);renderGround(S.seed);cam.z=.6;centerOn(W/2,H/2);running=false;$('#hud').hidden=true;$('#edBar').hidden=false;edUI()}
 function edSetRes(x,y,t){const i=y*W+x;if(t===5?ter[i]!==1:(ter[i]===1||ter[i]===4))return;resT[i]=t;resA[i]=RAMT[t];block[i]=1;if(t===1){const h=(i*2654435761)>>>0;treeK[i]=S.biome==='desert'?6+h%3:S.biome==='snow'?9+h%3:h%6}}
 function edClearRes(i){resT[i]=0;resA[i]=0;block[i]=0}
-function edPaint(w,mir){if(!mir&&(!edStroke||!edStroke.size))edPush();if(edMirror&&!mir&&edTool!=='start')edPaint({x:W-1-Math.floor(w.x)+.5,y:H-1-Math.floor(w.y)+.5},1);const r=edBrush-1,cx=Math.floor(w.x),cy=Math.floor(w.y);
+function edPaint(w,mir){if(!mir&&!(edStroke&&edStroke.pushed)){edPush();if(edStroke)edStroke.pushed=1}if(edMirror&&!mir&&edTool!=='start')edPaint({x:W-1-Math.floor(w.x)+.5,y:H-1-Math.floor(w.y)+.5},1);const r=edBrush-1,cx=Math.floor(w.x),cy=Math.floor(w.y);
  if(edTool==='start'){const k=S.edStarts.findIndex(s=>Math.abs(s[0]+2-cx)<3&&Math.abs(s[1]+2-cy)<3);if(k>=0)S.edStarts.splice(k,1);else if(S.edStarts.length<4)S.edStarts.push([clamp(cx-2,2,W-7),clamp(cy-2,2,H-7)]);else toast('Up to 4 starting spots. Tap one to remove it.','bad');edUI();return}
  for(let y=cy-r;y<=cy+r;y++)for(let x=cx-r;x<=cx+r;x++){if(x<1||y<1||x>=W-1||y>=H-1||Math.hypot(x-cx,y-cy)>r+.5)continue;const i=y*W+x;if(edStroke){if(edStroke.has(i))continue;edStroke.add(i)}
   if(edTool==='grass'){ter[i]=0;cliffM[i]=0}else if(edTool==='water'){ter[i]=1;edClearRes(i);elevL[i]=0}else if(edTool==='shallow'){ter[i]=2;edClearRes(i)}else if(edTool==='sand'){if(ter[i]!==1)ter[i]=3}else if(edTool==='rock'){ter[i]=4;edClearRes(i)}

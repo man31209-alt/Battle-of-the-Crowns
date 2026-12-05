@@ -889,7 +889,7 @@ function computeTerritory(){terrDirty=false;terr.fill(0);const best=new Float32A
  terrEdges=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x,o=terr[i];if(!o)continue;if(x+1>=W||terr[i+1]!==o)terrEdges.push([x+1,y,x+1,y+1,o-1]);if(x===0||terr[i-1]!==o)terrEdges.push([x,y,x,y+1,o-1]);if(y+1>=H||terr[i+W]!==o)terrEdges.push([x,y+1,x+1,y+1,o-1]);if(y===0||terr[i-W]!==o)terrEdges.push([x,y,x+1,y,o-1])}}
 
 /* a new villager with no rally point picks the nearest useful work: the resource you hold least of that is in reach */
-function autoWork(u,b){const p=P[u.o],cx=Math.round(bcx(b)),cy=Math.round(bcy(b)),R=14,near={};for(let y=Math.max(0,cy-R);y<=Math.min(H-1,cy+R);y++)for(let x=Math.max(0,cx-R);x<=Math.min(W-1,cx+R);x++){const i=y*W+x,rt=resT[i];if(!rt||rt>4||!explored[i])continue;const k=RTN[rt];if(!canGather(u,rt===4?'berry':k))continue;const dd=Math.hypot(x-cx,y-cy);if(!near[k]||dd<near[k].d)near[k]={d:dd,x,y}}
+function autoWork(u,b){const p=P[u.o],cx=Math.round(bcx(b)),cy=Math.round(bcy(b)),R=14,near={},lc=landComp(),uc=lc[(u.y|0)*W+(u.x|0)],reach=(x,y)=>{if(!uc)return true;for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++){const xx=x+c,yy=y+a;if(xx>=0&&yy>=0&&xx<W&&yy<H&&lc[yy*W+xx]===uc)return true}return false};for(let y=Math.max(0,cy-R);y<=Math.min(H-1,cy+R);y++)for(let x=Math.max(0,cx-R);x<=Math.min(W-1,cx+R);x++){const i=y*W+x,rt=resT[i];if(!rt||rt>4||!explored[i])continue;const k=RTN[rt];if(!canGather(u,rt===4?'berry':k))continue;const dd=Math.hypot(x-cx,y-cy);if((!near[k]||dd<near[k].d)&&reach(x,y))near[k]={d:dd,x,y}}
  const ks=Object.keys(near);if(!ks.length)return;ks.sort((a,c)=>(p.res[a]+near[a].d*6)-(p.res[c]+near[c].d*6));const q=near[ks[0]];u.task={k:'gather',rt:ks[0],tx:q.x,ty:q.y};u.path=null}
 
 /* ---------- real sieges: siege towers, ladders, ram crews, splintering gates ---------- */
@@ -2934,7 +2934,7 @@ cv.addEventListener('pointermove',e=>{if(!S)return;const p=ptrs.get(e.pointerId)
  if(gest.type==='pinch'&&ptrs.size>=2){const [a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;const wx=gest.mx/gest.z0+gest.cam0.x,wy=gest.my/gest.z0+gest.cam0.y;cam.z=clamp(gest.z0*d/Math.max(20,gest.d0),.45,3.2);cam.x=wx-mx/cam.z;cam.y=wy-my/cam.z;clampCam();return}
  if(gest.id!==e.pointerId)return;gest.cx=e.clientX;gest.cy=e.clientY;const moved=Math.hypot(gest.cx-gest.sx,gest.cy-gest.sy);
  if(gest.type==='wall'){if(placing)setGhost(toWorld(e.clientX,e.clientY));return}
- if(gest.type==='paint'){const w1=toWorld(e.clientX,e.clientY),w0=gest.lw||w1,n=Math.max(1,Math.ceil(Math.hypot(w1.x-w0.x,w1.y-w0.y)*2));for(let k=1;k<=n;k++)edPaint({x:w0.x+(w1.x-w0.x)*k/n,y:w0.y+(w1.y-w0.y)*k/n});gest.lw=w1;return}
+ if(gest.type==='paint'){const w1=toWorld(e.clientX,e.clientY),jump=gest.lw?Math.hypot(w1.x-gest.lw.x,w1.y-gest.lw.y):0,w0=gest.lw&&jump<14?gest.lw:w1,n=Math.max(1,Math.ceil(Math.hypot(w1.x-w0.x,w1.y-w0.y)*2));for(let k=1;k<=n;k++)edPaint({x:w0.x+(w1.x-w0.x)*k/n,y:w0.y+(w1.y-w0.y)*k/n});gest.lw=w1;return}
  if(gest.type==='pend'&&moved>9){clearTimeout(lpTimer);gest.type=(gest.mouse&&gest.btn===2&&!placing&&running&&!S.editor)||(boxMode&&!placing)?'box':'pan'}
  if(gest.type==='pan'){cam.x=gest.cam0.x-(gest.cx-gest.sx)/cam.z;cam.y=gest.cam0.y-(gest.cy-gest.sy)/cam.z;clampCam()}});
 function endPtr(e){if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);clearTimeout(lpTimer);if(!gest)return;
@@ -3148,7 +3148,7 @@ function updTop(){const p=P[0];{const mo=p.phase>=7,eo=$('#r-oil'),ei=$('#r-iron
  const army=units.filter(u=>u.o===0&&isMil(u)).length;const ba=$('#bArmy .badge');ba.textContent=army||'';ba.style.background=army?'#3f6ea8':''}
 
 /* the tile of a tree whose leaves cover tile x,y on screen (a tree is drawn up-screen from its trunk), or -1 */
-function treeUnder(x,y,w){if(x<0||y<0||x>=W||y>=H)return -1;let px,py;if(w&&w.px!=null){px=w.px;py=w.py}else{const q=PJ(w?w.x:x+.5,w?w.y:y+.5,0);px=q[0];py=q[1]}let best=-1,bk=-1;for(let dy=0;dy<=3;dy++)for(let dx=0;dx<=3;dx++){if(!dx&&!dy)continue;const xx=x+dx,yy=y+dy;if(xx>=W||yy>=H)continue;const j=yy*W+xx;if(resT[j]!==1||!explored[j])continue;const q=PJ(xx+.5,yy+.5,0);if(Math.abs(px-q[0])<19&&py>q[1]-70&&py<q[1]+4&&xx+yy>bk){bk=xx+yy;best=j}}return best}
+function treeUnder(x,y,w){if(x<0||y<0||x>=W||y>=H)return -1;let px,py;if(w&&w.px!=null){px=w.px;py=w.py}else{const q=PJ(w?w.x:x+.5,w?w.y:y+.5,0);px=q[0];py=q[1]}let best=-1,bk=-1;for(let dy=0;dy<=3;dy++)for(let dx=0;dx<=3;dx++){if(!dx&&!dy)continue;const xx=x+dx,yy=y+dy;if(xx>=W||yy>=H)continue;const j=yy*W+xx;if(resT[j]!==1||!explored[j])continue;const q=PJ(xx+.5,yy+.5,0),h=(xx*73856093^yy*19349663)>>>0,s=(.88+((h>>4)%5)*.06)*1.45,L=q[0]-24*s+((h>>8)%9)-4,T=q[1]-51*s+((h>>11)%5)-2;/* the same box the renderer draws the tree in, trimmed a little at the sides */if(px>L+5*s&&px<L+39*s&&py>T+2*s&&py<T+56*s&&xx+yy>bk){bk=xx+yy;best=j}}return best}
 
 /* ---------- phone controls: groups, quick select, alerts, speed ---------- */
 function longPress(el,onTap,onLong){let t=0,fired=false;el.addEventListener('pointerdown',e=>{fired=false;clearTimeout(t);t=setTimeout(()=>{fired=true;onLong();if(SETS.vib&&navigator.vibrate)try{navigator.vibrate(15)}catch(_){}},480)});
@@ -3415,7 +3415,7 @@ function startEditor(data){setTimeout(()=>{edChanged=0},0);$('#title').hidden=tr
  explored.fill(1);vis.fill(1);renderGround(S.seed);cam.z=.6;centerOn(W/2,H/2);running=false;$('#hud').hidden=true;$('#edBar').hidden=false;edUI()}
 function edSetRes(x,y,t){const i=y*W+x;if(t===5?ter[i]!==1:(ter[i]===1||ter[i]===4))return;resT[i]=t;resA[i]=RAMT[t];block[i]=1;if(t===1){const h=(i*2654435761)>>>0;treeK[i]=S.biome==='desert'?6+h%3:S.biome==='snow'?9+h%3:h%6}}
 function edClearRes(i){resT[i]=0;resA[i]=0;block[i]=0}
-function edPaint(w,mir){if(!mir&&(!edStroke||!edStroke.size))edPush();if(edMirror&&!mir&&edTool!=='start')edPaint({x:W-1-Math.floor(w.x)+.5,y:H-1-Math.floor(w.y)+.5},1);const r=edBrush-1,cx=Math.floor(w.x),cy=Math.floor(w.y);
+function edPaint(w,mir){if(!mir&&!(edStroke&&edStroke.pushed)){edPush();if(edStroke)edStroke.pushed=1}if(edMirror&&!mir&&edTool!=='start')edPaint({x:W-1-Math.floor(w.x)+.5,y:H-1-Math.floor(w.y)+.5},1);const r=edBrush-1,cx=Math.floor(w.x),cy=Math.floor(w.y);
  if(edTool==='start'){const k=S.edStarts.findIndex(s=>Math.abs(s[0]+2-cx)<3&&Math.abs(s[1]+2-cy)<3);if(k>=0)S.edStarts.splice(k,1);else if(S.edStarts.length<4)S.edStarts.push([clamp(cx-2,2,W-7),clamp(cy-2,2,H-7)]);else toast('Up to 4 starting spots. Tap one to remove it.','bad');edUI();return}
  for(let y=cy-r;y<=cy+r;y++)for(let x=cx-r;x<=cx+r;x++){if(x<1||y<1||x>=W-1||y>=H-1||Math.hypot(x-cx,y-cy)>r+.5)continue;const i=y*W+x;if(edStroke){if(edStroke.has(i))continue;edStroke.add(i)}
   if(edTool==='grass'){ter[i]=0;cliffM[i]=0}else if(edTool==='water'){ter[i]=1;edClearRes(i);elevL[i]=0}else if(edTool==='shallow'){ter[i]=2;edClearRes(i)}else if(edTool==='sand'){if(ter[i]!==1)ter[i]=3}else if(edTool==='rock'){ter[i]=4;edClearRes(i)}
