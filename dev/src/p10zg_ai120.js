@@ -4,7 +4,7 @@
    (repair ship, minesweeper, bulldozer, jammer, drone). The bigger sea invasions are in p6c_ferry.js (fleetGo).
    Canals are the one thing the computer does not dig. */
 const AI120_ONLY={flamer:1,motorbike:1,theli:1,drone:1,dozer:1,jammer:1,amtank:1,minesweeper:1,repairship:1};
-function ai120(){if(!S||S.editor)return;for(const p of P){if(!p.ai||p.alive===false)continue;ai120p(p)}}
+function ai120(){if(!S||S.editor)return;for(const p of P){if(!p.ai||p.alive===false||trHold(p.i))continue;ai120p(p)}}
 function ai120p(p){const ai=p.ai,o=p.i,v=ai.v120||(ai.v120={n:o*3,cd:{}});v.n++;
  const tc=blds.find(b=>b.o===o&&(b.type==='tc'||b.type==='castle')&&b.built>=1);if(!tc)return;
  const hx=bcx(tc),hy=bcy(tc),my=units.filter(u=>u.o===o&&!u.dead&&!u.gar),war=!peace();

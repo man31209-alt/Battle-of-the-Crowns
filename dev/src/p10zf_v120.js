@@ -130,7 +130,7 @@ function damOpen(b){const v=V();if((v.cd[b.id+'dam']||0)>S.t){toast('The reservo
 /* ---- tunnels ---- */
 function tunnelMate(b){const L=blds.filter(q=>q.o===b.o&&B[q.type].tun&&q.built>=1&&!q.dead).sort((a,c)=>a.id-c.id),i=L.indexOf(b);if(i<0)return null;return L[i^1]||null}
 function tunnelTick(){for(const u of units){const T=u.tun;if(!T)continue;const t=u.task,b=ents.get(T.id),m=b&&!b.dead&&tunnelMate(b);if(!m||u.gar||(t&&!t.tun)){if(t&&t.tun){u.task=null;u.path=null}u.tun=null;continue}
-  const d=Math.hypot(bcx(b)-u.x,bcy(b)-u.y);if(d<1.9||(!t&&d<3)){const q=spotsNear({x:bcx(m),y:bcy(m)},6,0).filter(s=>Math.hypot(s.x-bcx(m),s.y-bcy(m))<5);const s=q[(u.id%Math.max(1,q.length))]||{x:bcx(m),y:bcy(m)+1};fx.push({k:'dust',x:u.x,y:u.y,t:0,life:.7,s:.8});u.x=s.x;u.y=s.y;u.path=null;u.task=T.after||null;u.tun=null;fx.push({k:'dust',x:u.x,y:u.y,t:0,life:.7,s:.8});continue}
+  const d=Math.hypot(bcx(b)-u.x,bcy(b)-u.y);if(d<1.9||(!t&&d<3)){const q=spotsNear({x:bcx(m),y:bcy(m)},6,0).filter(s=>Math.hypot(s.x-bcx(m),s.y-bcy(m))<5);const s=q[(u.id%Math.max(1,q.length))]||{x:bcx(m),y:bcy(m)+1};fx.push({k:'dust',x:u.x,y:u.y,t:0,life:.7,s:.8});u.x=s.x;u.y=s.y;u.path=null;u.task=T.after||null;u.tun=null;if(u.o===0&&S.mission&&S.mission.did)S.mission.did.tunnel=1;fx.push({k:'dust',x:u.x,y:u.y,t:0,life:.7,s:.8});continue}
   if(!t){u.task={k:'move',x:bcx(b),y:bcy(b),tun:b.id};u.path=null}}}
 
 /* ---- amphibious tanks: slower in the water ---- */
