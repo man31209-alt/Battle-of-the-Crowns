@@ -29,7 +29,7 @@ cv.addEventListener('pointermove',e=>{if(!S)return;const p=ptrs.get(e.pointerId)
  if(gest.type==='pinch'&&ptrs.size>=2){const [a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;const wx=gest.mx/gest.z0+gest.cam0.x,wy=gest.my/gest.z0+gest.cam0.y;cam.z=clamp(gest.z0*d/Math.max(20,gest.d0),.45,3.2);cam.x=wx-mx/cam.z;cam.y=wy-my/cam.z;clampCam();return}
  if(gest.id!==e.pointerId)return;gest.cx=e.clientX;gest.cy=e.clientY;const moved=Math.hypot(gest.cx-gest.sx,gest.cy-gest.sy);
  if(gest.type==='wall'){if(placing)setGhost(toWorld(e.clientX,e.clientY));return}
- if(gest.type==='paint'){const w1=toWorld(e.clientX,e.clientY),w0=gest.lw||w1,n=Math.max(1,Math.ceil(Math.hypot(w1.x-w0.x,w1.y-w0.y)*2));for(let k=1;k<=n;k++)edPaint({x:w0.x+(w1.x-w0.x)*k/n,y:w0.y+(w1.y-w0.y)*k/n});gest.lw=w1;return}
+ if(gest.type==='paint'){const w1=toWorld(e.clientX,e.clientY),jump=gest.lw?Math.hypot(w1.x-gest.lw.x,w1.y-gest.lw.y):0,w0=gest.lw&&jump<14?gest.lw:w1,n=Math.max(1,Math.ceil(Math.hypot(w1.x-w0.x,w1.y-w0.y)*2));for(let k=1;k<=n;k++)edPaint({x:w0.x+(w1.x-w0.x)*k/n,y:w0.y+(w1.y-w0.y)*k/n});gest.lw=w1;return}
  if(gest.type==='pend'&&moved>9){clearTimeout(lpTimer);gest.type=(gest.mouse&&gest.btn===2&&!placing&&running&&!S.editor)||(boxMode&&!placing)?'box':'pan'}
  if(gest.type==='pan'){cam.x=gest.cam0.x-(gest.cx-gest.sx)/cam.z;cam.y=gest.cam0.y-(gest.cy-gest.sy)/cam.z;clampCam()}});
 function endPtr(e){if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);clearTimeout(lpTimer);if(!gest)return;
