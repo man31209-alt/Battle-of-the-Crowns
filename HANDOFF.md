@@ -544,7 +544,7 @@ commands and expects a win. `pirateTick` now still clears sunk pirates inside mi
 
 ### Release flow from v122 on: pull request + CodeRabbit
 - CodeRabbit is installed on the repo (`.coderabbit.yaml` skips `game.js`, `art/`, `dev/art-pipeline/`, `dev/tests/`).
-- Release: push the release tree to a `release-vNNN` branch cut from `main`, open a pull request to `main` (REST: `gh api repos/<owner>/<repo>/pulls`), read CodeRabbit's findings (issue comments + review comments), fix the valid ones, then merge. Pages deploys from `main` as before.
+- Release: push the release tree to a `release-vNNN` branch cut from `main`, open a pull request to `main` (REST: `gh api repos/<owner>/<repo>/pulls`), read CodeRabbit's findings (issue comments + review comments), fix the valid ones (if a fix changes `dev/src/*`, run `bash dev/build.sh` and commit the rebuilt `game.js`), wait for CodeRabbit's review of the last push, then merge. Pages deploys from `main` as before.
 - v122 findings fixed: lesson pirates no longer sail away (`pirateTick`), rivals never attack in lessons (`trHold` in `p2_core.js`, used by `p6_ai.js`, `ai120`, `ai121`), tunnel/set-down lesson steps record the event when it happens, the lesson cave is drawn on its own tile, `treeUnder` rejects off-map tiles, panel scroll resets between identical selections, lessons never write or clear the Continue save.
 
 ### v122 second playtest fixes
@@ -556,3 +556,15 @@ commands and expects a win. `pirateTick` now still clears sunk pirates inside mi
 - All pixel reads go through `readPx` (`p7_art.js`), a scratch canvas made with `willReadFrequently`; sprite canvases themselves no longer carry that flag, so the console warning is gone and they stay GPU-drawn.
 - Tech tree: sticky Close row, Escape closes it anywhere. Editor: `edChanged` + confirm on Exit.
 - Test: `dev/tests/play122.js` (11 checks). Suggestions not built: "Play now" button, send-all-idle-villagers button, default ceasefire, larger text on big screens.
+
+## v123 (third playtest + late CodeRabbit findings)
+- `autoWork(u,b)` (`p4_bld.js`): a player's new villager with no rally point gathers the nearest resource weighted by lowest stock; setting `SETS.autowork` (Settings, "New villagers"). Off in the tutorial and lessons.
+- `bldAt` tests the full painted height (`ZMX*1.05`). `treeUnder(x,y,w)` tests the click pixel against each nearby explored tree's canopy box and returns the front-most.
+- Unit panel: build tabs only for real villagers; citizen soldiers (`cit`) get a `cbuild` toggle (`cbKey` = selection key). Fight orders first.
+- `#toasts` is moved to `<body>` with z-index 60 so messages show over menu screens and the editor.
+- HUD population shows just the count when `popCap` is 0 (missions with no houses). Peace label says "forever" for the sandbox.
+- Editor brush interpolates between pointer events (`gest.lw`). `pier` is `hidden` (removed building).
+- Main menu `.hmain` is a wrapping flex row so rows always fill.
+- Lessons: `recordGame`/`achEnd` skip them; rival galleys held by `trHold`. Save & quit in a lesson keeps nothing by design (lessons never write the Continue save).
+- Test: `dev/tests/v123.js` (16 checks).
+- Not done: army keeping together around water (pathing; units take their own routes and siege is slower), Campaign chapter 1 difficulty, "Wall in Village" in the tech tree (not reproduced: the tree lists Palisade in Village and Stone Wall in Town), two-tab save race.

@@ -125,7 +125,7 @@ function aiTick(p){const ai=p.ai,o=p.i;ai.t+=1;if(ai.vilT0==null)ai.vilT0=ai.vil
  if(p.bell&&(!threat||td>16))ringBell(o,false);
  const all=[...vils,...cits];for(const v of all)if(!v.task&&!v.gar&&!ai.waves.has(v.id))aiAssign(p,v,home,all);
  for(const bt of my.filter(u=>u.type==='fishboat'&&!u.task)){const i=nearestResFor(bt,5,30);if(i>=0)bt.task={k:'gather',rt:'fish',tx:i%W,ty:(i/W)|0}}
- for(const g of my.filter(u=>u.type==='galley'&&!u.task)){const e=nearestEnemy(g,25,true);if(e&&!(e.noR&&e.noR[o]>S.t))g.task={k:'atk',id:e.id,auto:1,def:1}}
+ if(!trHold(o))for(const g of my.filter(u=>u.type==='galley'&&!u.task)){const e=nearestEnemy(g,25,true);if(e&&!(e.noR&&e.noR[o]>S.t))g.task={k:'atk',id:e.id,auto:1,def:1}}
  for(const id of [...ai.waves])if(!ents.has(id))ai.waves.delete(id);
  aiFort(p,ai,home,mb,army,R);aiTrade(p,ai,home,mb,my,R,room);aiStation(p,ai,mb,R);aiCoast(p,ai,mb);aiBridge(p,ai,home,my);if(!trHold(o)){aiMissile(p,ai);aiRaid(p,army,home)}aiRetreat(p,home);aiBreach(p);aiMode(p,army,home);if(p.i&&myTeam(p.i))aiAlly(p,army,home);
  if(!peace()&&ai.t>=ai.nextWave&&army.length>=ai.wave&&ai.t>=ai.regroup){ai.nextWave=ai.t+ai.gap;ai.wave+=3;ai.waveN=0;let k=0;for(const u of army){if(ud(u).cit&&k>=army.length*.7)continue;if(ai.raid.includes(u.id)||u.gar||(u.hillG&&S.hill&&S.hill.o===p.i)||(u.task&&u.task.k==='gar'))continue;ai.waves.add(u.id);ai.waveN++;k++;if(u.task&&u.task.k==='gather')u.carry=0;u.task=null}}

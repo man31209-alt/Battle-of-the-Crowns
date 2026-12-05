@@ -30,7 +30,7 @@ function ARMSFX(){if(!P[0]||(S&&S.hot))return;const c=armsCanvas(18,22);for(cons
  ctx.strokeStyle='#3a2a18';ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(p[0],p[1]-62);ctx.stroke();ctx.fillStyle='#c8a050';ctx.beginPath();ctx.arc(p[0],p[1]-63,1.8,0,7);ctx.fill();ctx.drawImage(c,p[0]+1.5,p[1]-60,18,22)}}
 /* career record */
 const CAREER={games:0,wins:0,losses:0,time:0,trained:0,kills:0,lost:0,gath:0,razed:0,villages:0,mercs:0,streak:0,best:0,fastest:0,longest:0,civ:{},maps:{},missions:0};try{Object.assign(CAREER,JSON.parse(localStorage.getItem('boc-career')||'{}'))}catch(e){}
-function recordGame(win){if(!S||S.editor||S.spectate||S.recorded)return;S.recorded=1;const st=P[0].st,c=CAREER;if(S.mission){if(win)c.missions++}
+function recordGame(win){if(!S||S.editor||S.spectate||S.recorded)return;if(S.mission&&S.mission.train){S.recorded=1;return}S.recorded=1;const st=P[0].st,c=CAREER;if(S.mission){if(win)c.missions++}
  c.games++;win?c.wins++:c.losses++;c.time+=Math.floor(S.t);c.trained+=st.trained||0;c.kills+=st.kills||0;c.lost+=st.lost||0;c.gath+=Math.floor(st.gath||0);c.razed+=st.razed||0;c.villages+=st.villages||0;c.mercs+=st.mercs||0;
  c.streak=win?c.streak+1:0;c.best=Math.max(c.best,c.streak);if(win&&(!c.fastest||S.t<c.fastest))c.fastest=Math.floor(S.t);c.longest=Math.max(c.longest,Math.floor(S.t));
  const cv=c.civ[P[0].civ]||(c.civ[P[0].civ]={g:0,w:0});cv.g++;if(win)cv.w++;const mn=(MAPS[S.mapType]||{}).n||S.mapType;if(mn){const m=c.maps[mn]||(c.maps[mn]={g:0,w:0});m.g++;if(win)m.w++}
