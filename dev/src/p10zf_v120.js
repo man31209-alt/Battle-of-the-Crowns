@@ -74,7 +74,7 @@ function seaMineTick(){for(const b of blds.slice()){if(!B[b.type].smine||b.built
 function shellAt(o,aid,x,y,du,db,r){for(const e of units.slice()){if(e.gar||e.air&&!e.gnd||e.dead||!isEnemy(o,e.o))continue;const d=Math.hypot(e.x-x,e.y-y);if(d<r)hit(e,du*(1-d/(r*1.6)),o,aid)}
  for(const b of blds.slice()){if(b.dead||!isEnemy(o,b.o))continue;const dx=Math.max(b.x-x,0,x-(b.x+b.w)),dy=Math.max(b.y-y,0,y-(b.y+b.h));if(Math.hypot(dx,dy)<r*.7)hit(b,db,o,aid)}
  fx.push({k:'boom',x,y,t:0,life:.8,s:1.5});fx.push({k:'dust',x,y,t:0,life:1,s:1.2});sfx('boom',x,y)}
-function bombTick(){for(const u of units){const b=u.bomb;if(!b)continue;if(u.dead||u.gar||S.t>b.until||(u.task&&!u.task.bomb)||peace()){u.bomb=null;if(u.task&&u.task.bomb){u.task=null;u.path=null}if(!u.task&&b.back&&ents.get(b.back.id)&&!u.dead){u.task=b.back;u.path=null}continue}
+function bombTick(){for(const u of units){const b=u.bomb;if(!b)continue;/* the gunners keep to their fire mission: a target that wanders into view does not pull them off it (a new order from the player does) */if(u.task&&!u.task.bomb&&u.task.k==='atk'){u.task=null;u.path=null}if(u.dead||u.gar||S.t>b.until||(u.task&&!u.task.bomb)||peace()){u.bomb=null;if(u.task&&u.task.bomb){u.task=null;u.path=null}if(!u.task&&b.back&&ents.get(b.back.id)&&!u.dead){u.task=b.back;u.path=null}continue}
   const d=Math.hypot(b.x-u.x,b.y-u.y),r=uRng(u)+.5;if(d>r){if(!u.task){u.task={k:'move',x:b.x,y:b.y,bomb:1};u.path=null}b.until=Math.max(b.until,S.t+8);continue}
   if(u.task){u.task=null;u.path=null}if(S.t<b.next)continue;const D=ud(u);b.next=S.t+Math.max(1.6,D.rate*.8);faceTo(u,b.x,b.y);u.swing=.3;
   const a=Math.random()*6.283,rr=Math.random()*1.5;shellAt(u.o,u.id,b.x+Math.cos(a)*rr,b.y+Math.sin(a)*rr,uAtk(u)*.9,(uAtk(u)+((D.bon&&D.bon.bld)||0))*.7,1.8);fx.push({k:'smoke',x:u.x,y:u.y,t:0,life:1,s:.8})}}
@@ -179,7 +179,7 @@ function v120Tap(w){if(!aim120)return false;const a=aim120;aim120=null;lastSig='
  if(a.call){const b=ents.get(a.id);if(!b||b.o!==0)return true;if(!explored[(w.y|0)*W+(w.x|0)]){toast('Pick a spot you have seen.','bad');return true}if(a.call!=='sat'&&!vis[(w.y|0)*W+(w.x|0)]){toast('The guns need a spotter: pick a spot you can see right now.','bad');return true}callIn(b,a.call,w.x,w.y);return true}
  const us=sel.map(id=>ents.get(id)).filter(u=>u&&u.k==='u'&&u.o===0);let n=0;for(const u of us)if(cast120(u,a.k,w.x,w.y)){n++;if(a.k!=='bombard')break}
  if(n){fx.push({k:'ring',x:w.x,y:w.y,t:0,life:.6,c:'#ffb04a'});if(us[0])voice('atk',us[0])}return true}
-function v120Command(mine,w,hu,hb,ha,mode){
+function v120Command(mine,w,hu,hb,ha,mode){for(const u of mine)if(u.bomb&&!(queueOn||shiftQ))u.bomb=null;
  /* board a transport helicopter */
  if(hu&&hu.o===0&&ud(hu).lift&&!mine.includes(hu)){const lu=mine.filter(canLift);if(lu.length){const room=U[hu.type].lift-(hu.cargo||[]).length-units.filter(q=>q.lift===hu.id).length;if(room<=0){toast('The helicopter is full.','bad');return true}lu.slice(0,room).forEach(u=>{u.lift=hu.id;u.task={k:'move',x:hu.x,y:hu.y,lift:hu.id};u.path=null});if(lu.length>room)toast('Only '+room+' fit; the rest stay.','bad');fx.push({k:'ring',x:hu.x,y:hu.y,t:0,life:.6,c:'#9fd0ff'});sfx('ackS');return true}}
  /* walk into a tunnel */
