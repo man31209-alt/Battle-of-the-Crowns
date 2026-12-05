@@ -28,6 +28,7 @@ function spawn(b,type){const nav=!!U[type].nav;const p=freeAround(b,null,null,U[
  const r=b.rally;if(r&&!nav){if(r.rt&&canGather(u,r.rt==='food'?'berry':r.rt)&&resT[r.ty*W+r.tx]===RT[r.rt])u.task={k:'gather',rt:r.rt,tx:r.tx,ty:r.ty};
   else if(r.bid&&ents.has(r.bid)&&canBuild(u)){const e=ents.get(r.bid);if(e.o===u.o){if(e.type==='field'&&e.built>=1)u.task={k:'field',id:e.id};else if(e.built<1)u.task={k:'build',id:e.id,q:[]};else if(B[e.type].gar)u.task={k:'gar',id:e.id}}}
   else u.task={k:'move',x:r.x,y:r.y}}
+ else if(!r&&!nav&&b.o===0&&ud(u).tag==='vil'&&SETS.autowork!==0&&!S.tut&&!(S.mission&&S.mission.train))autoWork(u,b);
  else if(nav&&type==='fishboat'){const i=nearestRes(5,b.x+1,b.y+1,20,false,true);if(i>=0)u.task={k:'gather',rt:'fish',tx:i%W,ty:(i/W)|0}}
  else if(nav&&r){u.task={k:'move',x:r.x,y:r.y}}
  return u}
@@ -82,3 +83,7 @@ function computeTerritory(){terrDirty=false;terr.fill(0);const best=new Float32A
  for(const b of blds){const d=B[b.type];if(!d.terr||b.built<1)continue;const cx=b.x+b.w/2,cy=b.y+b.h/2,r=d.terr;
   for(let y=Math.max(0,Math.floor(cy-r));y<=Math.min(H-1,Math.ceil(cy+r));y++)for(let x=Math.max(0,Math.floor(cx-r));x<=Math.min(W-1,Math.ceil(cx+r));x++){const f=Math.hypot(x+.5-cx,y+.5-cy)/r;if(f>1)continue;const i=y*W+x;if(f<best[i]){best[i]=f;terr[i]=b.o+1}}}
  terrEdges=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x,o=terr[i];if(!o)continue;if(x+1>=W||terr[i+1]!==o)terrEdges.push([x+1,y,x+1,y+1,o-1]);if(x===0||terr[i-1]!==o)terrEdges.push([x,y,x,y+1,o-1]);if(y+1>=H||terr[i+W]!==o)terrEdges.push([x,y+1,x+1,y+1,o-1]);if(y===0||terr[i-W]!==o)terrEdges.push([x,y,x+1,y,o-1])}}
+
+/* a new villager with no rally point picks the nearest useful work: the resource you hold least of that is in reach */
+function autoWork(u,b){const p=P[u.o],cx=Math.round(bcx(b)),cy=Math.round(bcy(b)),R=14,near={};for(let y=Math.max(0,cy-R);y<=Math.min(H-1,cy+R);y++)for(let x=Math.max(0,cx-R);x<=Math.min(W-1,cx+R);x++){const i=y*W+x,rt=resT[i];if(!rt||rt>4||!explored[i])continue;const k=RTN[rt];if(!canGather(u,rt===4?'berry':k))continue;const dd=Math.hypot(x-cx,y-cy);if(!near[k]||dd<near[k].d)near[k]={d:dd,x,y}}
+ const ks=Object.keys(near);if(!ks.length)return;ks.sort((a,c)=>(p.res[a]+near[a].d*6)-(p.res[c]+near[c].d*6));const q=near[ks[0]];u.task={k:'gather',rt:ks[0],tx:q.x,ty:q.y};u.path=null}

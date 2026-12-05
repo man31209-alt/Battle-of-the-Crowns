@@ -29,7 +29,7 @@ function hbTick(title,winMsg){const m=S.mission,sea=m.sea,mineF=u=>u.o===0&&(sea
   m.hqHp=hq.hp}else if(!foes&&S.t>3){missionWin(winMsg);return true}
  objBar(`<b>${title}</b>`,`${m.goal} · your ${who} ${mine} · enemy ${foes}`);return true}
 const HB=[
- {id:'b1',n:'The Breach (Castle age)',d:'No town, no reinforcements. A walled castle stands before you. Bring the rams and trebuchets up, break in and pull down the keep.',o:{map:'steppe',startAge:3},win:'The keep is rubble and the banner is yours.',
+ {id:'b1',n:'The Breach (Kingdom age)',d:'No town, no reinforcements. A walled castle stands before you. Keep the army out of arrow range, send the rams to the gate first and let the trebuchets work on the towers. Then break in and pull down the keep.',o:{map:'steppe',startAge:3},win:'The keep is rubble and the banner is yours.',
   set(){const e=hbLand(W*.68,H*.5),me=hbLand(W*.26,H*.5),cs=hbPlace('castle',1,e);if(cs){fortressWalls(cs);for(const t of [[-4,-3],[5,5]]){const q={x:cs.x+t[0],y:cs.y+t[1]};hbPlace('tower',1,q)}}
    hbArmy(1,[['pikeman',10],['xbow',9],['longsword',9],['knight',4]],{x:e.x+2,y:e.y+6},{hold:1});hbArmy(0,[['ram',4],['treb',4],['longsword',16],['xbow',14],['knight',8]],me);S.mission={id:'b1',obj:cs?cs.id:0,goal:'Destroy the castle keep',nosup:1}}},
  {id:'b2',n:'The Field of Lances (City age)',d:'Two armies on an open plain. The enemy has more knights than you have pikes. Choose your ground, protect your archers and break them.',o:{map:'steppe',startAge:2},win:'The enemy host is broken and flees the field.',
