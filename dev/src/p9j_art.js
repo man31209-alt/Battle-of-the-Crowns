@@ -86,7 +86,7 @@ function stepPhase(o,H,quad){if(o._wx!=null){const mx=o.x-o._wx,my=o.y-o._wy,dpx
 
 const BIGSHIP={carrier:1,destroyer:1,dreadnought:1,ironclad:1,shipline:1,carrack:1};
 /* aircraft fly well above the treetops (a tree is about 80 high) */
-const AIRALT={jet:98,fighter:92,bomber:94,transport:90,biplane:82,heli:66};const airAlt=u=>u&&u.air?(AIRALT[u.type]||88)*(u.alt==null?1:u.alt):0;
+const AIRALT={jet:98,fighter:92,bomber:94,transport:90,biplane:82,heli:66,theli:70,drone:100};const airAlt=u=>u&&u.air?(AIRALT[u.type]||88)*(u.alt==null?1:u.alt):0;
 function artUnit(g,u,st,p){if(!artOn())return false;
  // which way is the unit heading on screen? remember it between frames
  if(u._ax!=null){const mx=u.x-u._ax,my=u.y-u._ay;if(Math.abs(mx)+Math.abs(my)>.002){const sx=(mx-my),sy=(mx+my);u._sf=sx<-.001?-1:sx>.001?1:(u._sf||1);u._sb=sy<-.001}}u._ax=u.x;u._ay=u.y;

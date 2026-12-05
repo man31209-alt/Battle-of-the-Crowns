@@ -36,7 +36,7 @@ function cast120(u,k,x,y){const A=AB120[k];if(!A||abils120(u).indexOf(k)<0||cd12
   if(k==='smoke'){v.smoke.push({x,y,r:3,until:S.t+20});for(let j=0;j<5;j++)fx.push({k:'smoke',x:x+(Math.random()-.5)*3,y:y+(Math.random()-.5)*3,t:0,life:2.5,s:2})}
   else{v.flare.push({x,y,r:7,until:S.t+14,o:u.o});fx.push({k:'ring',x,y,t:0,life:1.2,c:'#fff3b0'})}
   sfx(k==='smoke'?'thud':'ready',x,y);setCd(u,k);return true}
- if(k==='bombard'){if(peace()){if(me)toast('Ceasefire! No fighting until it ends.','bad');return false}u.bomb={x,y,until:S.t+25,next:0};u.task=null;u.path=null;setCd(u,k);return true}
+ if(k==='bombard'){if(peace()){if(me)toast('Ceasefire! No fighting until it ends.','bad');return false}u.bomb={x,y,until:S.t+25,next:0,back:u.task&&u.task.k==='atk'?u.task:null};u.task=null;u.path=null;setCd(u,k);return true}
  if(k==='depth'){if(peace())return false;let n=0;for(const e of units.slice()){if(e.type!=='submarine'||!isEnemy(u.o,e.o)||e.dead)continue;if(Math.hypot(e.x-u.x,e.y-u.y)<4.5){hit(e,240,u.o,u.id);n++}}
   for(let j=0;j<4;j++){const a=j*1.57+Math.random();fx.push({k:'sink',x:u.x+Math.cos(a)*2.4,y:u.y+Math.sin(a)*2.4,t:0,life:1.4,c:'#ffffff'})}sfx('boom',u.x,u.y);setCd(u,k);if(me)toast(n?'Depth charges away: '+n+' submarine'+(n>1?'s':'')+' hit.':'Depth charges away. Nothing down there.',n?'good':'');return true}
  if(k==='setdown'){const ids=(u.cargo||[]).filter(id=>ents.has(id));if(!ids.length){if(me)toast('Nobody aboard.','bad');return false}if(!landSpots(u,1).length){if(me)toast('No open ground below to set down on.','bad');return false}unloadShip(u);setCd(u,k);fx.push({k:'dust',x:u.x,y:u.y,t:0,life:1,s:1.4});return true}
@@ -72,7 +72,7 @@ function seaMineTick(){for(const b of blds.slice()){if(!B[b.type].smine||b.built
 function shellAt(o,aid,x,y,du,db,r){for(const e of units.slice()){if(e.gar||e.air&&!e.gnd||e.dead||!isEnemy(o,e.o))continue;const d=Math.hypot(e.x-x,e.y-y);if(d<r)hit(e,du*(1-d/(r*1.6)),o,aid)}
  for(const b of blds.slice()){if(b.dead||!isEnemy(o,b.o))continue;const dx=Math.max(b.x-x,0,x-(b.x+b.w)),dy=Math.max(b.y-y,0,y-(b.y+b.h));if(Math.hypot(dx,dy)<r*.7)hit(b,db,o,aid)}
  fx.push({k:'boom',x,y,t:0,life:.8,s:1.5});fx.push({k:'dust',x,y,t:0,life:1,s:1.2});sfx('boom',x,y)}
-function bombTick(){for(const u of units){const b=u.bomb;if(!b)continue;if(u.dead||u.gar||S.t>b.until||(u.task&&!u.task.bomb)||peace()){u.bomb=null;if(u.task&&u.task.bomb){u.task=null;u.path=null}continue}
+function bombTick(){for(const u of units){const b=u.bomb;if(!b)continue;if(u.dead||u.gar||S.t>b.until||(u.task&&!u.task.bomb)||peace()){u.bomb=null;if(u.task&&u.task.bomb){u.task=null;u.path=null}if(!u.task&&b.back&&ents.get(b.back.id)&&!u.dead){u.task=b.back;u.path=null}continue}
   const d=Math.hypot(b.x-u.x,b.y-u.y),r=uRng(u)+.5;if(d>r){if(!u.task){u.task={k:'move',x:b.x,y:b.y,bomb:1};u.path=null}b.until=Math.max(b.until,S.t+8);continue}
   if(u.task){u.task=null;u.path=null}if(S.t<b.next)continue;const D=ud(u);b.next=S.t+Math.max(1.6,D.rate*.8);faceTo(u,b.x,b.y);u.swing=.3;
   const a=Math.random()*6.283,rr=Math.random()*1.5;shellAt(u.o,u.id,b.x+Math.cos(a)*rr,b.y+Math.sin(a)*rr,uAtk(u)*.9,(uAtk(u)+((D.bon&&D.bon.bld)||0))*.7,1.8);fx.push({k:'smoke',x:u.x,y:u.y,t:0,life:1,s:.8})}}
@@ -86,6 +86,8 @@ function callIn(b,k,x,y){const p=P[b.o],C=CALL[k],v=V(),me=b.o===0;if(!callOk(b,
  if(k==='sat'){v.eyes.push({x,y,r:12,until:S.t+20,o:b.o});if(me)toast('Satellite overhead: we can see the ground there for 20 seconds.','good',{x,y});return true}
  const ang=Math.random()*6.283;v.calls.push({k,o:b.o,x,y,t0:S.t,n:0,ang,src:b.id});
  for(const q of P){if(q.i===b.o||q.ai)continue;if(isEnemy(q.i,b.o)&&vis[(y|0)*W+(x|0)])toast(k==='art'?'Incoming artillery!':'Enemy bombers overhead!','bad',{x,y})}
+ /* a code-breaking station hears the order go out: its side gets out from under */for(const q of P){if(q.alive===false||!isEnemy(q.i,b.o))continue;const cs=blds.find(c=>c.o===q.i&&c.type==='cipher'&&c.built>=1&&!jammed(bcx(c),bcy(c),c.o));if(!cs)continue;if(!q.ai){if(!vis[(y|0)*W+(x|0)])toast('Signals: '+(k==='art'?'an artillery barrage':'an air strike')+' has been ordered on this spot.','bad',{x,y});pings.push({x,y,t:S.t});continue}
+  for(const u of units){if(u.o!==q.i||u.air||u.gar||u.nav||u.dead)continue;const dx=u.x-x,dy=u.y-y,L=Math.hypot(dx,dy);if(L>3.4)continue;const a=L>.2?Math.atan2(dy,dx):Math.random()*6.283,s=spotsNear({x:clamp(x+Math.cos(a)*6,2,W-3),y:clamp(y+Math.sin(a)*6,2,H-3)},1,0)[0];if(!s)continue;const bk=u.task&&u.task.k==='atk'?u.task:null;u.task={k:'move',x:s.x,y:s.y};u.path=null;if(bk)u.oq120=bk}}
  if(me)toast(C.n+' called in.','good',{x,y});sfx('ready');return true}
 function strikeTick(){const v=V();if(!v.calls.length)return;for(const c of v.calls){const el=S.t-c.t0;
   if(c.k==='art'){const due=Math.floor((el-3)/.5)+1;while(c.n<Math.min(9,due)){c.n++;const a=Math.random()*6.283,r=Math.random()*2.4;shellAt(c.o,c.src,c.x+Math.cos(a)*r,c.y+Math.sin(a)*r,150,280,1.7)}if(c.n>=9)c.done=1}
@@ -126,7 +128,7 @@ function damOpen(b){const v=V();if((v.cd[b.id+'dam']||0)>S.t){toast('The reservo
 /* ---- tunnels ---- */
 function tunnelMate(b){const L=blds.filter(q=>q.o===b.o&&B[q.type].tun&&q.built>=1&&!q.dead).sort((a,c)=>a.id-c.id),i=L.indexOf(b);if(i<0)return null;return L[i^1]||null}
 function tunnelTick(){for(const u of units){const T=u.tun;if(!T)continue;const t=u.task,b=ents.get(T.id),m=b&&!b.dead&&tunnelMate(b);if(!m||u.gar||(t&&!t.tun)){if(t&&t.tun){u.task=null;u.path=null}u.tun=null;continue}
-  const d=Math.hypot(bcx(b)-u.x,bcy(b)-u.y);if(d<1.9||(!t&&d<3)){const q=spotsNear({x:bcx(m),y:bcy(m)},6,0).filter(s=>Math.hypot(s.x-bcx(m),s.y-bcy(m))<5);const s=q[(u.id%Math.max(1,q.length))]||{x:bcx(m),y:bcy(m)+1};fx.push({k:'dust',x:u.x,y:u.y,t:0,life:.7,s:.8});u.x=s.x;u.y=s.y;u.path=null;u.task=null;u.tun=null;fx.push({k:'dust',x:u.x,y:u.y,t:0,life:.7,s:.8});continue}
+  const d=Math.hypot(bcx(b)-u.x,bcy(b)-u.y);if(d<1.9||(!t&&d<3)){const q=spotsNear({x:bcx(m),y:bcy(m)},6,0).filter(s=>Math.hypot(s.x-bcx(m),s.y-bcy(m))<5);const s=q[(u.id%Math.max(1,q.length))]||{x:bcx(m),y:bcy(m)+1};fx.push({k:'dust',x:u.x,y:u.y,t:0,life:.7,s:.8});u.x=s.x;u.y=s.y;u.path=null;u.task=T.after||null;u.tun=null;fx.push({k:'dust',x:u.x,y:u.y,t:0,life:.7,s:.8});continue}
   if(!t){u.task={k:'move',x:bcx(b),y:bcy(b),tun:b.id};u.path=null}}}
 
 /* ---- amphibious tanks: slower in the water ---- */
@@ -209,10 +211,14 @@ function v120Panel(b){let html='',sig='';if(b.o!==0||b.built<1)return [html,sig]
  return [html,sig]}
 
 /* ---- per-tick driver ---- */
+/* things laid out at sea build themselves (a barge does the work): sea mines, oil rigs */
+function seaBuildTick(){for(const b of blds){const d=B[b.type];if(!d.deepok||b.built>=1||b.dead)continue;if(!b.started)b.started=1;const mx=bMaxHp(b),k=1/Math.max(3,d.tm);b.built=Math.min(1,b.built+k);b.hp=Math.min(mx,b.hp+mx*k);if(b.built>=1){if(typeof onBuilt==='function')onBuilt(b);if(b.o===0&&d.rig)toast('The oil rig is pumping.','good',{x:bcx(b),y:bcy(b)})}
+  for(const u of units)if(u.task&&u.task.k==='build'&&u.task.id===b.id){const q=u.task.q||[];u.task=q.length?{k:'build',id:q[0],q:q.slice(1),prev:u.task.prev}:(u.task.prev||null);u.path=null}}
+ /* units that ran from a barrage go back to their fight */for(const u of units)if(u.oq120&&!u.task){const e=ents.get(u.oq120.id);if(e&&!e.dead){u.task=u.oq120;u.path=null}u.oq120=null}}
 function v120Tick(){if(!S||S.editor)return;const v=V(),t=S.t;
  if(v.smoke.length)v.smoke=v.smoke.filter(q=>q.until>t);if(v.flare.length)v.flare=v.flare.filter(q=>q.until>t);if(v.eyes.length)v.eyes=v.eyes.filter(q=>q.until>t);
  seaMineTick();bombTick();strikeTick();if(S.tick%4===2){dozeTick();liftTick();tunnelTick()}
- if(S.tick%20===2){fixTick();droneTick();canalTick();planTick();orderTick();
+ if(S.tick%20===2){fixTick();seaBuildTick();droneTick();canalTick();planTick();orderTick();
   if(groundDirty120&&S.tick%100===2){groundDirty120=0;if(typeof renderGround==='function')renderGround(S.seed)}
   if(sel.length&&sel.some(id=>{const u=ents.get(id);return u&&u.c120}))panelDirty=true;if(sel.length===1){const b=ents.get(sel[0]);if(b&&b.k==='b'&&(b.type==='cmdpost'||B[b.type].dam))panelDirty=true}}
  if(S.tick%100===6){cipherTick();embargoTick()}
