@@ -3,6 +3,9 @@
 const isTransport=u=>!!(u&&U[u.type]&&U[u.type].cap);
 function shoreNear(x,y,maxR=14){let best=null,bd=1e9;const x0=Math.max(1,Math.floor(x-maxR)),x1=Math.min(W-2,Math.ceil(x+maxR)),y0=Math.max(1,Math.floor(y-maxR)),y1=Math.min(H-2,Math.ceil(y+maxR));
  for(let yy=y0;yy<=y1;yy++)for(let xx=x0;xx<=x1;xx++){const i=yy*W+xx;if(ter[i]!==1||block[i])continue;let coast=false;for(let k=0;k<4;k++){const j=(yy+DY[k])*W+xx+DX[k];if(ter[j]!==1&&ter[j]!==4&&!block[j]){coast=true;break}}if(!coast)continue;const d=Math.hypot(xx+.5-x,yy+.5-y);if(d<bd){bd=d;best={x:xx+.5,y:yy+.5}}}return best}
+/* where a transport moors to take a soldier aboard: a shore tile on the ship's own sea whose beach is on the soldier's own land, as near the soldier as possible */
+function moorFor(u,s,maxR){const m=seaMap(),sc=m.c[(s.y|0)*W+(s.x|0)],lcm=landComp(),lc=lcm[(u.y|0)*W+(u.x|0)];let best=null,bd=1e9;const x0=Math.max(1,Math.floor(u.x-maxR)),x1=Math.min(W-2,Math.ceil(u.x+maxR)),y0=Math.max(1,Math.floor(u.y-maxR)),y1=Math.min(H-2,Math.ceil(u.y+maxR));
+ for(let yy=y0;yy<=y1;yy++)for(let xx=x0;xx<=x1;xx++){const i=yy*W+xx;if(ter[i]!==1||block[i]||(sc&&m.c[i]!==sc))continue;let coast=false;for(let k=0;k<4;k++){const j=(yy+DY[k])*W+xx+DX[k];if(ter[j]!==1&&ter[j]!==4&&!block[j]&&(!lc||lcm[j]===lc)){coast=true;break}}if(!coast)continue;const d=Math.hypot(xx+.5-u.x,yy+.5-u.y)+.3*Math.hypot(xx+.5-s.x,yy+.5-s.y);if(d<bd){bd=d;best={x:xx+.5,y:yy+.5}}}return best||shoreNear(u.x,u.y,maxR)}
 /* the open sea is the largest body of water: fleets handed out by missions must start on it, never in a pond or a walled-off corner */
 function seaMap(){const c=new Int32Array(N),sz=[0];let id=0;const q=new Int32Array(N);for(let s0=0;s0<N;s0++){if(c[s0]||ter[s0]!==1)continue;id++;let h=0,t=0;q[t++]=s0;c[s0]=id;while(h<t){const i=q[h++],x=i%W;if(block[i])continue;if(x>0&&!c[i-1]&&ter[i-1]===1){c[i-1]=id;q[t++]=i-1}if(x<W-1&&!c[i+1]&&ter[i+1]===1){c[i+1]=id;q[t++]=i+1}if(i>=W&&!c[i-W]&&ter[i-W]===1){c[i-W]=id;q[t++]=i-W}if(i<N-W&&!c[i+W]&&ter[i+W]===1){c[i+W]=id;q[t++]=i+W}}sz.push(t)}let big=0;for(let k=1;k<sz.length;k++)if(sz[k]>sz[big])big=k;return {c,big}}
 function openShore(x,y,maxR=14){const m=seaMap();let best=null,bd=1e9;for(let yy=1;yy<H-1;yy++)for(let xx=1;xx<W-1;xx++){const i=yy*W+xx;if(m.c[i]!==m.big||block[i])continue;const d=Math.hypot(xx+.5-x,yy+.5-y);if(d>maxR||d>=bd)continue;let coast=false;for(let k=0;k<4;k++){const j=(yy+DY[k])*W+xx+DX[k];if(ter[j]!==1&&ter[j]!==4&&!block[j]){coast=true;break}}if(coast){bd=d;best={x:xx+.5,y:yy+.5}}}return best||shoreNear(x,y,maxR)}
@@ -29,9 +32,9 @@ function seaSeals(x,y,w,h){const inF=(xx,yy)=>xx>=x&&xx<x+w&&yy>=y&&yy<y+h,seenS
 function pierPurge(){if(!S)return;for(const b of blds.slice())if(b.type==='pier')kill(b,null,true)}
 function doBoard(u,t,dt){const s=ents.get(t.id);if(!s||s.dead||s.o!==u.o||(s.cargo||[]).length>=U[s.type].cap){u.task=null;return}
  /* the ship moors at a shore tile; troops form up on the beach beside it and go aboard one at a time */
- if(!s.moor){const sp=shoreNear(u.x,u.y,20);if(!sp){u.noFer=S.t+60;u.task=null;return}s.moor={x:sp.x,y:sp.y};s.moorT=S.t}
+ if(!s.moor){const sp=moorFor(u,s,20);if(!sp){u.noFer=S.t+60;u.task=null;return}s.moor={x:sp.x,y:sp.y};s.moorT=S.t}
  let m=s.moor,moored=Math.hypot(s.x-m.x,s.y-m.y)<2.4;
- if(!moored&&!s.task){if(S.t-(s.moorT||0)>25){/* the ship cannot get there: board where she lies */const sp=shoreNear(s.x,s.y,20);if(sp){s.moor=m={x:sp.x,y:sp.y};s.moorT=S.t}}s.task={k:'move',x:m.x,y:m.y};s.path=null}
+ if(!moored&&!s.task){if(S.t-(s.moorT||0)>25){/* the ship cannot get there: board where she lies */const sp=moorFor(u,s,32)||shoreNear(s.x,s.y,20);if(sp){s.moor=m={x:sp.x,y:sp.y};s.moorT=S.t}}s.task={k:'move',x:m.x,y:m.y};s.path=null}
  if(t.px==null||t.mx!==m.x||t.my!==m.y){const sp=landSpots(m,18);if(!sp.length){u.noFer=S.t+60;u.task=null;return}s._qn=((s._qn||0)+1)%sp.length;const q=sp[s._qn];t.px=q.x;t.py=q.y;t.mx=m.x;t.my=m.y;t.n=0;t.at=0;u.path=null}
  const dm=Math.hypot(u.x-m.x,u.y-m.y);
  if(Math.hypot(t.px-u.x,t.py-u.y)<1.1||dm<(moored?3.2:1.8)||t.at){u.path=null;if(moored&&!(s.loadT>S.t)){s.loadT=S.t+.28;(s.cargo||(s.cargo=[])).push(u.id);u.gar=s.id;u.task=null;if(s.o===0)panelDirty=true}return}

@@ -3,7 +3,7 @@
 let overM=null,overFor=null;
 function overMap(){if(overFor!==S||!overM||overM.length!==N){overFor=S;overM=new Uint8Array(N)}return overM}
 const isWallB=g=>g&&B[g.type]&&B[g.type].wall&&!B[g.type].gate&&g.type!=='wire';
-const mvNav=u=>u.air?3:u.nav?1:(P[u.o]&&P[u.o].m.ladders&&ud(u).tag==='inf'?2:0);
+const mvNav=u=>u.air?3:u.nav?1:U[u.type].amph?4:U[u.type].doze?5:(P[u.o]&&P[u.o].m.ladders&&ud(u).tag==='inf'?2:0);
 function towerDock(u,t,dt){const w=ents.get(t.id);if(!w||w.dead||!isWallB(w)){undock(u);u.task=null;return}
  const d=rectDist(u.x,u.y,w.x,w.y,w.w,w.h);if(d<1.25){if(u.dockW!==w.id){undock(u);u.dockW=w.id;const m=overMap();m[w.y*W+w.x]=u.o+1;
    for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const g=ents.get(occ[(w.y+dy)*W+w.x+dx]);if(isWallB(g))m[g.y*W+g.x]=u.o+1}

@@ -12,8 +12,9 @@ function ferryTick(){if(!S||S.editor)return;airborneTick();for(const p of P){if(
   if(ai.overseas){const t=foes.sort((a,b)=>Math.hypot(a.x-tc.x,a.y-tc.y)-Math.hypot(b.x-tc.x,b.y-tc.y))[0];ai.ferTgt={id:t.id,isl:bIsle(t),pt:coastPoint(bIsle(t),t.x+t.w/2,t.y+t.h/2)}}}
  if(!ai.overseas||!ai.ferTgt||!ai.ferTgt.pt)continue;
  const cogs=units.filter(u=>u.o===p.i&&u.type==='cog'),dock=blds.find(b=>b.o===p.i&&b.type==='dock'&&b.built>=1);
- if(dock&&!dock.queue.length&&cogs.length<(ai.diff>=1?2:1)&&p.phase>=0){const c=costOf(p,U.cog.cost,'u','cog');if(afford(p,c)&&p.pop<p.popCap){pay(p,c);dock.queue.push({u:'cog',p:0})}}
- const waiting=[...ai.waves].map(id=>ents.get(id)).filter(u=>u&&!u.gar&&!u.nav&&!(u.noFer>S.t)&&isleAt(u.x,u.y)===hi);
+ if(dock&&!dock.queue.length&&cogs.length<ferWant(p)&&p.phase>=0){const c=costOf(p,U.cog.cost,'u','cog');if(afford(p,c)&&p.pop<p.popCap){pay(p,c);dock.queue.push({u:'cog',p:0})}}
+ const waiting=[...ai.waves].map(id=>ents.get(id)).filter(u=>u&&!u.gar&&!u.nav&&!u.air&&!ud(u).amph&&!(u.noFer>S.t)&&isleAt(u.x,u.y)===hi);
+ /* the fleet sails together: loaded transports wait for each other, then go with the warships */{const rd=cogs.filter(c=>c.fer&&c.fer.st==='load'&&c.fer.rdy&&(c.cargo||[]).some(id=>ents.has(id)));if(rd.length){const first=Math.min(...rd.map(c=>c.fer.rdy)),more=cogs.some(c=>c.fer&&c.fer.st==='load'&&!c.fer.rdy&&waiting.some(u=>u.task&&u.task.k==='board'&&u.task.id===c.id));if(!more||S.t-first>45)fleetGo(p,ai,rd,dock||tc)}}
  for(const c of cogs){const f=c.fer||(c.fer={st:'load',t0:S.t});const cargo=(c.cargo||[]).filter(id=>ents.has(id)).length;
   if(f.st==='go'){if(!cargo&&!c.task){f.st='back';const home=dock||tc;c.task={k:'move',x:home.x+home.w/2,y:home.y+home.h/2};c.path=null}else if(cargo&&(!c.task||S.t-(f.g0||S.t)>140)){/* could not get ashore there: try another beach on the same island */f.g0=S.t;f.tries=(f.tries||0)+1;const T=ents.get(ai.ferTgt.id),sp=10+f.tries*8,alt=T?coastPoint(ai.ferTgt.isl,T.x+2+(Math.random()-.5)*sp,T.y+2+(Math.random()-.5)*sp):null,q=alt||ai.ferTgt.pt;c.task={k:'land',x:q.x,y:q.y};c.path=null}continue}
   if(f.st==='back'){if(!c.task){f.st='load';f.t0=S.t;c.moor=null}continue}
@@ -21,7 +22,16 @@ function ferryTick(){if(!S||S.editor)return;airborneTick();for(const p of P){if(
   const room=U.cog.cap-cargo;const boarding=waiting.filter(u=>u.task&&u.task.k==='board'&&u.task.id===c.id).length;let free=room-boarding;
   for(const u of waiting){if(free<=0)break;if(u.task&&u.task.k==='board')continue;u.task={k:'board',id:c.id};u.path=null;free--}
   if(!cargo)f.t0=S.t;const still=waiting.some(u=>!(u.task&&u.task.k==='board'));
-  if(cargo>0&&(room<=0||(!boarding&&!still)||S.t-f.t0>40)){f.st='go';f.g0=S.t;f.tries=0;c.task={k:'land',x:ai.ferTgt.pt.x,y:ai.ferTgt.pt.y};c.path=null}}}}
+  if(cargo>0&&!f.rdy&&(room<=0||(!boarding&&!still)||S.t-f.t0>40))f.rdy=S.t;if(!cargo)f.rdy=0}}}
+/* how many transports a computer player keeps: more in later ages and on harder settings */
+function ferWant(p){const d=p.ai.diff;return p.phase>=6?(d>=2?4:d>=1?3:2):(d>=1?2:1)}
+/* the invasion fleet leaves: transports head for beaches side by side, warships go ahead to cover them, a carrier stands off, swimming tanks set out */
+function fleetGo(p,ai,rd,home){const pt=ai.ferTgt.pt,T=ents.get(ai.ferTgt.id);rd.forEach((c,k)=>{const f=c.fer;f.st='go';f.rdy=0;f.g0=S.t;f.tries=0;const s=Math.ceil(k/2)*3*(k%2?1:-1),q=k&&T?(coastPoint(ai.ferTgt.isl,pt.x+s,pt.y-s)||pt):pt;c.task={k:'land',x:q.x,y:q.y};c.path=null});
+ ai.fleets=(ai.fleets||0)+1;ai.fleetMax=Math.max(ai.fleetMax||0,rd.length);if(peace())return;
+ let esc=0;for(const u of units){if(u.o!==p.i||!u.nav||u.air||u.gar||u.dead||!(U[u.type].atk>0)||u.type==='submarine'||u.type==='carrier'||u.type==='fishboat')continue;u.task={k:'move',x:pt.x,y:pt.y,amove:1};u.path=null;u.esc=S.t+200;esc++}ai.escMax=Math.max(ai.escMax||0,esc);
+ const car=units.find(u=>u.o===p.i&&u.type==='carrier'&&!u.dead);if(car){const dx=home.x-pt.x,dy=home.y-pt.y,L=Math.hypot(dx,dy)||1,s=seaSpots({x:clamp(pt.x+dx/L*9,2,W-3),y:clamp(pt.y+dy/L*9,2,H-3)},1)[0];if(s){car.task={k:'move',x:s.x,y:s.y};car.path=null;car.esc=S.t+200;ai.carGo=(ai.carGo||0)+1}}
+ if(T)for(const u of units)if(u.o===p.i&&ud(u).amph&&!u.gar&&!u.dead&&isleAt(u.x,u.y)!==ai.ferTgt.isl){ai.waves.add(u.id);u.task={k:'atk',id:T.id,wave:1};u.path=null}
+ if(T&&T.o===0&&!S.spectate&&blds.some(b=>b.o===0&&b.type==='lighthouse'&&b.built>=1&&Math.hypot(bcx(b)-pt.x,bcy(b)-pt.y)<45))toast('The lighthouse keeper reports '+p.civN+' ships putting to sea: '+rd.length+' transport'+(rd.length>1?'s':'')+(esc?' with '+esc+' warship'+(esc>1?'s':''):'')+'.','bad',{x:rd[0].x,y:rd[0].y})}
 
 /* ---------- AI airborne assault: transport planes fly to an enemy town, drop paratroopers beside it, fly home ---------- */
 function dropZone(o,b){const cx=b.x+b.w/2,cy=b.y+b.h/2,c=[];for(let r=3;r<=6;r++)for(let k=0;k<16;k++){const a=k*Math.PI/8,x=Math.floor(cx+Math.cos(a)*r),y=Math.floor(cy+Math.sin(a)*r);if(x<2||y<2||x>=W-2||y>=H-2)continue;const i=y*W+x;if(ter[i]===1||ter[i]===4||block[i])continue;

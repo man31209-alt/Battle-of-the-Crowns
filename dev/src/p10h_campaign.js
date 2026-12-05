@@ -57,6 +57,6 @@ function spectTick(){if(!S||!S.spectate)return;vis.fill(1);explored.fill(1);
 $('#watchBtn').onclick=startSpectate;
 /* ---------- end of game hooks ---------- */
 function endHook(win){$('#nextBtn').hidden=true;$('#cqBack').hidden=!S.conq;if(S.conq){cqResult(win);$('#cqBack').onclick=()=>{$('#end').hidden=true;showTitle();showConquest()}}if(S.spectate){$('#endTitle').textContent='Game over';return}
- if(win&&S.mission){missDone[S.mission.id]=1;try{localStorage.setItem('boc-missions',JSON.stringify(missDone))}catch(e){}const CC=CAMP2.some(c=>c.id===S.mission.id)?CAMP2:CAMP,i=CC.findIndex(c=>c.id===S.mission.id);if(i>=0&&i<CC.length-1){$('#nextBtn').hidden=false;$('#nextBtn').onclick=()=>{$('#end').hidden=true;startChapter(CC[i+1])}}
+ if(win&&S.mission){missDone[S.mission.id]=1;try{localStorage.setItem('boc-missions',JSON.stringify(missDone))}catch(e){}const CC=campOf(S.mission.id),i=CC.findIndex(c=>c.id===S.mission.id);if(i>=0&&i<CC.length-1){$('#nextBtn').hidden=false;$('#nextBtn').onclick=()=>{$('#end').hidden=true;startChapter(CC[i+1])}}
   if(i===CC.length-1)$('#endSub').textContent=CC[i].outro+' The campaign is complete!'}
  if(S.daily){const r=DAILY[S.daily]||(DAILY[S.daily]={won:0,t:0,tries:1});if(win){r.won=1;r.t=r.t?Math.min(r.t,Math.floor(S.t)):Math.floor(S.t)}saveDaily();if(win)$('#endSub').textContent=`Daily challenge beaten in ${fmt(S.t)}! Streak: ${dailyStreak()} day${dailyStreak()===1?'':'s'}.`}}

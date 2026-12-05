@@ -3,8 +3,8 @@
    What you say moves their opinion of you (ai.op, -100..100), and opinion decides whether they agree to truces, alliances and tribute.
    Open with the small speech button beside the allies button, or press C or Enter on a keyboard. */
 const CHAT_MOODS=[['friendly','🙂','Friendly'],['flatter','🌹','Flatter'],['joke','😄','Joke'],['boast','💪','Boast'],['insult','🤬','Insult'],['threat','⚔','Threaten']];
-const CHAT_ASKS=[['truce','🕊','Ask for a truce'],['ally','🤝','Propose an alliance'],['gift','🎁','Send 100 gold'],['demand','💰','Demand tribute'],['plans','❓','Ask their plans']];
-const CHAT_YOU={friendly:['Good day to you. I hope your harvest is good.','I bear you no ill will. There is room for both our realms.','Greetings, neighbour. How fares your people?'],
+const CHAT_ASKS=[['truce','🕊','Ask for a truce'],['ally','🤝','Propose an alliance'],['gift','🎁','Send 100 gold'],['demand','💰','Demand tribute'],['plans','❓','Ask their plans'],['embargo','🚫','Embargo / lift embargo']];
+const CHAT_YOU={embargo:['Our ports and markets are closed to you from this day.','About our trade: I have new orders for my merchants.'],friendly:['Good day to you. I hope your harvest is good.','I bear you no ill will. There is room for both our realms.','Greetings, neighbour. How fares your people?'],
  flatter:['Your realm is the envy of the world. Truly you rule wisely.','No ruler alive commands such respect as you do.','Your builders are artists and your soldiers are lions.'],
  joke:['I hear your scouts got lost in their own town square.','Shall we settle this with a pie-eating contest instead?','My jester does an excellent impression of you. Very flattering. Mostly.'],
  boast:['My army could cover your fields from fence to fence.','My walls have never fallen and my treasury has never been empty.','Every soldier of mine is worth three of anyone else\'s.'],
@@ -60,6 +60,7 @@ function chatSay(p,kind,typed){const ai=p.ai,me=P[0],ally=myTeam(p.i),ma=armyOf(
  else if(kind==='demand'){if(ally){add(-12);r='You demand tribute from a friend? Mind your manners.'}else if(S.t<(ai.demT||0))r='You have had all you will get from me for now.';
   else if(ma>ta*1.5&&ma>=8){ai.demT=S.t+300;const amt=Math.min(300,Math.round(Math.max(0,p.res.gold)*.3/10)*10);if(amt<20){r='My treasury is bare. Take the cobwebs.'}else{p.res.gold-=amt;me.res.gold+=amt;add(-12);r=chatPick(['...Take it, and choke on it.','Here. Now keep your soldiers away from my walls.']);note=`They pay you ${amt} gold.`}}
   else{add(-6);r=chatPick(['Tribute? To you? Come and take it.','You are in no position to demand anything.']);provoke(60)}}
+ else if(kind==='embargo'){if(ally){r='Between allies? You jest.';}else{const on=!V().emb[p.i];embargoSet(p.i,on);r=on?'So be it. You will find my gates shut to your merchants as well.':'Sense at last. Let the carts roll again.';note=on?'Embargo declared: their trade is cut off, and they like you less for it.':'Embargo lifted.'}}
  else if(kind==='plans'){if(ally||chatOp(p)>=30){const m=Math.max(0,Math.round((ai.nextWave-ai.t)/60));const foe=P.find(q=>q.alive!==false&&isEnemy(p.i,q.i)&&q.i!==0);r=ally?(foe?`We mean to strike the ${foe.civN} in about ${m||1} minute${m>1?'s':''}. Join us if you can.`:'We are building our strength. Call if you need us.'):(ai.saving?'I am saving for the next age, if you must know. No attack soon.':`Since you ask as a friend: my army will be ready in about ${m||1} minute${m>1?'s':''}. I would rather not use it on you.`)}
   else r=chatPick(['Wouldn\'t you like to know.','You will find out soon enough.','My plans are my own.','Watch your borders. That is all I will say.'])}
  else{add(1);r=chatReply(p,'talk')}
