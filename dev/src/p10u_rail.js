@@ -28,7 +28,7 @@ function trainRun(u,dt){if(U[u.type].rfree)return freeRun(u,dt);u.task=null;u.pa
  if(s>=n||s<=0){r.s=clamp(s,0,n);trainPlace(u);const A=ents.get(r.a),Bb=ents.get(r.b),dest=r.dir>0?Bb:A;
   if(r.troop){trainUnload(u,dest);if(u.o===0)sfx('ready');fx.push({k:'smoke',x:u.x,y:u.y,t:0,life:1.2,s:.8});trainGone(u);return}
   if(!A||!Bb||A.dead||Bb.dead||A.o!==u.o||Bb.o!==u.o){u.rt={a:A&&!A.dead?r.a:r.b};u.rtT=S.t+1;return}
-  const d=Math.min(70,Math.hypot(A.x-Bb.x,A.y-Bb.y)),g=Math.max(10,Math.round(.022*d*d*(P[u.o].m.trade||1)));P[u.o].res.gold+=g;P[u.o].st.gath+=g;P[u.o].st.rail=(P[u.o].st.rail||0)+g;if(u.o===0&&isVisibleTo0(u))fx.push({k:'gold',x:u.x,y:u.y,t:0,life:1.2,v:g});
+  const d=Math.min(70,Math.hypot(A.x-Bb.x,A.y-Bb.y)),g=Math.max(10,Math.round(.022*d*d*embMul(u.o)*(P[u.o].m.trade||1)));P[u.o].res.gold+=g;P[u.o].st.gath+=g;P[u.o].st.rail=(P[u.o].st.rail||0)+g;if(u.o===0&&isVisibleTo0(u))fx.push({k:'gold',x:u.x,y:u.y,t:0,life:1.2,v:g});
   r.dir=-r.dir;r.wait=4;r.runs=(r.runs||0)+1;/* a new, longer line? take it at the home station */if(r.dir>0&&r.runs%4===0){const L=railLinks(A);if(L.length&&L[0].b.id!==r.b){u.rt={route:L[0].path,s:0,dir:1,a:A.id,b:L[0].b.id,wait:3,cut:0,runs:r.runs}}}return}
  r.s=s;trainPlace(u);
  if(SETS.gfx>0&&P[u.o].phase<8&&(u.puff=(u.puff||0)-dt)<=0&&vis[(u.y|0)*W+(u.x|0)]){u.puff=.35;fx.push({k:'smoke',x:u.x,y:u.y-.5,t:0,life:1.3,s:.42})}}
