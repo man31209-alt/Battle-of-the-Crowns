@@ -2202,7 +2202,7 @@ function render(){const z=cam.z;TT=performance.now()/1000;ctx.setTransform(DPR,0
  const vr=cam.x+VW/z,vb=cam.y+VH/z;const cull=(px,py,up)=>px>cam.x-130&&px<vr+130&&py>cam.y-30&&py-up<vb+30;const showAll=!running;
  for(const r of rubble){const c=PJ(r.x+r.w/2,r.y+r.h/2,0);if(!cull(c[0],c[1],0))continue;drawRubble(r)}AFTERMATH(cull);
  stripDraw(cull,showAll);V120GROUND(cull,showAll);
- for(const b of blds){if(!B[b.type].flat||B[b.type].canal)continue;const c=PJ(b.x+b.w/2,b.y+b.h/2,0);if(!cull(c[0],c[1],0))continue;if(!showAll&&b.o!==0&&!explored[b.y*W+b.x])continue;
+ for(const b of blds){if(!B[b.type].flat||B[b.type].canal||B[b.type].moat)continue;const c=PJ(b.x+b.w/2,b.y+b.h/2,0);if(!cull(c[0],c[1],0))continue;if(!showAll&&b.o!==0&&!explored[b.y*W+b.x])continue;
   if(B[b.type].road){const sp=b.type==='rail'?railSprite(roadMask(b)):roadSprite(roadMask(b),eraOf(b.o));const p=PJ(b.x,b.y,0);ctx.globalAlpha=b.built<1?.25+.6*b.built:1;if(b.br)bridgeDraw(ctx,b,p);ctx.drawImage(sp,p[0]-sp.ox,p[1]-sp.oy,sp.w,sp.h);ctx.globalAlpha=1;continue}
   if(B[b.type].mine){const found=b.rev&&b.rev[0]>S.t&&b.o!==0;if(!showAll&&b.o!==0&&!(typeof isEnemy==='function'&&!isEnemy(0,b.o))&&!found)continue;const m=PJ(b.x+.5,b.y+.5,0);ctx.globalAlpha=b.built<1?.4:.9;if(B[b.type].smine){/* a horned iron ball bobbing in the swell */const by=m[1]-3+Math.sin(performance.now()/600+b.x*1.7+b.y)*1.2;ctx.fillStyle='rgba(255,255,255,.35)';ctx.beginPath();ctx.ellipse(m[0],m[1]+2,8,3,0,0,7);ctx.fill();ctx.strokeStyle='#15171a';ctx.lineWidth=1.4;for(let k=0;k<6;k++){const an=k*1.047-.3;ctx.beginPath();ctx.moveTo(m[0]+Math.cos(an)*4,by+Math.sin(an)*4);ctx.lineTo(m[0]+Math.cos(an)*7.2,by+Math.sin(an)*7.2);ctx.stroke()}const g=ctx.createRadialGradient(m[0]-1.6,by-1.8,.5,m[0],by,5.4);g.addColorStop(0,'#6b7076');g.addColorStop(1,'#1c1f23');ctx.fillStyle=g;ctx.beginPath();ctx.arc(m[0],by,5.2,0,7);ctx.fill()}else for(const [dx,dy] of [[-9,0],[7,-3],[0,5]]){ctx.fillStyle='#3a3a34';ctx.beginPath();ctx.ellipse(m[0]+dx,m[1]+dy,4.2,2.3,0,0,7);ctx.fill();ctx.fillStyle='#6a6a5e';ctx.beginPath();ctx.ellipse(m[0]+dx,m[1]+dy-.6,1.5,.8,0,0,7);ctx.fill()}ctx.strokeStyle=found?'rgba(255,70,50,.95)':'rgba(240,200,60,.8)';ctx.lineWidth=found?1.6:1;ctx.setLineDash([3,3]);ctx.beginPath();ctx.ellipse(m[0],m[1]+1,17,8.5,0,0,7);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;continue}
   const q=b.built<1?0:4;const sp=farmSprite(b.w,b.h,q,b.built>=1,1+((Math.floor(S.t/90)+b.id)%2));const p=PJ(b.x,b.y,0);ctx.drawImage(sp,p[0]-sp.ox,p[1]-sp.oy,sp.w,sp.h)}
@@ -5284,7 +5284,7 @@ function abils121(u,out){const d=ud(u),t=u.type;
  if(CRUISERS[t]&&P[u.o].phase>=9)out.push('cruise');
  if(t==='bomber')out.push('napalm');
  if(t==='transport')out.push('supply');
- if(u.o===0&&!d.hero&&d.tag!=='kng'&&aiAllies().length&&!S.mission)out.push('give')}
+ if(u.o===0&&!d.hero&&u.type!=='king'&&P[0].king!==u.id&&aiAllies().length&&!S.mission)out.push('give')}
 function payAb(u,A){if(!A.cost)return true;const p=P[u.o];if(!afford(p,A.cost)){if(u.o===0)toast('Need '+need(p,A.cost),'bad');return false}pay(p,A.cost);return true}
 /* called from cast120 for the abilities above. Returns true if it happened. */
 function cast121(u,k,x,y){const A=AB120[k],me=u.o===0,v=V1();
@@ -5298,7 +5298,7 @@ function cast121(u,k,x,y){const A=AB120[k],me=u.o===0,v=V1();
  if(k==='napalm'||k==='supply'){if(u.gnd||(u.alt!=null&&u.alt<1)){if(me)toast('The plane has to be in the air first. Send it somewhere, then use this.','bad');return false}if(!payAb(u,A))return false;
   X21(u).run={k,x,y,ang:Math.atan2(y-u.y,x-u.x)};u.task={k:'move',x,y,x21r:1};u.path=null;setCd(u,k);return true}
  return false}
-function giveUnit(u,to){const from=u.o;u.o=to;u._sp=null;u.task=null;u.path=null;u.oq=null;if(u.x21)u.x21.auto=0;const k=sel.indexOf(u.id);if(k>=0)sel.splice(k,1);calcPop(P[from]);calcPop(P[to]);if(P[to].ai){chatAdd(P[to],2);if(P[to].ai.waves&&isMil(u))P[to].ai.waves.add(u.id)}fx.push({k:'ring',x:u.x,y:u.y,t:0,life:.8,c:PCOL[to]});panelDirty=true;lastSig='';
+function giveUnit(u,to){const from=u.o;u.o=to;u.hp=Math.min(u.hp,uMaxHp(u));u._sp=null;u.task=null;u.path=null;u.oq=null;if(u.x21)u.x21.auto=0;const k=sel.indexOf(u.id);if(k>=0)sel.splice(k,1);calcPop(P[from]);calcPop(P[to]);if(P[to].ai){chatAdd(P[to],2);if(P[to].ai.waves&&isMil(u))P[to].ai.waves.add(u.id)}fx.push({k:'ring',x:u.x,y:u.y,t:0,life:.8,c:PCOL[to]});panelDirty=true;lastSig='';
  if(from===0&&S.t-(giveUnit.t||-9)>2){giveUnit.t=S.t;toast('Handed over to the '+P[to].civN+'.','good')}}
 
 /* ---- damage hook (called from v120Hit with the attacker a, which may be null) ---- */
@@ -5564,10 +5564,10 @@ function ai121p(p){const ai=p.ai,o=p.i,v=ai.v121||(ai.v121={n:o*2});v.n++;const 
  if(v.n%5===2){train('mortar',1+d)||(d>=1&&train('awacs',1))||(p.phase<6&&train('elephant',1+d))||(p.phase<6&&train('horsearcher',2+d))||(p.phase<3&&train('chariot',2))}
  if(v.n%8===5&&!ai.saving){let done=false;const foeAir=units.some(u=>u.air&&ud(u).atk>0&&isEnemy(o,u.o)),foeSilo=blds.some(b=>b.type==='silo'&&isEnemy(o,b.o))||units.some(u=>CRUISERS[u.type]&&isEnemy(o,u.o));
   if(!done&&p.phase<=5&&S.t>240&&nb('beacon')<2&&aiSpare(p,B.beacon.cost,2))done=!!aiBuild(p,'beacon',hx,hy,9,15);
-  if(!done&&p.phase>=7&&!nb('shelter')&&(foeAir||d>=2)&&aiSpare(p,B.shelter.cost,1.5))done=!!aiBuild(p,'shelter',hx,hy,3,8);
+  if(!done&&p.phase>=7&&!nb('shelter')&&(foeAir||d>=2)&&aiSpare(p,B.shelter.cost,1.5))done=!!aiBuild(p,'shelter',hx,hy,5,15);
   if(!done&&p.phase>=7&&!nb('fueldepot')&&(nb('refinery')+nb('oilrig')>0)&&aiSpare(p,B.fueldepot.cost,1.5))done=!!aiBuild(p,'fueldepot',hx,hy,7,13);
   if(!done&&p.phase>=7&&d>=1&&!nb('ammodump')&&aiSpare(p,B.ammodump.cost,1.5))done=!!aiBuild(p,'ammodump',hx,hy,7,13);
-  if(!done&&p.phase>=9&&!nb('abm')&&foeSilo&&aiSpare(p,B.abm.cost,1.2))done=!!aiBuild(p,'abm',hx,hy,3,8);
+  if(!done&&p.phase>=9&&!nb('abm')&&foeSilo&&aiSpare(p,B.abm.cost,1.2))done=!!aiBuild(p,'abm',hx,hy,5,20);
   if(!done&&p.phase>=5&&ai.overseas&&nb('seafort')<1+(d>=2?1:0)&&afford(p,B.seafort.cost)&&aiSpare(p,B.seafort.cost,1.5)){const cp=coastPoint(bIsle(tc),hx,hy);const s=cp&&Math.hypot(cp.x-hx,cp.y-hy)<30&&ai120Sea(o,'seafort',cp.x,cp.y,3,9);if(s){pay(p,B.seafort.cost);mkBld('seafort',o,s[0],s[1],false);done=true}}}
  if(war&&v.n%3===1){let n=0;for(const u of units){if(n>=1)break;if(u.o!==o||u.dead||u.gar)continue;const ab=abils120(u);
    if(ab.indexOf('cruise')>=0&&!cd120(u,'cruise')&&afford(p,AB120.cruise.cost)&&aiSpare(p,AB120.cruise.cost,2)){let best=null,bv=0;for(const b of blds){if(!isEnemy(o,b.o)||b.dead||B[b.type].flat||B[b.type].wall)continue;const dd=Math.hypot(bcx(b)-u.x,bcy(b)-u.y);if(dd>33)continue;const val=(b.type==='silo'?5:b.type==='airfield'||b.type==='factory'?3:B[b.type].arr?2:1)+Math.random();if(val>bv){bv=val;best=b}}if(best&&cast120(u,'cruise',bcx(best),bcy(best))){ai.cruises=(ai.cruises||0)+1;n++}}

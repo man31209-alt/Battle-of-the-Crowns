@@ -36,10 +36,10 @@ function ai121p(p){const ai=p.ai,o=p.i,v=ai.v121||(ai.v121={n:o*2});v.n++;const 
  if(v.n%5===2){train('mortar',1+d)||(d>=1&&train('awacs',1))||(p.phase<6&&train('elephant',1+d))||(p.phase<6&&train('horsearcher',2+d))||(p.phase<3&&train('chariot',2))}
  if(v.n%8===5&&!ai.saving){let done=false;const foeAir=units.some(u=>u.air&&ud(u).atk>0&&isEnemy(o,u.o)),foeSilo=blds.some(b=>b.type==='silo'&&isEnemy(o,b.o))||units.some(u=>CRUISERS[u.type]&&isEnemy(o,u.o));
   if(!done&&p.phase<=5&&S.t>240&&nb('beacon')<2&&aiSpare(p,B.beacon.cost,2))done=!!aiBuild(p,'beacon',hx,hy,9,15);
-  if(!done&&p.phase>=7&&!nb('shelter')&&(foeAir||d>=2)&&aiSpare(p,B.shelter.cost,1.5))done=!!aiBuild(p,'shelter',hx,hy,3,8);
+  if(!done&&p.phase>=7&&!nb('shelter')&&(foeAir||d>=2)&&aiSpare(p,B.shelter.cost,1.5))done=!!aiBuild(p,'shelter',hx,hy,5,15);
   if(!done&&p.phase>=7&&!nb('fueldepot')&&(nb('refinery')+nb('oilrig')>0)&&aiSpare(p,B.fueldepot.cost,1.5))done=!!aiBuild(p,'fueldepot',hx,hy,7,13);
   if(!done&&p.phase>=7&&d>=1&&!nb('ammodump')&&aiSpare(p,B.ammodump.cost,1.5))done=!!aiBuild(p,'ammodump',hx,hy,7,13);
-  if(!done&&p.phase>=9&&!nb('abm')&&foeSilo&&aiSpare(p,B.abm.cost,1.2))done=!!aiBuild(p,'abm',hx,hy,3,8);
+  if(!done&&p.phase>=9&&!nb('abm')&&foeSilo&&aiSpare(p,B.abm.cost,1.2))done=!!aiBuild(p,'abm',hx,hy,5,20);
   if(!done&&p.phase>=5&&ai.overseas&&nb('seafort')<1+(d>=2?1:0)&&afford(p,B.seafort.cost)&&aiSpare(p,B.seafort.cost,1.5)){const cp=coastPoint(bIsle(tc),hx,hy);const s=cp&&Math.hypot(cp.x-hx,cp.y-hy)<30&&ai120Sea(o,'seafort',cp.x,cp.y,3,9);if(s){pay(p,B.seafort.cost);mkBld('seafort',o,s[0],s[1],false);done=true}}}
  if(war&&v.n%3===1){let n=0;for(const u of units){if(n>=1)break;if(u.o!==o||u.dead||u.gar)continue;const ab=abils120(u);
    if(ab.indexOf('cruise')>=0&&!cd120(u,'cruise')&&afford(p,AB120.cruise.cost)&&aiSpare(p,AB120.cruise.cost,2)){let best=null,bv=0;for(const b of blds){if(!isEnemy(o,b.o)||b.dead||B[b.type].flat||B[b.type].wall)continue;const dd=Math.hypot(bcx(b)-u.x,bcy(b)-u.y);if(dd>33)continue;const val=(b.type==='silo'?5:b.type==='airfield'||b.type==='factory'?3:B[b.type].arr?2:1)+Math.random();if(val>bv){bv=val;best=b}}if(best&&cast120(u,'cruise',bcx(best),bcy(best))){ai.cruises=(ai.cruises||0)+1;n++}}
