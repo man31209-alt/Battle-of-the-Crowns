@@ -100,9 +100,9 @@ function fixTick(){for(const u of units){const d=ud(u);if(u.gar||u.dead)continue
 
 /* ---- transport helicopter ---- */
 const canLift=u=>{const t=ud(u).tag;return !u.nav&&!u.air&&(t==='inf'||t==='arc'||t==='vil'||t==='mon'||t==='spy'||ud(u).eng)};
-function liftTick(){for(const u of units){const t=u.task;if(!t||t.k!=='move'||!t.lift)continue;const h=ents.get(t.lift);if(!h||h.dead||h.o!==u.o||(h.cargo||[]).length>=U[h.type].lift){u.task=null;u.path=null;continue}
-  h.idl=0;if(Math.abs(t.x-h.x)>.6||Math.abs(t.y-h.y)>.6){t.x=h.x;t.y=h.y;u.path=null}
-  if(Math.hypot(h.x-u.x,h.y-u.y)<1.7){(h.cargo||(h.cargo=[])).push(u.id);u.gar=h.id;u.task=null;u.path=null;const k=sel.indexOf(u.id);if(k>=0)sel.splice(k,1);if(u.o===0)panelDirty=true;fx.push({k:'ring',x:h.x,y:h.y,t:0,life:.5,c:'#9fd0ff'})}}}
+function liftTick(){for(const u of units){if(!u.lift)continue;const h=ents.get(u.lift),t=u.task;if(!h||h.dead||h.o!==u.o||u.gar||(h.cargo||[]).length>=U[h.type].lift||(t&&!t.lift)){if(t&&t.lift){u.task=null;u.path=null}u.lift=0;continue}
+  h.idl=0;const d=Math.hypot(h.x-u.x,h.y-u.y);if(d<1.9&&(h.gnd||!h.fl||h.fl.st==='park')){(h.cargo||(h.cargo=[])).push(u.id);u.gar=h.id;u.lift=0;u.task=null;u.path=null;const k=sel.indexOf(u.id);if(k>=0)sel.splice(k,1);if(u.o===0)panelDirty=true;fx.push({k:'ring',x:h.x,y:h.y,t:0,life:.5,c:'#9fd0ff'});continue}
+  if(!t||Math.abs(t.x-h.x)>.6||Math.abs(t.y-h.y)>.6){if(!t&&d<3.2&&(u._lw=(u._lw||0)+1)>12){u.lift=0;u._lw=0;continue}u.task={k:'move',x:h.x,y:h.y,lift:h.id};u.path=null}}}
 
 /* ---- recon drone: circles the place it was sent to ---- */
 function droneTick(){for(const u of units){if(u.type!=='drone'||u.dead)continue;if(u.gnd||u.fl){if(u.task&&!u.task.orb)u.orb=null;continue}
@@ -111,10 +111,8 @@ function droneTick(){for(const u of units){if(u.type!=='drone'||u.dead)continue;
 
 /* ---- bulldozer ---- */
 function dozeTick(){for(const u of units){if(!ud(u).doze||u.gar||u.dead)continue;
-  for(const b of blds.slice()){if(b.dead||!isEnemy(u.o,b.o))continue;if(b.type!=='wire'&&b.type!=='trench'&&b.type!=='palisade')continue;if(Math.hypot(bcx(b)-u.x,bcy(b)-u.y)<1.5){hit(b,b.type==='palisade'?220:900,u.o,u.id);fx.push({k:'dust',x:bcx(b),y:bcy(b),t:0,life:.8,s:.9})}}
-  const t=u.task;if(!t||t.k!=='move'||t.x==null)continue;const dx=t.x-u.x,dy=t.y-u.y,L=Math.hypot(dx,dy);if(L<.6)continue;
-  if(!(u.partial||!u.path||!u.path.length||!u.mv))continue;let did=false;for(const st of [.9,1.6]){const x=Math.floor(u.x+dx/L*st),y=Math.floor(u.y+dy/L*st);if(x<1||y<1||x>=W-1||y>=H-1)continue;const i=y*W+x;if(resT[i]&&RTN[resT[i]]==='wood'){clearRes(i);treeK[i]=0;fx.push({k:'dust',x:x+.5,y:y+.5,t:0,life:.9,s:1.1});did=true}}
-  if(did){u.path=null;groundDirty120=1}}}
+  for(const b of blds.slice()){if(b.dead||!isEnemy(u.o,b.o))continue;if(b.type!=='wire'&&b.type!=='trench'&&b.type!=='palisade')continue;if(Math.hypot(bcx(b)-u.x,bcy(b)-u.y)<1.7){hit(b,b.type==='palisade'?220:900,u.o,u.id);fx.push({k:'dust',x:bcx(b),y:bcy(b),t:0,life:.8,s:.9})}}
+  /* trees under and just ahead of the blade go down */const mv=u.mv||u.path&&u.path.length;if(!mv&&!(u.task))continue;for(let yy=Math.floor(u.y-.45);yy<=Math.floor(u.y+.45);yy++)for(let xx=Math.floor(u.x-.45);xx<=Math.floor(u.x+.45);xx++){if(xx<1||yy<1||xx>=W-1||yy>=H-1)continue;const i=yy*W+xx;if(resT[i]===1&&!occ[i]){clearRes(i);if(typeof treeK!=='undefined')treeK[i]=0;fx.push({k:'dust',x:xx+.5,y:yy+.5,t:0,life:.9,s:1.1});groundDirty120=1}}}}
 let groundDirty120=0;
 
 /* ---- canals and dams ---- */
@@ -127,8 +125,9 @@ function damOpen(b){const v=V();if((v.cd[b.id+'dam']||0)>S.t){toast('The reservo
 
 /* ---- tunnels ---- */
 function tunnelMate(b){const L=blds.filter(q=>q.o===b.o&&B[q.type].tun&&q.built>=1&&!q.dead).sort((a,c)=>a.id-c.id),i=L.indexOf(b);if(i<0)return null;return L[i^1]||null}
-function tunnelTick(){for(const u of units){const t=u.task;if(!t||t.k!=='move'||!t.tun)continue;const b=ents.get(t.tun),m=b&&!b.dead&&tunnelMate(b);if(!m){u.task=null;u.path=null;continue}
-  if(Math.hypot(bcx(b)-u.x,bcy(b)-u.y)<1.8){const q=spotsNear({x:bcx(m),y:bcy(m)},6,0);const s=q[(u.id%Math.max(1,q.length))]||{x:bcx(m),y:bcy(m)+1};fx.push({k:'dust',x:u.x,y:u.y,t:0,life:.7,s:.8});u.x=s.x;u.y=s.y;u.path=null;u.task=t.after||null;fx.push({k:'dust',x:u.x,y:u.y,t:0,life:.7,s:.8})}}}
+function tunnelTick(){for(const u of units){const T=u.tun;if(!T)continue;const t=u.task,b=ents.get(T.id),m=b&&!b.dead&&tunnelMate(b);if(!m||u.gar||(t&&!t.tun)){if(t&&t.tun){u.task=null;u.path=null}u.tun=null;continue}
+  const d=Math.hypot(bcx(b)-u.x,bcy(b)-u.y);if(d<1.9||(!t&&d<3)){const q=spotsNear({x:bcx(m),y:bcy(m)},6,0).filter(s=>Math.hypot(s.x-bcx(m),s.y-bcy(m))<5);const s=q[(u.id%Math.max(1,q.length))]||{x:bcx(m),y:bcy(m)+1};fx.push({k:'dust',x:u.x,y:u.y,t:0,life:.7,s:.8});u.x=s.x;u.y=s.y;u.path=null;u.task=null;u.tun=null;fx.push({k:'dust',x:u.x,y:u.y,t:0,life:.7,s:.8});continue}
+  if(!t){u.task={k:'move',x:bcx(b),y:bcy(b),tun:b.id};u.path=null}}}
 
 /* ---- amphibious tanks: slower in the water ---- */
 const swims=u=>!!ud(u).amph&&ter[(u.y|0)*W+(u.x|0)]===1;
@@ -178,9 +177,9 @@ function v120Tap(w){if(!aim120)return false;const a=aim120;aim120=null;lastSig='
  if(n){fx.push({k:'ring',x:w.x,y:w.y,t:0,life:.6,c:'#ffb04a'});if(us[0])voice('atk',us[0])}return true}
 function v120Command(mine,w,hu,hb,ha,mode){
  /* board a transport helicopter */
- if(hu&&hu.o===0&&ud(hu).lift&&!mine.includes(hu)){const lu=mine.filter(canLift);if(lu.length){const room=U[hu.type].lift-(hu.cargo||[]).length-units.filter(q=>q.task&&q.task.lift===hu.id).length;if(room<=0){toast('The helicopter is full.','bad');return true}lu.slice(0,room).forEach(u=>{u.task={k:'move',x:hu.x,y:hu.y,lift:hu.id};u.path=null});if(lu.length>room)toast('Only '+room+' fit; the rest stay.','bad');fx.push({k:'ring',x:hu.x,y:hu.y,t:0,life:.6,c:'#9fd0ff'});sfx('ackS');return true}}
+ if(hu&&hu.o===0&&ud(hu).lift&&!mine.includes(hu)){const lu=mine.filter(canLift);if(lu.length){const room=U[hu.type].lift-(hu.cargo||[]).length-units.filter(q=>q.lift===hu.id).length;if(room<=0){toast('The helicopter is full.','bad');return true}lu.slice(0,room).forEach(u=>{u.lift=hu.id;u.task={k:'move',x:hu.x,y:hu.y,lift:hu.id};u.path=null});if(lu.length>room)toast('Only '+room+' fit; the rest stay.','bad');fx.push({k:'ring',x:hu.x,y:hu.y,t:0,life:.6,c:'#9fd0ff'});sfx('ackS');return true}}
  /* walk into a tunnel */
- if(hb&&hb.o===0&&B[hb.type].tun&&hb.built>=1){const lu=mine.filter(canLift);if(lu.length){if(!tunnelMate(hb)){toast('This entrance has no partner yet. Build a second tunnel entrance.','bad');return true}for(const u of lu){u.task={k:'move',x:bcx(hb),y:bcy(hb),tun:hb.id};u.path=null}fx.push({k:'ring',x:bcx(hb),y:bcy(hb),t:0,life:.6,c:'#c9a26a'});sfx('ackS');return true}}
+ if(hb&&hb.o===0&&B[hb.type].tun&&hb.built>=1){const lu=mine.filter(canLift);if(lu.length){if(!tunnelMate(hb)){toast('This entrance has no partner yet. Build a second tunnel entrance.','bad');return true}for(const u of lu){u.tun={id:hb.id};u.task={k:'move',x:bcx(hb),y:bcy(hb),tun:hb.id};u.path=null}fx.push({k:'ring',x:bcx(hb),y:bcy(hb),t:0,life:.6,c:'#c9a26a'});sfx('ackS');return true}}
  /* queue the order behind what they are already doing */
  if((queueOn||shiftQ)&&!qBusy){const busy=mine.filter(u=>u.task),free=mine.filter(u=>!u.task);if(!busy.length)return false;for(const u of busy){const q=u.oq||(u.oq=[]);if(q.length<8)q.push({x:w.x,y:w.y,hu:(hu||ha)?(hu||ha).id:0,hb:hb?hb.id:0})}fx.push({k:'ring',x:w.x,y:w.y,t:0,life:.6,c:'#c8a0ff'});sfx('click');if(free.length){qBusy=1;try{command(free,w,hu,hb,ha,mode)}finally{qBusy=0}}return true}
  if(!qBusy)for(const u of mine)if(u.oq)u.oq=null;
@@ -212,8 +211,8 @@ function v120Panel(b){let html='',sig='';if(b.o!==0||b.built<1)return [html,sig]
 /* ---- per-tick driver ---- */
 function v120Tick(){if(!S||S.editor)return;const v=V(),t=S.t;
  if(v.smoke.length)v.smoke=v.smoke.filter(q=>q.until>t);if(v.flare.length)v.flare=v.flare.filter(q=>q.until>t);if(v.eyes.length)v.eyes=v.eyes.filter(q=>q.until>t);
- seaMineTick();bombTick();strikeTick();
- if(S.tick%20===2){fixTick();liftTick();droneTick();dozeTick();canalTick();planTick();tunnelTick();orderTick();
+ seaMineTick();bombTick();strikeTick();if(S.tick%4===2){dozeTick();liftTick();tunnelTick()}
+ if(S.tick%20===2){fixTick();droneTick();canalTick();planTick();orderTick();
   if(groundDirty120&&S.tick%100===2){groundDirty120=0;if(typeof renderGround==='function')renderGround(S.seed)}
   if(sel.length&&sel.some(id=>{const u=ents.get(id);return u&&u.c120}))panelDirty=true;if(sel.length===1){const b=ents.get(sel[0]);if(b&&b.k==='b'&&(b.type==='cmdpost'||B[b.type].dam))panelDirty=true}}
  if(S.tick%100===6){cipherTick();embargoTick()}
