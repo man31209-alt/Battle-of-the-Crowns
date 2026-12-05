@@ -5099,7 +5099,7 @@ function backupWire(){const a=$('#bkSave'),b=$('#bkLoad');if(a)a.onclick=backupS
    put up the new buildings, use the abilities, call in strikes, run helicopter raids, and look after the helpers
    (repair ship, minesweeper, bulldozer, jammer, drone). The bigger sea invasions are in p6c_ferry.js (fleetGo).
    Canals are the one thing the computer does not dig. */
-const AI120_ONLY={theli:1,drone:1,dozer:1,jammer:1,amtank:1,minesweeper:1,repairship:1};
+const AI120_ONLY={flamer:1,motorbike:1,theli:1,drone:1,dozer:1,jammer:1,amtank:1,minesweeper:1,repairship:1};
 function ai120(){if(!S||S.editor)return;for(const p of P){if(!p.ai||p.alive===false)continue;ai120p(p)}}
 function ai120p(p){const ai=p.ai,o=p.i,v=ai.v120||(ai.v120={n:o*3,cd:{}});v.n++;
  const tc=blds.find(b=>b.o===o&&(b.type==='tc'||b.type==='castle')&&b.built>=1);if(!tc)return;
@@ -5110,7 +5110,7 @@ function ai120p(p){const ai=p.ai,o=p.i,v=ai.v120||(ai.v120={n:o*3,cd:{}});v.n++;
  const d=ai.diff,sea=!!ai.overseas;
  /* ---- units ---- */
  if(v.n%5===1){const foeMines=blds.some(b=>B[b.type].smine&&isEnemy(o,b.o));
-  (sea&&d>=1&&p.phase>=8&&train('carrier',1))||(sea&&train('amtank',2+d))||((sea||foeMines)&&train('minesweeper',1))||(sea&&d>=1&&train('repairship',1))||train('flamer',1+d)||(d>=1&&train('dozer',1))||(d>=1&&train('theli',1))||train('drone',1)||(d>=1&&train('jammer',1))||train('motorbike',1)}
+  (sea&&d>=1&&p.phase>=8&&train('carrier',1))||(sea&&train('amtank',2+d))||((sea||foeMines)&&train('minesweeper',1))||(sea&&d>=1&&train('repairship',1))||train('flamer',2+2*d)||(d>=1&&train('dozer',1))||(d>=1&&train('theli',1))||train('drone',1)||(d>=1&&train('jammer',1))||train('motorbike',1+(d>=2?1:0))}
  /* ---- buildings ---- */
  if(v.n%8===3&&!ai.saving){const hi=bIsle(tc);let done=false;
   const cp=(v.cp&&v.cpT>S.t)?v.cp:(v.cpT=S.t+120,v.cp=coastPoint(hi,hx,hy));const coast=cp&&Math.hypot(cp.x-hx,cp.y-hy)<30;
@@ -5120,7 +5120,7 @@ function ai120p(p){const ai=p.ai,o=p.i,v=ai.v120||(ai.v120={n:o*3,cd:{}});v.n++;
   if(!done&&p.phase>=7&&coast&&nb('oilrig')<(d>=2?2:1)&&afford(p,B.oilrig.cost)&&aiSpare(p,B.oilrig.cost,1.2)){const s=ai120Sea(o,'oilrig',cp.x,cp.y,3,12);if(s){pay(p,B.oilrig.cost);mkBld('oilrig',o,s[0],s[1],false);done=true}}
   if(!done&&p.phase>=7&&d>=1&&war){const dk=blds.find(b=>b.o===o&&b.type==='dock'&&b.built>=1);if(dk&&nb('seamine')<2+2*d&&afford(p,B.seamine.cost)&&aiSpare(p,B.seamine.cost,3)){const s=ai120Sea(o,'seamine',bcx(dk),bcy(dk),5,10);if(s){pay(p,B.seamine.cost);mkBld('seamine',o,s[0],s[1],false);done=true}}}
   if(!done&&p.phase>=6&&!nb('dam')&&aiSpare(p,B.dam.cost,1.5)){let f=null,bd=15;for(let y=Math.max(1,hy-14|0);y<Math.min(H-1,hy+14);y++)for(let x=Math.max(1,hx-14|0);x<Math.min(W-1,hx+14);x++){if(ter[y*W+x]!==2||occ[y*W+x])continue;const q=Math.hypot(x-hx,y-hy);if(q<bd&&canPlace('dam',x,y,o,false)){bd=q;f=[x,y]}}if(f)done=!!aiBuild(p,'dam',f[0],f[1],0,0)}
-  if(!done&&p.phase>=7&&d>=1&&!sea&&aiSpare(p,B.tunnel.cost,2)){const n=nb('tunnel');if(n===0)done=!!aiBuild(p,'tunnel',hx,hy,4,9);else if(n===1){const T=aiNearestEnemyBld(p,tc,true);if(T){const dx=hx-bcx(T),dy=hy-bcy(T),L=Math.hypot(dx,dy);if(L>42)done=!!aiBuild(p,'tunnel',bcx(T)+dx/L*17,bcy(T)+dy/L*17,0,5)}}}}
+  if(!done&&p.phase>=7&&d>=1&&!sea&&aiSpare(p,B.tunnel.cost,2)){const n=nb('tunnel');if(n===0)done=!!aiBuild(p,'tunnel',hx,hy,4,9);else if(n===1){const T=aiNearestEnemyBld(p,tc,true)||aiNearestEnemyBld(p,tc,false);if(T){const dx=hx-bcx(T),dy=hy-bcy(T),L=Math.hypot(dx,dy);if(L>42)done=!!aiBuild(p,'tunnel',bcx(T)+dx/L*17,bcy(T)+dy/L*17,0,5)}}}}
  /* ---- abilities: depth charges, bombardment, smoke, flares ---- */
  if(war){let casts=0;const night=typeof nightF==='function'&&nightF()>.5;
   for(const u of my){if(casts>=2)break;const ab=abils120(u);if(!ab.length)continue;const inWave=ai.waves.has(u.id);
@@ -5150,17 +5150,17 @@ function ai120p(p){const ai=p.ai,o=p.i,v=ai.v120||(ai.v120={n:o*3,cd:{}});v.n++;
   if(u.type==='drone'){if(!u.orb&&!u.task&&war){const T=aiNearestEnemyBld(p,tc,false);if(T){u.task={k:'move',x:bcx(T),y:bcy(T)};u.path=null}}continue}
   if(D.lift){ai120Heli(p,u,my,v,tc,war);continue}
   /* wave soldiers near the home tunnel take the short cut */
-  if(tunB&&!u.tun&&ai.waves.has(u.id)&&u.task&&u.task.k==='atk'&&canLift(u)&&Math.hypot(u.x-bcx(tunA),u.y-bcy(tunA))<9){const t=ents.get(u.task.id);if(t){const tx=t.k==='b'?bcx(t):t.x,ty=t.k==='b'?bcy(t):t.y;if(Math.hypot(u.x-tx,u.y-ty)-Math.hypot(bcx(tunB)-tx,bcy(tunB)-ty)>15){u.tun={id:tunA.id,after:u.task};u.task={k:'move',x:bcx(tunA),y:bcy(tunA),tun:tunA.id};u.path=null;ai.tunUsed=(ai.tunUsed||0)+1}}}}}
+  if(tunB&&!u.tun&&!(u.tunT>S.t)&&ai.waves.has(u.id)&&u.task&&u.task.k==='atk'&&canLift(u)&&Math.hypot(u.x-bcx(tunA),u.y-bcy(tunA))<9){const t=ents.get(u.task.id);if(t){const tx=t.k==='b'?bcx(t):t.x,ty=t.k==='b'?bcy(t):t.y;if(Math.hypot(u.x-tx,u.y-ty)-Math.hypot(bcx(tunB)-tx,bcy(tunB)-ty)>15){u.tunT=S.t+90;u.tun={id:tunA.id,after:u.task};u.task={k:'move',x:bcx(tunA),y:bcy(tunA),tun:tunA.id};u.path=null;ai.tunUsed=(ai.tunUsed||0)+1}}}}}
 /* a free spot on the water for a rig or a mine, r0..r1 tiles from a point */
 function ai120Sea(o,type,cx,cy,r0,r1){for(let k=0;k<40;k++){const a=Math.random()*6.283,r=r0+Math.random()*(r1-r0),x=Math.round(cx+Math.cos(a)*r),y=Math.round(cy+Math.sin(a)*r);if(x<3||y<3||x>=W-4||y>=H-4)continue;if(canPlace(type,x,y,o,false))return [x,y]}return null}
 /* helicopter raid: lift six soldiers from home, set them down beside an enemy town, fly back */
 function ai120Heli(p,h,my,v,tc,war){const ai=p.ai,o=p.i,st=h.h120||(h.h120={st:'idle',t0:S.t}),cargo=(h.cargo||[]).filter(id=>ents.has(id)).length;
- if(st.st==='idle'){if(!war||ai.diff<1||!h.gnd||S.t<(v.liftT||0)||h.hp<uMaxHp(h)*.6)return;const c=my.filter(u=>canLift(u)&&isMil(u)&&canFight(u)&&!u.lift&&!u.tun&&(!u.task||u.task.k==='move'&&!u.task.lift)&&!ai.waves.has(u.id)&&Math.hypot(u.x-h.x,u.y-h.y)<16).sort((a,b)=>Math.hypot(a.x-h.x,a.y-h.y)-Math.hypot(b.x-h.x,b.y-h.y)).slice(0,U[h.type].lift);if(c.length<4){v.liftT=S.t+30;return}
+ if(st.st==='idle'){if(!war||ai.diff<1||!h.gnd||S.t<(v.liftT||0)||h.hp<uMaxHp(h)*.6)return;const c=my.filter(u=>canLift(u)&&isMil(u)&&canFight(u)&&!u.lift&&!u.tun&&(!u.task||u.task.k==='move'&&!u.task.lift)&&!ai.waves.has(u.id)&&Math.hypot(u.x-h.x,u.y-h.y)<46&&landAt(u.x,u.y)===landAt(h.x,h.y)).sort((a,b)=>Math.hypot(a.x-h.x,a.y-h.y)-Math.hypot(b.x-h.x,b.y-h.y)).slice(0,U[h.type].lift);if(c.length<4){v.liftT=S.t+30;return}
   for(const u of c){u.lift=h.id;u.task={k:'move',x:h.x,y:h.y,lift:h.id};u.path=null}st.st='load';st.t0=S.t;return}
- if(st.st==='load'){const coming=my.some(u=>u.lift===h.id);if(cargo>=4&&(!coming||S.t-st.t0>40)||cargo&&S.t-st.t0>55){const foes=blds.filter(b=>isEnemy(o,b.o)&&b.built>=1&&(b.type==='tc'||b.type==='castle')),pool=foes.length?foes:blds.filter(b=>isEnemy(o,b.o)&&!B[b.type].flat&&!B[b.type].wall);if(!pool.length||!war){cast120(h,'setdown');st.st='idle';v.liftT=S.t+60;return}
+ if(st.st==='load'){const coming=my.some(u=>u.lift===h.id);if(cargo>=4&&(!coming||S.t-st.t0>75)||cargo&&S.t-st.t0>95){const foes=blds.filter(b=>isEnemy(o,b.o)&&b.built>=1&&(b.type==='tc'||b.type==='castle')),pool=foes.length?foes:blds.filter(b=>isEnemy(o,b.o)&&!B[b.type].flat&&!B[b.type].wall);if(!pool.length||!war){cast120(h,'setdown');st.st='idle';v.liftT=S.t+60;return}
    const T=pool.sort((a,b)=>Math.hypot(a.x-h.x,a.y-h.y)-Math.hypot(b.x-h.x,b.y-h.y))[0],z=dropZone(o,T);if(!z){cast120(h,'setdown');st.st='idle';v.liftT=S.t+60;return}for(const u of my)if(u.lift===h.id){u.lift=0;if(u.task&&u.task.lift){u.task=null;u.path=null}}
    h.dz={id:T.id,x:z.x,y:z.y};h.task={k:'move',x:z.x,y:z.y};h.path=null;st.st='go';st.t0=S.t}
-  else if(!cargo&&!coming&&S.t-st.t0>20){st.st='idle';v.liftT=S.t+45}return}
+  else if(!cargo&&(!coming&&S.t-st.t0>20||S.t-st.t0>100)){for(const u of my)if(u.lift===h.id){u.lift=0;if(u.task&&u.task.lift){u.task=null;u.path=null}}st.st='idle';v.liftT=S.t+45}return}
  if(st.st==='go'){const T=h.dz&&ents.get(h.dz.id);if(!T||T.dead||S.t-st.t0>150){h.dz=null;st.st='back';st.t0=S.t;const b=airBase(h);if(b){h.task={k:'move',x:b.x,y:b.y};h.path=null}return}
   if(Math.hypot(h.dz.x-h.x,h.dz.y-h.y)<1.8){const ids=(h.cargo||[]).slice();if(cargo&&!cast120(h,'setdown')){const z=dropZone(o,T);if(z){h.dz.x=z.x;h.dz.y=z.y;h.task={k:'move',x:z.x,y:z.y};h.path=null}return}
    for(const id of ids){const u=ents.get(id);if(u&&!u.gar){ai.waves.add(id);u.task={k:'atk',id:T.id,wave:1};u.path=null}}ai.lifts=(ai.lifts||0)+1;if(T.o===0&&!S.spectate)toast('Enemy helicopters are landing soldiers by our town!','bad',{x:h.x,y:h.y});
