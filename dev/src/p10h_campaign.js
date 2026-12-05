@@ -16,7 +16,7 @@ const CAMP=[
   tick(){return ['<b>Ch. 3 · Gold for Swords</b>','Destroy Hrolf\'s walled fort. Mercenary camps sell soldiers for gold.']}},
  {id:'c4',n:'Across the Narrow Sea',intro:'Corvin has fled to his island stronghold across the strait, where his ships rule the water. To reach him you must build a fleet and carry an army over the sea.',
   goal:'Defeat the island lord. Build docks, warships and transport cogs.',outro:'Your cogs ground on his beaches and the island falls. Only Ashford itself remains.',
-  o:{map:'islands',size:'s',rivals:1,diff:1,peace:5,res:'high',vmode:'conquest'},setup(){const p=P[0];p.phase=1;recomputeMods(p)},
+  o:{map:'islands',size:'s',rivals:1,diff:1,peace:5,res:'high',vmode:'conquest',deep:1},setup(){const p=P[0];p.phase=1;recomputeMods(p)},
   tick(){return ['<b>Ch. 4 · Across the Narrow Sea</b>','Defeat the island lord. Select land units and tap a cog to board; select the cog and tap a shore to land.']}},
  {id:'c5',n:'The Crown of Ashford',intro:'Corvin has bought an ally and holds Ashford with two armies. Your cousin\'s kingdom rides at your side. This is the last battle: win it, and the crown is yours.',
   goal:'Defeat Corvin and his ally. Your cousin fights with you. You start in the City Phase.',outro:'Corvin kneels in the ruins of the hall he burned. The bells of Ashford ring for their rightful king.',

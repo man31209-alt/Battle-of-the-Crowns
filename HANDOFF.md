@@ -461,3 +461,10 @@ Still to do, agreed with Matthew: (B) computer crossing water + loading dock bui
 - AI trains aircraft with `n=1` (the 5-batch was never affordable, so it had 2-3 planes all game); transports are bought only by the separate rule and do not count toward the cap `3+diff*2`.
 - `airborneTick`: a parked transport is not sent "home" (slots can be >3 tiles from the field centre, which made a take-off/land loop).
 - Tests: `dev/tests/airsoak118.js [map:age,…]` (expect `probs []`), `dev/tests/sky118.js` (Skyfall).
+
+## v119 (sea chapter play-test fixes)
+- `seaMap()` (p3b_navy.js) labels water bodies and names the largest; `openShore(x,y,r)` is `shoreNear` restricted to it, `seaSpots(w,n)` is `spotsNear` for ships restricted to it. Mission fleets (`beach` in p10d_story.js, `giveUnits(...,nav)` and k4 in p10y_v101.js) use them: on some fourcorners seeds the Breakwater fleet spawned in a sealed corner pond and could never sail.
+- `coastPoint` (AI ferry target) only accepts shore that touches the open sea.
+- New game option `deep:1` (p11_main.js, after `genMap`): shallows become deep water. Set on campaign chapters `c4` and `k4`, where the islands-map sandbar let armies walk across.
+- Tests: `dev/tests/isle119.js ID TICKS [expr]`, `dev/tests/camp119.js IDS`, `dev/tests/beach119.js` (scripted human-style Breakwater: expect cogs on open sea, 40 aboard, troops ashore on the enemy island).
+- Not changed: Breakwater is still very hard (a blind frontal attack by the 37 landed troops is wiped out by bunkers and mines); the autopilot ferries only 10-20 at a time and does not win the sea chapters.
