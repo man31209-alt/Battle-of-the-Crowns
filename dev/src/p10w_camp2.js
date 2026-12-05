@@ -24,7 +24,7 @@ const CAMP2=[
   tick(){return ['<b>Ch. 3 · Breakthrough</b>','Destroy the fortified town. Engineers find mines and cut wire; a railway gun outranges every fort.']}},
  {id:'k4',n:'The Far Shore',intro:'A new war, and the enemy holds the far side of the sea. Somewhere over that grey water is a beach with your name on it. Build the fleet, win the sky, and put the army ashore.',
   goal:'Defeat the enemy across the sea. Build a harbour, warships and landing ships; carriers bring your aircraft with you.',outro:'The beachhead holds, the harbour falls, and the road inland lies open.',
-  o:{map:'islands',size:'s',rivals:1,diff:1,peace:4,res:'high',vmode:'conquest',startAge:8},setup(){const p=P[0];p.res.wood+=600;p.res.gold+=400},
+  o:{map:'islands',size:'s',rivals:1,diff:1,peace:4,res:'high',vmode:'conquest',startAge:8,deep:1},setup(){const p=P[0];p.res.wood+=600;p.res.gold+=400},
   tick(){return ['<b>Ch. 4 · The Far Shore</b>','Defeat the enemy across the sea. Select land units and tap a landing ship to board; select the ship and tap a shore to land.']}},
  {id:'k5',n:'The Last Offensive',intro:'The enemy has one alliance left and it stands between you and peace. Your oldest ally marches at your side, jets fly overhead, and the veterans who have followed you since the first railway are still in the line.',
   goal:'Defeat both enemy powers. Your ally fights with you.',outro:'The last enemy flag comes down. A century that began with a steam whistle ends in silence, and in peace.',
