@@ -20,7 +20,7 @@ function tap(sx,sy,mode,shift){const w=toWorld(sx,sy);
  if(missAim){const sb=ents.get(missAim);missAim=0;lastSig='';panelDirty=true;if(sb&&sb.o===0){if(w.x<1||w.y<1||w.x>=W-1||w.y>=H-1||!explored[(w.y|0)*W+(w.x|0)]){toast('Pick a spot you have seen.','bad');return}mslFire(sb,w.x,w.y)}return}
  if(placing){setGhost(w);if(mode!=='smart')confirmPlace();else{panelDirty=true;lastSig=''}return}
  const hu=unitAt(w);let hb=hu?null:bldAt(w);if(hb&&B[hb.type].road&&sel.some(id=>{const e=ents.get(id);return e&&e.k==='u'&&e.o===0})&&!(hb.o===0&&hb.built<1&&sel.some(id=>{const e=ents.get(id);return e&&e.k==='u'&&e.o===0&&canBuild(e)})))hb=null;const ha=hu||hb?null:animalAt(w);const mine=S.spectate?[]:sel.map(id=>ents.get(id)).filter(e=>e&&e.k==='u'&&e.o===0);
- const hs=hu||hb||ha||cmdMode?null:siteAt(w);if(hs&&siteTap(hs,mine))return;
+ if(!hu&&!hb&&!ha&&!mine.length&&!cmdMode){const ab=airAt(w);if(ab&&(ab.o===0||explored[ab.y*W+ab.x]))hb=ab}const hs=hu||hb||ha||cmdMode?null:siteAt(w);if(hs&&siteTap(hs,mine))return;
  if(cmdMode&&mine.length){const m=cmdMode;cmdMode=null;lastSig='';
   sfx(mine.some(isMil)?'ackS':'ackV');
   if(m==='patrol'){if(peace()){toast('Ceasefire! Patrols start when it ends.','bad');return}const fs=mine.filter(canFight);groupTask(fs,w,'patrol');for(const u of fs){const t=u.task;t.ax=u.x;t.ay=u.y;t.bx=t.x;t.by=t.y;t.leg=1}fx.push({k:'ring',x:w.x,y:w.y,t:0,life:.5,c:'#ffd34a'});cmdMode=null;lastSig='';panelDirty=true;return}

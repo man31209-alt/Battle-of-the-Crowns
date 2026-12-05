@@ -1,0 +1,9 @@
+#!/bin/bash
+# v120: air base hangar block, 5x5 footprint (original painting in the style of Matthew's reference picture)
+cd /tmp/claude-0/aiart
+POST="Detailed realistic painterly 3D-rendered look with rich textures, 2:1 isometric view from the south (camera about 30 degrees down; the square footprint appears as a diamond), warm sunlight from the upper left. At least one bright royal blue flag or banner. No people, no aircraft, no vehicles. The whole structure is visible and centered with a small margin. Solid flat pure green (#00FF00) background filling the whole image, no ground plane beyond the square base, no cast shadow, no text, no border."
+one(){ n=$1; d=$2
+ python3 -I gen.py $n "Isometric building sprite for a realistic historical real-time strategy game: $d $POST" >/dev/null 2>&1
+ python3 -I proc.py raw/$n.png $n b >/dev/null 2>&1; echo "ok $n"; }
+one b_airfield_e3 "a large MODERN MILITARY AIRBASE on a wide square light-grey concrete base. Along the back edge stands a ROW OF THREE identical, very big, long arched quonset aircraft hangars side by side, each with a smooth pale cream-white ribbed barrel roof, grey end walls and a tall wide dark open doorway facing the viewer; the three hangars together fill most of the width and more than half the depth of the base. Small white cylindrical fuel tanks and neat stacks of pale supply crates sit between the hangars. At the right-hand front corner of the row stands a tall square pale concrete AIR TRAFFIC CONTROL TOWER with a wide overhanging observation cab glazed in dark blue-green glass, a railing, and small aerials on top. In front of the hangar doors is an open flat grey concrete apron with crisp white painted taxi lines leading from each hangar door toward the front edge, and two small neat rectangles of mown green grass set into the concrete. Clean, bright, tidy, slightly stylised."
+echo finished

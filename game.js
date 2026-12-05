@@ -209,7 +209,7 @@ const B={
  coastgun:{n:'Coastal Battery',w:2,h:2,hp:1700,cost:{stone:380,gold:300},tm:60,ph:7,los:15,arr:{n:1,r:14,a:85,kind:'ball',cd:5.5,fix:1,bon:{shp:160,sie:40}},d:'A great naval gun in a concrete emplacement. It outranges most warships and sinks landing ships before they reach the beach. Slow to fire, and weak against soldiers up close.'},
  btower:{n:'Bombard Tower',w:1,h:1,hp:2400,cost:{stone:220,gold:150},tm:50,ph:4,los:11,arr:{n:1,r:9,a:45,kind:'ball',cd:5,fix:1,bon:{sie:70,shp:35}},d:'A squat gun tower. Its cannon wrecks siege engines and ships. One slow, heavy shot.'},
  factory:{n:'Factory',w:3,h:3,hp:2600,cost:{wood:400,stone:300,gold:200},tm:60,ph:6,los:6,income:.8,train:['tank'],tech:['steam','assembly','t_mtank','massprod','t_mbt','t_ifv'],d:'Mills and machines turn out goods day and night: a steady stream of gold. Each extra factory adds a little less. In the Great War it builds tanks.'},
- airfield:{n:'Airfield',w:3,h:3,hp:1800,cost:{wood:350,gold:200},tm:50,ph:7,los:8,train:['biplane','bomber','transport','heli'],tech:['t_fighter','t_jet'],d:'Hangar and landing strip (leave free ground beside it). Builds aircraft, which fly over everything, land here on their own and park by the hangar.'},
+ airfield:{n:'Airfield',w:5,h:5,hp:2600,cost:{wood:350,gold:200},tm:50,ph:7,los:8,train:['biplane','bomber','transport','heli'],tech:['t_fighter','t_jet'],d:'A whole air base in one building: hangars, control tower, apron, helipads and two runways laid out in front (the outlined ground must be clear). Builds aircraft, which land here on their own, two at a time.'},
  sam:{n:'Missile Battery',w:2,h:2,hp:1800,cost:{stone:250,gold:350},tm:50,ph:9,los:14,arr:{n:1,r:13,a:75,kind:'shot',cd:2.5,fix:1,air:1},d:'Surface-to-air missiles. Shoots down aircraft from far away; it cannot fire at anything on the ground.'},
  wire:{n:'Barbed Wire',w:1,h:1,hp:260,cost:{wood:4},tm:2.5,ph:7,los:1,wall:1,any:1,nocap:1,d:'Cheap, quick to lay and stops soldiers dead, while your guns fire over it. Tanks crush it. Drag to lay a line.'},
  trench:{n:'Trench',w:1,h:1,hp:900,cost:{wood:60},tm:10,ph:7,los:7,arr:{n:0,r:7,a:14,kind:'shot',cd:1.1},gar:6,any:1,d:'A dug-in firing line. Empty it does nothing; every soldier you put inside fires from cover.'},
@@ -1173,7 +1173,7 @@ function aiTick(p){const ai=p.ai,o=p.i;ai.t+=1;if(ai.vilT0==null)ai.vilT0=ai.vil
 
 /* ---------- placement ---------- */
 function swapWall(type,x,y,o){if(!B[type].gate||x<0||y<0||x>=W||y>=H)return null;const w=ents.get(occ[y*W+x]);if(!w||w.k!=='b'||w.o!==o||w.built<1)return null;const wood=!!B[type].wood;if(wood?w.type!=='palisade':(w.type!=='wall'&&w.type!=='palisade'))return null;return w}
-function canPlace(type,x,y,o,margin){const d=B[type];if(x<0||y<0||x+d.w>W||y+d.h>H)return false;let landN=0;
+function canPlace(type,x,y,o,margin){const d=B[type];if(x<0||y<0||x+d.w>W||y+d.h>H)return false;if(type==='airfield'&&o===0&&!airGround(x,y))return false;let landN=0;
  for(let yy=y;yy<y+d.h;yy++)for(let xx=x;xx<x+d.w;xx++){const i=yy*W+xx;if(d.gate&&swapWall(type,xx,yy,o))continue;if(block[i]||occ[i])return false;if(stripM&&stripM[i]&&!d.road)return false;if(d.water?ter[i]!==1:(ter[i]===1&&!(d.road&&bridgeOk(xx,yy))&&!(seaWallT(type)&&!(P[o]&&P[o].ai)&&seaOk(xx,yy)&&(!seaTowerT(type)||seaTowerOk(xx,yy,o)))))return false;if(ter[i]===4)return false;if(o===0&&!explored[i])return false;if(!d.any&&o!==0&&terr[i]!==o+1)return false}
  if(d.water){for(let yy=y-1;yy<=y+d.h;yy++)for(let xx=x-1;xx<=x+d.w;xx++){if(xx<0||yy<0||xx>=W||yy>=H)continue;const i=yy*W+xx;if(ter[i]!==1&&!block[i])landN++}if(!landN)return false}
  if(margin){for(let yy=y-1;yy<=y+d.h;yy++)for(let xx=x-1;xx<=x+d.w;xx++){if(xx<0||yy<0||xx>=W||yy>=H)return false;if(yy>=y&&yy<y+d.h&&xx>=x&&xx<x+d.w)continue;const i=yy*W+xx;if(block[i]>=2)return false;if(occ[i]&&!B[ents.get(occ[i]).type].flat)return false}}
@@ -1186,7 +1186,7 @@ function selWorkers(){return sel.map(id=>ents.get(id)).filter(u=>u&&u.k==='u'&&u
 function assignBuild(ws,ids){if(!ids.length)return;for(const v of ws){if(v.task&&v.task.k==='build'&&ents.has(v.task.id)){const q=v.task.q||(v.task.q=[]);for(const id of ids)if(id!==v.task.id&&!q.includes(id))q.push(id);continue}const prev=v.task&&(v.task.k==='gather'||v.task.k==='field'||v.task.k==='hunt')?v.task:null;if(prev&&prev.ph!=='ret')prev.ph=null;
  let best=ids[0],bd=1e9;for(const id of ids){const e=ents.get(id);const d=rectDist(v.x,v.y,e.x,e.y,e.w,e.h);if(d<bd){bd=d;best=id}}
  v.task={k:'build',id:best,q:ids.filter(i=>i!==best),prev};v.path=null}}
-function placeWhy(type,x,y){const d=B[type];for(let yy=y;yy<y+d.h;yy++)for(let xx=x;xx<x+d.w;xx++){if(xx<0||yy<0||xx>=W||yy>=H)return'off the map';const i=yy*W+xx;if(!explored[i])return'unexplored ground';if(d.water&&ter[i]!==1)return'docks go on water next to the shore';if(!d.water&&ter[i]===1)return seaTowerT(type)?(seaTowerOk(xx,yy,0)?'too far out: sea walls reach 8 tiles from land':'in water a tower must stand beside a wall or gate'):seaWallT(type)?'too far out: sea walls reach 8 tiles from land':'water';if(ter[i]===4)return'rocky mountain';if(stripM&&stripM[i])return'the landing strip must stay clear';if(block[i]||occ[i])return'something is in the way';}return'something is in the way'}
+function placeWhy(type,x,y){const d=B[type];if(type==='airfield'&&!airGround(x,y))return 'the air base needs open, flat ground in front of the hangars for its apron and two runways (the outlined strip). Clear trees and buildings out of it';for(let yy=y;yy<y+d.h;yy++)for(let xx=x;xx<x+d.w;xx++){if(xx<0||yy<0||xx>=W||yy>=H)return'off the map';const i=yy*W+xx;if(!explored[i])return'unexplored ground';if(d.water&&ter[i]!==1)return'docks go on water next to the shore';if(!d.water&&ter[i]===1)return seaTowerT(type)?(seaTowerOk(xx,yy,0)?'too far out: sea walls reach 8 tiles from land':'in water a tower must stand beside a wall or gate'):seaWallT(type)?'too far out: sea walls reach 8 tiles from land':'water';if(ter[i]===4)return'rocky mountain';if(stripM&&stripM[i])return'the landing strip must stay clear';if(block[i]||occ[i])return'something is in the way';}return'something is in the way'}
 /* keep placing: with the toggle on (or Shift held on a keyboard) the same building stays in hand after each one is placed */
 let placeMore=false;function placeAgain(type){lastSig='';if(!(placeMore||(typeof keys!=='undefined'&&keys.has('shift'))))return null;if(!afford(P[0],B[type].cost)){toast('Out of '+Object.keys(B[type].cost).find(r=>P[0].res[r]<B[type].cost[r])+' for another '+B[type].n+'.','bad');return null}return {type,tx:null,ty:null,ax:null,ay:null,again:1}}
 function confirmPlace(){if(!placing||placing.tx==null)return;const p=P[0],d=B[placing.type];const ws=selWorkers();
@@ -2245,7 +2245,7 @@ function render(){const z=cam.z;TT=performance.now()/1000;ctx.setTransform(DPR,0
  const sb=sel.length===1&&ents.get(sel[0]);if(sb&&sb.k==='b'&&sb.o===0&&sb.rally){const q=PJ(sb.rally.x,sb.rally.y,0);flagAt(q[0],q[1])}
  if(placing&&placing.tx!=null){const d=B[placing.type];const tiles=wallDrag(d)||d.road?wallLine(placing.ax??placing.tx,placing.ay??placing.ty,placing.tx,placing.ty):[[placing.tx,placing.ty]];
   tiles.sort((a,b)=>a[0]+a[1]-b[0]-b[1]);
-  for(const [x,y] of tiles){const ok=canPlace(placing.type,x,y,0,false);footprint(ctx,x,y,d.w,d.h);ctx.fillStyle=ok?'rgba(110,230,90,.3)':'rgba(240,70,50,.4)';ctx.fill();ctx.strokeStyle=ok?'#9cff7c':'#ff6a50';ctx.lineWidth=1.5;ctx.stroke();
+  for(const [x,y] of tiles){const ok=canPlace(placing.type,x,y,0,false);if(placing.type==='airfield'){footprint(ctx,x+AIR_G.dx,y+AIR_G.dy,AIR_G.w,AIR_G.h);ctx.fillStyle=ok?'rgba(110,230,90,.22)':'rgba(240,70,50,.3)';ctx.fill();ctx.strokeStyle=ok?'#9cff7c':'#ff6a50';ctx.lineWidth=1.2;ctx.setLineDash([5,4]);ctx.stroke();ctx.setLineDash([])}footprint(ctx,x,y,d.w,d.h);ctx.fillStyle=ok?'rgba(110,230,90,.3)':'rgba(240,70,50,.4)';ctx.fill();ctx.strokeStyle=ok?'#9cff7c':'#ff6a50';ctx.lineWidth=1.5;ctx.stroke();
    ctx.globalAlpha=.6;if(d.road){const sp=placing.type==='rail'?railSprite(10):roadSprite(15),p=PJ(x,y,0);ctx.drawImage(sp,p[0]-sp.ox,p[1]-sp.oy,sp.w,sp.h)}else if(d.flat){const sp=farmSprite(d.w,d.h,0,false),p=PJ(x,y,0);ctx.drawImage(sp,p[0]-sp.ox,p[1]-sp.oy,sp.w,sp.h)}else{const c=(d.gate&&gateSprite({type:placing.type,o:0,open:0}))||bSprite(placing.type,P[0].style,0,bTier(0)),p=PJ(x,y,0);ctx.drawImage(c,p[0]-c.ox,p[1]-c.oy,c.width/c.sc,c.height/c.sc)}ctx.globalAlpha=1}}
  ctx.setTransform(DPR,0,0,DPR,0,0);
  if(gest&&gest.type==='box'){const x=Math.min(gest.sx,gest.cx),y=Math.min(gest.sy,gest.cy),w=Math.abs(gest.cx-gest.sx),h=Math.abs(gest.cy-gest.sy);ctx.fillStyle='rgba(244,240,216,.12)';ctx.fillRect(x,y,w,h);ctx.strokeStyle='#f4f0d8';ctx.lineWidth=1.5;ctx.strokeRect(x+.5,y+.5,w,h)}}
@@ -2954,7 +2954,7 @@ function tap(sx,sy,mode,shift){const w=toWorld(sx,sy);
  if(missAim){const sb=ents.get(missAim);missAim=0;lastSig='';panelDirty=true;if(sb&&sb.o===0){if(w.x<1||w.y<1||w.x>=W-1||w.y>=H-1||!explored[(w.y|0)*W+(w.x|0)]){toast('Pick a spot you have seen.','bad');return}mslFire(sb,w.x,w.y)}return}
  if(placing){setGhost(w);if(mode!=='smart')confirmPlace();else{panelDirty=true;lastSig=''}return}
  const hu=unitAt(w);let hb=hu?null:bldAt(w);if(hb&&B[hb.type].road&&sel.some(id=>{const e=ents.get(id);return e&&e.k==='u'&&e.o===0})&&!(hb.o===0&&hb.built<1&&sel.some(id=>{const e=ents.get(id);return e&&e.k==='u'&&e.o===0&&canBuild(e)})))hb=null;const ha=hu||hb?null:animalAt(w);const mine=S.spectate?[]:sel.map(id=>ents.get(id)).filter(e=>e&&e.k==='u'&&e.o===0);
- const hs=hu||hb||ha||cmdMode?null:siteAt(w);if(hs&&siteTap(hs,mine))return;
+ if(!hu&&!hb&&!ha&&!mine.length&&!cmdMode){const ab=airAt(w);if(ab&&(ab.o===0||explored[ab.y*W+ab.x]))hb=ab}const hs=hu||hb||ha||cmdMode?null:siteAt(w);if(hs&&siteTap(hs,mine))return;
  if(cmdMode&&mine.length){const m=cmdMode;cmdMode=null;lastSig='';
   sfx(mine.some(isMil)?'ackS':'ackV');
   if(m==='patrol'){if(peace()){toast('Ceasefire! Patrols start when it ends.','bad');return}const fs=mine.filter(canFight);groupTask(fs,w,'patrol');for(const u of fs){const t=u.task;t.ax=u.x;t.ay=u.y;t.bx=t.x;t.by=t.y;t.leg=1}fx.push({k:'ring',x:w.x,y:w.y,t:0,life:.5,c:'#ffd34a'});cmdMode=null;lastSig='';panelDirty=true;return}
@@ -3835,7 +3835,7 @@ function mineTick(){for(const b of blds.filter(b=>B[b.type].mine)){if(b.built<1|
   if(dig&&!trip){b.dug=(b.dug||0)+1;dig.work=1;if(b.dug>=3){fx.push({k:'dust',x:cx,y:cy,t:0,life:.8,s:.9});if(dig.o===0)toast('Our engineers have lifted a mine.','good',{x:cx,y:cy});else if(b.o===0)toast('Enemy engineers are lifting our mines.','bad',{x:cx,y:cy});kill(b,null,true)}continue}
   if(!trip||peace())continue;for(const u of units.slice()){if(u.gar||u.air||u.dead||!isEnemy(b.o,u.o))continue;const d=Math.hypot(u.x-cx,u.y-cy);if(d<1.7)hit(u,(ud(u).tag==='sie'?260:170)*(1-d/2.6),b.o,b.id)}
   fx.push({k:'boom',x:cx,y:cy,t:0,life:.9,s:1.6});fx.push({k:'dust',x:cx,y:cy,t:0,life:1,s:1.3});sfx('boom',cx,cy);if(trip.o===0)toast('Mines! Our troops have walked into a minefield.','bad',{x:cx,y:cy});else if(b.o===0)toast('An enemy set off our mines.','good',{x:cx,y:cy});kill(b,null,true)}}
-function airBase(u){let best=null,bd=1e9;for(const c of units)if(c.o===u.o&&c.type==='carrier'&&!c.dead){const d=Math.hypot(c.x-u.x,c.y-u.y);if(d<bd){bd=d;best={x:c.x,y:c.y}}}for(const b of blds)if(b.o===u.o&&b.type==='airfield'&&b.built>=1){const d=Math.hypot(b.x+1.5-u.x,b.y+1.5-u.y);if(d<bd){bd=d;best={x:b.x+1.5,y:b.y+1.5}}}return best&&{...best,d:bd}}
+function airBase(u){let best=null,bd=1e9;for(const c of units)if(c.o===u.o&&c.type==='carrier'&&!c.dead){const d=Math.hypot(c.x-u.x,c.y-u.y);if(d<bd){bd=d;best={x:c.x,y:c.y}}}for(const b of blds)if(b.o===u.o&&b.type==='airfield'&&b.built>=1){const d=Math.hypot(b.x+b.w/2-u.x,b.y+b.h/2-u.y);if(d<bd){bd=d;best={x:b.x+b.w/2,y:b.y+b.h/2}}}return best&&{...best,d:bd}}
 /* sorties: planes carry fuel for about a minute and a half away from an airfield or carrier, then fly home, refuel and go back to what they were doing */
 const AIRFUEL={biplane:70,fighter:90,bomber:100,transport:110};
 function airTick(){const dt=DT*20;for(const u of units.slice()){if(!u.air||u.dead)continue;const mx=uMaxHp(u),fm=AIRFUEL[u.type]||0,b=airBase(u),going=u.task&&u.task.k==='move'&&u.task.rtb;
@@ -4732,19 +4732,19 @@ let stripM=null;
 const TAXI=1.35;
 function stripTileOk(i,self){if(ter[i]===1||ter[i]===4||block[i]||resT[i])return false;if(stripM&&stripM[i]&&stripM[i]!==self)return false;const o=occ[i]&&ents.get(occ[i]);if(o&&o.k==='b'&&!B[o.type].road)return false;return true}
 function stripFind(b,taken){let best=null;const tag=(b.id%250)+1;
- const sides=[[b.x-4,b.y+b.h,1,0],[b.x-4,b.y-1,1,0],[b.x+b.w,b.y-4,0,1],[b.x-1,b.y-4,0,1]];
- for(const [sx,sy,dx,dy] of sides){const ok=[];for(let k=0;k<11;k++){const x=sx+dx*k,y=sy+dy*k;ok.push(x>=1&&y>=1&&x<W-1&&y<H-1&&stripTileOk(y*W+x,tag)&&!(taken&&taken.has(y*W+x)))}
-  /* the run of free tiles that passes the field's own side (k 3..5) */if(!ok[5])continue;let a=5,z=5;while(a>0&&ok[a-1])a--;while(z<10&&ok[z+1])z++;while(z-a+1>9){if(5-a>z-5)a++;else z--}const n=z-a+1,sc=n+(sy===b.y+b.h?1.6:sx===b.x+b.w?1.1:0);/* prefer the sides in front of the hangar, where the strip is in plain view */if(n>=4&&(!best||sc>best.sc))best={x:sx+dx*a,y:sy+dy*a,dx,dy,n,sc}}
+ const LN=b.w+8,CN=4+(b.w>>1);const sides=[[b.x-4,b.y+b.h,1,0],[b.x-4,b.y-1,1,0],[b.x+b.w,b.y-4,0,1],[b.x-1,b.y-4,0,1]];
+ for(const [sx,sy,dx,dy] of sides){const ok=[];for(let k=0;k<LN;k++){const x=sx+dx*k,y=sy+dy*k;ok.push(x>=1&&y>=1&&x<W-1&&y<H-1&&stripTileOk(y*W+x,tag)&&!(taken&&taken.has(y*W+x)))}
+  /* the run of free tiles that passes the field's own side (k 3..5) */if(!ok[CN])continue;let a=CN,z=CN;while(a>0&&ok[a-1])a--;while(z<LN-1&&ok[z+1])z++;while(z-a+1>LN-2){if(CN-a>z-CN)a++;else z--}const n=z-a+1,sc=n+(sy===b.y+b.h?1.6:sx===b.x+b.w?1.1:0);/* prefer the sides in front of the hangar, where the strip is in plain view */if(n>=4&&(!best||sc>best.sc))best={x:sx+dx*a,y:sy+dy*a,dx,dy,n,sc}}
  return best}
 function stripValid(b,key){const s=b[key||'_st'];if(!s||!s.n)return false;const tag=(b.id%250)+1;for(let k=0;k<s.n;k++){const i=(s.y+s.dy*k)*W+s.x+s.dx*k;if(!stripTileOk(i,tag))return false}return true}
 const STK=['_st','_st2'];const stripTiles=s=>{const t=[];if(s&&s.n)for(let k=0;k<s.n;k++)t.push((s.y+s.dy*k)*W+s.x+s.dx*k);return t};
 /* An air base: where there is room on one side, two long parallel runways (rows 1 and 3 out from the hangar) with an
    apron in front of the hangar (row 0, parking and helipads) and a median between the runways (row 2). Where there is
    not, the old layout: a strip along one side and, if it fits, a second on another side. */
-function baseFind(b){const tag=(b.id%250)+1;let best=null;
- const sides=[[b.x-4,b.y+b.h,1,0,0,1,1.6],[b.x+b.w,b.y-4,0,1,1,0,1.1],[b.x-4,b.y-1,1,0,0,-1,0],[b.x-1,b.y-4,0,1,-1,0,0]];
- for(const [sx,sy,dx,dy,ox,oy,bon] of sides){const ok=[];for(let k=0;k<11;k++){let o=true;for(let d=0;d<4&&o;d++){const x=sx+dx*k+ox*d,y=sy+dy*k+oy*d;o=x>=1&&y>=1&&x<W-1&&y<H-1&&stripTileOk(y*W+x,tag)}ok.push(o)}
-  if(!ok[5])continue;let a=5,z=5;while(a>0&&ok[a-1])a--;while(z<10&&ok[z+1])z++;const n=z-a+1;if(n<5)continue;const sc=n+bon;if(!best||sc>best.sc)best={sc,n,row:d=>({x:sx+dx*a+ox*d,y:sy+dy*a+oy*d,dx,dy,n})}}
+function baseFind(b){const tag=(b.id%250)+1;let best=null;const LN=b.w+8,CN=4+(b.w>>1);
+ const sides=[[b.x-4,b.y+b.h,1,0,0,1,4],[b.x+b.w,b.y-4,0,1,1,0,1.1],[b.x-4,b.y-1,1,0,0,-1,0],[b.x-1,b.y-4,0,1,-1,0,0]];
+ for(const [sx,sy,dx,dy,ox,oy,bon] of sides){const ok=[];for(let k=0;k<LN;k++){let o=true;for(let d=0;d<4&&o;d++){const x=sx+dx*k+ox*d,y=sy+dy*k+oy*d;o=x>=1&&y>=1&&x<W-1&&y<H-1&&stripTileOk(y*W+x,tag)}ok.push(o)}
+  if(!ok[CN])continue;let a=CN,z=CN;while(a>0&&ok[a-1])a--;while(z<LN-1&&ok[z+1])z++;const n=z-a+1;if(n<5)continue;const sc=n+bon;if(!best||sc>best.sc)best={sc,n,row:d=>({x:sx+dx*a+ox*d,y:sy+dy*a+oy*d,dx,dy,n})}}
  return best}
 const airTiles=b=>stripTiles(b._st).concat(stripTiles(b._st2),b._ap?stripTiles(b._ap[0]).concat(stripTiles(b._ap[1])):[]);
 function airLayOk(b){if(!b._st||!b._st.n||!stripValid(b,'_st'))return false;if(b._st2&&b._st2.n&&!stripValid(b,'_st2'))return false;if(b._ap){const tag=(b.id%250)+1;for(const r of b._ap)for(const i of stripTiles(r))if(!stripTileOk(i,tag))return false}return true}
@@ -4763,12 +4763,12 @@ const stripOf=(b,ri)=>{if(!b||b.type!=='airfield')return null;const s=ri?b._st2:
 function airSlots(b){const out=[];if(b._ap){const r=b._ap[0];for(let k=r.n-1;k>=0;k-=2){const x=r.x+r.dx*k,y=r.y+r.dy*k,i=y*W+x;if(block[i])continue;out.push({x:x+.5,y:y+.5,pad:out.length<2?1:0})}}
  const c=[];for(let y=b.y-2;y<=b.y+b.h+1;y++)for(let x=b.x-2;x<=b.x+b.w+1;x++){if(x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h)continue;if(x<1||y<1||x>=W-1||y>=H-1)continue;const i=y*W+x;if(ter[i]===1||ter[i]===4||block[i]||resT[i]||(stripM&&stripM[i]))continue;const ring=Math.max(b.x-x,x-(b.x+b.w-1),b.y-y,y-(b.y+b.h-1));c.push({x:x+.5,y:y+.5,ring})}
  const s=stripOf(b),ex=s?s.x+s.dx*(s.n-1)+.5:b.x+1.5,ey=s?s.y+s.dy*(s.n-1)+.5:b.y+b.h+.5;c.sort((p,q)=>(p.ring-q.ring)*3+Math.hypot(p.x-ex,p.y-ey)-Math.hypot(q.x-ex,q.y-ey));
- for(const p of c){if(out.length>=16)break;if(out.every(q=>Math.hypot(q.x-p.x,q.y-p.y)>=1.9))out.push(p)}return out}
+ for(const p of c){if(out.length>=18)break;if(out.every(q=>Math.hypot(q.x-p.x,q.y-p.y)>=1.9))out.push(p)}return out}
 const isVtol=u=>u.type==='heli'||u.type==='theli'||u.type==='drone';
 function airSlotFor(u,b){const sl=airSlots(b);if(!sl.length)return{x:b.x+b.w/2,y:b.y+b.h+.5,i:0};const used=new Set();for(const o of units)if(o!==u&&o.fl&&o.fl.b===b.id&&o.fl.slot!=null)used.add(o.fl.slot);const vt=isVtol(u);let i=-1;
  /* helicopters take the helipads, aeroplanes the stands */for(let k=0;k<sl.length&&i<0;k++)if(!used.has(k)&&(!!sl[k].pad===vt))i=k;for(let k=0;k<sl.length&&i<0;k++)if(!used.has(k))i=k;if(i<0)i=sl.length-1;return{x:sl[i].x,y:sl[i].y,i}}
 const DECK=[[-.5,-.2],[.4,.25],[-.1,.5],[.6,-.4],[0,0],[-.7,.4]];
-function airHome(u){let best=null,bd=1e9;for(const c of units)if(c.o===u.o&&c.type==='carrier'&&!c.dead){const d=Math.hypot(c.x-u.x,c.y-u.y);if(d<bd){bd=d;best=c}}for(const b of blds)if(b.o===u.o&&b.type==='airfield'&&b.built>=1&&!b.dead){const d=Math.hypot(b.x+1.5-u.x,b.y+1.5-u.y);if(d<bd){bd=d;best=b}}return best}
+function airHome(u){let best=null,bd=1e9;for(const c of units)if(c.o===u.o&&c.type==='carrier'&&!c.dead){const d=Math.hypot(c.x-u.x,c.y-u.y);if(d<bd){bd=d;best=c}}for(const b of blds)if(b.o===u.o&&b.type==='airfield'&&b.built>=1&&!b.dead){const d=Math.hypot(b.x+b.w/2-u.x,b.y+b.h/2-u.y);if(d<bd){bd=d;best=b}}return best}
 function flyTo(u,x,y,spd,dt){const dx=x-u.x,dy=y-u.y,d=Math.hypot(dx,dy);if(d<1e-4)return 0;const m=Math.min(d,spd*dt);u.x+=dx/d*m;u.y+=dy/d*m;u.mv=1;if(d>.15)faceTo(u,x,y);return d-m}
 /* is another aircraft using this field's runway? (to=1: asking to taxi out) */
 function stripBusy(u,bid,to,ri){ri=ri||0;const hb=ents.get(bid),two=hb&&hb._st2&&hb._st2.n;for(const o of units){if(o===u||!o.fl||o.fl.b!==bid)continue;if(two&&(o.fl.ri||0)!==ri)continue;const st=o.fl.st;if(st==='final'||st==='out'||(st==='roll'&&(o.alt||0)<.35)||(!to&&st==='in'&&(o.fl.s||0)<1e9&&Math.hypot(o.x-o.fl.px,o.y-o.fl.py)>2.5))return true}return false}
@@ -4779,9 +4779,9 @@ function landStart(u){const b=airHome(u);if(!b)return false;u.path=null;u.idl=0;
 function stripPick(u,b){if(!(b._st2&&b._st2.n))return 0;const n=[0,0];for(const o of units){if(o===u||!o.fl||o.fl.b!==b.id)continue;const st=o.fl.st;if(st==='appr'||st==='final'||st==='out'||st==='roll'||st==='in')n[o.fl.ri?1:0]++}return n[1]<n[0]?1:0}
 /* runs before the normal unit logic; true = the aircraft is busy landing, parked or taking off */
 function flight(u,dt){let f=u.fl;
- if(u.born==null){u.born=1;if(!f&&!u.gnd){/* fresh from the hangar (or an old save): start parked if we are at a field */const b=blds.find(q=>q.o===u.o&&q.type==='airfield'&&q.built>=1&&Math.hypot(q.x+1.5-u.x,q.y+1.5-u.y)<3.6);if(b){const sl=airSlotFor(u,b);u.x=sl.x;u.y=sl.y;u.alt=0;u.gnd=1;f=u.fl={st:'park',b:b.id,slot:sl.i,px:sl.x,py:sl.y,v:u.type==='heli'||u.type==='theli'||u.type==='drone'||!stripOf(b)?1:0}}}}
+ if(u.born==null){u.born=1;if(!f&&!u.gnd){/* fresh from the hangar (or an old save): start parked if we are at a field */const b=blds.find(q=>q.o===u.o&&q.type==='airfield'&&q.built>=1&&Math.hypot(q.x+q.w/2-u.x,q.y+q.h/2-u.y)<q.w/2+2.2);if(b){const sl=airSlotFor(u,b);u.x=sl.x;u.y=sl.y;u.alt=0;u.gnd=1;f=u.fl={st:'park',b:b.id,slot:sl.i,px:sl.x,py:sl.y,v:u.type==='heli'||u.type==='theli'||u.type==='drone'||!stripOf(b)?1:0}}}}
  if(!f){u.gnd=0;if(u.alt!=null&&u.alt<1)u.alt=Math.min(1,u.alt+dt);
-  if(!u.task&&!(u.path&&u.path.length)){u.idl=(u.idl||0)+dt;const h=airHome(u);if(h){const hd=Math.hypot((h.k==='u'?h.x:h.x+1.5)-u.x,(h.k==='u'?h.y:h.y+1.5)-u.y);if(u.idl>(hd<7?2.5:9))landStart(u)}}else u.idl=0;
+  if(!u.task&&!(u.path&&u.path.length)){u.idl=(u.idl||0)+dt;const h=airHome(u);if(h){const hd=Math.hypot((h.k==='u'?h.x:h.x+h.w/2)-u.x,(h.k==='u'?h.y:h.y+h.h/2)-u.y);if(u.idl>(hd<7?2.5:9))landStart(u)}}else u.idl=0;
   return !!u.fl}
  const b=ents.get(f.b),gone=!b||b.dead||(b.k==='b'&&b.o!==u.o),spd=uSpd(u),s=!gone&&!f.v?stripOf(b,f.ri):null,want=!!u.task;
  /* an order while still in the air cancels the landing; on the ground it means take off */
@@ -4811,7 +4811,7 @@ function stripDraw(cull,showAll){if(!S)return;apronDraw(cull,showAll);for(const 
   const ph=P[b.o]?P[b.o].phase||0:0,tar=ph>=8,m=.07,x0=s.x+(s.dx?0:m),y0=s.y+(s.dy?0:m),x1=s.x+(s.dx?s.n:1-m),y1=s.y+(s.dy?s.n:1-m);
   const quad=(a,bb,cc,d,fill)=>{const p1=PJ(a,bb,0),p2=PJ(cc,bb,0),p3=PJ(cc,d,0),p4=PJ(a,d,0);ctx.fillStyle=fill;ctx.beginPath();ctx.moveTo(p1[0],p1[1]);ctx.lineTo(p2[0],p2[1]);ctx.lineTo(p3[0],p3[1]);ctx.lineTo(p4[0],p4[1]);ctx.closePath();ctx.fill()};
   ctx.globalAlpha=b.built<1?.35+.5*b.built:1;
-  quad(x0-.05,y0-.05,x1+.05,y1+.05,tar?'rgba(30,31,34,.55)':'rgba(70,58,36,.35)');quad(x0,y0,x1,y1,tar?'#4b4d52':'#a08c62');
+  quad(x0-.05,y0-.05,x1+.05,y1+.05,tar?'rgba(30,31,34,.55)':'rgba(70,58,36,.35)');quad(x0,y0,x1,y1,tar?'#5d6066':'#a08c62');
   /* along = distance down the strip, across = -.5..+.5 */const bar=(a0,a1,c0,c1,fill)=>{if(s.dx)quad(s.x+a0,s.y+.5+c0,s.x+a1,s.y+.5+c1,fill);else quad(s.x+.5+c0,s.y+a0,s.x+.5+c1,s.y+a1,fill)};
   if(tar){const w='rgba(240,240,232,.9)';bar(.1,s.n-.1,-.4,-.37,w);bar(.1,s.n-.1,.37,.4,w);for(let a=.9;a<s.n-1.1;a+=.8)bar(a,a+.42,-.025,.025,w);for(const e of [.18,s.n-.48])for(let k=-3;k<=3;k++){if(!k)continue;bar(e,e+.3,k*.095-.03,k*.095+.03,w)}
    /* tyre marks where they touch down */bar(s.n*.28,s.n*.5,-.16,-.09,'rgba(20,20,22,.28)');bar(s.n*.28,s.n*.5,.09,.16,'rgba(20,20,22,.28)')}
@@ -4823,10 +4823,19 @@ function apronDraw(cull,showAll){for(const b of blds){if(b.type!=='airfield'||!b
   const tar=(P[b.o]?P[b.o].phase||0:0)>=8;const quad=(a,bb,cc,d,fill)=>{const p1=PJ(a,bb,0),p2=PJ(cc,bb,0),p3=PJ(cc,d,0),p4=PJ(a,d,0);ctx.fillStyle=fill;ctx.beginPath();ctx.moveTo(p1[0],p1[1]);ctx.lineTo(p2[0],p2[1]);ctx.lineTo(p3[0],p3[1]);ctx.lineTo(p4[0],p4[1]);ctx.closePath();ctx.fill()};
   const rect=(row,k0,k1,fill,in0)=>{const i=in0||0;if(row.dx)quad(row.x+k0,row.y+i,row.x+k1,row.y+1-i,fill);else quad(row.x+i,row.y+k0,row.x+1-i,row.y+k1,fill)};
   ctx.globalAlpha=b.built<1?.35+.5*b.built:1;
-  rect(r,0,r.n,tar?'#62656a':'#a89468');/* taxi links across the median at both ends and the middle */for(const k of [0,(r.n/2)|0,r.n-1])rect(m,k+.15,k+.85,tar?'#585b60':'#9c885e');
+  rect(r,0,r.n,tar?'#8d9094':'#a89468');/* taxi links across the median at both ends and the middle */for(const k of [0,(r.n/2)|0,r.n-1])rect(m,k+.15,k+.85,tar?'#7d8085':'#9c885e');
   if(tar){/* yellow taxi line down the apron */rect(r,.2,r.n-.2,'rgba(232,196,60,.85)',.47);
    const sl=airSlots(b);for(const q of sl){if(!q.pad)continue;const p=PJ(q.x,q.y,0);ctx.strokeStyle='rgba(245,245,238,.9)';ctx.lineWidth=1.3;ctx.beginPath();ctx.ellipse(p[0],p[1],15,7.5,0,0,7);ctx.stroke();ctx.fillStyle='rgba(245,245,238,.9)';ctx.fillRect(p[0]-4,p[1]-3.5,1.6,7);ctx.fillRect(p[0]+2.4,p[1]-3.5,1.6,7);ctx.fillRect(p[0]-4,p[1]-.7,8,1.4)}}
   ctx.globalAlpha=1}}
+
+/* The air base is placed as one building: hangars, apron and both runways. AIR_G is the ground in front that comes with it. */
+const AIR_G={dx:-4,dy:5,w:13,h:4};
+function airGround(x,y){for(let yy=y+AIR_G.dy;yy<y+AIR_G.dy+AIR_G.h;yy++)for(let xx=x+AIR_G.dx;xx<x+AIR_G.dx+AIR_G.w;xx++){if(xx<1||yy<1||xx>=W-1||yy>=H-1)return false;const i=yy*W+xx;if(ter[i]===1||ter[i]===2||ter[i]===4||block[i]||resT[i]||occ[i]||(stripM&&stripM[i])||!explored[i])return false}return true}
+/* tapping the apron or a runway selects the base it belongs to */
+function airAt(w){if(!stripM)return null;const x=Math.floor(w.x),y=Math.floor(w.y);if(x<0||y<0||x>=W||y>=H)return null;const tag=stripM[y*W+x];if(!tag)return null;return blds.find(b=>b.type==='airfield'&&!b.dead&&(b.id%250)+1===tag&&airTiles(b).includes(y*W+x))||null}
+
+/* an airfield from a save made before the 5x5 base: grow it in place if the ring of ground round it is free */
+function airGrow(b){const x=b.x-1,y=b.y-1;if(x<1||y<1||x+5>=W||y+5>=H)return;for(let yy=y;yy<y+5;yy++)for(let xx=x;xx<x+5;xx++){if(xx>=b.x&&xx<b.x+3&&yy>=b.y&&yy<b.y+3)continue;const i=yy*W+xx;if(ter[i]===1||ter[i]===4||block[i]||occ[i]||resT[i])return}stampB(b,false);b.x=x;b.y=y;b.w=b.h=5;b._st=b._st2=null;b._ap=null;stampB(b,true)}
 
 /* ---------- game setup ---------- */
 const STARTRES={low:{food:200,wood:200,stone:100,gold:100},std:{food:300,wood:300,stone:200,gold:200},high:{food:1000,wood:1000,stone:1000,gold:1000}};
@@ -4849,7 +4858,7 @@ function sv2(v){const r=+v.toFixed(2);return Math.floor(r)===Math.floor(v)?r:Mat
 function save(key='boc-save2'){if(!running||!S||S.editor)return false;try{const data={v:2,meta:{civ:P[0].civN,map:(MAPS[S.mapType]||{}).n||S.mapType||'',t:Math.floor(S.t),when:Date.now(),phase:PHASE[P[0].phase]},S:Object.assign({},S),W,H,
  P:P.map(p=>({i:p.i,civ:p.civ,res:p.res,phase:p.phase,techs:p.techs,bell:p.bell,autoRep:p.autoRep,king:p.king,prisoners:p.prisoners,faith:p.faith,unrest:p.unrest,wed:p.wed,team:p.team,upg:p.upg,st:p.st,barter:p.barter,hero:p.hero,alive:p.alive,ai:p.ai?Object.assign({},p.ai,{waves:[...p.ai.waves]}):null})),
  U:units.map(u=>({id:u.id,type:u.type,o:u.o,x:sv2(u.x),y:sv2(u.y),hp:u.hp,carry:u.carry,ct:u.ct,gar:u.gar,cargo:u.cargo,face:u.face,task:u.task,xp:u.xp,rank:u.rank,hungry:u.hungry,spyCd:u.spyCd,exposed:u.exposed,ab:u.ab,abCd:u.abCd,abCd2:u.abCd2,insp:u.insp,kills:u.kills,vn:u.vn,ve:u.ve,stance:u.stance,home:u.home,fuel:u.fuel,back:u.back})),
- B:blds.map(b=>({id:b.id,type:b.type,o:b.o,x:b.x,y:b.y,hp:b.hp,built:b.built,queue:b.queue,rally:b.rally,gar:b.gar,started:b.started,cp:b.cp,slots:b.slots,wonderT:b.wonderT,locked:b.locked,g3:B[b.type].gate?1:undefined,lvl:b.lvl,upgT:b.upgT,burn:b.burn})),
+ B:blds.map(b=>({id:b.id,type:b.type,o:b.o,x:b.x,y:b.y,hp:b.hp,built:b.built,queue:b.queue,rally:b.rally,gar:b.gar,started:b.started,cp:b.cp,slots:b.slots,wonderT:b.wonderT,locked:b.locked,g3:B[b.type].gate?1:undefined,lvl:b.lvl,upgT:b.upgT,burn:b.burn,a5:b.type==='airfield'&&b.w===5?1:undefined})),
  A:animals.map(a=>({id:a.id,type:a.type,o:a.o,x:sv2(a.x),y:sv2(a.y),hp:a.hp,food:a.food,carc:a.carc,hx:a.hx,hy:a.hy})),
  ter:enc(ter),el:enc(elevL),cl:enc(cliffM),rt:enc(resT),tk:enc(treeK),ex:enc(explored),ra:Array.from(resA,v=>Math.round(v)),cam:{x:cam.x,y:cam.y,z:cam.z}};
  localStorage.setItem(key,JSON.stringify(data));return true}catch(e){if(key!=='boc-save2')toast('Not enough space on this phone to save there.','bad');return false}}
@@ -4858,7 +4867,7 @@ function load(key='boc-save2'){let d;try{d=JSON.parse(localStorage.getItem(key))
  applyColors(d.S.opts);alloc(d.W,d.H);units=[];blds=[];animals=[];ents=new Map();projs=[];fx=[];rubble=[];sel=[];placing=null;cmdMode=null;pings=[];uC.clear();lastSig='';S=Object.assign({},d.S);
  P=d.P.map(q=>{const p=newPlayer(q.i,q.civ,'std');Object.assign(p,{res:Object.assign({iron:0,horse:0,oil:0},q.res),phase:q.phase,techs:q.techs,bell:q.bell,autoRep:q.autoRep,king:q.king,team:q.team,upg:q.upg,st:q.st,barter:q.barter,hero:q.hero,alive:q.alive,prisoners:q.prisoners,faith:q.faith||0,unrest:q.unrest||0,wed:q.wed});if(q.ai)p.ai=Object.assign({},q.ai,{waves:new Set(q.ai.waves)});recomputeMods(p);civEra(p);return p});
  for(let i=0;i<N;i++){if(d.el){elevL[i]=+d.el[i];cliffM[i]=+d.cl[i]}ter[i]=parseInt(d.ter[i],36);resT[i]=parseInt(d.rt[i],36);treeK[i]=parseInt(d.tk[i],36);explored[i]=+d.ex[i];resA[i]=d.ra[i];if(resT[i]===7){resT[i]=0;resA[i]=0}block[i]=resT[i]?1:0}
- const oldG=[];for(const q of d.B){const b=Object.assign({k:'b',w:B[q.type].w,h:B[q.type].h,cd:Math.random(),dmgT:0},q);if(B[b.type].gate&&!b.g3){b.w=b.h=1;oldG.push(b)}blds.push(b);ents.set(b.id,b);stampB(b,true)}gateFix(oldG);
+ const oldG=[],oldA=[];for(const q of d.B){const b=Object.assign({k:'b',w:B[q.type].w,h:B[q.type].h,cd:Math.random(),dmgT:0},q);if(B[b.type].gate&&!b.g3){b.w=b.h=1;oldG.push(b)}if(b.type==='airfield'&&!b.a5){b.w=b.h=3;oldA.push(b)}blds.push(b);ents.set(b.id,b);stampB(b,true)}gateFix(oldG);for(const b of oldA)airGrow(b);
  for(const q of d.U){const u=Object.assign({k:'u',path:null,cd:0,an:0,th:Math.random(),rp:0,r:RAD[U[q.type].tag]||.3,swing:0,work:0,nav:U[q.type].nav?1:0,air:U[q.type].air?1:0,aura:null},q);units.push(u);ents.set(u.id,u)}
  for(const q of d.A){const a=Object.assign({k:'a',face:1,an:0,path:null,cd:0,th:1,r:.32,fl:0},q);animals.push(a);ents.set(a.id,a)}
  for(const p of P)calcPop(p);computeTerritory();renderGround(S.seed);computeFog();Object.assign(cam,d.cam);clampCam();makeIcons(P[0].style);setupHudIcons();return true}
