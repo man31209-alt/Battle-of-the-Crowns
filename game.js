@@ -1117,11 +1117,11 @@ function aiTick(p){const ai=p.ai,o=p.i;ai.t+=1;if(ai.vilT0==null)ai.vilT0=ai.vil
   const t=TECH[tid];if(!techOk(p,tid))continue;if((tid==='loom'||tid==='treadmill')&&gatherers<12)continue;const bt=Object.keys(B).find(k=>B[k].tech&&B[k].tech.indexOf(tid)>=0);
   const b=has(bt,1).find(x=>!x.queue.length);if(!b)continue;const c=costOf(p,t.cost,'t');if(R4.every(r=>(R[r]||0)>=(c[r]||0)*1.3)){pay(p,c);b.queue.push({t:tid,p:0});break}}}
  if(!ai.saving||army.length<6||R.food>1000){const prod=mb.filter(b=>b.built>=1&&B[b.type].train&&b.type!=='corral'&&b.type!=='dock'&&b.type!=='market'&&b.type!=='temple'&&b.type!=='station'&&b.queue.length<1);let rm=room;
-  for(const b of prod){if(rm<=0)break;if(b.type==='airfield'&&my.filter(u=>ud(u).air).length>=3+ai.diff*2)continue;let opts=trainList(b).filter(t=>unitOk(p,t,b)&&t!=='villager');if(!opts.length)continue;
+  for(const b of prod){if(rm<=0)break;if(b.type==='airfield'&&my.filter(u=>ud(u).air&&u.type!=='transport').length>=3+ai.diff*2)continue;let opts=trainList(b).filter(t=>unitOk(p,t,b)&&t!=='villager'&&!(b.type==='airfield'&&t==='transport'));if(!opts.length)continue;
    let pick=aiCounterPick(p,opts,b)||opts[Math.floor(Math.random()*opts.length)];if(b.type==='tc'){if(vils.length<ai.vilT*.6)continue;pick=p.phase>=5?(opts.find(t=>t!=='wagon')||pick):Math.random()<.5?'spear':'archer'}
    if((pick==='commando'||pick==='sniper'||pick==='bazooka'||pick==='aagun'||pick==='engineer')&&my.filter(u=>u.type===pick).length>=3+ai.diff*2){const alt=opts.filter(t=>t!==pick&&t!=='spy');if(!alt.length)continue;pick=alt[Math.floor(Math.random()*alt.length)]}
    if(b.type==='workshop'&&army.filter(u=>ud(u).tag==='sie'&&u.type!=='tank'&&u.type!=='mtank'&&u.type!=='mbt').length>=3)continue;if(b.type==='castle'){const h=opts.find(t=>isHero(t));pick=h&&Math.random()<.4?h:opts.find(t=>U[t].uu)||pick}
-   const n=ai.diff>0&&U[pick].tag!=='sie'&&!isHero(pick)&&rm>=5&&R.food>600?5:1;const c0=costOf(p,U[pick].cost,'u',pick);const c={};for(const r in c0)c[r]=c0[r]*n;if(afford(p,c)&&!(ai.saving&&army.length>=6&&nextPh&&R4.some(r=>(c[r]||0)>0&&R[r]-c[r]<(TECH[nextPh].cost[r]||0)))){pay(p,c);b.queue.push({u:pick,p:0,n});rm-=n}}}
+   const n=b.type==='airfield'?1:ai.diff>0&&U[pick].tag!=='sie'&&!isHero(pick)&&rm>=5&&R.food>600?5:1;/* aircraft are bought one at a time: five at once was never affordable */const c0=costOf(p,U[pick].cost,'u',pick);const c={};for(const r in c0)c[r]=c0[r]*n;if(afford(p,c)&&!(ai.saving&&army.length>=6&&nextPh&&R4.some(r=>(c[r]||0)>0&&R[r]-c[r]<(TECH[nextPh].cost[r]||0)))){pay(p,c);b.queue.push({u:pick,p:0,n});rm-=n}}}
  /* saving for the next age with a market: sell what is spare for the gold (and buy the stone) the age needs */
  if(ai.saving&&nextPh&&ai.t%2===0&&has('market',1)[0]){const c=TECH[nextPh].cost,sh=r=>(c[r]||0)-R[r];
   if(sh('gold')>0||sh('stone')>0){for(let n=0;n<3;n++){const s=['wood','food','stone'].filter(r=>R[r]>(c[r]||0)+400&&(p.barter[r]>26||R[r]>(c[r]||0)+2500)).sort((a,b)=>(R[b]-(c[b]||0))-(R[a]-(c[a]||0)))[0];if(!s)break;barter(p,s,false)}
@@ -1312,7 +1312,7 @@ function airborneTick(){if(peace())return;for(const p of P){if(!p.ai||p.alive===
   /* an island power keeps a second plane */if(ai.overseas&&ai.diff>=1&&planes.length===1&&p.res.gold>1200&&p.res.wood>500&&p.pop<p.popCap-6){const af=blds.find(b=>b.o===p.i&&b.type==='airfield'&&b.built>=1&&!b.queue.length),c=costOf(p,U.transport.cost,'u','transport');if(af&&afford(p,c)){pay(p,c);af.queue.push({u:'transport',p:0})}}
   const needF=ai.overseas?450:650,needG=ai.overseas?300:450;
   for(const t of planes){if(t.rtb||t.gar)continue;const ready=(t.abCd||0)<=S.t+12&&p.res.food>=needF&&p.res.gold>=needG&&p.pop+5<=p.popCap;
-   if(!ready){if(t.dz){t.dz=null}if(!t.task||t.task.k==='atk'){const b=airBase(t);if(b&&b.d>3){t.task={k:'move',x:b.x,y:b.y};t.path=null}else if(t.task)t.task=null}continue}
+   if(!ready){if(t.dz){t.dz=null}if(!t.gnd&&!t.fl&&(!t.task||t.task.k==='atk')){const b=airBase(t);if(b&&b.d>3){t.task={k:'move',x:b.x,y:b.y};t.path=null}else if(t.task)t.task=null}continue}
    let T=t.dz&&ents.get(t.dz.id);if(!T||T.dead||!isEnemy(p.i,T.o)){t.dz=null;const foes=blds.filter(b=>isEnemy(p.i,b.o)&&b.built>=1&&(b.type==='tc'||b.type==='castle'));const pool=foes.length?foes:blds.filter(b=>isEnemy(p.i,b.o)&&!B[b.type].flat&&!B[b.type].wall);if(!pool.length)continue;
     T=pool.sort((a,b)=>Math.hypot(a.x-t.x,a.y-t.y)-Math.hypot(b.x-t.x,b.y-t.y))[0];const z=dropZone(p.i,T);if(!z)continue;t.dz={id:T.id,x:z.x,y:z.y}}
    const d=Math.hypot(t.dz.x-t.x,t.dz.y-t.y);
