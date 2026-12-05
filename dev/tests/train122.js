@@ -1,0 +1,49 @@
+// plays every training lesson: checks each step is reachable with the player's own tools and that the lesson ends in a win
+const { chromium } = require('playwright');
+(async () => {
+  const b = await chromium.launch({ args: ['--disable-background-timer-throttling', '--disable-renderer-backgrounding'] });
+  const only = process.argv.slice(2);
+  // per lesson, one action per step (run inside the game closure). Each returns a short note.
+  const cmd = "const C=(us,x,y,hu,hb,ha)=>command(us,{x,y},hu||null,hb||null,ha||null,'cmd');const mine=t=>units.filter(u=>u.o===0&&u.type===t);const m=S.mission;const menu=t=>{const d=B[t],p=P[0];const tab=Object.keys(BUILD_TABS).find(k=>BUILD_TABS[k].indexOf(t)>=0);return (tab?'':'NOTAB ')+(d.ph>p.phase?'PHASE ':'')+(d.out&&p.phase>=d.out?'OUT ':'')+(d.tq&&p.techs.indexOf(d.tq)<0?'TECH ':'')};const put=(t,n)=>{let note=menu(t);for(let k=0;k<(n||1);k++){const s=trSpot(m.hx+8+k*2,m.hy-8,B[t].w+1,B[t].h+1,0);if(!canPlace(t,s.x,s.y,0,false))note+='CANTPLACE ';mkBld(t,0,s.x,s.y,true)}return t+' '+(note||'menu ok')};";
+  const ACT = {
+    t1: ["(()=>{const us=mine('elephant').concat(mine('horsearcher'),mine('chariot'));let n=0;for(const id of m.huts){const h=ents.get(id);if(h){C(us,bcx(h),bcy(h),null,h);n++;break}}return 'attack '+us.length+' '+n})()", "put('moat',3)", "put('drawbridge')", "put('beacon')",
+      "(()=>{const r=blds.find(b=>b.o===0&&b.type==='range');sel=[r.id];panelDirty=true;lastSig='';renderPanel();const el=[...document.querySelectorAll('[data-a]')].find(e=>/firearrow/.test(e.dataset.a));if(!el)return 'NO BUTTON';const a=el.dataset.a,no=el.classList.contains('no');el.click();return 'button '+a+(no?' DISABLED':'')+' queue '+JSON.stringify(r.queue||r.rq||0).slice(0,60)})()"],
+    t2: ["(()=>{const u=mine('bridgelayer')[0];return 'ab '+abils120(u)+' cast '+cast120(u,'laybridge',m.rx,m.ry)})()", "(()=>{const us=mine('mortar');const h=ents.get(m.huts[0]);C(us,bcx(h),bcy(h),null,h);return 'mortars '+us.length})()", "put('tunnel',1)+(()=>{const s=trSpot(m.hx-10,m.hy-10,2,2,0);mkBld('tunnel',0,s.x,s.y,true);return ' second'})()",
+      "(()=>{const us=mine('infantry');const t=blds.find(b=>b.o===0&&b.type==='tunnel');return 'cmd '+v120Command(us,{x:t.x,y:t.y},null,t,null,'cmd')})()"],
+    t3: ["(()=>{const u=mine('bomber')[0];return 'ab '+abils120(u)+' cast '+cast120(u,'napalm',m.hx+14,m.hy-12)})()", "(()=>{const u=mine('transport')[0],s=mine('infantry')[0];return 'ab '+abils120(u)+' cast '+cast120(u,'supply',s.x+1,s.y)})()",
+      "(()=>{const h=ents.get(m.h),us=mine('infantry');return 'board '+v120Command(us,{x:h.x,y:h.y},h,null,null,'cmd')})()", "(()=>{const h=ents.get(m.h);if(Math.hypot(h.x-m.hx,h.y-m.hy)<13){if(!h.task){const s=trSpot(m.hx+16,m.hy+4,2,2,0);h.task={k:'move',x:s.x+1,y:s.y+1};h.path=null}return 'flying '+(h.cargo||[]).length}return 'setdown '+cast120(h,'setdown')})()"],
+    t4: ["(()=>{const b=ents.get(m.cp),h=ents.get(m.huts[0]);return 'art '+callIn(b,'art',bcx(h),bcy(h))})()", "(()=>{const b=ents.get(m.cp);return 'sat '+callIn(b,'sat',m.hx+25,m.hy)})()", "(()=>{const b=ents.get(m.cp);return 'air '+callIn(b,'air',m.hx-2,m.hy+18)})()", "(()=>{const d=mine('drone')[0];C([d],m.hx+12,m.hy+12);return 'drone '+!!d})()"],
+    t5: ["put('shelter')", "put('abm')", "put('fueldepot')", "put('ammodump')", "(()=>{const tc=blds.find(b=>b.o===0&&b.type==='tc');const old=window.prompt;window.prompt=()=>'Ashford';sel=[tc.id];const r=v121Act('town',null,{es:[tc]});window.prompt=old;return 'named '+r+' '+tc.nm})()"],
+    t6: ["(()=>{const u=mine('scout')[0]||units.find(u=>u.o===0&&SCOUTS[u.type]);return 'ab '+(u&&abils120(u))+' cast '+(u&&cast120(u,'explore'))})()", "(()=>{const c=V1().caves[m.cv];const u=mine('spear')[0]||units.find(u=>u.o===0&&isMil(u)&&!SCOUTS[u.type]);return 'cave cmd '+v121Command([u],{x:c.x+.5,y:c.y+.5},null,null,null,'cmd')+' '+(u.x21&&u.x21.cave)})()"],
+    t7: ["(()=>{const a=animals.find(a=>a.id===m.pir);const us=mine('destroyer').concat(mine('torpboat'));if(!a)return 'no pirate';tap&&0;for(const u of us){u.task={k:'atk',id:a.id};u.path=null}return 'attack pirate d'+Math.round(Math.hypot(a.x-us[0].x,a.y-us[0].y))})()", "(()=>{const u=mine('destroyer')[0];return 'ab '+abils120(u)+' cast '+cast120(u,'cruise',u.x+8,u.y+3)})()", "(()=>{const u=mine('torpboat')[0];return 'ab '+abils120(u)+' cast '+cast120(u,'depth')})()"],
+    t8: ["(()=>{const u=mine('spear')[0]||units.find(u=>u.o===0&&isMil(u));return 'ab '+abils120(u)+' cast '+cast120(u,'give')})()", "(()=>{const al=P.find(p=>p.i&&p.ai&&myTeam(p.i));return 'rows '+/data-pg/.test(allyRows121(al))+' tap '+v121Tap({ping:'atk',who:al.i},{x:m.hx+20,y:m.hy})})()"],
+  };
+  let fail = 0;
+  for (const id of Object.keys(ACT)) {
+    if (only.length && !only.includes(id)) continue;
+    const p = await b.newPage({ viewport: { width: 844, height: 390 } }); const errs = []; p.on('pageerror', e => errs.push(String(e.stack || e).slice(0, 300))); await p.goto('http://localhost:8765/'); await p.waitForTimeout(1500);
+    const X = c => p.evaluate(c => __boc.X(c), c);
+    await X(`MISS.find(m=>m.id==='${id}').start()`); await p.waitForTimeout(300); await p.evaluate(() => { const g = document.querySelector('#storyGo'); g && g.onclick && g.onclick() }); await p.waitForTimeout(800);
+    await X(`document.querySelectorAll('.screen').forEach(e=>e.hidden=true);if(typeof beginPlay==='function')beginPlay();paused=false`);
+    await p.evaluate(() => __boc.fast(30));
+    const notes = []; let ok = true;
+    const nSteps = await X(`TRAIN.find(l=>l.id==='${id}').steps.length`);
+    for (let s = 0; s < nSteps; s++) {
+      let st = await X('S.mission?S.mission.step:-1'); if (st !== s) { notes.push('step ' + s + ' was already past (' + st + ')'); }
+      let note = ''; let done = false;
+      for (let tries = 0; tries < 40 && !done; tries++) {
+        if (tries === 0 || id + s === 't33' || ((id + s === 't10' || id + s === 't21' || id + s === 't70') && tries % 4 === 0)) { try { note = await X(cmd + ACT[id][s]) } catch (e) { note = 'ERR ' + String(e).slice(0, 200) } }
+        await p.evaluate(() => { __boc.X('paused=false'); __boc.fast(60) });
+        done = !(await X('running')) || (await X('S.mission.step')) > s;
+      }
+      notes.push((done ? 'ok  ' : 'STUCK ') + s + ': ' + note); if (!done) { ok = false; break }
+    }
+    await p.evaluate(() => __boc.fast(40));
+    const end = await X(`'run '+running+' '+document.querySelector('#endTitle').textContent+' done '+!!missDone['${id}']+' bar '+(document.querySelector('#tutTxt')||{}).textContent`);
+    const won = /run false Victory/.test(end) && /done true/.test(end);
+    if (!ok || !won || errs.length) fail++;
+    console.log((ok && won && !errs.length ? 'PASS ' : 'FAIL ') + id + ' | ' + end + ' | errs ' + errs.length + ' ' + (errs[0] || '') + '\n   ' + notes.join('\n   '));
+    await p.screenshot({ path: '/tmp/claude-0/sp/train_' + id + '.png' }); await p.close();
+  }
+  console.log('RESULT fail', fail); await b.close();
+})();

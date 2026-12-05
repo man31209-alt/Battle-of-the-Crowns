@@ -4229,8 +4229,9 @@ setTimeout(warmArt,300);setInterval(()=>{try{if(picQ||(performance.now()/100|0)%
 
 /* ---------- "What's new": a short card after an update, and from the Help screen ---------- */
 // newest first; add an entry (and raise VER) with every release
-const VER=121;
+const VER=122;
 const NEWS=[
+ [122,'The Training Ground',['<b>A Training Ground.</b> A new button on the main menu opens eight short practice lessons for the newest units, buildings and orders. Each one walks you through it step by step at the top of the screen. Resources never run out, the rival stays at home and nothing can be lost, so try things freely.','<b>The lessons.</b> Castle defences (moat, drawbridge, beacon, fire arrows, elephants and riders), Engineers (bridge-layer, mortars, tunnels), Air support (napalm, supply drop, helicopter lift), The command post (barrage, air strike, satellite, drone), The home front (shelter, interceptor, depots, naming a town), Scouts and caves, War at sea (pirates, cruise missile, depth charges) and Working with an ally (giving units, asking for an attack on a spot).','<b>Fixed.</b> A pirate ship sunk during a mission is now cleared away properly.']],
  [121,'Elephants, pirates and plots',['<b>New soldiers.</b> Mortar Team (lobs shells over walls), Early-Warning Plane (circles and shows you a wide area, and warns of incoming missiles), Bridge-Layer (tap water and it lays up to five tiles of bridge), and for some civilisations War Elephants (they trample, and can panic when badly hurt), War Chariots and Horse Archers (they shoot and keep their distance).','<b>New buildings.</b> Missile Interceptor (tries to shoot down missiles aimed at your town), Air-Raid Shelter (villagers run inside when enemy aircraft come, and return to work at the all-clear), Fuel Depot (stores more oil) and Ammunition Dump (your soldiers nearby hit harder). Both depots blow up badly if destroyed, so keep them away from your houses. Beacon Towers light up in a chain when the enemy is sighted. Sea Forts stand in open water. Dig a Moat to slow attackers and put a Drawbridge across it.','<b>New orders.</b> Bombers can fly a Napalm run that leaves the ground burning. Transport planes can make a Supply drop that heals your soldiers in the field. Submarines and destroyers fire Cruise missiles in the Modern age. Scouts have an Explore button and uncover the map on their own.','<b>Fire.</b> Research Fire Arrows at the archery range and Greek Fire at the dock: wooden buildings and ships that are hit keep burning for a while.','<b>Two new ways to play.</b> Capture the Flag: carry the enemy flag back to your own three times to win. Nomad start (in the game setup): no town at the beginning, just villagers, so you choose where to settle.','<b>A stealth campaign, Shadow Work.</b> Two chapters with a single agent and no army. Soldiers only notice the agent within two tiles. Being spotted raises an alarm; three alarms and you are caught, but an alarm is forgotten after half a minute of staying out of sight.','<b>Pirates and caves.</b> Pirate ships prowl sea maps and go for unguarded trade ships, fishing boats and oil rigs; sink one for plunder. Caves are scattered over the land: some hide gold, some hide trouble, and some run right through a mountain.','<b>Allies with a mind of their own.</b> An ally who thinks you are weak warns you, and may turn on you if you do nothing. A beaten enemy may offer to kneel as your vassal, fighting for you and paying tribute. In the Allies screen you can now tap a spot on the map for an ally to attack or defend, and any of your units has a Give to ally button.','<b>Small comforts.</b> A weather forecast near the top of the screen a minute before rain or a storm. Name your towns (select the Town Centre). A Random button when choosing a civilisation. Game controllers now work: stick to move the view, A to select, X to give an order.','<b>The computer uses the new things too.</b> It trains mortars, elephants, chariots, horse archers and early-warning planes, builds beacons, shelters, depots, interceptors and sea forts, and flies napalm runs and supply drops.']],
  [120,'The big one: air, sea and signals',['<b>A real air base.</b> The airfield is now one large building: a row of hangars, a control tower, an apron with helipads and two runways, so two aircraft can take off or land at the same time.','<b>New units.</b> Transport Helicopter (carries six soldiers: send them to it, fly, Set down), Recon Drone (circles where you send it), Flamethrower (burns out bunkers and towers), Scout Motorcycle, Amphibious Tank (swims), Armoured Bulldozer (drives through forest, flattens wire and trenches), Radio Jammer, Minesweeper and Repair Ship.','<b>New buildings.</b> Command Post (call an artillery barrage, an air strike or a satellite pass on the map), Code-breaking Station (warns you of enemy attacks), Lighthouse, Tunnel Entrance (build two: foot soldiers go in one and out the other), Oil Rig, Sea Mine, Dam (floods every ford) and Canal (dig from the water and ships can pass).','<b>New orders.</b> Artillery, engineers and warships lay Smoke screens; guns and warships Bombard a spot, so a fleet can shell the shore; Flares light up the night; minesweepers, torpedo boats and cruisers drop Depth charges.','<b>Queue orders.</b> Turn on Queue orders (or hold Shift on a computer) and each new order waits its turn. <b>Building plans:</b> place a building you cannot afford yet and your villagers start it when the money is there. <b>Name your soldiers</b> with the Name button.','<b>Bigger enemy invasions.</b> Computer players now sail in fleets of up to four transports with warships, a carrier and swimming tanks, shell your shore first, and use everything above: strikes, smoke, mines, tunnels, helicopter raids.','<b>Embargo.</b> Ask for one in the leader chat to cut a rival\'s trade; angry rivals embargo you. <b>Refugees</b> from a fallen town centre flee to their side\'s nearest town.','<b>A third campaign: The Long Shadow.</b> Five Modern-age chapters. <b>Operation Breakwater</b> reworked: bombard the bunkers, clear the mines, land with swimming tanks.','<b>Tap a resource.</b> With nothing selected, tap a tree, gold, stone, berries, fish, iron or horses and a small banner says what it is and how much is left.','<b>Backup.</b> Settings now has Save backup file and Restore from file, so your saves, stars and medals can move to another phone.']],
  [119,'Sea missions fixed',['<b>Operation Breakwater: the fleet can sail.</b> On some maps your ships started in a small pond cut off from the sea, so the landing could never happen. Fleets in missions now always start on the open sea.','<b>The sea chapters really need ships.</b> In Across the Narrow Sea and The Far Shore a sandbar let both armies simply walk over. Those two chapters now have deep water all the way, as the story says.','<b>The computer picks real beaches.</b> Its transports no longer aim for a shore that only touches a lake.']],
@@ -4402,7 +4403,7 @@ let campTab=0;
 function showCampaign(k){if(typeof k==='number')campTab=k;const C=CAMPS[campTab];let open=true;$('#campScr h2').textContent=C.n;$('#campScr .sub').textContent=C.sub+' Uses the civilization, colour and roofs you picked.';
  const tabs=`<div class="seg" style="margin-bottom:8px">${CAMPS.map((x,i)=>`<button data-ct="${i}" class="${i===campTab?'on':''}">${x.n}</button>`).join('')}</div>`;
  const guard=campTab===1&&GUARD&&GUARD.list&&GUARD.list.length?`<div class="ach got"><b>🎖 The Old Guard</b><span>${GUARD.list.map(g=>(g.r>=3?'★ ':'')+g.vn+' ('+(U[g.t]?U[g.t].n:g.t)+', '+g.k+' kills)').join(' · ')}</span></div>`:'';
- $('#campList').innerHTML=tabs+C.c.map((c,i)=>{const done=missDone[c.id],av=open;open=open&&!!done;return `<div class="ach ${done?'got':''}" style="${av?'':'opacity:.45'}"><b>${done?'✅':av?'⚔':'🔒'} Chapter ${i+1}: ${c.n} ${starTxt(c.id)}</b><span>${av?c.goal:'Finish the chapter before to unlock.'}</span>${av?`<button class="big" data-ch="${i}" style="margin-top:6px">${done?'Play again':'Play'}</button>`:''}</div>`}).join('')+guard;
+ $('#campList').innerHTML=tabs+C.c.map((c,i)=>{const done=missDone[c.id],av=open||!!C.free;open=open&&!!done;return `<div class="ach ${done?'got':''}" style="${av?'':'opacity:.45'}"><b>${done?'✅':av?(C.free?'🎯':'⚔'):'🔒'} ${C.free?'Lesson':'Chapter'} ${i+1}: ${c.n} ${C.free?'':starTxt(c.id)}</b><span>${av?c.goal:'Finish the chapter before to unlock.'}</span>${av?`<button class="big" data-ch="${i}" style="margin-top:6px">${done?'Play again':'Play'}</button>`:''}</div>`}).join('')+guard;
  $('#campList').querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>startChapter(C.c[+b.dataset.ch]));$('#campList').querySelectorAll('[data-ct]').forEach(b=>b.onclick=()=>showCampaign(+b.dataset.ct));$('#campScr').hidden=false}
 $('#campBtn').onclick=()=>showCampaign();
 /* ---------- stars, medals and the honour roll on the end-of-game report ---------- */
@@ -5285,7 +5286,7 @@ function abils121(u,out){const d=ud(u),t=u.type;
  if(CRUISERS[t]&&P[u.o].phase>=9)out.push('cruise');
  if(t==='bomber')out.push('napalm');
  if(t==='transport')out.push('supply');
- if(u.o===0&&!d.hero&&u.type!=='king'&&P[0].king!==u.id&&aiAllies().length&&!S.mission)out.push('give')}
+ if(u.o===0&&!d.hero&&u.type!=='king'&&P[0].king!==u.id&&aiAllies().length&&(!S.mission||S.mission.train))out.push('give')}
 function payAb(u,A){if(!A.cost)return true;const p=P[u.o];if(!afford(p,A.cost)){if(u.o===0)toast('Need '+need(p,A.cost),'bad');return false}pay(p,A.cost);return true}
 /* called from cast120 for the abilities above. Returns true if it happened. */
 function cast121(u,k,x,y){const A=AB120[k],me=u.o===0,v=V1();
@@ -5415,8 +5416,8 @@ function allyPing(i,k,x,y){const p=P[i];if(!p||!p.ai||!myTeam(i))return;if(chatO
 /* ---- pirates: neutral raiders on sea maps. They are 'animals' of type pirate so every side can shoot them. ---- */
 const PIR_PREY={merchant:1,fishboat:1,cog:1};
 function pirWater(x,y){x|=0;y|=0;return x>0&&y>0&&x<W-1&&y<H-1&&ter[y*W+x]===1&&!block[y*W+x]}
-function pirateTick(){const v=V1(),pr=v.pir;if(S.mission||S.tut||S.editor||S.hb||S.opts&&S.opts.nopirates)return;const L=animals.filter(a=>a.type==='pirate'&&!a.dead);
- if(!L.length){if(!pr.next){pr.next=S.t+420+Math.random()*240;return}if(S.t<pr.next||peace())return;pr.next=S.t+420+Math.random()*300;const sm=seaMap();if(!sm.big||(sm.sz&&sm.sz[sm.big]<N*.12))return;
+function pirateTick(){const v=V1(),pr=v.pir;if(S.tut||S.editor||S.hb||S.opts&&S.opts.nopirates)return;const L=animals.filter(a=>a.type==='pirate'&&!a.dead);
+ if(!L.length){if(S.mission)return;if(!pr.next){pr.next=S.t+420+Math.random()*240;return}if(S.t<pr.next||peace())return;pr.next=S.t+420+Math.random()*300;const sm=seaMap();if(!sm.big||(sm.sz&&sm.sz[sm.big]<N*.12))return;
   /* a spot on the open sea far from every ship and building */let best=null;for(let k=0;k<160;k++){const x=3+Math.floor(Math.random()*(W-6)),y=3+Math.floor(Math.random()*(H-6));if(sm.c[y*W+x]!==sm.big||!pirWater(x,y))continue;let near=1e9;for(const u of units)if(u.nav&&!u.air){const d=Math.hypot(u.x-x,u.y-y);if(d<near)near=d}for(const b of blds)if(!B[b.type].flat){const d=Math.hypot(bcx(b)-x,bcy(b)-y);if(d<near)near=d}if(near>16&&(!best||near>best.n))best={x,y,n:near}}
   if(!best)return;if(!units.some(u=>PIR_PREY[u.type])&&!blds.some(b=>B[b.type].rig))return;const n=2+Math.min(3,Math.floor(S.t/900));const sp=seaSpots(best,n+3);for(let k=0;k<n&&k<sp.length;k++){const a=mkAnimal('pirate',sp[k].x,sp[k].y);a.hp=a.mhp=260+Math.min(240,S.t/6);a.food=0;a.r=.5}
   pr.leave=S.t+240;if(running&&!S.spectate)toast('Pirate sails have been sighted. They prey on trade ships, fishing boats and oil rigs that sail unguarded.','bad');return}
@@ -5612,6 +5613,101 @@ const CAMP4=[
 U.assassin.atk=0;
 CAMP4.forEach(c=>{const ch=c;MISS.push({id:c.id,camp:1,n:c.n,d:c.goal,start(){startChapter(ch)},tick(){const m=S.mission;const r=ch.tick(m);if(r==='win'){missionWin(ch.outro);return true}if(typeof r==='string'){endGame(false,r);return true}objBar(r[0],r[1]);return false}})});
 CAMPS.push({n:'Shadow Work',sub:'Two stealth chapters. One agent, no army: slip past the patrols and strike.',c:CAMP4});
+/* ---------- training ground (v122): short practice lessons for the v120 and v121 units, buildings and orders ----------
+   Each lesson is a campaign chapter (so it uses startChapter / MISS / missionWin) with a list of steps. A step is [text, done(m)].
+   S.mission = {id, train:1, did:{ability:count}, step, ...}. The wrappers below count what the player does. The rival is kept at home,
+   resources and aircraft fuel are topped up, and nothing here can be lost. */
+{const c0=cast120;cast120=function(u,k,x,y){const r=c0(u,k,x,y);if(r&&u.o===0&&S&&S.mission&&S.mission.did)S.mission.did[k]=(S.mission.did[k]||0)+1;return r};
+ const ci0=callIn;callIn=function(b,k,x,y){const r=ci0(b,k,x,y);if(r&&b.o===0&&S&&S.mission&&S.mission.did)S.mission.did['call_'+k]=1;return r};
+ const g0=giveUnit;giveUnit=function(u,to){const mine=u.o===0;g0(u,to);if(mine&&S&&S.mission&&S.mission.did)S.mission.did.give=1};
+ const p0=allyPing;allyPing=function(i,k,x,y){p0(i,k,x,y);if(S&&S.mission&&S.mission.did&&P[i]&&P[i].ai&&P[i].ai.req)S.mission.did.ping=1}}
+const TR_O=x=>Object.assign({map:'mainland',size:'s',rivals:1,diff:0,peace:0,res:'high',vmode:'conquest',startAge:9,wild:false,seasons:0},x||{});
+function trBase(){const m=S.mission,tc=blds.find(b=>b.o===0&&b.type==='tc');m.train=1;m.did={};m.step=0;m.hx=tc.x+2;m.hy=tc.y+2;for(const u of units.slice())if(u.o===0&&isMil(u)&&!ud(u).hero)kill(u,null,true);
+ for(let y=tc.y-16;y<tc.y+20;y++)for(let x=tc.x-16;x<tc.x+20;x++)if(x>=0&&y>=0&&x<W&&y<H)explored[y*W+x]=1;return tc}
+function trUnits(list,x,y,o){o=o||0;const sp=spotsNear({x,y},list.length+3,0),out=[];list.forEach((t,k)=>{const q=sp[k];if(!q||!U[t])return;const u=mkUnit(t,o,q.x,q.y);u.hp=uMaxHp(u);out.push(u)});calcPop(P[o]);return out}
+function trAir(t,x,y){const u=mkUnit(t,0,clamp(x,3,W-4),clamp(y,3,H-4));u.hp=uMaxHp(u);u.gnd=0;u.fl=null;u.alt=1;return u}
+/* a free w x h patch of open land near x,y (at least r0 away) */
+function trSpot(x,y,w,h,r0){x=Math.round(x);y=Math.round(y);for(let r=r0||0;r<26;r++)for(let yy=y-r;yy<=y+r;yy++)for(let xx=x-r;xx<=x+r;xx++){if(Math.max(Math.abs(xx-x),Math.abs(yy-y))!==r)continue;if(xx<3||yy<3||xx+w>W-3||yy+h>H-3)continue;let ok=true;for(let b=0;b<h&&ok;b++)for(let a=0;a<w;a++){const i=(yy+b)*W+xx+a;if(ter[i]===1||ter[i]===2||ter[i]===4||occ[i]||block[i]||resT[i]){ok=false;break}}if(ok)return {x:xx,y:yy}}return null}
+function trBld(t,o,x,y,r0){const d=B[t],s=trSpot(x,y,d.w+1,d.h+1,r0);if(!s)return null;const b=mkBld(t,o,s.x,s.y,true);b.hp=bMaxHp(b);return b}
+/* practice huts: enemy houses that do nothing */
+function trHuts(m,x,y,n){m.huts=[];for(let k=0;k<n;k++){const b=trBld('house',1,x+k*3,y,0);if(b){b.hp=Math.min(b.hp,70);m.huts.push(b.id)}}return m.huts.length}
+const trHutsLeft=m=>(m.huts||[]).filter(id=>{const b=ents.get(id);return b&&!b.dead}).length;
+const trHas=(t,n)=>blds.filter(b=>b.o===0&&b.type===t&&b.built>=1).length>=(n||1);
+function trTech(...ts){const p=P[0];for(const t of ts){const q=B[t]&&B[t].tq;if(q&&p.techs.indexOf(q)<0)p.techs.push(q)}}
+function trTick(m,L){const p=P[0];for(const q of P){if(q.ai){q.ai.nextWave=q.ai.t+600;if(q.ai.waves&&q.ai.waves.size)q.ai.waves=new Set()}}
+ for(const r of ['food','wood','gold','stone'])if(p.res[r]<1500)p.res[r]=1500;if(p.res.oil!=null&&p.res.oil<300)p.res.oil=300;
+ for(const u of units)if(u.o===0&&u.air&&u.fuel!=null&&AIRFUEL[u.type]&&u.fuel<AIRFUEL[u.type]*.5)u.fuel=AIRFUEL[u.type];
+ if(L.keep)L.keep(m);
+ while(m.step<L.steps.length&&L.steps[m.step][1](m)){m.step++;sfx('ready');if(m.step<L.steps.length)toast('Done! Next: '+L.steps[m.step][0],'good')}
+ if(m.step>=L.steps.length)return 'win';
+ return [`<b>Training · ${L.n}</b> · step ${m.step+1} of ${L.steps.length}`,L.steps[m.step][0]]}
+const TRAIN=[
+ {id:'t1',n:'Castle defences',o:TR_O({startAge:3}),
+  intro:'Moats, drawbridges, beacon towers and fire arrows, plus the three old-world riders: war elephants, war chariots and horse archers.',
+  goal:'Follow the steps at the top of the screen. Nothing can go wrong here: resources never run out and the rival stays at home.',outro:'That is the medieval kit. Elephants, chariots and horse archers are only trained by some civilisations: look in the stable.',
+  setup(){const m=S.mission,tc=trBase();trTech('moat','drawbridge','beacon');trUnits(['elephant','elephant','horsearcher','horsearcher','horsearcher','chariot','chariot'],tc.x+2,tc.y+8);trHuts(m,tc.x-4,tc.y+15,2);trBld('range',0,tc.x+8,tc.y+2,4);
+   toast('Your riders wait south of the town. The two practice huts are a little further south.','good')},
+  steps:[['Select your elephants and riders (drag a box round them) and tap the red practice huts to knock them down.',m=>trHutsLeft(m)===0],
+   ['Select a villager, open Build, choose the defence tab and dig three Moat tiles in a row.',()=>trHas('moat',3)],
+   ['Build a Drawbridge at the end of the moat or on it. Only your side can cross it.',()=>trHas('drawbridge')],
+   ['Build a Beacon Tower. Beacons light up in a chain when an enemy comes near.',()=>trHas('beacon')],
+   ['Tap the Archery Range and research Fire Arrows. Arrows then set wooden buildings alight.',()=>!!(P[0].m&&P[0].m.fireArr)]]},
+ {id:'t2',n:'Engineers',o:TR_O(),
+  intro:'The bridge-layer, the mortar team and tunnels.',goal:'Follow the steps at the top of the screen.',outro:'Bridges for the tanks, tunnels for the infantry, mortars for whatever hides behind a wall.',
+  setup(){const m=S.mission,tc=trBase();trTech('tunnel');/* a short stream to bridge */const s=trSpot(tc.x-2,tc.y+12,7,3,0);if(s){const y=s.y+1;for(let k=2;k<=4;k++){const i=y*W+s.x+k;clearRes(i);ter[i]=1}m.rx=s.x+3.5;m.ry=y+.5;if(typeof renderGround==='function')renderGround(S.seed);
+    const u=mkUnit('bridgelayer',0,s.x+.5,y+.5);u.hp=uMaxHp(u)}trUnits(['mortar','mortar','infantry','infantry','infantry'],tc.x+6,tc.y+7);trHuts(m,tc.x+10,tc.y+16,1);
+   if(m.rx)pings.push({x:m.rx,y:m.ry,t:S.t});toast('The bridge-layer is parked beside a small stream south of the town.','good',m.rx?{x:m.rx,y:m.ry}:null)},
+  keep(m){if(!m.tun&&units.some(u=>u.o===0&&u.tun))m.tun=1},
+  steps:[['Select the Bridge-Layer, press Lay bridge, then tap the water of the stream.',m=>!!m.did.laybridge],
+   ['Select the Mortar Teams and tap the red practice hut. Mortars lob shells over walls.',m=>trHutsLeft(m)===0],
+   ['Select a villager, open Build and put up two Tunnel Entrances, some way apart.',()=>trHas('tunnel',2)],
+   ['Select the infantry and tap one Tunnel Entrance. They come out of the other. Only foot soldiers fit.',m=>!!m.tun]]},
+ {id:'t3',n:'Air support',o:TR_O(),
+  intro:'Napalm runs, supply drops and the transport helicopter.',goal:'Follow the steps at the top of the screen. The aircraft never run out of fuel here.',outro:'Napalm burns your own men too, so mind where you put it.',
+  setup(){const m=S.mission,tc=trBase();trAir('bomber',tc.x+2,tc.y-4);trAir('transport',tc.x+6,tc.y-4);const h=trAir('theli',tc.x-3,tc.y+7);m.h=h.id;const us=trUnits(['infantry','infantry','infantry','infantry','infantry','infantry'],tc.x-3,tc.y+10);us.forEach(u=>{u.hp=uMaxHp(u)*.4});
+   toast('A bomber and a transport plane circle over the town. The helicopter and six tired soldiers are south-west of it.','good')},
+  steps:[['Select the Bomber, press Napalm run and tap some empty ground away from the town.',m=>!!m.did.napalm],
+   ['Select the Transport plane, press Supply drop and tap beside your wounded soldiers. The crate heals them.',m=>!!m.did.supply],
+   ['Select the soldiers and tap the Transport Helicopter to send them aboard (it carries six).',m=>{const h=ents.get(m.h);return !h||(h.cargo||[]).length>=3}],
+   ['Select the helicopter, fly it well away from the town, then press Set down.',m=>{const h=ents.get(m.h);return !h||(!!m.did.setdown&&Math.hypot(h.x-m.hx,h.y-m.hy)>11)}]]},
+ {id:'t4',n:'The command post',o:TR_O(),
+  intro:'Artillery barrages, air strikes and satellite passes called from the Command Post, and the recon drone.',goal:'Follow the steps at the top of the screen.',outro:'In a real game each call costs gold and takes a while to be ready again.',
+  setup(){const m=S.mission,tc=trBase();const b=trBld('cmdpost',0,tc.x+7,tc.y+6,3);m.cp=b&&b.id;trUnits(['drone'],tc.x+2,tc.y+7);trHuts(m,tc.x-2,tc.y+17,2);if(b)pings.push({x:bcx(b),y:bcy(b),t:S.t});
+   toast('The Command Post stands beside your town. Two practice huts are to the south.','good',b?{x:bcx(b),y:bcy(b)}:null)},
+  steps:[['Tap the Command Post, press Artillery barrage and tap the red practice huts to the south.',m=>!!m.did.call_art],
+   ['Press Satellite pass and tap any dark part of the map to see it for twenty seconds.',m=>!!m.did.call_sat],
+   ['Press Air strike and tap the practice huts again.',m=>!!m.did.call_air],
+   ['Select the Recon Drone and send it anywhere. It circles there and shows you the ground.',()=>units.some(u=>u.o===0&&u.type==='drone'&&u.orb)]]},
+ {id:'t5',n:'The home front',o:TR_O(),
+  intro:'Air-raid shelters, missile interceptors, fuel and ammunition depots, and naming your town.',goal:'Follow the steps at the top of the screen.',outro:'Keep the depots away from your houses: when one is destroyed it takes its neighbours with it.',
+  setup(){trBase();trTech('shelter','abm','fueldepot','ammodump');toast('Your villagers are ready. Everything here is in the Build menu.','good')},
+  steps:[['Select a villager, open Build and put up an Air-Raid Shelter (defence tab). Villagers run inside when enemy aircraft come.',()=>trHas('shelter')],
+   ['Build a Missile Interceptor. It tries to shoot down missiles aimed at your town.',()=>trHas('abm')],
+   ['Build a Fuel Depot (economy tab). It stores more oil.',()=>trHas('fueldepot')],
+   ['Build an Ammunition Dump. Your soldiers near it hit harder.',()=>trHas('ammodump')],
+   ['Tap your Town Centre, press Name and give the town a name.',()=>blds.some(b=>b.o===0&&b.nm)]]},
+ {id:'t6',n:'Scouts and caves',o:TR_O({startAge:3}),
+  intro:'Scouts that explore on their own, and the caves scattered over the land.',goal:'Follow the steps at the top of the screen.',outro:'In a real game some caves hide gold, some hide trouble, and some run right through a mountain.',
+  setup(){const m=S.mission,tc=trBase(),v=V1();trUnits(['scout','spear','spear'],tc.x+2,tc.y+7);const s=trSpot(tc.x+3,tc.y+14,3,3,0);if(s){v.caves.push({x:s.x+1,y:s.y+1,m:0,k:'gold',amt:400});m.cv=v.caves.length-1;pings.push({x:s.x+1.5,y:s.y+1.5,t:S.t})}
+   toast('A scout and two spearmen wait south of the town. There is a cave a little further south.','good',s?{x:s.x+1.5,y:s.y+1.5}:null)},
+  steps:[['Select the Scout and press Explore. It rides off to uncover the map by itself; any order stops it.',m=>!!m.did.explore],
+   ['Select a spearman and tap the cave mouth south of the town to send him in.',m=>{const c=V1().caves[m.cv];return !c||!!c.done}]]},
+ {id:'t7',n:'War at sea',o:TR_O({map:'islands'}),
+  intro:'Pirates, cruise missiles and depth charges.',goal:'Follow the steps at the top of the screen.',outro:'Pirates only bother ships that sail unguarded. An escort keeps them off.',
+  setup(){const m=S.mission,tc=trBase();const w=openShore(tc.x+2,tc.y+2,40);if(!w){m.step=99;return}const sp=seaSpots(w,10);const mk=(t,q)=>{const u=mkUnit(t,0,q.x,q.y);u.hp=uMaxHp(u);return u};mk('destroyer',sp[0]);mk('destroyer',sp[1]);mk('torpboat',sp[2]);
+   /* the pirate starts out of gun range, on the same sea */let pq=sp[sp.length-1];{const big=seaSpots(w,140);let bd=0;for(const q of big){const d=Math.hypot(q.x-sp[0].x,q.y-sp[0].y);if(d>bd&&d<30){bd=d;pq=q}}}const a=mkAnimal('pirate',pq.x,pq.y);if(a){a.hp=a.mhp=320;a.food=0;a.r=.5;m.pir=a.id;pings.push({x:a.x,y:a.y,t:S.t})}for(let y=(w.y|0)-14;y<w.y+14;y++)for(let x=(w.x|0)-14;x<w.x+14;x++)if(x>=0&&y>=0&&x<W&&y<H)explored[y*W+x]=1;
+   pings.push({x:sp[0].x,y:sp[0].y,t:S.t});toast('Two destroyers and a torpedo boat are at your shore. A pirate ship is prowling nearby.','good',{x:sp[0].x,y:sp[0].y})},
+  steps:[['Select your warships and tap the pirate ship (black sails) to sink it.',m=>!m.pir||!animals.some(a=>a.id===m.pir&&!a.dead)],
+   ['Select a Destroyer, press Cruise missile and tap a spot on the map you have already seen.',m=>!!m.did.cruise],
+   ['Select the Torpedo Boat and press Depth charges. In a real game this is how you hunt submarines.',m=>!!m.did.depth]]},
+ {id:'t8',n:'Working with an ally',o:TR_O({allies:1,startAge:3}),
+  intro:'Giving units to an ally and asking an ally to attack or defend a spot.',goal:'Follow the steps at the top of the screen.',outro:'An ally who thinks you are weak may refuse, or even turn on you. Gifts keep them friendly.',
+  setup(){const tc=trBase();trUnits(['spear','spear','spear','spear'],tc.x+2,tc.y+7);toast('Four spearmen wait south of the town. Your ally is somewhere on the map.','good')},
+  steps:[['Select one or more spearmen and press Give to ally. They join your ally\'s army.',m=>!!m.did.give],
+   ['Open the 🤝 screen, choose Allies, press "Attack a spot I tap" (or Defend), then tap anywhere on the map.',m=>!!m.did.ping]]}];
+TRAIN.forEach(L=>{L.tick=m=>trTick(m,L);MISS.push({id:L.id,camp:1,n:L.n,d:L.goal,start(){startChapter(L)},tick(){const m=S.mission,r=L.tick(m);if(r==='win'){missionWin(L.outro);return true}objBar(r[0],r[1]);return false}})});
+CAMPS.push({n:'Training Ground',sub:'Eight short practice lessons for the newest units, buildings and orders. Play them in any order; nothing can be lost.',c:TRAIN,free:1});
+{const b=document.getElementById('trainBtn');if(b)b.onclick=()=>showCampaign(CAMPS.length-1)}
 
 /* ---------- game setup ---------- */
 const STARTRES={low:{food:200,wood:200,stone:100,gold:100},std:{food:300,wood:300,stone:200,gold:200},high:{food:1000,wood:1000,stone:1000,gold:1000}};

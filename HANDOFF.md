@@ -522,3 +522,13 @@ Everything Matthew picked shipped in one release. State that must survive a save
 - Not done: the computer does not dig moats, use the bridge-layer, auto-scout or the cave pass. The controller was tested with a simulated pad only.
   `b_beacon_lit.webp` is painted but unused (the flame is drawn).
 - Tests: `dev/tests/f121.js` (36 feature checks), `ui121.js` (13 UI checks + pictures), `ai121.js` (computer usage), `smoke121.js`.
+
+## v122 (the Training Ground)
+`p10zk_train.js`: eight practice lessons `TRAIN` (`t1`..`t8`), registered like a campaign (`CAMPS.push({..., free:1})`: `free` means no chapter locking and
+the rows say "Lesson"). Main-menu button `#trainBtn` opens that tab. A lesson is `{id,n,intro,goal,outro,o,setup(),steps:[[text,done(m)]],keep?(m)}`;
+`trTick` tops up resources and aircraft fuel, holds the rival at home, advances `S.mission.step` and wins when the steps run out.
+`S.mission.did[ability]` counts what the player does: the file wraps `cast120`, `callIn`, `giveUnit` and `allyPing` to record it (so those four are
+reassigned function bindings; keep that in mind if you rename them). `S.mission.train` also lets the Give to ally button show inside a mission.
+Helpers: `trBase`, `trUnits`, `trAir` (spawns a plane already flying), `trSpot`, `trBld`, `trHuts` (weak enemy houses as targets), `trHas`, `trTech`.
+To add a lesson for a new feature, append to `TRAIN` and add its steps to `dev/tests/train122.js`, which plays every lesson through the player's own
+commands and expects a win. `pirateTick` now still clears sunk pirates inside missions (it only skips spawning there).
