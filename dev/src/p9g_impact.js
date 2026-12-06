@@ -18,7 +18,7 @@ function ICE(){if(!S||!S.frozen)return;if(!iceCv){iceMap();iceCv=document.create
 /* ---------- screen shake, debris and haptics ---------- */
 let SHAKE=0;const DEB=[];
 function onScreen(x,y){const p=PJ(x,y,0);return p[0]>cam.x-60&&p[0]<cam.x+VW/cam.z+60&&p[1]>cam.y-60&&p[1]<cam.y+VH/cam.z+60}
-function impact(x,y,amt,deb,col,buzz){if(!onScreen(x,y))return;if(SETS.gfx!==0)SHAKE=Math.min(14,SHAKE+amt);for(let k=0;k<deb&&DEB.length<260;k++){const a=Math.random()*6.283,s=.6+Math.random()*2.2;DEB.push({x,y,z:4+Math.random()*10,vx:Math.cos(a)*s,vy:Math.sin(a)*s,vz:30+Math.random()*60,r:1.2+Math.random()*2.4,c:col[(Math.random()*col.length)|0],rot:Math.random()*6,vr:(Math.random()-.5)*14,t:0})}
+function impact(x,y,amt,deb,col,buzz){if(!onScreen(x,y))return;/* v124: the screen no longer shakes */for(let k=0;k<deb&&DEB.length<260;k++){const a=Math.random()*6.283,s=.6+Math.random()*2.2;DEB.push({x,y,z:4+Math.random()*10,vx:Math.cos(a)*s,vy:Math.sin(a)*s,vz:30+Math.random()*60,r:1.2+Math.random()*2.4,c:col[(Math.random()*col.length)|0],rot:Math.random()*6,vr:(Math.random()-.5)*14,t:0})}
  if(buzz&&SETS.vib&&navigator.vibrate)try{navigator.vibrate(buzz)}catch(e){}}
 function shk(){if(SHAKE<.15){SHAKE=0;return [0,0]}const s=SHAKE;SHAKE*=.86;return [(Math.random()*2-1)*s,(Math.random()*2-1)*s]}
 function debUpdate(dt){if(!DEB.length||paused)return;for(let i=DEB.length-1;i>=0;i--){const d=DEB[i];d.t+=dt;d.x+=d.vx*dt*.5;d.y+=d.vy*dt*.5;d.vz-=140*dt;d.z+=d.vz*dt;d.rot+=d.vr*dt;if(d.z<0){d.z=0;d.vz=-d.vz*.3;d.vx*=.5;d.vy*=.5;d.vr*=.5}if(d.t>2.6)DEB.splice(i,1)}}

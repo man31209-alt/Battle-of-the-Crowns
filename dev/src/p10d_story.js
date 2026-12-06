@@ -3,7 +3,7 @@
 let missDone={};try{missDone=JSON.parse(localStorage.getItem('boc-missions')||'{}')}catch(e){}
 function objBar(txt,sub){const b=$('#tutBar');document.body.classList.toggle('hasObj',!!txt);if(!txt){b.hidden=true;$('#tutTxt').textContent='';$('#tutSub').textContent='';return}b.hidden=false;$('#tutTxt').innerHTML=txt;$('#tutSub').textContent=sub||''}
 const fmt=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
-function launch(o,after){if(o.wild==null)o.wild=false;$('#title').hidden=true;$('#end').hidden=true;$('#missScr').hidden=true;$('#loading').hidden=false;setTimeout(()=>{newGame(o,false);after();$('#loading').hidden=true;beginPlay();storyTick(true)},30)}
+function launch(o,after){if(o.wild==null)o.wild=false;$('#title').hidden=true;$('#end').hidden=true;$('#missScr').hidden=true;$('#loading').hidden=false;setTimeout(()=>{/* v124: missions, battles and lessons were laid out for the old map sizes and keep them */newGame(SIZES[o.size+'0']?Object.assign({},o,{size:o.size+'0'}):o,false);after();$('#loading').hidden=true;beginPlay();storyTick(true)},30)}
 /* tutorial */
 const FINE=typeof matchMedia==='function'&&matchMedia('(pointer:fine)').matches&&!('ontouchstart' in window);
 const TUT=[

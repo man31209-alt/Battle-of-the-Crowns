@@ -17,8 +17,8 @@ Object.assign(B,{
  ammodump:{n:'Ammunition Dump',w:2,h:2,hp:800,cost:{wood:150,gold:150},tm:35,ph:7,los:5,depot:'ammo',d:'Your units within 7 tiles do 15% more damage. It goes up in one enormous blast when it is destroyed.'},
  beacon:{n:'Beacon Tower',w:1,h:1,hp:500,cost:{wood:40,stone:40},tm:20,ph:0,los:9,beacon:1,d:'Lights its fire when enemy soldiers come near. Other beacons within 22 tiles light in turn, and you are told where the enemy was seen.'},
  seafort:{n:'Sea Fort',w:2,h:2,hp:2600,cost:{stone:450,gold:250},tm:70,ph:5,los:13,arr:{n:2,r:11,a:40,kind:'ball',cd:4,fix:1,bon:{shp:60}},water:1,deepok:1,any:1,nocap:1,d:'A gun fort built on open water to guard a strait. It builds itself from a barge.'},
- moat:{n:'Moat',w:1,h:1,hp:400,cost:{wood:8},tm:6,ph:1,los:0,flat:1,any:1,nocap:1,moat:1,d:'A water-filled ditch. Enemies wade through at a crawl and take half again as much damage while they are in it. Your own side should cross by a drawbridge.'},
- drawbridge:{n:'Drawbridge',w:1,h:1,hp:900,cost:{wood:60},tm:10,ph:1,los:1,flat:1,any:1,nocap:1,moat:1,dbr:1,d:'Put it in line with your moat. It is down for you and your allies and up for everybody else.'}});
+ moat:{n:'Moat',w:1,h:1,hp:400,cost:{wood:8},tm:6,ph:1,los:0,flat:1,any:1,nocap:1,moat:1,d:'A ditch full of water. Nobody on foot, on horseback or on wheels can cross it: not the enemy and not you. Put a drawbridge in it for your own side. Attackers have to fill it in first.'},
+ drawbridge:{n:'Drawbridge',w:1,h:1,hp:900,cost:{wood:60},tm:10,ph:1,los:1,flat:1,any:1,nocap:1,moat:1,dbr:1,d:'Put it in line with your moat. It is down for you and your allies, and it lifts when an enemy comes near, so they cannot cross.'}});
 Object.assign(TECH,{
  firearrow:{n:'Fire Arrows',ph:1,cost:{food:150,gold:100},tm:40,ic:'arrow',d:'Archers and arrow towers set ships and wooden buildings alight: they go on burning for a few seconds after each hit.',fx:m=>{m.fireArr=1}},
  greekfire:{n:'Greek Fire',ph:2,cost:{food:200,gold:250},tm:50,ic:'arrow',d:'Your war galleys spray liquid fire. Enemy ships they hit burn fiercely.',fx:m=>{m.greek=1}}});
@@ -46,7 +46,7 @@ const aiAllies=()=>P.filter(p=>p.i&&p.ai&&p.alive!==false&&myTeam(p.i));
 
 /* extra abilities: called from abils120 */
 function abils121(u,out){const d=ud(u),t=u.type;
- if(SCOUTS[t]&&u.o===0)out.push('explore');
+ if(u.o===0&&(SCOUTS[t]||(isMil(u)&&!d.rail&&!u.air)))out.push('explore');/* v124: every soldier and warship can be sent exploring */
  if(d.blay)out.push('laybridge');
  if(CRUISERS[t]&&P[u.o].phase>=9)out.push('cruise');
  if(t==='bomber')out.push('napalm');
@@ -98,7 +98,9 @@ function burnTick(){const v=V1(),L=v.burn;for(let i=L.length-1;i>=0;i--){const q
 
 /* ---- moat and drawbridge: a speed map. moatM[i] = owner+1 of the ditch, dbM[i] = 1 where a drawbridge is ---- */
 let moatM=null,dbM=null,moatN=0;
-function moatSync(){if(!moatM||moatM.length!==N){moatM=new Uint8Array(N);dbM=new Uint8Array(N)}else if(moatN){moatM.fill(0);dbM.fill(0)}moatN=0;for(const b of blds){const d=B[b.type];if(!d.moat||b.built<1||b.dead)continue;const i=b.y*W+b.x;moatM[i]=b.o+1;if(d.dbr)dbM[i]=1;moatN++}}
+function moatSync(){if(!moatM||moatM.length!==N){moatM=new Uint8Array(N);dbM=new Uint8Array(N)}else if(moatN){moatM.fill(0);dbM.fill(0)}moatN=0;for(const b of blds){const d=B[b.type];if(!d.moat||b.built<1||b.dead)continue;const i=b.y*W+b.x;moatM[i]=b.o+1;if(d.dbr)dbM[i]=1;moatN++;if(occ[i]===b.id)block[i]=d.dbr?3:2}}
+/* v124: an enemy moat or drawbridge in the way of a blocked attacker: it fills the ditch in (or breaks the bridge) to get across */
+function moatNear(u,r){let best=null,bd=r;for(const b of blds){if(!B[b.type].moat||b.dead||b.built<1||!isEnemy(u.o,b.o))continue;const d=rectDist(u.x,u.y,b.x,b.y,1,1)-(B[b.type].dbr?.6:0);if(d<bd){bd=d;best=b}}return best}
 function moatMul(u){if(!moatN||u.nav||u.air)return 1;const i=(u.y|0)*W+(u.x|0),m=moatM[i];if(!m)return 1;const fr=!isEnemy(m-1,u.o);if(dbM[i])return fr?1:.3;return fr?.5:.3}
 function moatFill(){if(!moatN)return;for(const u of units){if(!ud(u).doze||u.gar||u.dead)continue;for(const b of blds.slice()){if(!B[b.type].moat||b.dead||!isEnemy(u.o,b.o))continue;if(Math.abs(b.x+.5-u.x)<1.4&&Math.abs(b.y+.5-u.y)<1.4){kill(b,u.o);fx.push({k:'dust',x:b.x+.5,y:b.y+.5,t:0,life:.8,s:1})}}}}
 
@@ -106,10 +108,10 @@ function moatFill(){if(!moatN)return;for(const u of units){if(!ud(u).doze||u.gar
 function skirmTick(){if(peace())return;for(const u of units){const D=ud(u);if(!D.skirm||u.gar||u.dead||!u.mv)continue;if((u.skT||0)>S.t)continue;const t=u.task;if(!t||(t.k!=='move'&&t.k!=='amove'&&t.k!=='patrol'))continue;const e=nearestEnemy(u,uRng(u),false);if(!e)continue;shoot(u.x,u.y-.35,e,dmgTo(uAtk(u),D.at,D.bon,e),u.o,u.id);u.skT=S.t+D.rate*1.25;u.face=e.x<u.x?-1:1}}
 
 /* ---- auto-scout ---- */
-function scoutTick(){for(const u of units){const q=u.x21;if(!q||!q.auto||u.o!==0||u.dead)continue;if(u.gar||u.gnd&&u.fl){continue}if(u.task){if(!u.task.x21a&&!u.task.orb){q.auto=0;panelDirty=true;lastSig=''}else if(u.task.x21a&&explored[(u.task.y|0)*W+(u.task.x|0)]&&Math.hypot(u.task.x-u.x,u.task.y-u.y)<(ud(u).los-2)){u.task=null;u.path=null}else continue}
-  if(u.air&&u.orb)u.orb=null;const nv=mvNav(u),lc=nv===3?null:landComp(),me=lc?lc[(u.y|0)*W+(u.x|0)]:0;let best=null,bs=1e9;const bad=q.bad||(q.bad=[]);
-  for(let k=0;k<70;k++){const r=k<30?6+Math.random()*14:Math.random()*Math.max(W,H),a=Math.random()*6.283;let x=k<30?u.x+Math.cos(a)*r:2+Math.random()*(W-4),y=k<30?u.y+Math.sin(a)*r:2+Math.random()*(H-4);x=clamp(x|0,2,W-3);y=clamp(y|0,2,H-3);const i=y*W+x;if(explored[i])continue;if(nv!==3&&(ter[i]===1||ter[i]===4||block[i]||lc[i]!==me))continue;if(bad.some(z=>Math.abs(z[0]-x)<3&&Math.abs(z[1]-y)<3))continue;const s=Math.hypot(x-u.x,y-u.y);if(s<bs){bs=s;best=[x,y]}}
-  if(!best){q.miss=(q.miss||0)+1;if(q.miss>4){q.auto=0;q.miss=0;toast('Nothing more to find that this scout can reach.','good',{x:u.x,y:u.y});panelDirty=true;lastSig=''}continue}q.miss=0;
+function scoutTick(){for(const u of units){const q=u.x21;if(!q||!q.auto||u.o!==0||u.dead)continue;if(u.gar||u.gnd&&u.fl){continue}if(u.task){if(u.task.auto&&!u.task.x21a){/* v124: an explorer that stops to fight goes on exploring afterwards */continue}if(!u.task.x21a&&!u.task.orb){q.auto=0;panelDirty=true;lastSig=''}else if(u.task.x21a&&explored[(u.task.y|0)*W+(u.task.x|0)]&&Math.hypot(u.task.x-u.x,u.task.y-u.y)<(ud(u).los-2)){u.task=null;u.path=null}else continue}
+  if(u.air&&u.orb)u.orb=null;const nv=mvNav(u),wat=nv===1,lc=nv===3||wat?null:landComp(),me=lc?lc[(u.y|0)*W+(u.x|0)]:0;let best=null,bs=1e9;const bad=q.bad||(q.bad=[]);
+  for(let k=0;k<70;k++){const r=k<30?6+Math.random()*14:Math.random()*Math.max(W,H),a=Math.random()*6.283;let x=k<30?u.x+Math.cos(a)*r:2+Math.random()*(W-4),y=k<30?u.y+Math.sin(a)*r:2+Math.random()*(H-4);x=clamp(x|0,2,W-3);y=clamp(y|0,2,H-3);const i=y*W+x;if(explored[i])continue;if(wat?(ter[i]!==1||block[i]):nv!==3&&(ter[i]===1||ter[i]===4||block[i]||lc[i]!==me))continue;if(bad.some(z=>Math.abs(z[0]-x)<3&&Math.abs(z[1]-y)<3))continue;const s=Math.hypot(x-u.x,y-u.y);if(s<bs){bs=s;best=[x,y]}}
+  if(!best){q.miss=(q.miss||0)+1;if(q.miss>4){q.auto=0;q.miss=0;toast('Nothing more to find that this '+(SCOUTS[u.type]?'scout':ud(u).n.toLowerCase())+' can reach.','good',{x:u.x,y:u.y});panelDirty=true;lastSig=''}continue}q.miss=0;
   if(q.last&&Math.hypot(q.last[0]-u.x,q.last[1]-u.y)<1.2){bad.push(q.goal||best);if(bad.length>40)bad.shift()}q.last=[u.x,u.y];q.goal=best;u.task={k:'move',x:best[0]+.5,y:best[1]+.5,x21a:1};u.path=null}}
 
 /* ---- early-warning plane, missile interceptor ---- */
@@ -210,7 +212,7 @@ function caveGen(){const v=V1();v.caveDone=1;if(S.mission||S.tut||S.editor||S.hb
  /* the pass: two mouths 7-18 tiles apart with mostly mountain between them */
  for(let k=0;k<400;k++){const a=m[(Math.random()*m.length)|0],b=m[(Math.random()*m.length)|0],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(d<7||d>18||!far(a[0],a[1],9)||!far(b[0],b[1],9))continue;let mo=0;const n=Math.ceil(d);for(let s=1;s<n;s++){const x=Math.round(a[0]+(b[0]-a[0])*s/n),y=Math.round(a[1]+(b[1]-a[1])*s/n);if(ter[y*W+x]===4)mo++}if(mo<n*.6)continue;
   v.caves.push({x:a[0],y:a[1],m:a[2],k:'pass',mate:1},{x:b[0],y:b[1],m:b[2],k:'pass',mate:0});break}
- const want={s:2,m:3,l:4}[S.size]||3;for(let k=0;k<300&&v.caves.filter(c=>c.k==='gold').length<want;k++){const a=m[(Math.random()*m.length)|0];if(!far(a[0],a[1],14))continue;v.caves.push({x:a[0],y:a[1],m:a[2],k:'gold',amt:150+50*Math.floor(Math.random()*6)})}}
+ const want={s:2,m:3,l:4}[String(S.size||'m')[0]]||3;for(let k=0;k<300&&v.caves.filter(c=>c.k==='gold').length<want;k++){const a=m[(Math.random()*m.length)|0];if(!far(a[0],a[1],14))continue;v.caves.push({x:a[0],y:a[1],m:a[2],k:'gold',amt:150+50*Math.floor(Math.random()*6)})}}
 function caveAt(w){const v=S.v121;if(!v||!v.caves)return -1;for(let i=0;i<v.caves.length;i++){const c=v.caves[i];const mx=c.m%W+.5,my=(c.m/W|0)+.5;if(Math.hypot(c.x+.5-w.x,c.y+.5-w.y)<1.1||Math.hypot(mx-w.x,my-w.y)<.9)return i}return -1}
 function caveSay(i){const c=S.v121.caves[i];if(!explored[c.y*W+c.x])return false;toast(c.k==='gold'?(c.done?'An empty cave. Whatever was here is gone.':c.seen?'A cave with something glinting inside.':'A cave. Send a soldier in to see what is there.'):(c.known?'A cave that runs right through the mountain. Soldiers on foot who go in here come out on the far side.':'A cave. It goes a long way back. Send a soldier in to see where it leads.'),'',{x:c.x+.5,y:c.y+.5});return true}
 function caveTick(){const v=V1();if(!v.caves.length)return;for(const u of units){const q=u.x21;if(u.dead||u.gar||u.nav||u.air)continue;
@@ -268,7 +270,7 @@ function allyWire121(root,close){root.querySelectorAll('[data-pg]').forEach(b=>b
 function v121Tick(){if(!S||S.editor)return;const v=V1();
  if(!v.caveDone&&S.t>.2)caveGen();
  skirmTick();runTick();caveTick();abmTick();
- if(S.tick%20===10){nomadTick();moatSync();moatFill();burnTick();crateTick();awacsTick();shelterTick();depotTick();beaconTick();scoutTick();ctfTick();pirateGuard();hudChip()}
+ if(S.tick%20===10){nomadTick();moatSync();moatFill();burnTick();crateTick();awacsTick();shelterTick();depotTick();beaconTick();scoutTick();ctfTick();pirateGuard();hudChip();hint124()}
  if(S.tick%40===18){pirateTick()}
  if(S.tick%100===58)realmTick();
  if(S.tick%40===34&&typeof ai121==='function')ai121()}
@@ -278,7 +280,7 @@ function hudChip(){if(!chipEl){chipEl=document.createElement('div');chipEl.id='x
 
 /* ---- drawing ---- */
 function V121GROUND(cull,showAll){if(!S)return;const T=performance.now()/1000;
- for(const b of blds){const d=B[b.type];if(!d.moat)continue;if(!showAll&&b.o!==0&&!explored[b.y*W+b.x])continue;const c=PJ(b.x+.5,b.y+.5,0);if(!cull(c[0],c[1],0))continue;footprint(ctx,b.x,b.y,1,1);
+ for(const b of blds){const d=B[b.type];if(!d.moat)continue;if(!showAll&&b.o!==0&&!explored[b.y*W+b.x])continue;const c=PJ(b.x+.5,b.y+.5,0);if(!cull(c[0],c[1],0))continue;if(typeof moatDraw==='function'){moatDraw(b,T);continue}footprint(ctx,b.x,b.y,1,1);
   if(b.built<1){ctx.fillStyle='rgba(70,52,30,'+(.3+.4*b.built)+')';ctx.fill();continue}
   ctx.fillStyle='#2f5d7c';ctx.fill();ctx.strokeStyle='rgba(40,28,16,.9)';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='rgba(190,225,245,'+(.12+.06*Math.sin(T*2+b.x+b.y))+')';ctx.beginPath();ctx.ellipse(c[0],c[1],HW*.45,HH*.4,0,0,7);ctx.fill();
   if(d.dbr){let up=false;for(const u of units)if(isEnemy(b.o,u.o)&&!u.gar&&Math.abs(u.x-b.x)<4&&Math.abs(u.y-b.y)<4){up=true;break}footprint(ctx,b.x+.12,b.y+.12,.76,.76);ctx.fillStyle=up?'rgba(120,84,46,.45)':'#8a6238';ctx.fill();ctx.strokeStyle='#3d2a17';ctx.lineWidth=1;ctx.stroke();if(!up){ctx.strokeStyle='rgba(60,40,20,.7)';for(let k=1;k<4;k++){const a=PJ(b.x+.12+k*.19,b.y+.12,0),e=PJ(b.x+.12+k*.19,b.y+.88,0);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(e[0],e[1]);ctx.stroke()}}else{const a=PJ(b.x+.5,b.y+.5,0);ctx.fillStyle='#8a6238';ctx.fillRect(a[0]-7,a[1]-22,14,20);ctx.strokeStyle='#3d2a17';ctx.strokeRect(a[0]-7,a[1]-22,14,20)}}}}

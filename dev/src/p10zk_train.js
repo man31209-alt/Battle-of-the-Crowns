@@ -76,7 +76,7 @@ const TRAIN=[
   intro:'Scouts that explore on their own, and the caves scattered over the land.',goal:'Follow the steps at the top of the screen.',outro:'In a real game some caves hide gold, some hide trouble, and some run right through a mountain.',
   setup(){const m=S.mission,tc=trBase(),v=V1();trUnits(['scout','spear','spear'],tc.x+2,tc.y+7);const s=trSpot(tc.x+3,tc.y+14,3,3,0);if(s){v.caves.push({x:s.x+1,y:s.y+1,m:(s.y+1)*W+s.x+1,k:'gold',amt:400});m.cv=v.caves.length-1;pings.push({x:s.x+1.5,y:s.y+1.5,t:S.t})}
    toast('A scout and two spearmen wait south of the town. There is a cave a little further south.','good',s?{x:s.x+1.5,y:s.y+1.5}:null)},
-  steps:[['Select the Scout and press Explore. It rides off to uncover the map by itself; any order stops it.',m=>!!m.did.explore],
+  steps:[['Select the Scout and press Explore. It rides off to uncover the map by itself; any order stops it. Every soldier and warship has the same button.',m=>!!m.did.explore],
    ['Select a spearman and tap the cave mouth south of the town to send him in.',m=>{const c=V1().caves[m.cv];return !c||!!c.done}]]},
  {id:'t7',n:'War at sea',o:TR_O({map:'islands'}),
   intro:'Pirates, cruise missiles and depth charges.',goal:'Follow the steps at the top of the screen.',outro:'Pirates only bother ships that sail unguarded. An escort keeps them off.',

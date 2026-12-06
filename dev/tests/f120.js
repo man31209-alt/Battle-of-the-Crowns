@@ -13,7 +13,7 @@ const ok = (name, cond, info) => { if (cond) pass++; else fail++; console.log((c
     await p.goto('http://localhost:8765/'); await p.waitForTimeout(1300);
     const X = c => p.evaluate(c => __boc.X(c), c);
     const run = async n => { await p.evaluate(n => { __boc.X('paused=false'); __boc.fast(n) }, n) };
-    await X("newGame({civ:'english',map:'" + map + "',size:'m',rivals:1,allies:0,diff:0,peace:1,vmode:'conquest',res:'high',pop:200,seasons:0,nofog:1," + (deep ? 'deep:1,' : '') + "startAge:" + age + "},false);document.querySelectorAll('.screen').forEach(e=>e.hidden=true);beginPlay();paused=false;S.peace=0;S.noPeace=1;P[0].popCap=200;P[1].popCap=200;for(const r of ['food','wood','gold','stone'])P[0].res[r]=9000;P[0].res.oil=500");
+    await X("newGame({civ:'english',map:'" + map + "',size:'m0',rivals:1,allies:0,diff:0,peace:1,vmode:'conquest',res:'high',pop:200,seasons:0,nofog:1," + (deep ? 'deep:1,' : '') + "startAge:" + age + "},false);document.querySelectorAll('.screen').forEach(e=>e.hidden=true);beginPlay();paused=false;S.peace=0;S.noPeace=1;P[0].popCap=200;P[1].popCap=200;for(const r of ['food','wood','gold','stone'])P[0].res[r]=9000;P[0].res.oil=500");
     // stop the rival from interfering: no AI thinking
     await X("P[1].ai&&(P[1].ai.off=1);for(const u of units.filter(u=>u.o===1&&isMil(u)))kill(u,null,true)");
     // helpers: G(w,h,near) finds clear land; Wd(n) finds open water n tiles from land
