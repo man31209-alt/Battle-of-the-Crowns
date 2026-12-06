@@ -242,7 +242,7 @@ function ctfTick(){if(vmode()!=='ctf')return;const v=V1();if(v.flags.length<P.le
 function ctfChip(){if(!S||vmode()!=='ctf'||!S.v121)return '';const v=S.v121;return '🚩 '+P.filter(p=>p.alive!==false).map(p=>(p.i===0?'You':p.civN)+' '+(v.ctf[p.i]||0)).join(' · ')+' (first to '+CTF_WIN+')'}
 
 /* ---- nomad start: no town centre, you choose where to settle ---- */
-function nomadStart(starts){for(const b of blds.slice())if(b.type==='tc')kill(b,null,true);for(const u of units.slice())if(u.type==='spear')kill(u,null,true);
+function nomadStart(starts){for(const b of blds.slice())if(b.type==='tc')kill(b,null,true);for(const u of units.slice())if(u.type==='spear'&&!u.edP)kill(u,null,true);
  for(const p of P){p.res.wood+=320;p.res.stone+=300;p.res.gold+=200;calcPop(p)}
  /* computer players settle where they stand */starts.forEach((s,i)=>{if(!P[i].ai)return;const tc=mkBld('tc',i,s[0],s[1],false);for(const u of units)if(u.o===i&&ud(u).tag==='vil'){u.task={k:'build',id:tc.id,q:[]};u.path=null}});
  setTimeout(()=>{if(running)toast('Nomad start: you have no town yet. Choose a villager, open Build and found your Town Centre wherever you like.','good')},600)}

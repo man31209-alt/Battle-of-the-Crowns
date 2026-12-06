@@ -569,6 +569,21 @@ commands and expects a win. `pirateTick` now still clears sunk pirates inside mi
 - Test: `dev/tests/v123.js` (16 checks).
 - Not done: army keeping together around water (pathing; units take their own routes and siege is slower), Campaign chapter 1 difficulty, "Wall in Village" in the tech tree (not reproduced: the tree lists Palisade in Village and Stone Wall in Town), two-tab save race.
 
+## v125 (audit defects, playtest issues, map editor pieces)
+- **Tick gates**: everything called from the `S.tick%20===3` block in `p11_main.js` must test a remainder that is 3 mod 20. Six timers were dead and are fixed: bazaar gold (`%1200===3`), AI building upgrades (`===603`), AI miracles (`%400===123`), `prisonAITick` (`===203`), `aiSpyTick` (`===303`), `adviseTick` (`%100===23`).
+- **Campaign**: `checkEnd` does not award the elimination win when the chapter's `tick` takes the mission state (`ch.tick.length>0` = a chapter with its own task). Conquest chapters use `tick()` with no argument.
+- **Aircraft are not ships**: `dmgTo` uses the bonus key `air` for a unit whose type has `air:1` (the tag stays `shp`). Anti-air bonuses are `bon.air` (aagun 30, fighters 8/12/18, destroyer 15, carrier 4).
+- **Fuel**: `AIRFUEL` now covers jet, heli, theli, drone. `VTOL` types take no damage with no base; a helicopter with cargo is never "low".
+- **Ransom**: `prHome(pr)`; no gold moves and the record stays unless there is a town centre or castle to return to.
+- **Save**: units keep `gnd/alt/fl/rtb`; a drawbridge's hinge and lift are on the building (`b.dbs`, the `DBR` WeakMap is gone); unknown building/unit types are skipped; `load` is wrapped so an exception returns false.
+- **Map editor pieces** (`p10zm_v125.js`): `S.edObjs` = `[kind 'b'|'u', type, owner 0-3, x, y]`, saved as `objs` in the map; tools `bld`/`unit`/`rub`; `edObjWhy` (why a piece cannot go there), `edObjDraw`, `edSpawn(name,np)` called from `newGame` for `custom:` maps (owner = start spot index; pieces for players not in the game are left out). `ED_NOB`/`ED_NOU` list the types the editor does not offer.
+- **Upgraded looks**: `artBld` tries `b_<type>_up_<civ>`, then `b_<type>_up_<style>`, then `b_<type>_up`. Keep and Manor have one per civilisation (English uses the plain `_up`); the other eight have `_up_east|mid|norse`. Made by `dev/art-pipeline/gen125.py`.
+- **Computer moat**: in `ai121p` (`p10zj_pad.js`), Defender (`turtle`) and Builder (`boomer`) styles, phases 1-5, not in missions: a line of about 11 pieces 9 tiles from the town centre, across the direction of the nearest enemy, drawbridge in the middle (`ai.v121.moat`). Never a ring.
+- `moatClear(b)` (called from `onBuilt`): moves ground units off a just-finished moat piece and drops routes planned through it.
+- `placeWhy` names what is in the way and explains refused docks. Escape closes the top `.screen` that has a Close/Back button. How to play moves the Desktop entry first on a mouse device.
+- Not changed: a lone melee unit exactly on the corner of a wall or moat piece can still dither (a step-in fix made fuzz runs flag lingering units; left out). Save and quit slowness and orders into fog were not reproduced.
+- Test: `dev/tests/v125.js`.
+
 ## v124 (the twelve-item playtest punch list)
 - **Screen shake removed**: `impact` (`p9g_impact.js`) no longer raises `SHAKE`.
 - **Map sizes**: `SIZES={s:160,m:216,l:276}` (`p5_map.js`); the ground canvas budget is 3072 px (`renderGround`). Old saves and custom maps keep their own `W`.

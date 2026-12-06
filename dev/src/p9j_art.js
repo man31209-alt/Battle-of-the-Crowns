@@ -17,7 +17,7 @@ function recolor(im,col){const c=document.createElement('canvas');c.width=im.wid
   d[i]=hf(TH+1/3)*255;d[i+1]=hf(TH)*255;d[i+2]=hf(TH-1/3)*255}
  g.putImageData(id,0,0);return c}
 /* buildings: civ first, then architecture style, then the drawn model */
-function artBld(type,sk,o,civ,er){if(!artOn()||B[type].wall||B[type].flat||B[type].road)return null;const [n,im]=artPick([er?'b_'+type+'_'+er:'','b_'+type+'_'+civ,'b_'+type+'_'+sk,type==='dock'?'e_dock':'b_'+type]);if(!n)return null;if(!im){return 'wait'}
+function artBld(type,sk,o,civ,er){if(!artOn()||B[type].wall||B[type].flat||B[type].road)return null;const [n,im]=artPick([er==='up'?'b_'+type+'_up_'+civ:'',er==='up'?'b_'+type+'_up_'+sk:'',/* v125: the upgraded look in the civilisation's own style */er?'b_'+type+'_'+er:'','b_'+type+'_'+civ,'b_'+type+'_'+sk,type==='dock'?'e_dock':'b_'+type]);if(!n)return null;if(!im){return 'wait'}
  const d=B[type],Wt=(d.w+d.h)*HW*(ART_BW[type]||1.06);const c=recolor(im,PCOL[o]!=null?PCOL[o]:null);const sc=im.width/Wt,Ht=im.height/sc;
  c.sc=sc;c.ox=Wt/2-(d.w-d.h)*HW/2;c.oy=Ht-(d.w+d.h)*HH-Wt*.018;c.art=1;return c}
 const ART_BW={bunker:1.25,btower:1.35,well:1.3,sentry:1.35,outpost:1.4,tower:1.4,house:1.12,wonder:1.04,castle:1.05};

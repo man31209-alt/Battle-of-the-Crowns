@@ -109,8 +109,8 @@ function liftTick(){for(const u of units){if(!u.lift)continue;const h=ents.get(u
   if(!t||Math.abs(t.x-h.x)>.6||Math.abs(t.y-h.y)>.6){if(!t&&d<3.2&&(u._lw=(u._lw||0)+1)>12){u.lift=0;u._lw=0;continue}u.task={k:'move',x:h.x,y:h.y,lift:h.id};u.path=null}}}
 
 /* ---- recon drone: circles the place it was sent to ---- */
-function droneTick(){for(const u of units){if(!ud(u).circ||u.dead)continue;if(u.gnd||u.fl){if(u.task&&!u.task.orb)u.orb=null;continue}
-  if(u.task&&!u.task.orb){u.orb={x:u.task.x,y:u.task.y,a:0};continue}if(!u.orb)continue;const h=airBase(u);if(h&&Math.hypot(u.orb.x-h.x,u.orb.y-h.y)<6){u.orb=null;continue}
+function droneTick(){for(const u of units){if(!ud(u).circ||u.dead)continue;if(u.gnd||u.fl){if(u.task&&!u.task.orb&&!u.task.rtb)u.orb=null;continue}
+  if(u.task&&u.task.rtb)continue;/* v125: flying home for fuel keeps the orbit */if(u.task&&!u.task.orb){u.orb={x:u.task.x,y:u.task.y,a:0};continue}if(!u.orb)continue;const h=airBase(u);if(h&&Math.hypot(u.orb.x-h.x,u.orb.y-h.y)<6){u.orb=null;continue}
   if(!u.task){u.orb.a+=.9;u.task={k:'move',x:clamp(u.orb.x+Math.cos(u.orb.a)*2.6,1,W-2),y:clamp(u.orb.y+Math.sin(u.orb.a)*2.6,1,H-2),orb:1};u.path=null}u.idl=0}}
 
 /* ---- bulldozer ---- */

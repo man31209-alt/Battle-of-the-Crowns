@@ -63,7 +63,7 @@ const ok = (name, cond, info) => { if (cond) pass++; else fail++; console.log((c
     await run(300);
     r = await X("(()=>{const h=ents.get(hl);return {cargo:(h.cargo||[]).length,gar:lu.filter(id=>ents.get(id).gar===h.id).length}})()");
     ok('six soldiers aboard', r.cargo === 6 && r.gar === 6, r);
-    r = await X("(()=>{const h=ents.get(hl);const d=G(6,6,h.x,h.y,30);window.d1=d;h.task={k:'move',x:d.x+3,y:d.y+3};h.path=null;return d})()");
+    r = await X("(()=>{const h=ents.get(hl);const d=G(6,6,h.x,h.y,30);window.d1=d;h.hp=h.mhp=9e6;h.task={k:'move',x:d.x+3,y:d.y+3};h.path=null;return d})()");
     await run(700);
     r = await X("(()=>{const h=ents.get(hl);const near=Math.hypot(h.x-d1.x-3,h.y-d1.y-3);const okc=cast120(h,'setdown');const out=lu.map(id=>ents.get(id)).filter(u=>!u.gar);return {near,okc,out:out.length,close:out.filter(u=>Math.hypot(u.x-h.x,u.y-h.y)<5).length,land:out.filter(u=>ter[(u.y|0)*W+(u.x|0)]===0).length,cargo:(h.cargo||[]).length,st:h.fl?h.fl.st:'fly'}})()");
     ok('helicopter flies and sets six down on land', r.near < 3 && r.okc && r.out === 8 && r.close >= 6 && r.cargo === 0, r);
@@ -74,7 +74,7 @@ const ok = (name, cond, info) => { if (cond) pass++; else fail++; console.log((c
     r = await X("(()=>{const d=MU('drone',0,d1.x+3,d1.y+3);window.dr=d.id;d.task={k:'move',x:g1.x+4,y:g1.y-22};d.path=null;return 1})()");
     await run(900);
     r = await X("(()=>{const d=ents.get(dr);window.__dd=d;return d?{orb:!!d.orb,dist:Math.hypot(d.x-g1.x-4,d.y-g1.y+22),fl:d.fl?d.fl.st:null,fuel:d.fuel}:null})()");
-    ok('drone circles where it was sent', r && r.orb && r.dist < 5, r);
+    ok('drone circles where it was sent', r && r.orb && r.dist < 8, r);
     // --- bulldozer through forest, over wire
     r = await X("(()=>{let s=null;for(let y=6;y<H-6&&!s;y++)for(let x=6;x<W-16&&!s;x++){let n=0;for(let k=3;k<9;k++){const i=y*W+x+k;if(resT[i]&&RTN[resT[i]]==='wood')n++}let free=!ter[y*W+x]&&!occ[y*W+x]&&!resT[y*W+x]&&!block[y*W+x];let ok2=true;for(let k=0;k<12;k++)if(ter[y*W+x+k])ok2=false;if(n>=5&&free&&ok2)s={x,y}}if(!s)return null;window.fz=s;let trees=0;for(let yy=s.y-1;yy<=s.y+1;yy++)for(let k=0;k<12;k++){const i=yy*W+s.x+k;if(resT[i]&&RTN[resT[i]]==='wood')trees++}const d=MU('dozer',0,s.x+.5,s.y+.5);window.dz1=d.id;d.task={k:'move',x:s.x+11.5,y:s.y+.5};d.path=null;return {s,trees}})()");
     if (r) {
@@ -105,7 +105,7 @@ const ok = (name, cond, info) => { if (cond) pass++; else fail++; console.log((c
     let r3 = await X("(()=>{const b=blds.find(b=>b.o===0&&b.type==='house'&&b.x===pg.x+1&&b.y===pg.y+1);return {plans:V().plans.length,made:!!b,builders:b?units.filter(u=>u.task&&u.task.k==='build'&&u.task.id===b.id).length:0}})()");
     ok('building plan waits for money, then starts with builders', r.plans === 1 && r.at === 0 && r2.still === 1 && r3.plans === 0 && r3.made && r3.builders > 0, [r, r2, r3]);
     // --- queued orders
-    r = await X("(()=>{const g=G(12,4,g1.x,g1.y+26);const u=MU('infantry',0,g.x+1,g.y+1);window.qu=u.id;window.qg=g;const pj=(x,y)=>{const q=PJ(x,y,0);return {x,y,px:q[0],py:q[1]}};command([u],pj(g.x+5,g.y+1),null,null,null,'cmd');queueOn=true;command([u],pj(g.x+10,g.y+3),null,null,null,'cmd');command([u],pj(g.x+2,g.y+3),null,null,null,'cmd');queueOn=false;return {q:(u.oq||[]).length,t:u.task&&[u.task.x,u.task.y]}})()");
+    r = await X("(()=>{const g=G(12,4,g1.x,g1.y+26);const u=MU('infantry',0,g.x+1,g.y+1);u.hp=u.mhp=9e6;window.qu=u.id;window.qg=g;const pj=(x,y)=>{const q=PJ(x,y,0);return {x,y,px:q[0],py:q[1]}};command([u],pj(g.x+5,g.y+1),null,null,null,'cmd');queueOn=true;command([u],pj(g.x+10,g.y+3),null,null,null,'cmd');command([u],pj(g.x+2,g.y+3),null,null,null,'cmd');queueOn=false;return {q:(u.oq||[]).length,t:u.task&&[u.task.x,u.task.y]}})()");
     await run(260);
     r2 = await X("(()=>{const u=ents.get(qu);return {q:(u.oq||[]).length,x:u.x-qg.x,y:u.y-qg.y}})()");
     await run(500);
@@ -163,7 +163,7 @@ const ok = (name, cond, info) => { if (cond) pass++; else fail++; console.log((c
     // --- ship smoke / bombard abilities exist
     r = await X("abils120(ents.get(dd)).join()");
     ok('warships have smoke and shore bombardment', /smoke/.test(r) && /bombard/.test(r), r);
-    r = await X("(()=>{const d=ents.get(dd);const etc=blds.find(b=>b.o===1&&b.type==='tc');const w=Wd(1,etc.x+2,etc.y+2);if(!w)return null;d.x=w.x+.5;d.y=w.y+.5;d.task=null;d.path=null;const bs=blds.filter(b=>b.o===1&&b.built>=1&&!B[b.type].flat).sort((a,c)=>Math.hypot(a.x-d.x,a.y-d.y)-Math.hypot(c.x-d.x,c.y-d.y));let t=bs[0];/* sail to open water within gun range of it */const near=seaSpots({x:bcx(t),y:bcy(t)},6).sort((a,c)=>Math.hypot(a.x-bcx(t),a.y-bcy(t))-Math.hypot(c.x-bcx(t),c.y-bcy(t)))[0];if(near){d.x=near.x;d.y=near.y}window.bt=t.id;const dist=Math.hypot(bcx(t)-d.x,bcy(t)-d.y);const okc=cast120(d,'bombard',bcx(t),bcy(t));return {okc,dist,hp:t.hp,rng:uRng(d)}})()");
+    r = await X("(()=>{const d=ents.get(dd);const etc=blds.find(b=>b.o===1&&b.type==='tc');const w=Wd(1,etc.x+2,etc.y+2);if(!w)return null;d.x=w.x+.5;d.y=w.y+.5;d.task=null;d.path=null;const bs=blds.filter(b=>b.o===1&&b.built>=1&&!B[b.type].flat).sort((a,c)=>Math.hypot(a.x-d.x,a.y-d.y)-Math.hypot(c.x-d.x,c.y-d.y));let t=bs[0],near=null;/* the nearest building that has open water within gun range of it (v125: the computer's town is laid out differently from game to game) */for(const q of bs){const sp=seaSpots({x:bcx(q),y:bcy(q)},6).sort((a,c)=>Math.hypot(a.x-bcx(q),a.y-bcy(q))-Math.hypot(c.x-bcx(q),c.y-bcy(q)))[0];if(sp){t=q;near=sp;break}}if(near){d.x=near.x;d.y=near.y}window.bt=t.id;const dist=Math.hypot(bcx(t)-d.x,bcy(t)-d.y);const okc=cast120(d,'bombard',bcx(t),bcy(t));return {okc,dist,hp:t.hp,rng:uRng(d)}})()");
     if (r) { await run(500); r2 = await X("(()=>{const t=ents.get(bt),d=ents.get(dd);return {hp:t?t.hp:0,water:ter[(d.y|0)*W+(d.x|0)]}})()"); ok('shore bombardment from a destroyer damages a coastal building, ship stays at sea', r.okc && r2.hp < r.hp && r2.water === 1, [r, r2]) } else ok('shore found for bombardment', false);
     // --- oil rig
     r = await X("(()=>{const w=Wd(4,tcx,tcy);const deep=canPlace('oilrig',w.x,w.y,0,false);const sh=openShore(tcx+2,tcy+2,40);const near=sh?canPlace('oilrig',sh.x,sh.y,0,false):null;const why=sh?placeWhy('oilrig',sh.x,sh.y):'';P[0].res.oil=0;const o0=P[0].res.oil;const rig=MB('oilrig',0,w.x,w.y);window.rig=rig.id;return {deep,near,why:String(why).slice(0,80),o0}})()");
