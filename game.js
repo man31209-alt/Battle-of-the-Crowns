@@ -631,7 +631,7 @@ function idleThink(u,dt){const d=ud(u);u.th-=dt;if(u.th>0)return;u.th=.5+Math.ra
  if(e){if(!u.home)u.home={x:u.x,y:u.y};u.task={k:'atk',id:e.id,auto:1}}
  else if(u.stance==='def'&&u.home&&Math.hypot(u.home.x-u.x,u.home.y-u.y)>1.5){u.task={k:'move',x:u.home.x,y:u.home.y}}}
 function doAttack(u,t,dt){const e=ents.get(t.id);if(e&&e.k==='u'&&e.o!==u.o&&camoOn(e)){u.task=null;u.path=null;return}
- const done=()=>{u.path=null;u.task=null;if(t.after&&ents.has(t.after)){u.task={k:'atk',id:t.after,wave:t.wave};return}
+ const done=()=>{u.path=null;u.task=null;if(t.after&&ents.has(t.after)){u.task={k:'atk',id:t.after,wave:t.wave,auto:t.auto};return}
   if(t.resume){u.task=t.resume;t.resume.n=0;return}
   if(t.auto||t.wave){const n=nearestEnemy(u,ud(u).los+2,!!t.wave||ud(u).tag==='sie');if(n){u.task={k:'atk',id:n.id,auto:1,wave:t.wave};return}}
   if(u.stance==='def'&&u.home)u.task={k:'move',x:u.home.x,y:u.home.y}};
@@ -654,7 +654,7 @@ function doAttack(u,t,dt){const e=ents.get(t.id);if(e&&e.k==='u'&&e.o!==u.o&&cam
  if((t.auto&&!t.def&&d>D.los+6)||leash)return done();
  t.rt=(t.rt||0)-dt;
  if(!u.path||!u.path.length||(t.rt<=0&&e.k!=='b')){if(u.rp<=0&&!pathBusy(u)){pathToEnt(u,e);u.rp=.5+Math.random()*.5;t.rt=1.2+Math.random()*.4+Math.min(4,d*.06);
-   if(u.partial&&u.path.length<2){if(u.nav&&!u.air&&P[u.o]&&P[u.o].ai&&!(e.k==='b'&&B[e.type].wall)){/* a computer warship shut out by a wall or gate in the water batters it down */let sw=null,sd=9;for(const b of blds){if(!isEnemy(u.o,b.o)||!B[b.type].wall||!seaB(b))continue;const q=rectDist(u.x,u.y,b.x,b.y,b.w,b.h)+(B[b.type].gate?-2:0);if(q<sd){sd=q;sw=b}}if(sw){u.task={k:'atk',id:sw.id,after:t.id,wave:t.wave,dmg:1};u.path=null;return}}let w=nearestEnemyBld(u,2.6);/* nothing else in the way (or only the target itself): look for a moat to fill in */if((!w||w===e)&&!u.nav&&!u.air)w=moatNear(u,2.6)||w;if(w&&w!==e&&!u.nav){u.task={k:'atk',id:w.id,after:t.id,wave:t.wave,dmg:1};return}
+   if(u.partial&&u.path.length<2){if(u.nav&&!u.air&&P[u.o]&&P[u.o].ai&&!(e.k==='b'&&B[e.type].wall)){/* a computer warship shut out by a wall or gate in the water batters it down */let sw=null,sd=9;for(const b of blds){if(!isEnemy(u.o,b.o)||!B[b.type].wall||!seaB(b))continue;const q=rectDist(u.x,u.y,b.x,b.y,b.w,b.h)+(B[b.type].gate?-2:0);if(q<sd){sd=q;sw=b}}if(sw){u.task={k:'atk',id:sw.id,after:t.id,wave:t.wave,auto:t.auto,dmg:1};u.path=null;return}}let w=nearestEnemyBld(u,2.6);/* nothing else in the way (or only the target itself): look for a moat to fill in */if((!w||w===e)&&!u.nav&&!u.air)w=moatNear(u,2.6)||w;if(w&&w!==e&&!u.nav){u.task={k:'atk',id:w.id,after:t.id,wave:t.wave,auto:t.auto,dmg:1};return}
     if(!u.path.length){t.stuck=(t.stuck||0)+1;if(t.stuck>4){e.noR=e.noR||{};e.noR[u.o]=S.t+45;if(t.wave){u._wf=(u._wf||0)+1;if(u._wf>=3){u._wf=0;u._wfN=(u._wfN||0)+1;u.noWave=S.t+90*Math.min(6,u._wfN)}}u.task=t.resume||null;return}}else u._wf=0}}}
  step(u,dt)}
 function doGather(u,t,dt){if(t.ph==='ret')return doReturn(u,t,dt);
