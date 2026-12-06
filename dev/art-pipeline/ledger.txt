@@ -1632,3 +1632,4 @@ v120 b_airfield_e3 repaint (hangar row) 1 image ~$0.05
 v120 b_airfield_e3 repaint 5x5 1 image ~$0.05
 v120 nine units (front+back) and six buildings: 24 images ~$1.20
 v121 seven units (front+back), pirate ship, eight buildings/objects: 23 images ~$1.15
+v124 ten upgraded medieval buildings (Keep, Manor, towers, guilds, drill yards, bazaar): 10 images ~$0.50

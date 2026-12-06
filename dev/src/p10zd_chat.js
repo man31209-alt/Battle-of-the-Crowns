@@ -22,7 +22,7 @@ const CHAT_R={friendly:[['And to you, friend. May our peoples trade and prosper.
  threatCow:[['There is no need for this between us. But I hear you.','You would turn on a friend? ...Very well. We will keep our distance.','Put up your sword. You have made your point.'],['...We will stay our hand. For now.','Your army is larger. I am not a fool. We will wait.','Very well. We do not seek a battle we cannot win today.'],['One day your army will be elsewhere. We will be waiting.','We withdraw. Do not mistake it for fear.','You win this day with numbers alone.']],
  threatDefy:[['Threats? From you? I am disappointed.','You forget who holds the bigger stick, friend.','Think again before you speak to me so.'],['Come, then. We are ready for you.','You threaten me with that rabble?','Bold. Foolish, but bold.'],['Then come and die.','We march on you first.','You have just chosen the hour of your own ruin.']],
  talk:[['It is always a pleasure to hear from you.','Speak freely, friend.','I am listening.'],['I hear you. Is there a point?','Words, words. What do you want?','Go on.'],['I have nothing to say to you.','Speak to my soldiers. They are on their way.','Be brief.']]};
-const CHAT_TAIL={rusher:['My riders grow restless.','We do not sit still for long.'],boomer:['Now, back to my ledgers.','Gold talks louder than either of us.'],turtle:['My walls will outlast this talk.','We are in no hurry.'],balanced:['We shall see what tomorrow brings.','Time will tell.']};
+const CHAT_TAIL={rusher:['My riders grow restless.','We do not sit still for long.'],boomer:['Now, back to my ledgers.','Gold talks louder than either of us.'],turtle:['My walls will outlast this talk.','We are in no hurry.'],balanced:['We shall see what tomorrow brings.','Time will tell.'],expander:['There is another valley I mean to settle.','My surveyors are waiting.']};
 const CHAT_WORDS={insult:/\b(idiot|stupid|fool|coward|pig|dog|scum|loser|ugly|weak|pathetic|trash|dumb|moron|hate you|suck|worthless|clown|rat|filth|shut up|liar|thief|swine|bastard|damn|hell|ass)\b/,
  threat:/\b(destroy|crush|burn|kill|surrender|yield|die|doom|conquer|invade|attack you|wipe|annihilat|or else|warning|slaughter|raze|war)\b/,
  truce:/\b(truce|peace|cease|stop fighting|no more war|armistice)\b/,ally:/\b(ally|allies|alliance|join me|join us|together|team up|side with)\b/,
@@ -33,13 +33,13 @@ const CHAT_WORDS={insult:/\b(idiot|stupid|fool|coward|pig|dog|scum|loser|ugly|we
  friendly:/\b(hello|hi|hey|greetings|good day|good morning|friend|thanks|thank you|please|well met|how are you|welcome|sorry|apolog)\b/};
 function chatMood(txt){const s=' '+String(txt).toLowerCase()+' ';for(const k of ['insult','threat','truce','ally','demand','gift','plans','boast','flatter','joke','friendly'])if(CHAT_WORDS[k].test(s))return k;return 'talk'}
 const chatLeaders=()=>P.filter(p=>p.i&&p.ai&&p.alive!==false);
-function chatOp(p){const ai=p.ai;if(ai.op==null)ai.op=myTeam(p.i)?45:({rusher:-15,boomer:8,turtle:0}[persOf(p)]||0);return ai.op}
+function chatOp(p){const ai=p.ai;if(ai.op==null)ai.op=myTeam(p.i)?45:({rusher:-15,boomer:8,turtle:0,expander:4}[persOf(p)]||0);return ai.op}
 function chatAdd(p,d){p.ai.op=clamp(chatOp(p)+d,-100,100)}
 const chatWord=o=>o>=70?'Devoted':o>=40?'Friendly':o>=15?'Warm':o>-15?'Neutral':o>-40?'Wary':o>-70?'Cold':'Hostile';
 const chatCol=o=>o>=40?'#7fe06a':o>=15?'#b9e08a':o>-15?'#e8dcc0':o>-40?'#f0c060':'#ff7a5a';
 let chatWho=-1,chatLog={};
 const chatPick=a=>a[(Math.random()*a.length)|0];
-function chatReply(p,key){const o=chatOp(p),tier=o>=20?0:o>-20?1:2;let r=chatPick(CHAT_R[key][tier]);if(Math.random()<.3)r+=' '+chatPick(CHAT_TAIL[persOf(p)]);return r}
+function chatReply(p,key){const o=chatOp(p),tier=o>=20?0:o>-20?1:2;let r=chatPick(CHAT_R[key][tier]);if(Math.random()<.3)r+=' '+chatPick(CHAT_TAIL[persOf(p)]||CHAT_TAIL.balanced);return r}
 function chatSay(p,kind,typed){const ai=p.ai,me=P[0],ally=myTeam(p.i),ma=armyOf(0),ta=armyOf(p.i),log=chatLog[p.i]||(chatLog[p.i]=[]);const you=typed||chatPick(CHAT_YOU[kind]);log.push(['you',you]);
  /* a leader only puts up with so much talk at a time */
  if(ai.chatT==null||S.t-ai.chatT>120){ai.chatT=S.t;ai.chatN=0}ai.chatN++;if(ai.chatN>10){log.push(['them','Enough talk for now. I have a realm to run.']);return}

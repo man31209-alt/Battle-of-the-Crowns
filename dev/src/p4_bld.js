@@ -20,7 +20,7 @@ function eraShift(p){if(!p)return;civEra(p);if(p._era===p.phase)return;const fir
   for(const b of blds)if(b.o===p.i)for(const q of b.queue)if(q.u&&hit(q.u))q.u=to}
  for(const [ph,from,to] of ERA_BLD){if(p.phase<ph||!B[to])continue;for(const b of blds){if(b.o!==p.i||b.type!==from)continue;const f=b.hp/bMaxHp(b);b.type=to;b.hp=Math.max(1,f*bMaxHp(b));b.cd=0;nB++}}
  if(nT&&p.i===0&&!first)toast(nT+' old skill'+(nT>1?'s are':' is')+' now common knowledge (learned free).','good');if(nT&&typeof panelDirty!=='undefined')panelDirty=true;if(nU||nB){evictSprites(p.i);if(typeof panelDirty!=='undefined')panelDirty=true;if(p.i===0&&!first)toast('Your realm moves with the times: '+(nU?nU+' old unit'+(nU>1?'s':'')+' re-equipped':'')+(nU&&nB?', ':'')+(nB?nB+' old building'+(nB>1?'s':'')+' rebuilt':'')+'.','good')}}
-function eraTick(){if(typeof P==='undefined'||!P)return;for(const p of P)if(p&&p.alive!==false&&p._era!==p.phase)eraShift(p)}
+let eraSwN=0;function eraTick(){if(typeof P==='undefined'||!P)return;for(const p of P)if(p&&p.alive!==false&&p._era!==p.phase)eraShift(p);if(++eraSwN%4===0&&typeof eraSweep==='function')for(const p of P)if(p&&p.alive!==false)eraSweep(p)}
 
 function spawn(b,type){const nav=!!U[type].nav;const p=freeAround(b,null,null,U[type].air?3:nav);
  if(type==='sheep'){const a=mkAnimal('sheep',p.x,p.y,b.o);a.hx=p.x;a.hy=p.y;P[b.o].st.trained++;return a}
