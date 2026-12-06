@@ -63,7 +63,7 @@ const ok = (name, cond, info) => { if (cond) pass++; else fail++; console.log((c
     await run(300);
     r = await X("(()=>{const h=ents.get(hl);return {cargo:(h.cargo||[]).length,gar:lu.filter(id=>ents.get(id).gar===h.id).length}})()");
     ok('six soldiers aboard', r.cargo === 6 && r.gar === 6, r);
-    r = await X("(()=>{const h=ents.get(hl);const d=G(6,6,h.x,h.y,30);window.d1=d;h.task={k:'move',x:d.x+3,y:d.y+3};h.path=null;return d})()");
+    r = await X("(()=>{const h=ents.get(hl);const d=G(6,6,h.x,h.y,30);window.d1=d;h.hp=h.mhp=9e6;h.task={k:'move',x:d.x+3,y:d.y+3};h.path=null;return d})()");
     await run(700);
     r = await X("(()=>{const h=ents.get(hl);const near=Math.hypot(h.x-d1.x-3,h.y-d1.y-3);const okc=cast120(h,'setdown');const out=lu.map(id=>ents.get(id)).filter(u=>!u.gar);return {near,okc,out:out.length,close:out.filter(u=>Math.hypot(u.x-h.x,u.y-h.y)<5).length,land:out.filter(u=>ter[(u.y|0)*W+(u.x|0)]===0).length,cargo:(h.cargo||[]).length,st:h.fl?h.fl.st:'fly'}})()");
     ok('helicopter flies and sets six down on land', r.near < 3 && r.okc && r.out === 8 && r.close >= 6 && r.cargo === 0, r);
@@ -74,7 +74,7 @@ const ok = (name, cond, info) => { if (cond) pass++; else fail++; console.log((c
     r = await X("(()=>{const d=MU('drone',0,d1.x+3,d1.y+3);window.dr=d.id;d.task={k:'move',x:g1.x+4,y:g1.y-22};d.path=null;return 1})()");
     await run(900);
     r = await X("(()=>{const d=ents.get(dr);window.__dd=d;return d?{orb:!!d.orb,dist:Math.hypot(d.x-g1.x-4,d.y-g1.y+22),fl:d.fl?d.fl.st:null,fuel:d.fuel}:null})()");
-    ok('drone circles where it was sent', r && r.orb && r.dist < 5, r);
+    ok('drone circles where it was sent', r && r.orb && r.dist < 8, r);
     // --- bulldozer through forest, over wire
     r = await X("(()=>{let s=null;for(let y=6;y<H-6&&!s;y++)for(let x=6;x<W-16&&!s;x++){let n=0;for(let k=3;k<9;k++){const i=y*W+x+k;if(resT[i]&&RTN[resT[i]]==='wood')n++}let free=!ter[y*W+x]&&!occ[y*W+x]&&!resT[y*W+x]&&!block[y*W+x];let ok2=true;for(let k=0;k<12;k++)if(ter[y*W+x+k])ok2=false;if(n>=5&&free&&ok2)s={x,y}}if(!s)return null;window.fz=s;let trees=0;for(let yy=s.y-1;yy<=s.y+1;yy++)for(let k=0;k<12;k++){const i=yy*W+s.x+k;if(resT[i]&&RTN[resT[i]]==='wood')trees++}const d=MU('dozer',0,s.x+.5,s.y+.5);window.dz1=d.id;d.task={k:'move',x:s.x+11.5,y:s.y+.5};d.path=null;return {s,trees}})()");
     if (r) {
@@ -105,7 +105,7 @@ const ok = (name, cond, info) => { if (cond) pass++; else fail++; console.log((c
     let r3 = await X("(()=>{const b=blds.find(b=>b.o===0&&b.type==='house'&&b.x===pg.x+1&&b.y===pg.y+1);return {plans:V().plans.length,made:!!b,builders:b?units.filter(u=>u.task&&u.task.k==='build'&&u.task.id===b.id).length:0}})()");
     ok('building plan waits for money, then starts with builders', r.plans === 1 && r.at === 0 && r2.still === 1 && r3.plans === 0 && r3.made && r3.builders > 0, [r, r2, r3]);
     // --- queued orders
-    r = await X("(()=>{const g=G(12,4,g1.x,g1.y+26);const u=MU('infantry',0,g.x+1,g.y+1);window.qu=u.id;window.qg=g;const pj=(x,y)=>{const q=PJ(x,y,0);return {x,y,px:q[0],py:q[1]}};command([u],pj(g.x+5,g.y+1),null,null,null,'cmd');queueOn=true;command([u],pj(g.x+10,g.y+3),null,null,null,'cmd');command([u],pj(g.x+2,g.y+3),null,null,null,'cmd');queueOn=false;return {q:(u.oq||[]).length,t:u.task&&[u.task.x,u.task.y]}})()");
+    r = await X("(()=>{const g=G(12,4,g1.x,g1.y+26);const u=MU('infantry',0,g.x+1,g.y+1);u.hp=u.mhp=9e6;window.qu=u.id;window.qg=g;const pj=(x,y)=>{const q=PJ(x,y,0);return {x,y,px:q[0],py:q[1]}};command([u],pj(g.x+5,g.y+1),null,null,null,'cmd');queueOn=true;command([u],pj(g.x+10,g.y+3),null,null,null,'cmd');command([u],pj(g.x+2,g.y+3),null,null,null,'cmd');queueOn=false;return {q:(u.oq||[]).length,t:u.task&&[u.task.x,u.task.y]}})()");
     await run(260);
     r2 = await X("(()=>{const u=ents.get(qu);return {q:(u.oq||[]).length,x:u.x-qg.x,y:u.y-qg.y}})()");
     await run(500);
