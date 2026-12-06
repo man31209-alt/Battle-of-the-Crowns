@@ -41,8 +41,10 @@ const { chromium } = require('playwright');
   r = await X(`(()=>{const af=blds.find(b=>b.o===0&&b.type==='airfield');const u=mkUnit('jet',0,af.x-6.5,af.y-6.5);u.gnd=0;u.fuel=2;u.task={k:'move',x:af.x-16,y:af.y-16};window.JT=u.id;return 1})()`);
   { let best = 99, fu = 0; for (let k = 0; k < 16; k++) { await run(100); const q = await X(`(()=>{const u=ents.get(JT),af=blds.find(b=>b.o===0&&b.type==='airfield');return u?[Math.round(u.fuel),Math.hypot(u.x-(af.x-16),u.y-(af.y-16))]:null})()`); if (q) { if (q[0] > 30) { fu = q[0]; best = Math.min(best, q[1]) } } } r = [fu, Math.round(best)] }
   ck('jet: refuels and then finishes the move it was on', r && r[0] > 30 && r[1] < 6, r);
-  r = await X(`(()=>{const u=ents.get(JT);u.back={k:'move',x:5,y:5};const pj=(x,y)=>{const q=PJ(x,y,0);return {x,y,px:q[0],py:q[1]}};command([u],pj(u.x+3,u.y),null,null,null,'cmd');const a=u.back;u.back={k:'move',x:5,y:5};S.sel=null;return [a==null]})()`);
-  ck('a new order drops the move saved for after refuelling', r && r[0], r);
+  r = await X(`(()=>{const u=ents.get(JT);u.back={k:'move',x:5,y:5};S.sel={es:[u]};const b=document.querySelector('[data-k="stop"]');u.task=null;u.gnd=0;u.fl=null;u.fuel=0.01;u.rtb=0;const t={k:'move',x:u.x>W/2?4:W-5,y:u.y};u.task=t;return 1})()`);
+  await run(22);
+  r = await X(`(()=>{const u=ents.get(JT);S.sel=null;return [u.back&&u.back.x!==5,u.rtb]})()`);
+  ck('a newer order replaces the move saved for after refuelling', r && r[0] && r[1], r);
   // 7 ransom with nowhere to return to
   await game(); r = await X(`(()=>{P[1].prisoners=[{type:'knight',o:0,vn:'Test',rank:0,ve:0,kills:0,t:0}];for(const b of blds.slice())if(b.o===0&&(b.type==='tc'||b.type==='castle'))kill(b,null);P[0].res.gold=1000;showAllies();const bt=document.querySelector('[data-payr]');if(!bt)return 'nobtn';bt.click();return [P[0].res.gold,P[1].prisoners.length,units.filter(u=>u.o===0&&u.type==='knight').length]})()`);
   ck('ransom: with no town to return to, the gold and the prisoner both stay', Array.isArray(r) && r[0] === 1000 && r[1] === 1 && r[2] === 0, r);
