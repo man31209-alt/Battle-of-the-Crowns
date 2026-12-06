@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
   await p.goto('http://localhost:8765/'); await p.waitForTimeout(1500);
   const X = c => p.evaluate(c => __boc.X(c), c); const run = async n => { await p.evaluate(n => { __boc.X('paused=false'); __boc.fast(n) }, n) };
   let pass = 0, fail = 0; const ck = (name, ok, info) => { if (ok) pass++; else fail++; console.log((ok ? 'PASS ' : 'FAIL ') + name + (ok ? '' : '  ' + JSON.stringify(info).slice(0, 300))) };
-  const game = async (o) => { await X("newGame(Object.assign({civ:'persians',map:'mainland',size:'s',rivals:1,allies:0,diff:0,peace:0,vmode:'conquest',res:'high',pop:200,seasons:0,nofog:1,startAge:9}," + JSON.stringify(o || {}) + "),false);document.querySelectorAll('.screen').forEach(e=>e.hidden=true);beginPlay();paused=false;for(const r of ['food','wood','gold','stone'])for(const q of P)q.res[r]=9000;P[0].popCap=200;window.tc=blds.find(b=>b.o===0&&b.type==='tc');window.ft=blds.find(b=>b.o===1&&b.type==='tc');window.mk=(t,o,x,y)=>{const s=spotsNear({x,y},1,0)[0];const u=mkUnit(t,o,s.x,s.y);u.hp=uMaxHp(u);return u};window.quiet=()=>{for(const q of P)if(q.ai){q.ai.nextWave=q.ai.t+9999}};1"); await run(30) };
+  const game = async (o) => { await X("newGame(Object.assign({civ:'persians',map:'mainland',size:'s0',rivals:1,allies:0,diff:0,peace:0,vmode:'conquest',res:'high',pop:200,seasons:0,nofog:1,startAge:9}," + JSON.stringify(o || {}) + "),false);document.querySelectorAll('.screen').forEach(e=>e.hidden=true);beginPlay();paused=false;for(const r of ['food','wood','gold','stone'])for(const q of P)q.res[r]=9000;P[0].popCap=200;window.tc=blds.find(b=>b.o===0&&b.type==='tc');window.ft=blds.find(b=>b.o===1&&b.type==='tc');window.mk=(t,o,x,y)=>{const s=spotsNear({x,y},1,0)[0];const u=mkUnit(t,o,s.x,s.y);u.hp=uMaxHp(u);return u};window.quiet=()=>{for(const q of P)if(q.ai){q.ai.nextWave=q.ai.t+9999}};1"); await run(30) };
   let r;
   // ---------- land, modern
   await game();
@@ -21,9 +21,10 @@ const { chromium } = require('playwright');
   r = JSON.parse(await X("(()=>{const e=units.find(u=>u.type==='elephant');const f=mk('flamer',1,e.x+2,e.y);hit(e,5,1,f.id);return JSON.stringify({pan:e.x21&&e.x21.pan>S.t,task:e.task&&e.task.k})})()"));
   ck('elephant panics at fire', r.pan && r.task === 'move', r);
   // skirmishers
-  await X("for(const u of units.slice())if(u.o===1&&u.type!=='villager'||u.type==='elephant'||u.type==='flamer')kill(u,null,true);const x=tc.x+14,y=tc.y+2;window.ha=mk('horsearcher',0,x,y);window.tg=mk('spear',1,x+3,y+2);tg.stance='hold';tg.task=null;window.h0=tg.hp;ha.task={k:'move',x:x+9,y:y};ha.path=null;1");
+  await X("P[0].phase=3;P[1].phase=3;for(const u of units.slice())if(u.o===1&&u.type!=='villager'||u.type==='elephant'||u.type==='flamer')kill(u,null,true);const x=tc.x+14,y=tc.y+2;window.ha=mk('horsearcher',0,x,y);window.tg=mk('spear',1,x+3,y+2);tg.stance='hold';tg.task=null;window.h0=tg.hp;ha.task={k:'move',x:x+9,y:y};ha.path=null;1");
   await run(60); r = JSON.parse(await X("JSON.stringify({h0,h1:tg.hp,dead:!!tg.dead,moved:ha.x-(tc.x+14)})"));
   ck('horse archer shoots while it rides past', (r.h1 < r.h0 || r.dead) && r.moved > 3, r);
+  await X("P[0].phase=9;P[1].phase=9;1");
   // auto-scout
   await game({ nofog: 0 });
   r = JSON.parse(await X("(()=>{quiet();const u=mk('motorbike',0,tc.x+2,tc.y+6);window.sc=u.id;let n=0;for(let i=0;i<N;i++)if(explored[i])n++;window.e0=n;return JSON.stringify({ab:abils120(u),ok:cast120(u,'explore')})})()"));

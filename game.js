@@ -928,7 +928,7 @@ const MAPS={mainland:{n:'Mainland',d:'Open land, forests and ponds.',biome:'temp
  canyon:{n:'Red Canyon',d:'Desert mesas and narrow canyons.',biome:'desert'},marsh:{n:'Marshlands',d:'Shallow bogs, reeds and ponds full of fish.',biome:'temp'},
  alpine:{n:'Alpine Valley',d:'Snowy peaks ring a green valley. Rich in stone.',biome:'snow'},islands:{n:'Islands',d:'Each kingdom on its own island, linked by shallow sandbars.',biome:'temp'},fourcorners:{n:'Four Corners',d:'Four islands, one in each corner, each with its own resources. Deep water all around and no shallows: every expedition goes by boat.',biome:'temp'}};
 const MKEYS=Object.keys(MAPS);
-const SIZES={s:160,m:216,l:276};const FC=[[.2,.2],[.8,.8],[.8,.2],[.2,.8]];
+const SIZES={s:160,m:216,l:276,/* the sizes before v124, still used by missions */s0:96,m0:128,l0:160};const FC=[[.2,.2],[.8,.8],[.8,.2],[.2,.8]];
 function makeNoise(seed){const r=mulberry(seed),G=64,g=new Float32Array(G*G);for(let i=0;i<G*G;i++)g[i]=r();const s=t=>t*t*(3-2*t);
  return(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi;const a=g[(yi&63)*G+(xi&63)],b=g[(yi&63)*G+((xi+1)&63)],c=g[((yi+1)&63)*G+(xi&63)],d=g[((yi+1)&63)*G+((xi+1)&63)];const u=s(xf),v=s(yf);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}}
 function setRes(x,y,t){if(x<1||y<1||x>=W-1||y>=H-1)return false;const i=y*W+x;if(ter[i]===4)return false;if(t!==5&&ter[i]===1)return false;if(t===5&&ter[i]!==1)return false;resT[i]=t;resA[i]=RAMT[t];block[i]=1;return true}
@@ -3211,7 +3211,7 @@ function aiMode(p,army,home){const m=vmode(),ai=p.ai;
    const mn=units.filter(u=>u.o===p.i&&u.type==='monk').length;const tp=blds.find(b=>b.o===p.i&&b.type==='temple'&&b.built>=1&&!b.queue.length);if(mn<2&&tp&&afford(p,U.monk.cost)&&unitOk(p,'monk',tp)){pay(p,U.monk.cost);tp.queue.push({u:'monk',p:0})}
    let br=null,bd=70;for(const r of free){if((S.relics||[]).some(q=>q!==r&&q.claim===mk.id))continue;const d=Math.hypot(r.x-mk.x,r.y-mk.y);if(d<bd){bd=d;br=r}}if(br){mk.task={k:'relic',rid:br.id};mk.path=null;br.claim=mk.id;break}}}}
 /* relics */
-function placeRelics(starts){S.relics=[];const n={s:4,m:6,l:8}[S.size]||6;let id=1;for(let g=0;g<4000&&S.relics.length<n;g++){const x=2+Math.floor(Math.random()*(W-4)),y=2+Math.floor(Math.random()*(H-4));const i=y*W+x;
+function placeRelics(starts){S.relics=[];const n={s:4,m:6,l:8}[String(S.size||'m')[0]]||6;let id=1;for(let g=0;g<4000&&S.relics.length<n;g++){const x=2+Math.floor(Math.random()*(W-4)),y=2+Math.floor(Math.random()*(H-4));const i=y*W+x;
  if(ter[i]===1||ter[i]===4||block[i]||occ[i])continue;if(starts.some(s=>Math.hypot(s[0]+2-x,s[1]+2-y)<18))continue;if(S.relics.some(r=>Math.hypot(r.x-x,r.y-y)<14))continue;if(S.hill&&Math.hypot(S.hill.x-x,S.hill.y-y)<6)continue;S.relics.push({id:id++,x:x+.5,y:y+.5,c:0,t:0})}}
 function relicAt(w){for(const r of S.relics||[]){if(r.c||r.t)continue;if(Math.hypot(r.x-w.x,r.y-w.y)<.9)return r}return null}
 function dropRelic(r,x,y){r.c=0;r.t=0;r.claim=0;const sp=spotsNear({x,y},1,0)[0]||{x,y};r.x=sp.x;r.y=sp.y}
@@ -3285,7 +3285,7 @@ $('#treeBtn').onclick=showTree;$('#treeBtn2').onclick=showTree;$('#treeClose').o
 let missDone={};try{missDone=JSON.parse(localStorage.getItem('boc-missions')||'{}')}catch(e){}
 function objBar(txt,sub){const b=$('#tutBar');document.body.classList.toggle('hasObj',!!txt);if(!txt){b.hidden=true;$('#tutTxt').textContent='';$('#tutSub').textContent='';return}b.hidden=false;$('#tutTxt').innerHTML=txt;$('#tutSub').textContent=sub||''}
 const fmt=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
-function launch(o,after){if(o.wild==null)o.wild=false;$('#title').hidden=true;$('#end').hidden=true;$('#missScr').hidden=true;$('#loading').hidden=false;setTimeout(()=>{newGame(o,false);after();$('#loading').hidden=true;beginPlay();storyTick(true)},30)}
+function launch(o,after){if(o.wild==null)o.wild=false;$('#title').hidden=true;$('#end').hidden=true;$('#missScr').hidden=true;$('#loading').hidden=false;setTimeout(()=>{/* v124: missions, battles and lessons were laid out for the old map sizes and keep them */newGame(SIZES[o.size+'0']?Object.assign({},o,{size:o.size+'0'}):o,false);after();$('#loading').hidden=true;beginPlay();storyTick(true)},30)}
 /* tutorial */
 const FINE=typeof matchMedia==='function'&&matchMedia('(pointer:fine)').matches&&!('ontouchstart' in window);
 const TUT=[
@@ -4706,7 +4706,7 @@ const CHAT_R={friendly:[['And to you, friend. May our peoples trade and prosper.
  threatCow:[['There is no need for this between us. But I hear you.','You would turn on a friend? ...Very well. We will keep our distance.','Put up your sword. You have made your point.'],['...We will stay our hand. For now.','Your army is larger. I am not a fool. We will wait.','Very well. We do not seek a battle we cannot win today.'],['One day your army will be elsewhere. We will be waiting.','We withdraw. Do not mistake it for fear.','You win this day with numbers alone.']],
  threatDefy:[['Threats? From you? I am disappointed.','You forget who holds the bigger stick, friend.','Think again before you speak to me so.'],['Come, then. We are ready for you.','You threaten me with that rabble?','Bold. Foolish, but bold.'],['Then come and die.','We march on you first.','You have just chosen the hour of your own ruin.']],
  talk:[['It is always a pleasure to hear from you.','Speak freely, friend.','I am listening.'],['I hear you. Is there a point?','Words, words. What do you want?','Go on.'],['I have nothing to say to you.','Speak to my soldiers. They are on their way.','Be brief.']]};
-const CHAT_TAIL={rusher:['My riders grow restless.','We do not sit still for long.'],boomer:['Now, back to my ledgers.','Gold talks louder than either of us.'],turtle:['My walls will outlast this talk.','We are in no hurry.'],balanced:['We shall see what tomorrow brings.','Time will tell.']};
+const CHAT_TAIL={rusher:['My riders grow restless.','We do not sit still for long.'],boomer:['Now, back to my ledgers.','Gold talks louder than either of us.'],turtle:['My walls will outlast this talk.','We are in no hurry.'],balanced:['We shall see what tomorrow brings.','Time will tell.'],expander:['There is another valley I mean to settle.','My surveyors are waiting.']};
 const CHAT_WORDS={insult:/\b(idiot|stupid|fool|coward|pig|dog|scum|loser|ugly|weak|pathetic|trash|dumb|moron|hate you|suck|worthless|clown|rat|filth|shut up|liar|thief|swine|bastard|damn|hell|ass)\b/,
  threat:/\b(destroy|crush|burn|kill|surrender|yield|die|doom|conquer|invade|attack you|wipe|annihilat|or else|warning|slaughter|raze|war)\b/,
  truce:/\b(truce|peace|cease|stop fighting|no more war|armistice)\b/,ally:/\b(ally|allies|alliance|join me|join us|together|team up|side with)\b/,
@@ -4717,13 +4717,13 @@ const CHAT_WORDS={insult:/\b(idiot|stupid|fool|coward|pig|dog|scum|loser|ugly|we
  friendly:/\b(hello|hi|hey|greetings|good day|good morning|friend|thanks|thank you|please|well met|how are you|welcome|sorry|apolog)\b/};
 function chatMood(txt){const s=' '+String(txt).toLowerCase()+' ';for(const k of ['insult','threat','truce','ally','demand','gift','plans','boast','flatter','joke','friendly'])if(CHAT_WORDS[k].test(s))return k;return 'talk'}
 const chatLeaders=()=>P.filter(p=>p.i&&p.ai&&p.alive!==false);
-function chatOp(p){const ai=p.ai;if(ai.op==null)ai.op=myTeam(p.i)?45:({rusher:-15,boomer:8,turtle:0}[persOf(p)]||0);return ai.op}
+function chatOp(p){const ai=p.ai;if(ai.op==null)ai.op=myTeam(p.i)?45:({rusher:-15,boomer:8,turtle:0,expander:4}[persOf(p)]||0);return ai.op}
 function chatAdd(p,d){p.ai.op=clamp(chatOp(p)+d,-100,100)}
 const chatWord=o=>o>=70?'Devoted':o>=40?'Friendly':o>=15?'Warm':o>-15?'Neutral':o>-40?'Wary':o>-70?'Cold':'Hostile';
 const chatCol=o=>o>=40?'#7fe06a':o>=15?'#b9e08a':o>-15?'#e8dcc0':o>-40?'#f0c060':'#ff7a5a';
 let chatWho=-1,chatLog={};
 const chatPick=a=>a[(Math.random()*a.length)|0];
-function chatReply(p,key){const o=chatOp(p),tier=o>=20?0:o>-20?1:2;let r=chatPick(CHAT_R[key][tier]);if(Math.random()<.3)r+=' '+chatPick(CHAT_TAIL[persOf(p)]);return r}
+function chatReply(p,key){const o=chatOp(p),tier=o>=20?0:o>-20?1:2;let r=chatPick(CHAT_R[key][tier]);if(Math.random()<.3)r+=' '+chatPick(CHAT_TAIL[persOf(p)]||CHAT_TAIL.balanced);return r}
 function chatSay(p,kind,typed){const ai=p.ai,me=P[0],ally=myTeam(p.i),ma=armyOf(0),ta=armyOf(p.i),log=chatLog[p.i]||(chatLog[p.i]=[]);const you=typed||chatPick(CHAT_YOU[kind]);log.push(['you',you]);
  /* a leader only puts up with so much talk at a time */
  if(ai.chatT==null||S.t-ai.chatT>120){ai.chatT=S.t;ai.chatN=0}ai.chatN++;if(ai.chatN>10){log.push(['them','Enough talk for now. I have a realm to run.']);return}
@@ -5476,7 +5476,7 @@ function caveGen(){const v=V1();v.caveDone=1;if(S.mission||S.tut||S.editor||S.hb
  /* the pass: two mouths 7-18 tiles apart with mostly mountain between them */
  for(let k=0;k<400;k++){const a=m[(Math.random()*m.length)|0],b=m[(Math.random()*m.length)|0],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(d<7||d>18||!far(a[0],a[1],9)||!far(b[0],b[1],9))continue;let mo=0;const n=Math.ceil(d);for(let s=1;s<n;s++){const x=Math.round(a[0]+(b[0]-a[0])*s/n),y=Math.round(a[1]+(b[1]-a[1])*s/n);if(ter[y*W+x]===4)mo++}if(mo<n*.6)continue;
   v.caves.push({x:a[0],y:a[1],m:a[2],k:'pass',mate:1},{x:b[0],y:b[1],m:b[2],k:'pass',mate:0});break}
- const want={s:2,m:3,l:4}[S.size]||3;for(let k=0;k<300&&v.caves.filter(c=>c.k==='gold').length<want;k++){const a=m[(Math.random()*m.length)|0];if(!far(a[0],a[1],14))continue;v.caves.push({x:a[0],y:a[1],m:a[2],k:'gold',amt:150+50*Math.floor(Math.random()*6)})}}
+ const want={s:2,m:3,l:4}[String(S.size||'m')[0]]||3;for(let k=0;k<300&&v.caves.filter(c=>c.k==='gold').length<want;k++){const a=m[(Math.random()*m.length)|0];if(!far(a[0],a[1],14))continue;v.caves.push({x:a[0],y:a[1],m:a[2],k:'gold',amt:150+50*Math.floor(Math.random()*6)})}}
 function caveAt(w){const v=S.v121;if(!v||!v.caves)return -1;for(let i=0;i<v.caves.length;i++){const c=v.caves[i];const mx=c.m%W+.5,my=(c.m/W|0)+.5;if(Math.hypot(c.x+.5-w.x,c.y+.5-w.y)<1.1||Math.hypot(mx-w.x,my-w.y)<.9)return i}return -1}
 function caveSay(i){const c=S.v121.caves[i];if(!explored[c.y*W+c.x])return false;toast(c.k==='gold'?(c.done?'An empty cave. Whatever was here is gone.':c.seen?'A cave with something glinting inside.':'A cave. Send a soldier in to see what is there.'):(c.known?'A cave that runs right through the mountain. Soldiers on foot who go in here come out on the far side.':'A cave. It goes a long way back. Send a soldier in to see where it leads.'),'',{x:c.x+.5,y:c.y+.5});return true}
 function caveTick(){const v=V1();if(!v.caves.length)return;for(const u of units){const q=u.x21;if(u.dead||u.gar||u.nav||u.air)continue;

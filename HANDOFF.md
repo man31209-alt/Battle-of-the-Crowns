@@ -581,5 +581,7 @@ commands and expects a win. `pirateTick` now still clears sunk pirates inside mi
 - **Explore** (`abils121`): every military unit that is not a train or aircraft; `scoutTick` handles ships and lets an explorer fight and carry on.
 - **Hints**: `hint124` (cave found, first and second tunnel entrance, chat; flags in `S.h124`), `V124DRAW` (cave labels, tunnel exit line). `#chatBtn` says Talk; `#chatBtn2` in the pause menu.
 - **Editor**: no camera drift when `S.editor`; `edMiniTick` draws `#edMini` (tap to jump; `#edPrev` toggles the big preview).
-- Test: `dev/tests/v124.js` (25 checks). Helpers: `styles.js` (watch computer styles over a long game), `perf.js` (map size timings).
+- Test: `dev/tests/v124.js` (27 checks). Helpers: `styles.js` (watch computer styles over a long game), `perf.js` (map size timings).
 - Not done: per-civilisation upgraded paintings (one look per building for everybody), computer players building moats.
+- Missions, battles and lessons keep their pre-v124 map sizes: `launch` (`p10d_story.js`) maps `s/m/l` to `SIZES.s0/m0/l0` (96/128/160). Tests that depend on map geometry (`f120.js`, `f121.js`) use those keys too.
+- `eraSweep` also re-equips units a test or script spawns with an old type in a late age; spawn the current type (`eraType(p,t)`) or lower the phase first.

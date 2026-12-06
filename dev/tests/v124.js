@@ -10,6 +10,8 @@ const { chromium } = require('playwright');
   // 11 map sizes
   r = []; for (const s of ['s', 'm', 'l']) { await game({ size: s }); r.push(await X('W')) }
   ck('map sizes: small 160, medium 216, large 276 (three times the old large area)', r.join() === '160,216,276', r);
+  await X(`showTitle();MISS.find(m=>m.id==='t6').start()`); await p.waitForTimeout(400); await p.click('#storyGo'); await p.waitForTimeout(2500); r = await X(`[W,S.mission&&S.mission.id]`);
+  ck('map sizes: missions and lessons keep the size they were built for', r[0] === 96 || r[0] === 128, r); await X(`running=false;showTitle()`); await p.waitForTimeout(300);
   // 1 screen shake
   await game(); r = await X(`(()=>{const tc=blds.find(b=>b.o===0);centerOn(tc.x,tc.y);for(let k=0;k<20;k++)impact(tc.x,tc.y,6,4,'#fff',1);const s=shk();return [SHAKE,s[0],s[1]]})()`);
   ck('screen shake: explosions no longer move the screen', r.every(v => v === 0), r);
