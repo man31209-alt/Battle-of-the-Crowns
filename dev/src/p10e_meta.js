@@ -19,24 +19,25 @@ function showSets(){const row=(k,opts)=>`<div class="seg wrap">${opts.map(([v,n]
 $('#setBtn').onclick=showSets;$('#setBtn2').onclick=showSets;$('#setClose').onclick=()=>{$('#setScr').hidden=true};applySets();
 /* ---------- map editor ---------- */
 let edTool='grass',edBrush=1,edDirty=0,edStroke=null,edChanged=0;let edMirror=false,edUndo=[];
-function edPush(){edChanged=1;edUndo.push({ter:ter.slice(),el:elevL.slice(),rt:resT.slice(),ra:resA.slice(),bl:block.slice(),tk:treeK.slice(),cl:cliffM?cliffM.slice():null,st:S.edStarts.map(s=>s.slice())});if(edUndo.length>12)edUndo.shift()}
-function edUndoGo(){const u=edUndo.pop();if(!u){toast('Nothing to undo.');return}ter.set(u.ter);elevL.set(u.el);resT.set(u.rt);resA.set(u.ra);block.set(u.bl);treeK.set(u.tk);if(u.cl&&cliffM)cliffM.set(u.cl);S.edStarts=u.st;edDirty=performance.now()-400;edUI()}
+function edPush(){edChanged=1;edUndo.push({ter:ter.slice(),el:elevL.slice(),rt:resT.slice(),ra:resA.slice(),bl:block.slice(),tk:treeK.slice(),cl:cliffM?cliffM.slice():null,st:S.edStarts.map(s=>s.slice()),ob:JSON.stringify(S.edObjs||[])});if(edUndo.length>12)edUndo.shift()}
+function edUndoGo(){const u=edUndo.pop();if(!u){toast('Nothing to undo.');return}ter.set(u.ter);elevL.set(u.el);resT.set(u.rt);resA.set(u.ra);block.set(u.bl);treeK.set(u.tk);if(u.cl&&cliffM)cliffM.set(u.cl);S.edStarts=u.st;S.edObjs=JSON.parse(u.ob||'[]');edDirty=performance.now()-400;edUI()}
 
 const rle=s=>{let o='',i=0;while(i<s.length){let j=i;while(j<s.length&&s[j]===s[i]&&j-i<1295)j++;o+=s[i]+(j-i).toString(36).padStart(2,'0');i=j}return o};
 const unrle=s=>{let o='';for(let i=0;i<s.length;i+=3)o+=s[i].repeat(parseInt(s.slice(i+1,i+3),36));return o};
 const encA=a=>{let s='';for(let i=0;i<a.length;i++)s+=a[i].toString(36);return s};
 function myMaps(){try{return JSON.parse(localStorage.getItem('boc-maps')||'{}')}catch(e){return {}}}
 function regMaps(){for(const k of Object.keys(MAPS))if(k.startsWith('custom:'))delete MAPS[k];const mm=myMaps();for(const n in mm)MAPS['custom:'+n]={n:n+' ★',d:'Your own map, made in the editor.',biome:mm[n].biome||'temp'}}
-function edSnapshot(){return {v:1,W,biome:S.biome,seed:S.seed,starts:S.edStarts,ter:rle(encA(ter)),el:rle(encA(elevL)),rt:rle(encA(resT))}}
+function edSnapshot(){return {v:1,W,biome:S.biome,seed:S.seed,starts:S.edStarts,objs:(S.edObjs||[]).map(o=>o.slice()),ter:rle(encA(ter)),el:rle(encA(elevL)),rt:rle(encA(resT))}}
 function startEditor(data){setTimeout(()=>{edChanged=0},0);$('#title').hidden=true;$('#edScr').hidden=true;const w=data?data.W:SIZES[$('#edSize').dataset.v||'m'];alloc(w,w);
- S={editor:true,t:0,tick:0,nid:1,seed:data?data.seed:Math.floor(Math.random()*1e9),speed:1,diff:1,peace:0,biome:data?data.biome:($('#edBiome').dataset.v||'temp'),opts:{},edStarts:data?data.starts.slice():[],edName:data?data.name:($('#edName').value.trim()||'My map')};
+ S={editor:true,t:0,tick:0,nid:1,seed:data?data.seed:Math.floor(Math.random()*1e9),speed:1,diff:1,peace:0,biome:data?data.biome:($('#edBiome').dataset.v||'temp'),opts:{},edStarts:data?data.starts.slice():[],edName:data?data.name:($('#edName').value.trim()||'My map')};S.edObjs=data&&Array.isArray(data.objs)?data.objs.filter(o=>Array.isArray(o)).map(o=>o.slice(0,5)):[];
  P=[];units=[];blds=[];animals=[];ents=new Map();projs=[];rubble=[];fx.length=0;
  if(data){const t=unrle(data.ter),e=unrle(data.el),r=unrle(data.rt);for(let i=0;i<N;i++){ter[i]=parseInt(t[i],36);elevL[i]=+e[i];const rt=parseInt(r[i],36);if(rt)edSetRes(i%W,(i/W)|0,rt)}}
  if(!data){const base=$('#edBase')?$('#edBase').dataset.v:'blank';if(base&&base!=='blank'&&MAPS[base]){const bio=S.biome;let st=null;try{st=genMap(S.seed,base,$('#edSize').dataset.v||'m',2)}catch(err){st=null}S.biome=MAPS[base].biome||bio;animals=[];units=[];blds=[];ents=new Map();S.edStarts=Array.isArray(st)?st.slice(0,4).map(s=>[clamp(Math.round((s.x!=null?s.x:s[0])-2),2,W-7),clamp(Math.round((s.y!=null?s.y:s[1])-2),2,H-7)]):[]}}edUndo=[];
  explored.fill(1);vis.fill(1);renderGround(S.seed);cam.z=.6;centerOn(W/2,H/2);running=false;$('#hud').hidden=true;$('#edBar').hidden=false;edUI()}
 function edSetRes(x,y,t){const i=y*W+x;if(t===5?ter[i]!==1:(ter[i]===1||ter[i]===4))return;resT[i]=t;resA[i]=RAMT[t];block[i]=1;if(t===1){const h=(i*2654435761)>>>0;treeK[i]=S.biome==='desert'?6+h%3:S.biome==='snow'?9+h%3:h%6}}
 function edClearRes(i){resT[i]=0;resA[i]=0;block[i]=0}
-function edPaint(w,mir){if(!mir&&!(edStroke&&edStroke.pushed)){edPush();if(edStroke)edStroke.pushed=1}if(edMirror&&!mir&&edTool!=='start')edPaint({x:W-1-Math.floor(w.x)+.5,y:H-1-Math.floor(w.y)+.5},1);const r=edBrush-1,cx=Math.floor(w.x),cy=Math.floor(w.y);
+function edPaint(w,mir){if(!mir&&!(edStroke&&edStroke.pushed)){edPush();if(edStroke)edStroke.pushed=1}if(edMirror&&!mir&&edTool!=='start'&&edTool!=='bld'&&edTool!=='unit'&&edTool!=='rub')edPaint({x:W-1-Math.floor(w.x)+.5,y:H-1-Math.floor(w.y)+.5},1);const r=edBrush-1+(edTool==='gold'||edTool==='stone'||edTool==='iron'||edTool==='berry'?1:0)/* v125: a deposit is a clump, not one dot */,cx=Math.floor(w.x),cy=Math.floor(w.y);
+ if(edTool==='bld'||edTool==='unit'||edTool==='rub'){if(edStroke){const i=cy*W+cx;if(edStroke.has(i))return;edStroke.add(i)}edObjPaint(cx,cy);return}
  if(edTool==='start'){const k=S.edStarts.findIndex(s=>Math.abs(s[0]+2-cx)<3&&Math.abs(s[1]+2-cy)<3);if(k>=0)S.edStarts.splice(k,1);else if(S.edStarts.length<4)S.edStarts.push([clamp(cx-2,2,W-7),clamp(cy-2,2,H-7)]);else toast('Up to 4 starting spots. Tap one to remove it.','bad');edUI();return}
  for(let y=cy-r;y<=cy+r;y++)for(let x=cx-r;x<=cx+r;x++){if(x<1||y<1||x>=W-1||y>=H-1||Math.hypot(x-cx,y-cy)>r+.5)continue;const i=y*W+x;if(edStroke){if(edStroke.has(i))continue;edStroke.add(i)}
   if(edTool==='grass'){ter[i]=0;cliffM[i]=0}else if(edTool==='water'){ter[i]=1;edClearRes(i);elevL[i]=0}else if(edTool==='shallow'){ter[i]=2;edClearRes(i)}else if(edTool==='sand'){if(ter[i]!==1)ter[i]=3}else if(edTool==='rock'){ter[i]=4;edClearRes(i)}

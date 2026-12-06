@@ -34,6 +34,10 @@ function ai121p(p){const ai=p.ai,o=p.i,v=ai.v121||(ai.v121={n:o*2});v.n++;const 
  const nb=t=>{let n=0;for(const b of blds)if(b.o===o&&b.type===t)n++;return n};
  const train=(ut,max)=>{const D=U[ut];if(!D||D.ph>p.phase||ai.saving||p.popCap-p.pop<2||cnt(ut)>=max)return false;const b=blds.find(b=>b.o===o&&b.built>=1&&b.queue&&b.queue.length<2&&trainList(b).indexOf(ut)>=0);if(!b||!unitOk(p,ut,b))return false;const c=costOf(p,D.cost,'u',ut);if(!afford(p,c)||!aiSpare(p,c,1.3))return false;pay(p,c);b.queue.push({u:ut,p:0});return true};
  if(v.n%5===2){train('mortar',1+d)||(d>=1&&train('awacs',1))||(p.phase<6&&train('elephant',1+d))||(p.phase<6&&train('horsearcher',2+d))||(p.phase<3&&train('chariot',2))}
+ /* v125: a Defender or Builder digs a short moat with a drawbridge across the way to the enemy. Never a ring: its own people walk round the ends */
+ if(v.n%3===1&&d>=1&&p.phase>=1&&p.phase<=5&&S.t>420&&!ai.saving&&!S.mission&&(ai.pers==='turtle'||ai.pers==='boomer')){
+  if(!v.moat){const e=aiNearestEnemyBld(p,{x:hx,y:hy},0);if(e){const a=Math.atan2(e.y+e.h/2-hy,e.x+e.w/2-hx),cx=hx+Math.cos(a)*9,cy=hy+Math.sin(a)*9,pts=[],seen={};for(let i=-5;i<=5;i+=.5){const x=Math.round(cx-Math.sin(a)*i),y=Math.round(cy+Math.cos(a)*i),k=x+','+y;if(seen[k]||x<2||y<2||x>W-3||y>H-3)continue;seen[k]=1;pts.push([x,y,0])}if(pts.length)pts[pts.length>>1][2]=1;v.moat={pts,k:0}}else v.moat={pts:[],k:0}}
+  const M=v.moat;if(M.k<M.pts.length){const q=M.pts[M.k],ty=q[2]?'drawbridge':'moat';if(occ[q[1]*W+q[0]]||roadM&&roadM[q[1]*W+q[0]]||!canPlace(ty,q[0],q[1],o))M.k++;else if(aiSpare(p,B[ty].cost,1.2)&&aiBuild(p,ty,q[0],q[1],0,0))M.k++}}
  if(v.n%8===5&&!ai.saving){let done=false;const foeAir=units.some(u=>u.air&&ud(u).atk>0&&isEnemy(o,u.o)),foeSilo=blds.some(b=>b.type==='silo'&&isEnemy(o,b.o))||units.some(u=>CRUISERS[u.type]&&isEnemy(o,u.o));
   if(!done&&p.phase<=5&&S.t>240&&nb('beacon')<2&&aiSpare(p,B.beacon.cost,2))done=!!aiBuild(p,'beacon',hx,hy,9,15);
   if(!done&&p.phase>=7&&!nb('shelter')&&(foeAir||d>=2)&&aiSpare(p,B.shelter.cost,1.5))done=!!aiBuild(p,'shelter',hx,hy,5,15);

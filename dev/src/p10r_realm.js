@@ -5,7 +5,7 @@ const MIR={bless:{n:'Blessing',f:100,d:'All your soldiers fight 15% harder for 4
 const blessOn=o=>S&&S.bless&&S.bless[o]>S.t;
 function faithTick(){if(!S)return;for(const p of P){if(p.alive===false)continue;let f=0;for(const r of S.relics||[]){const b=r.t&&ents.get(r.t);if(b&&b.o===p.i)f+=isCath(b)?.3:.15}
   for(const b of blds)if(b.o===p.i&&b.type==='temple'&&b.built>=1)f+=isCath(b)?.1:.05;for(const u of units)if(u.o===p.i&&u.type==='monk')f+=.03;p.faith=Math.min(300,(p.faith||0)+f)}
- if(S.tick%400===120)for(const p of P){if(!p.ai||p.alive===false)continue;const tp=blds.find(b=>b.o===p.i&&b.type==='temple'&&b.built>=1);if(!tp)continue;
+ if(S.tick%400===123)for(const p of P){if(!p.ai||p.alive===false)continue;const tp=blds.find(b=>b.o===p.i&&b.type==='temple'&&b.built>=1);if(!tp)continue;
   if((p.faith||0)>=150&&armyOf(p.i)>=8&&!blessOn(p.i))miracle(p.i,'bless',tp);else if((p.faith||0)>=200)miracle(p.i,isCath(tp)?'holy':'pilgrim',tp)}}
 function miracle(o,k,b){const m=MIR[k],p=P[o];if(!m||!b)return;if(m.cath&&!isCath(b)){if(o===0)toast('Only a Cathedral can call a Holy Day.','bad');return}if((p.faith||0)<m.f){if(o===0)toast(`Needs ${m.f} faith. Relics and monks build faith over time.`,'bad');return}
  p.faith-=m.f;const cx=b.x+b.w/2,cy=b.y+b.h/2;fx.push({k:'ring',x:cx,y:cy,t:0,life:1.2,c:'#ffe58a'});
