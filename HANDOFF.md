@@ -568,3 +568,18 @@ commands and expects a win. `pirateTick` now still clears sunk pirates inside mi
 - Lessons: `recordGame`/`achEnd` skip them; rival galleys held by `trHold`. Save & quit in a lesson keeps nothing by design (lessons never write the Continue save).
 - Test: `dev/tests/v123.js` (16 checks).
 - Not done: army keeping together around water (pathing; units take their own routes and siege is slower), Campaign chapter 1 difficulty, "Wall in Village" in the tech tree (not reproduced: the tree lists Palisade in Village and Stone Wall in Town), two-tab save race.
+
+## v124 (the twelve-item playtest punch list)
+- **Screen shake removed**: `impact` (`p9g_impact.js`) no longer raises `SHAKE`.
+- **Map sizes**: `SIZES={s:160,m:216,l:276}` (`p5_map.js`); the ground canvas budget is 3072 px (`renderGround`). Old saves and custom maps keep their own `W`.
+- **Tower rings were a bug**: `aiBuild` turns a `sentry` order into a `tower` from the Kingdom age, so `has('sentry').length` stayed 0 and the computer never stopped. `aiTick` now counts every tower type together (`nTow`) against `aiTowCap(ai)`. The age-up filler no longer falls back to towers first (list `fc`).
+- **Play styles**: fifth style `expander` (Expansionist) in `AIPERS`/`PERS_D`/`TAUNT_P`; `aiInit` gives each computer player a different style while any are unused; `AISPREAD` widens `aiBuild` radii per style; `aiTownSpot` + the second-town block found extra Town Centers; `bh` rotates building placement round every Town Center; `aiCounterPick` leans the army by style.
+- **Pace**: `aiPaceHold(p)` (`p6_ai.js`) holds a computer player's age-up while it would be more than 0/1/2 ages (Easy/Normal/Hard) ahead of the human, for at most 8/6/4 minutes per age. Off for Hardest, missions, spectating, sandbox.
+- **Old units**: `eraSweep(p)` (`p10zl_v124.js`, called from `eraTick` every 4 s) applies `p.upg` and, from the Renaissance, `eraType` to any unit that still has an old type. `aiSiegeTick` builds siege towers and ladders only before the Renaissance.
+- **Upgraded looks**: `bSprite(...,up)` picks `b_<type>_up` paintings for `b.lvl` buildings while the owner has no era art (`eraOf` empty). Ten paintings (`dev/art-pipeline/gen124.sh`).
+- **Moat**: `stampB` gives a finished moat `block` 2 and a drawbridge 3 (gate rules); `moatSync` sets it when the piece is finished; blocked attackers target `moatNear`. `moatDraw`/`dbrDraw` (`p10zl_v124.js`) draw water and the lifting bridge (state in the `DBR` WeakMap).
+- **Explore** (`abils121`): every military unit that is not a train or aircraft; `scoutTick` handles ships and lets an explorer fight and carry on.
+- **Hints**: `hint124` (cave found, first and second tunnel entrance, chat; flags in `S.h124`), `V124DRAW` (cave labels, tunnel exit line). `#chatBtn` says Talk; `#chatBtn2` in the pause menu.
+- **Editor**: no camera drift when `S.editor`; `edMiniTick` draws `#edMini` (tap to jump; `#edPrev` toggles the big preview).
+- Test: `dev/tests/v124.js` (25 checks). Helpers: `styles.js` (watch computer styles over a long game), `perf.js` (map size timings).
+- Not done: per-civilisation upgraded paintings (one look per building for everybody), computer players building moats.
