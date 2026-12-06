@@ -16,7 +16,7 @@ function edObjWhy(kind,type,x,y){const w=kind==='b'?B[type].w:1,h=kind==='b'?B[t
  for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++){const i=yy*W+xx;
   if(kind==='b'){if(d.water){if(ter[i]!==1)return B[type].n+' goes on water, next to the shore.'}else if(ter[i]===1)return B[type].n+' goes on land.';if(ter[i]===4)return 'Not on rock.';if(resT[i])return 'There is a tree or a deposit here. Clear it first.'}
   else{if(d.nav){if(ter[i]!==1&&ter[i]!==2)return U[type].n+' goes on water.'}else if(!d.air){if(ter[i]===1)return U[type].n+' goes on land.';if(ter[i]===4)return 'Not on rock.';if(resT[i])return 'There is a tree or a deposit here. Clear it first.'}}
-  for(const s of S.edStarts)if(xx>=s[0]-1&&yy>=s[1]-1&&xx<s[0]+5&&yy<s[1]+5)return 'Too close to a start spot: the town centre goes there.';
+  for(const s of S.edStarts)if(xx>=s[0]-2&&yy>=s[1]-2&&xx<s[0]+7&&yy<s[1]+7)return 'Too close to a start spot: the town centre goes there.';
   const k=edObjAt(xx,yy);if(k>=0&&(kind==='b'||edObjList()[k][0]==='b'||(edObjList()[k][3]===xx&&edObjList()[k][4]===yy)))return 'Something is already placed here. Use Remove piece first.'}
  if(kind==='b'&&d.water){for(let yy=y-1;yy<=y+h;yy++)for(let xx=x-1;xx<=x+w;xx++){if(xx<0||yy<0||xx>=W||yy>=H)continue;if(ter[yy*W+xx]!==1)land++}if(!land&&!d.deepok)return B[type].n+' must touch the shore.'}
  return ''}
@@ -48,17 +48,17 @@ function edSpawn(name,np){const d=myMaps()[name];if(!d||!Array.isArray(d.objs))r
  for(const o of d.objs.slice(0,ED_MAXOBJ)){if(!edObjValid(o)||o[2]>=np||!P[o[2]])continue;const x=o[3],y=o[4];
   if(o[0]==='b'){const D=B[o[1]];let ok=x+D.w<=W-1&&y+D.h<=H-1;for(let yy=y;yy<y+D.h&&ok;yy++)for(let xx=x;xx<x+D.w;xx++){const i=yy*W+xx;if(block[i]||occ[i]||ter[i]===4||(D.water?ter[i]!==1:ter[i]===1)){ok=false;break}}
    if(!ok)continue;const b=mkBld(o[1],o[2],x,y,true);if(b){b.hp=bMaxHp(b);n++}}
-  else{const D=U[o[1]],i=y*W+x;if(D.nav?(ter[i]!==1&&ter[i]!==2):(!D.air&&(ter[i]===1||ter[i]===4||block[i])))continue;mkUnit(o[1],o[2],x+.5,y+.5);n++}}
+  else{const D=U[o[1]],i=y*W+x;if(D.nav?(ter[i]!==1&&ter[i]!==2):(!D.air&&(ter[i]===1||ter[i]===4||block[i])))continue;const nu=mkUnit(o[1],o[2],x+.5,y+.5);if(nu)nu.edP=1;/* a placed piece: Nomad start leaves it alone */n++}}
  for(const p of P)calcPop(p);return n}
 
 /* --- Escape closes the screen on top (How to play, settings, lists...) --- */
-addEventListener('keydown',e=>{if(e.key!=='Escape')return;const open=[...document.querySelectorAll('.screen')].filter(x=>!x.hidden&&x.id!=='title'&&x.id!=='loading');if(!open.length)return;const top=open[open.length-1],btn=top.querySelector('button[id$="Close"],button[id$="Back"]');if(btn){btn.click();e.stopPropagation();e.preventDefault()}},true);
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;const open=[...document.querySelectorAll('.screen')].filter(x=>!x.hidden&&x.id!=='title'&&x.id!=='loading');if(!open.length)return;const zi=x=>+getComputedStyle(x).zIndex||0;open.sort((a,c)=>zi(a)-zi(c));let btn=null;for(let k=open.length-1;k>=0&&!btn;k--)btn=open[k].querySelector('button[id$="Close"],button[id$="Back"]');if(btn){btn.click();e.stopPropagation();e.preventDefault()}},true);
 /* --- How to play on a computer: the mouse and keyboard section comes first --- */
 {const _ho=$('#helpBtn').onclick,fix=()=>{try{if(!matchMedia('(pointer:fine)').matches)return;const dl=document.querySelector('#helpScr dl.help');if(!dl||dl.dataset.desk)return;const dt=[...dl.querySelectorAll('dt')].find(d=>d.textContent==='Desktop');if(!dt)return;const dd=dt.nextElementSibling;dt.textContent='Mouse and keyboard';dl.insertBefore(dd,dl.firstChild);dl.insertBefore(dt,dd);dl.dataset.desk=1;const sub=document.querySelector('#helpScr .sub');if(sub)sub.insertAdjacentHTML('beforeend',' Where this guide says <b>tap</b>, click; <b>tap the ground</b> to command means right-click; Esc closes this guide.')}catch(e){}};fix()}
 
 /* --- a moat piece is finished: nobody is left standing in it, and nobody keeps a route planned through it --- */
 function moatClear(b){if(B[b.type].dbr)return;const x=b.x,y=b.y;for(const u of units){if(u.dead||u.gar||u.air||u.nav)continue;
-  if((u.x|0)===x&&(u.y|0)===y){let best=null,bd=9;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const xx=x+dx,yy=y+dy;if(xx<1||yy<1||xx>=W-1||yy>=H-1)continue;const i=yy*W+xx;if(block[i]||ter[i]===1||ter[i]===4)continue;const q=Math.hypot(xx+.5-u.x,yy+.5-u.y)+(isEnemy(b.o,u.o)===(Math.hypot(xx+.5-bcx0(b),yy+.5-bcy0(b))<Math.hypot(u.x-bcx0(b),u.y-bcy0(b)))?.6:0);if(q<bd){bd=q;best=[xx+.5,yy+.5]}}if(best){u.x=best[0];u.y=best[1]}u.path=null;u.rp=0}
+  if((u.x|0)===x&&(u.y|0)===y){let best=null,bd=99;for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){if(!dx&&!dy)continue;const xx=x+dx,yy=y+dy;if(xx<1||yy<1||xx>=W-1||yy>=H-1)continue;const i=yy*W+xx;if(block[i]||ter[i]===1||ter[i]===4)continue;const q=Math.hypot(xx+.5-u.x,yy+.5-u.y)+(isEnemy(b.o,u.o)===(Math.hypot(xx+.5-bcx0(b),yy+.5-bcy0(b))<Math.hypot(u.x-bcx0(b),u.y-bcy0(b)))?.6:0);if(q<bd){bd=q;best=[xx+.5,yy+.5]}}if(best){u.x=best[0];u.y=best[1]}u.path=null;u.rp=0}
   else if(u.path&&u.path.some(p=>(p.x|0)===x&&(p.y|0)===y)){u.path=null;u.rp=0}}}
 /* which side is 'home' for a moat: its owner's nearest town centre or castle */
 function bcx0(b){const t=moatHome(b);return t?t.x+t.w/2:b.x+.5}function bcy0(b){const t=moatHome(b);return t?t.y+t.h/2:b.y+.5}
