@@ -41,8 +41,7 @@ function layMine129(u){const me=u.o===0&&!P[0].ai,p=P[u.o],c=costOf(p,B.seamine.
  if(!at){if(me)toast('No room for a mine here: mines need a tile of open water between them.','bad');return false}if(!afford(p,c)){if(me)toast('Not enough to lay a mine.','bad');return false}
  pay(p,c);const b=mkBld('seamine',u.o,at[0],at[1],true);b.hp=B.seamine.hp;if(me)sfx('ackS');fx.push({k:'ring',x:at[0]+.5,y:at[1]+.5,t:0,life:.6,c:'#9fd0ff'});return true}
 {const c0=cast120;cast120=function(u,k,x,y){const me=u.o===0&&!P[0].ai;
- if(k==='airdrop'){if(cd120(u,k)>0)return false;const r=airdrop129(u);if(r)setCd(u,k);return r}
- if(k==='laymine'){if(cd120(u,k)>0)return false;const r=layMine129(u);if(r)setCd(u,k);return r}
+ if(k==='airdrop'||k==='laymine'){if(cd120(u,k)>0)return false;const r=k==='airdrop'?airdrop129(u):layMine129(u);if(r){setCd(u,k);if(u.o===0&&S.mission&&S.mission.did)S.mission.did[k]=1}return r}
  if(k==='setdown'&&ud(u).rwy&&!u.gnd&&(u.cargo||[]).length){if(me)toast(ud(u).glide?'The glider lets its men out when it lands. Send it where you want them.':'Land at an airfield or airstrip to unload, or use Airdrop.','bad');return false}
  return c0(u,k,x,y)}}
 /* ---- once a second ---- */
@@ -66,8 +65,8 @@ function scrambleAll(b){let n=0;for(const u of units){if(u.o!==b.o||!u.air||u.de
 {const p0=v121Panel;v121Panel=function(b){let [html,sig]=p0(b);if(b.o===0&&b.built>=1&&airBld(b)){let up=0,dn=0;for(const u of units){if(u.o!==0||!u.air||u.dead||u.gar)continue;if(u.fl&&u.fl.b===b.id&&u.fl.st==='park'){if(ud(u).atk&&!ud(u).lift)dn++}else if(!u.gnd&&!u.fl&&!ud(u).tether&&!ud(u).glide&&airHome(u)===b)up++}
   html+=btn('v120:scramble','amove','Scramble all',null,dn>0,'',dn+' parked')+btn('v120:landall','unload','Land all',null,up>0,'',up+' flying');sig+='A'+up+'.'+dn}return [html,sig]};
  const a0=v121Act;v121Act=function(k,arg,s){const b=s.es.find(e=>e.k==='b');
-  if(k==='scramble'&&b){const n=scrambleAll(b);toast(n?n+' aircraft taking off to patrol.':'No armed aircraft parked here.',n?'':'bad');lastSig='';return true}
-  if(k==='landall'&&b){const n=landAll(b);toast(n?n+' aircraft coming in to land.':'None of this field\'s aircraft are in the air.',n?'':'bad');lastSig='';return true}
+  if(k==='scramble'&&b){const n=scrambleAll(b);if(n&&S.mission&&S.mission.did)S.mission.did.scramble=1;toast(n?n+' aircraft taking off to patrol.':'No armed aircraft parked here.',n?'':'bad');lastSig='';return true}
+  if(k==='landall'&&b){const n=landAll(b);if(n&&S.mission&&S.mission.did)S.mission.did.landall=1;toast(n?n+' aircraft coming in to land.':'None of this field\'s aircraft are in the air.',n?'':'bad');lastSig='';return true}
   if(k==='loop'){routeLoop(s.es.filter(u=>u.k==='u'&&u.o===0));lastSig='';return true}
   return a0(k,arg,s)}}
 /* ---- a route that repeats: with Queue orders on, the points you tapped are walked round and round ---- */
@@ -105,3 +104,4 @@ const PCOL_CB=['#0072b2','#e69f00','#cc79a7','#f0e442','#56b4e9','#ffffff','#1a1
  for(const id of ['#setBtn','#setBtn2']){const b=$(id);if(b)b.onclick=()=>showSets()}}
 /* number keys: 1-9 select a group (twice: jump to it), Shift+number saves the selection as that group */
 addEventListener('keydown',e=>{if(!running||paused||!S||S.editor||e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;const m=/^Digit([1-9])$/.exec(e.code||'');if(!m)return;if([...document.querySelectorAll('.screen')].some(x=>!x.hidden))return;const g=+m[1]-1;e.preventDefault();if(e.shiftKey)saveGroup(g);else tapGroup(g)});
+Object.assign(AIRALT,{c17:104,tanker:100,mheli:66,hheli:72,glider:84,balloon:112});

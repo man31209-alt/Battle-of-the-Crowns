@@ -169,5 +169,23 @@ const { chromium } = require('playwright');
     await X(`document.querySelector('#setScr').hidden=true;paused=false;1`); await run(10); await p.screenshot({ path: '/tmp/claude-0/sp/v129_cb.png' });
     await X(`SETS.cb=0;applySets();applyColors(colLast);1`);
   }
+  if (part === 'all' || part === 'e') {
+    // ---- E: computer players ----
+    await game({ startAge: 9, diff: 2, peace: 0, rivals: 2 }); await run(20);
+    const seen = {}; let lifts = 0, pads = 0, strips = 0, mines = 0, drops = 0;
+    for (let k = 0; k < 30; k++) {
+      await X(`for(const p of P)if(p.ai){for(const r in p.res)p.res[r]=Math.max(p.res[r],9000);p.popCap=Math.max(p.popCap,160)}for(const u of units)if(u.o===0&&u.hp<uMaxHp(u))u.hp=uMaxHp(u);for(const b of blds)if(b.o===0)b.hp=B[b.type].hp;1`);
+      await run(800);
+      const q = await X(`(()=>{const t={};for(const u of units)if(P[u.o].ai&&['c17','mheli','hheli','tanker','glider','balloon','apc','hover','minelayer','theli','heli'].includes(u.type))t[u.type]=(t[u.type]||0)+1;let lifts=0;for(const p of P)if(p.ai)lifts+=p.ai.lifts||0;return {t,lifts,pads:blds.filter(b=>P[b.o].ai&&b.type==='helipad').length,strips:blds.filter(b=>P[b.o].ai&&b.type==='fstrip').length,nan:units.filter(u=>!(u.x===u.x)||!(u.hp===u.hp)).length,ph:P.filter(p=>p.ai).map(p=>p.phase),carg:units.filter(u=>P[u.o].ai&&(u.cargo||[]).length).map(u=>u.type+':'+u.cargo.length)}})()`);
+      for (const t in q.t) seen[t] = Math.max(seen[t] || 0, q.t[t]); lifts = Math.max(lifts, q.lifts); pads = Math.max(pads, q.pads); strips = Math.max(strips, q.strips);
+      if (q.nan) { ck('no broken units', false, q); break }
+      if (k % 6 === 5) console.log('  ..', JSON.stringify(q));
+    }
+    ck('the computer builds a Helipad and trains helicopters there', pads >= 1 && (seen.theli || seen.heli || seen.mheli), [pads, seen]);
+    ck('the computer builds personnel carriers', seen.apc >= 1, seen);
+    ck('the computer builds a medical helicopter or other new aircraft', (seen.mheli || 0) + (seen.hheli || 0) + (seen.c17 || 0) + (seen.tanker || 0) >= 1, seen);
+    ck('the computer carries soldiers into battle', lifts >= 1, lifts);
+    console.log('  seen', JSON.stringify(seen), 'lifts', lifts, 'pads', pads, 'strips', strips);
+  }
   console.log('RESULT pass ' + pass + ' fail ' + fail + (errs.length ? ' ERRS ' + JSON.stringify(errs.slice(0, 4)) : '')); await b.close();
 })();
