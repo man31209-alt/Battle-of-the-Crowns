@@ -150,7 +150,7 @@ function envFit(im,w,h,baseY,cx,maxH,maxW){const c=document.createElement('canva
 let envDone=0;
 function envArtTick(){if(envDone||!artOn()||typeof treeV==='undefined'||!treeV.length)return;let pend=0,any=0;const get=n=>{if(!ARTS.has(n))return null;const im=artImg(n);if(!im){pend++;return null}return im};
  for(const list of Object.values(ENVSWAP))for(const [n,ix] of list){const im=get(n);if(im&&!(treeV[ix]&&treeV[ix].envArt)){treeV[ix]=envFit(im,44,56,51,24,54,44);any=1}}
- for(const [t,n,mh,mw] of [[2,'e_gold',26,34],[3,'e_stone',26,34],[4,'e_berry',25,30],[6,'e_iron',26,34],[8,'e_he3',26,34]]){const im=get(n);if(im&&resV[t]&&!(resV[t][0]&&resV[t][0].envArt)){for(let v=0;v<3;v++)resV[t][v]=envFit(im,34,30,25,17,mh*(1-v*.08),mw);any=1}}
+ for(const [t,n,mh,mw] of [[2,'e_gold',26,34],[3,'e_stone',26,34],[4,'e_berry',25,30],[6,'e_iron',26,34],[8,'e_he3',26,34],[9,'e_ice',26,34]]){const im=get(n);if(im&&resV[t]&&!(resV[t][0]&&resV[t][0].envArt)){for(let v=0;v<3;v++)resV[t][v]=envFit(im,34,30,25,17,mh*(1-v*.08),mw);any=1}}
  if(any&&typeof makeSway==='function')makeSway();if(!pend)envDone=1}
 setInterval(()=>{try{envArtTick()}catch(e){}},1500);
 // Painted ground textures add fine detail to the ground's own colours.

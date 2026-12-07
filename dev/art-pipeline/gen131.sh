@@ -39,3 +39,11 @@ t t_moon "Seamless tileable top-down ground texture for a strategy game: grey lu
 t t_mars "Seamless tileable top-down ground texture for a strategy game: Mars soil, fine rusty orange-red dust with small scattered dark stones and faint wind ripples, even flat lighting, no large rocks, no horizon, no shadows, no objects, no text. Uniform all over so it tiles without visible seams." &
 wait
 echo ALLDONE
+# v131 part 3: colony life
+b b_battery "a BATTERY BANK for a Moon colony: two rows of chunky white and grey battery cabinets with glowing green charge indicator strips and cooling fins, thick power cables running into a junction box, on a square grey metal base. A bright royal blue stripe is painted along the top of each cabinet." &
+b b_garage "a ROVER GARAGE for a Moon colony: a low wide half-cylinder hangar of white ribbed metal with one large open roller door at the front showing a lit workshop inside with a robotic repair arm and tool racks, spare wire-mesh wheels stacked outside, on a square grey metal base. A wide bright royal blue band runs over the roof." &
+b b_spjam "a JAMMING MAST for a Moon colony: one tall slim grey steel lattice mast held by guy wires, topped with a cluster of angular antenna panels and a small spinning dish, a single equipment box with blinking lights at its foot, on a small square grey metal base. A small bright royal blue flag near the top." &
+b b_shield "an ENERGY SHIELD GENERATOR building: a squat round white and grey armoured base with heavy cooling fins and cables, and on top a large glowing pale cyan crystal emitter ring held by three curved metal prongs, humming with light. A wide bright royal blue band runs round the base." &
+wait
+[ -f raw/e_ice.png ] || python3 -I gen.py e_ice "Object sprite for a realistic real-time strategy game: a small outcrop of WATER ICE on the Moon: a cluster of jagged white and very pale blue frosty ice blocks, opaque like packed snow, sitting on a low mound of grey moon rock and dust.$T$E Centered, filling about 70% of the image. Solid flat pure green (#00FF00) background filling the whole image, no ground plane, no cast shadow, no text, no border." >/dev/null 2>&1
+python3 -I proc.py raw/e_ice.png e_ice u >/dev/null 2>&1; echo "ok e_ice"
