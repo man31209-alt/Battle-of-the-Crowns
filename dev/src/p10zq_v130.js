@@ -17,7 +17,7 @@ const FORM_LAND=['loose','line','box','wedge','shield','square','column','skirm'
 for(const k of FORM_LAND)if(!FORM_K.includes(k))FORM_K.push(k);
 function st130(){if(!S.v130)S.v130={};const v=S.v130;if(!v.bnd)v.bnd=[];if(!v.rings)v.rings=[];if(!v.gform)v.gform={};return v}
 const fmId=()=>{const v=st130();v.seq=(v.seq||0)+1;return v.seq};
-const fmRanged=u=>uRng(u)>1.5,FMTANK={tank:1,mtank:1,mbt:1,armcar:1,ifv:1,amtank:1,ugv:1,landship:1,titan:1,juggernaut:1,motorbike:1},fmVeh=u=>!!FMTANK[u.type];
+const fmRanged=u=>u.k==='u'?uRng(u)>1.5:u.k==='b'/* a tower or fort shooting counts as ranged */,FMTANK={tank:1,mtank:1,mbt:1,armcar:1,ifv:1,amtank:1,ugv:1,landship:1,titan:1,juggernaut:1,motorbike:1},fmVeh=u=>!!FMTANK[u.type];
 const fmCore=u=>{const d=ud(u);return !!(d.king||d.hero||d.tag==='sie'||d.tag==='trd'||d.lift||d.heal||!isMil(u))};
 /* slots are [across, back] in steps; row 0 is the front. Returns {slots,sp,cat} for the new formations, or null for the old four. */
 function formPlan(form,grp){const n=grp.length,sl=[];let sp=.95,cat;const rows=(wd,gap)=>{for(let i=0;i<n;i++){const r=Math.floor(i/wd),c=i%wd,inRow=Math.min(wd,n-r*wd);sl.push([(c-(inRow-1)/2)*(gap||1),r*(gap||1)])}};
