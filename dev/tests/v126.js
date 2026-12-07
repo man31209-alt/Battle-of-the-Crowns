@@ -95,7 +95,7 @@ const { chromium } = require('playwright');
   });
   await sec('c', async () => {
     // the Robotic age
-    await game({ startAge: 9, quick: 1 }); await run(40);
+    await game({ startAge: 9, quick: 1 }); await run(40); await X(`for(const u of units.slice())if(U[u.type].boss)kill(u,null,true);1`); 
     r = await X(`[PHASE.length,PHASE[10],PHASE_UP[9],TECH.robotic.up,B.tc.tech.includes('robotic'),unitOk(P[0],'robot',null)]`);
     ck('eleventh age exists and follows Modern', r[0] === 11 && r[1] === 'Robotic' && r[2] === 'robotic' && r[3] === 10 && r[4] && !r[5], r);
     r = await X(`(()=>{const tc=blds.find(b=>b.o===0&&b.type==='tc');const p=P[0];tc.queue.push({t:'robotic',p:0});return [tc.queue.length]})()`);
@@ -128,7 +128,7 @@ const { chromium } = require('playwright');
     ck('Titan Walker is built, huge, and can shoot aircraft', r && r[0] && r[1] > .6 && !r[2] && r[3], r);
     await X(`(()=>{const t=units.find(u=>u.o===0&&u.type==='titan');kill(t,null,true)})()`); r = await X(`unitOk(P[0],'titan',null)`); ck('after it is destroyed another can be built', r === true, r);
     // earlier ages: juggernaut at the castle (Kingdom), land battleship at the factory (Great War), conversion
-    await game({ startAge: 3, quick: 1 }); await run(40);
+    await game({ startAge: 3, quick: 1 }); await run(40); await X(`for(const u of units.slice())if(U[u.type].boss)kill(u,null,true);1`); 
     r = await X(`(()=>{let c=blds.find(b=>b.o===0&&b.type==='castle');if(!c){const tc=blds.find(b=>b.o===0&&b.type==='tc');let s=null;for(let y=tc.y-14;y<tc.y+14&&!s;y++)for(let x=tc.x-14;x<tc.x+14;x++)if(canPlace('castle',x,y,0)){s=[x,y];break}c=mkBld('castle',0,s[0],s[1],true)}window.CS=c.id;return [trainList(c).includes('juggernaut'),unitOk(P[0],'juggernaut',c)]})()`);
     ck('Kingdom age: the castle can build a War Juggernaut', r[0] && r[1], r);
     r = await X(`(()=>{const c=ents.get(CS);const j=mkUnit('juggernaut',0,c.x-2,c.y-2);window.JG=j.id;const p=P[0];p.phase=7;recomputeMods(p);eraShift(p);const u=units.find(q=>q.o===0&&U[q.type].boss);return [u&&u.type,trainList(c).includes('juggernaut'),trainList({type:'factory',o:0}).includes('landship')]})()`);
