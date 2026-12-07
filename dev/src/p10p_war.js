@@ -2,7 +2,7 @@
 /* ---------- morale: routs and rallies ---------- */
 const steady=(u)=>units.some(f=>f.o===u.o&&f!==u&&!f.gar&&(ud(f).hero||f.flagB)&&Math.abs(f.x-u.x)<6&&Math.abs(f.y-u.y)<6);
 let routToastT=-99,rallyToastT=-99;
-function routTick(){if(!S||peace())return;const rec=DEATHS.filter(d=>S.t-d.t<15);
+function routTick(){return;/* v126: soldiers no longer break and run; only a Battle Cry or a panicking elephant makes anyone flee */if(!S||peace())return;const rec=DEATHS.filter(d=>S.t-d.t<15);
  for(const u of units){if(u.gar||u.nav||!isMil(u))continue;const d=ud(u);if(d.hero||d.tag==='sie'||d.tag==='kng'||u.stance==='hold')continue;
   if(u.flee>S.t){if(u.routed&&steady(u)){u.flee=0;u.routed=0;u.task=null;u.path=null;fx.push({k:'ring',x:u.x,y:u.y,t:0,life:.8,c:'#f2cf6a'});if(u.o===0&&S.t-rallyToastT>15){rallyToastT=S.t;toast('Your troops rally to the banner!','good',{x:u.x,y:u.y})}}continue}
   if(S.t-(u.rallyT||-99)<20)continue;let fr=0,en=0;for(const e of units){if(e.gar||!isMil(e))continue;const dx=e.x-u.x,dy=e.y-u.y;if(dx>5||dx<-5||dy>5||dy<-5)continue;if(e.o===u.o)fr++;else if(isEnemy(u.o,e.o))en++}if(!en)continue;
