@@ -37,7 +37,7 @@ function updAnimal(a,dt){if(a.type==='pirate')return pirateUpd(a,dt);if(a.carc||
 
 /* ---------- targeting ---------- */
 function canHitTarget(u,e){if(e.k==='u'&&e.air&&!e.gnd){if(e.type==='drone'&&!(u.air||u.type==='aagun'))return false;const d=ud(u);return !!uRng(u)&&d.gun!==2&&(d.tag!=='sie'||d.gun===1)}if(e.k==='u'&&e.nav&&!uRng(u)&&!u.nav)return false;if(u.nav&&e.k==='u'&&!e.nav&&!uRng(u))return false;return true}
-function nearestEnemy(u,r,withBld){if(peace())return null;let best=null,bd=r;const rr=uRng(u)+1;for(const e of units){if(!isEnemy(u.o,e.o)||e.gar)continue;if((e.type==='spy'||U[e.type].sneak)&&!(e.exposed>S.t)&&Math.abs(e.x-u.x)+Math.abs(e.y-u.y)>2)continue;if(camoOn(e))continue;if(!canHitTarget(u,e))continue;const dx=e.x-u.x;if(dx>bd||dx<-bd)continue;const d=Math.hypot(dx,e.y-u.y);if(d<bd){if(d>rr&&e.noR&&e.noR[u.o]>S.t)continue;bd=d;best=e}}if(best)return best;
+function nearestEnemy(u,r,withBld){if(peaceO(u.o))return null;let best=null,bd=r;const rr=uRng(u)+1;for(const e of units){if(!isEnemy(u.o,e.o)||e.gar)continue;if((e.type==='spy'||U[e.type].sneak)&&!(e.exposed>S.t)&&Math.abs(e.x-u.x)+Math.abs(e.y-u.y)>2)continue;if(camoOn(e))continue;if(!canHitTarget(u,e))continue;const dx=e.x-u.x;if(dx>bd||dx<-bd)continue;const d=Math.hypot(dx,e.y-u.y);if(d<bd){if(d>rr&&e.noR&&e.noR[u.o]>S.t)continue;bd=d;best=e}}if(best)return best;
  if(!withBld)return null;for(const b of blds){if(!isEnemy(u.o,b.o)||B[b.type].flat||B[b.type].wall)continue;const d=rectDist(u.x,u.y,b.x,b.y,b.w,b.h);if(d<bd){if(d>rr&&b.noR&&b.noR[u.o]>S.t)continue;bd=d;best=b}}return best}
 function nearestEnemyBld(u,r){let best=null,bd=r;for(const b of blds){if(!isEnemy(u.o,b.o)||B[b.type].flat)continue;const d=rectDist(u.x,u.y,b.x,b.y,b.w,b.h);if(d<bd){bd=d;best=b}}return best}
 const capturer=u=>{const t=ud(u).tag;return (t==='inf'||t==='cav')&&!uRng(u)};
@@ -92,7 +92,7 @@ function doAttack(u,t,dt){const e=ents.get(t.id);if(e&&e.k==='u'&&e.o!==u.o&&cam
   if(t.auto||t.wave){const n=nearestEnemy(u,ud(u).los+2,!!t.wave||ud(u).tag==='sie');if(n){u.task={k:'atk',id:n.id,auto:1,wave:t.wave};return}}
   if(u.stance==='def'&&u.home)u.task={k:'move',x:u.home.x,y:u.home.y}};
  if(!e||e.dead||(e.k==='u'&&e.gar)||(e.k!=='a'&&!isEnemy(u.o,e.o))||(e.k==='a'&&e.carc)){return done()}
- if(peace()&&e.k!=='a'){u.task=null;u.path=null;return}
+ if(peaceO(u.o)&&e.k!=='a'){u.task=null;u.path=null;return}
  if(!canHitTarget(u,e))return done();
  const hg=hiGround(u,e);const rng=uRng(u)+(uRng(u)>0&&hg>0?1:0),d=edist(u,e),reach=(rng>0?rng:.35)+u.r*.8;const D=ud(u);
  // out of reach and not getting any closer for a while (target behind walls, on a cliff, across water)? pick something reachable instead

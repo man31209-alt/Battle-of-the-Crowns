@@ -4,24 +4,27 @@ const FOLK=[];let folkT=0,folkFor=null;const TUNIC=['#8a3a2a','#3a5a8a','#5a7a3a
 const FSKIN=['#e8c4a0','#c89a72','#a8784e','#8a5a3a'];
 function camTile(){const w=toWorld(innerWidth/2,innerHeight/2);return w}
 function folkSpawn(){if(folkFor!==S){FOLK.length=0;folkFor=S}if(!S||S.editor)return;const c=camTile(),R=34/Math.max(.5,cam.z);
- for(let i=FOLK.length-1;i>=0;i--){const f=FOLK[i];const h=f.home&&ents.get(f.home);if(f.home&&(!h||h.dead||h.built<1)||Math.abs(f.x-c.x)>R+12||Math.abs(f.y-c.y)>R+12)FOLK.splice(i,1)}
+ for(let i=FOLK.length-1;i>=0;i--){const f=FOLK[i];const h=f.home&&ents.get(f.home);if(f.gone||f.home&&(!h||h.dead||h.built<1)||Math.abs(f.x-c.x)>R+12||Math.abs(f.y-c.y)>R+12)FOLK.splice(i,1)}
  if(SETS.gfx===0){FOLK.length=0;return}
  const have=new Map();for(const f of FOLK)if(f.home)have.set(f.home+f.kind,(have.get(f.home+f.kind)||0)+1);
  const want=(b,kind,n)=>{const k=b.id+kind;let h=have.get(k)||0;while(h<n&&FOLK.length<70){FOLK.push(mkFolk(kind,b));h++}};
  for(const b of blds){if(b.built<1||b.dead)continue;if(Math.abs(b.x-c.x)>R||Math.abs(b.y-c.y)>R)continue;if(b.o!==0&&!explored[b.y*W+b.x])continue;
   if(b.type==='house'&&b.id%3!==0)want(b,'chick',b.id%2?1:2);else if(b.type==='farmstead'||b.type==='corral')want(b,'chick',3);else if(b.type==='tc')want(b,'kid',S.t%240<200?3:2);else if(b.type==='market'){want(b,'stall',2);want(b,'shop',3)}else if(b.type==='temple')want(b,'monk',1)}
  let roads=0;for(const f of FOLK)if(f.kind==='walk')roads++;const target=Math.min(12,Math.floor(roadsNear(c,R)/9));
- for(let k=roads;k<target&&FOLK.length<70;k++){const t=randRoad(c,R);if(t)FOLK.push({kind:'walk',x:t[0]+.5,y:t[1]+.5,tx:t[0]+.5,ty:t[1]+.5,c:TUNIC[(Math.random()*7)|0],sk:FSKIN[(Math.random()*4)|0],load:Math.random()<.5,ph:Math.random()*9,wait:0})}
+ for(let k=roads;k<target&&FOLK.length<70;k++){const t=randRoad(c,R);if(t)FOLK.push({kind:'walk',o:roadOwner(t[0],t[1]),x:t[0]+.5,y:t[1]+.5,tx:t[0]+.5,ty:t[1]+.5,c:TUNIC[(Math.random()*7)|0],sk:FSKIN[(Math.random()*4)|0],load:Math.random()<.5,ph:Math.random()*9,wait:0})}
  for(let i=FOLK.length-1;i>=0&&roads>target+2;i--)if(FOLK[i].kind==='walk'){FOLK.splice(i,1);roads--}}
-function roadsNear(c,R){let n=0;const x0=Math.max(0,c.x-R|0),x1=Math.min(W-1,c.x+R|0),y0=Math.max(0,c.y-R|0),y1=Math.min(H-1,c.y+R|0);for(let y=y0;y<=y1;y+=1)for(let x=x0;x<=x1;x+=1)if(roadM&&roadM[y*W+x])n++;return n}
-function randRoad(c,R){for(let g=0;g<60;g++){const x=clamp((c.x+(Math.random()*2-1)*R)|0,0,W-1),y=clamp((c.y+(Math.random()*2-1)*R)|0,0,H-1);if(roadM&&roadM[y*W+x]&&(vis[y*W+x]||explored[y*W+x]))return [x,y]}return null}
+function roadsNear(c,R){let n=0;const x0=Math.max(0,c.x-R|0),x1=Math.min(W-1,c.x+R|0),y0=Math.max(0,c.y-R|0),y1=Math.min(H-1,c.y+R|0);for(let y=y0;y<=y1;y+=1)for(let x=x0;x<=x1;x+=1)if(roadM&&roadM[y*W+x]===1)n++;return n}
+function randRoad(c,R){for(let g=0;g<60;g++){const x=clamp((c.x+(Math.random()*2-1)*R)|0,0,W-1),y=clamp((c.y+(Math.random()*2-1)*R)|0,0,H-1);if(roadM&&roadM[y*W+x]===1&&(vis[y*W+x]||explored[y*W+x]))return [x,y]}return null}
+/* v128: road walkers belong to whoever owns the road, so they are painted in that people's dress; nobody walks the railway */
+function roadOwner(x,y){const e=occ[y*W+x]&&ents.get(occ[y*W+x]);return e&&e.k==='b'?e.o:0}
 function mkFolk(kind,b){const ax=b.x+b.w/2,ay=b.y+b.h+.7;const f={kind,home:b.id,o:b.o,ax,ay,x:ax+(Math.random()-.5)*b.w,y:ay+Math.random()*.6,tx:ax,ty:ay,ph:Math.random()*9,wait:Math.random()*2,c:TUNIC[(Math.random()*7)|0],sk:FSKIN[(Math.random()*4)|0]};
  if(kind==='stall'){const k=FOLK.filter(q=>q.home===b.id&&q.kind==='stall').length;f.x=b.x+(k?b.w+.5:-.4);f.y=b.y+b.h-(k?.8:-.4);f.aw=k?'#c8443a':'#3a6aa8'}
  if(kind==='monk')f.c='#5a4a3a';return f}
 const walkable=(x,y)=>{if(x<0||y<0||x>=W||y>=H)return false;const i=(y|0)*W+(x|0);return ter[i]!==1&&ter[i]!==4&&!block[i]};
 function folkUpdate(dt){if(!S||paused||!FOLK.length)return;for(const f of FOLK){f.ph+=dt;if(f.kind==='stall')continue;
  if(f.wait>0){f.wait-=dt;continue}const dx=f.tx-f.x,dy=f.ty-f.y,d=Math.hypot(dx,dy);const sp=f.kind==='kid'?1.5:f.kind==='chick'?.55:f.kind==='walk'?.75:.45;
- if(d<.06){if(f.kind==='walk'){const x=f.x|0,y=f.y|0;const n=[[1,0],[-1,0],[0,1],[0,-1]].filter(([a,b])=>{const xx=x+a,yy=y+b;return xx>=0&&yy>=0&&xx<W&&yy<H&&roadM&&roadM[yy*W+xx]});
+ if(d<.06){if(f.kind==='walk'){const x=f.x|0,y=f.y|0;const n=[[1,0],[-1,0],[0,1],[0,-1]].filter(([a,b])=>{const xx=x+a,yy=y+b;return xx>=0&&yy>=0&&xx<W&&yy<H&&roadM&&roadM[yy*W+xx]===1});
+   if(!roadM||roadM[y*W+x]!==1){f.gone=1;continue}
    if(n.length){let pick=n[(Math.random()*n.length)|0];if(f.dx!=null&&n.length>1){const fw=n.find(([a,b])=>a===f.dx&&b===f.dy);if(fw&&Math.random()<.75)pick=fw}f.dx=pick[0];f.dy=pick[1];f.tx=x+pick[0]+.5;f.ty=y+pick[1]+.5}if(Math.random()<.04)f.wait=1+Math.random()*2}
   else{const r=f.kind==='kid'?2.6:f.kind==='chick'?1.8:1.2;for(let g=0;g<6;g++){const nx=f.ax+(Math.random()*2-1)*r,ny=f.ay+(Math.random()*2-1)*r*.8;if(walkable(nx,ny)){f.tx=nx;f.ty=ny;break}}f.wait=f.kind==='kid'?Math.random()*.6:f.kind==='chick'?.5+Math.random()*2.5:1+Math.random()*3}continue}
  const s=Math.min(d,sp*dt);f.x+=dx/d*s;f.y+=dy/d*s;f.fl=dx-dy<0}}
@@ -34,6 +37,7 @@ function drawFolk(g,f){if(f.kind!=='stall'&&f.kind!=='chick'){const c=folkSprite
   if(f._px!=null){const dx=(f.x-f._px)-(f.y-f._py);if(Math.abs(dx)>.0005)f._f=dx<0?-1:1}f._px=f.x;f._py=f.y;const mv=f.wait<=0;
   g.fillStyle='rgba(0,0,0,.22)';g.beginPath();g.ellipse(p[0],p[1],w*.28,2,0,0,7);g.fill();g.save();g.translate(p[0],p[1]);g.scale(f._f||1,1);
   if(mv&&SETS.gfx>0)walkDraw(g,c,w,H,-H*.97,false,false,f.ph*7,false);else g.drawImage(mipOf(c,H*cam.z*DPR),-w/2,-H*.97,w,H);g.restore();return}}
+ if(f.kind==='walk')return;/* no painting, no figure: the old drawn walkers are gone */
  const p0=PJ(f.x,f.y,0);g.save();g.translate(p0[0],p0[1]);g.scale(1.45,1.45);drawFolk2(g,f);g.restore()}
 function drawFolk2(g,f){const x=0,y=0,mv=f.wait<=0&&f.kind!=='stall';const t=f.ph;
  if(f.kind==='stall'){g.fillStyle='#6b4a2c';g.fillRect(x-7,y-9,1.6,9);g.fillRect(x+5.4,y-9,1.6,9);g.fillStyle='#8a6a42';g.fillRect(x-7,y-4,14,3.5);g.fillStyle='#d8b060';g.beginPath();g.arc(x-3,y-4.4,1.6,0,7);g.arc(x+1,y-4.6,1.4,0,7);g.fill();g.fillStyle='#b8442a';g.beginPath();g.arc(x+4,y-4.4,1.3,0,7);g.fill();

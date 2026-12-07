@@ -4,7 +4,7 @@
    V120DRAW (render), v120Tap (tap), v120Command (command), v120Act (act), v120Panel/v120UnitBtns (renderPanel),
    v120Kill (kill). The computer's use of all this is in p10zg_ai120.js. */
 function V(){const v=S.v120||(S.v120={});for(const k of ['smoke','flare','eyes','plans','calls'])if(!v[k])v[k]=[];for(const k of ['emb','embBy','cd','cb'])if(!v[k])v[k]={};return v}
-let aim120=null,queueOn=false,qBusy=0,shiftQ=false;
+let aim120=null,queueOn=false,qBusy=0,shiftQ=false;/* v128: set while the placing preview checks a dragged canal, where each piece will touch the one before it */let canalChain=0;
 const dist2=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const bcx=b=>b.x+b.w/2,bcy=b=>b.y+b.h/2;
 
@@ -36,8 +36,8 @@ function cast120(u,k,x,y){const A=AB120[k];if(!A||abils120(u).indexOf(k)<0||cd12
   if(k==='smoke'){v.smoke.push({x,y,r:3,until:S.t+20});for(let j=0;j<5;j++)fx.push({k:'smoke',x:x+(Math.random()-.5)*3,y:y+(Math.random()-.5)*3,t:0,life:2.5,s:2})}
   else{v.flare.push({x,y,r:7,until:S.t+14,o:u.o});fx.push({k:'ring',x,y,t:0,life:1.2,c:'#fff3b0'})}
   sfx(k==='smoke'?'thud':'ready',x,y);setCd(u,k);return true}
- if(k==='bombard'){if(peace()){if(me)toast('Ceasefire! No fighting until it ends.','bad');return false}u.bomb={x,y,until:S.t+25,next:0,back:u.task&&u.task.k==='atk'?u.task:null};u.task=null;u.path=null;setCd(u,k);return true}
- if(k==='depth'){if(peace())return false;let n=0;for(const e of units.slice()){if(e.type!=='submarine'||!isEnemy(u.o,e.o)||e.dead)continue;if(Math.hypot(e.x-u.x,e.y-u.y)<4.5){hit(e,240,u.o,u.id);n++}}
+ if(k==='bombard'){if(peaceO(u.o)){if(me)toast('Ceasefire! No fighting until it ends.','bad');return false}u.bomb={x,y,until:S.t+25,next:0,back:u.task&&u.task.k==='atk'?u.task:null};u.task=null;u.path=null;setCd(u,k);return true}
+ if(k==='depth'){if(peaceO(u.o))return false;let n=0;for(const e of units.slice()){if(e.type!=='submarine'||!isEnemy(u.o,e.o)||e.dead)continue;if(Math.hypot(e.x-u.x,e.y-u.y)<4.5){hit(e,240,u.o,u.id);n++}}
   for(let j=0;j<4;j++){const a=j*1.57+Math.random();fx.push({k:'sink',x:u.x+Math.cos(a)*2.4,y:u.y+Math.sin(a)*2.4,t:0,life:1.4,c:'#ffffff'})}sfx('boom',u.x,u.y);setCd(u,k);if(me)toast(n?'Depth charges away: '+n+' submarine'+(n>1?'s':'')+' hit.':'Depth charges away. Nothing down there.',n?'good':'');return true}
  if(k==='setdown'){const ids=(u.cargo||[]).filter(id=>ents.has(id));if(!ids.length){if(me)toast('Nobody aboard.','bad');return false}if(!landSpots(u,1).length){if(me)toast('No open ground below to set down on.','bad');return false}unloadShip(u);setCd(u,k);fx.push({k:'dust',x:u.x,y:u.y,t:0,life:1,s:1.4});return true}
  return cast121(u,k,x,y)}
@@ -57,7 +57,7 @@ function v120Los(b){const l=B[b.type].los;return b.type==='radar'&&jammed(bcx(b)
 /* ---- placement rules for the new buildings ---- */
 function v120Place(type,x,y,o){const d=B[type];
  if(d.dam&&ter[y*W+x]!==2)return false;
- if(d.canal){const i=y*W+x;if(ter[i]===1||ter[i]===2||ter[i]===4)return false;if(resT[i])return false;let wet=false;for(let k=0;k<4;k++){const xx=x+DX[k],yy=y+DY[k];if(xx<0||yy<0||xx>=W||yy>=H)continue;const j=yy*W+xx;if(ter[j]===1||ter[j]===2)wet=true;const e=occ[j]&&ents.get(occ[j]);if(e&&e.k==='b'&&B[e.type].canal)wet=true}if(!wet)return false}
+ if(d.canal){const i=y*W+x;if(ter[i]===1||ter[i]===2||ter[i]===4)return false;if(resT[i])return false;let wet=false;for(let k=0;k<4;k++){const xx=x+DX[k],yy=y+DY[k];if(xx<0||yy<0||xx>=W||yy>=H)continue;const j=yy*W+xx;if(ter[j]===1||ter[j]===2)wet=true;const e=occ[j]&&ents.get(occ[j]);if(e&&e.k==='b'&&B[e.type].canal)wet=true}if(!wet&&!canalChain)return false}
  if(d.deeponly){for(let yy=y-2;yy<y+d.h+2;yy++)for(let xx=x-2;xx<x+d.w+2;xx++){if(xx<0||yy<0||xx>=W||yy>=H)continue;if(ter[yy*W+xx]!==1)return false}}
  if(d.smine){for(const b of blds)if(B[b.type].smine&&Math.abs(b.x-x)<2&&Math.abs(b.y-y)<2)return false}
  return true}
@@ -67,14 +67,14 @@ function v120Why(type,x,y){const d=B[type];if(d.dam&&ter[y*W+x]!==2)return 'a da
 function seaMineTick(){for(const b of blds.slice()){if(!B[b.type].smine||b.built<1||b.dead)continue;const cx=b.x+.5,cy=b.y+.5;let trip=null,sw=null;
   for(const u of units){if(u.gar||u.air||!isEnemy(b.o,u.o))continue;if(!(u.nav||ud(u).amph))continue;const d=Math.hypot(u.x-cx,u.y-cy);if(ud(u).sweep){if(d<5.5){b.rev=b.rev||{};b.rev[u.o]=S.t+12;if(d<3.2)sw=u}continue}if(d<.85){trip=u;break}}
   if(sw&&!trip){b.dug=(b.dug||0)+1;if(b.dug>=8){fx.push({k:'sink',x:cx,y:cy,t:0,life:1.2,c:'#ffffff'});if(sw.o===0)toast('Our minesweeper has cleared a sea mine.','good',{x:cx,y:cy});else if(b.o===0)toast('An enemy minesweeper is clearing our sea mines.','bad',{x:cx,y:cy});kill(b,null,true)}continue}
-  if(!trip||peace())continue;for(const u of units.slice()){if(u.gar||u.air||u.dead||!isEnemy(b.o,u.o)||!(u.nav||ud(u).amph))continue;const d=Math.hypot(u.x-cx,u.y-cy);if(d<1.9)hit(u,440*(1-d/2.8),b.o,b.id)}
+  if(!trip||peaceO(b.o))continue;for(const u of units.slice()){if(u.gar||u.air||u.dead||!isEnemy(b.o,u.o)||!(u.nav||ud(u).amph))continue;const d=Math.hypot(u.x-cx,u.y-cy);if(d<1.9)hit(u,440*(1-d/2.8),b.o,b.id)}
   fx.push({k:'boom',x:cx,y:cy,t:0,life:.9,s:1.8});fx.push({k:'sink',x:cx,y:cy,t:0,life:1.6,c:'#ffffff'});sfx('boom',cx,cy);if(trip.o===0)toast('Mines! One of our ships has struck a sea mine.','bad',{x:cx,y:cy});else if(b.o===0)toast('An enemy ship struck our sea mine.','good',{x:cx,y:cy});kill(b,null,true)}}
 
 /* ---- bombardment: guns pound a patch of ground ---- */
 function shellAt(o,aid,x,y,du,db,r){for(const e of units.slice()){if(e.gar||e.air&&!e.gnd||e.dead||!isEnemy(o,e.o))continue;const d=Math.hypot(e.x-x,e.y-y);if(d<r)hit(e,du*(1-d/(r*1.6)),o,aid)}
  for(const b of blds.slice()){if(b.dead||!isEnemy(o,b.o))continue;const dx=Math.max(b.x-x,0,x-(b.x+b.w)),dy=Math.max(b.y-y,0,y-(b.y+b.h));if(Math.hypot(dx,dy)<r*.7)hit(b,db,o,aid)}
  fx.push({k:'boom',x,y,t:0,life:.8,s:1.5});fx.push({k:'dust',x,y,t:0,life:1,s:1.2});sfx('boom',x,y)}
-function bombTick(){for(const u of units){const b=u.bomb;if(!b)continue;/* the gunners keep to their fire mission: a target that wanders into view does not pull them off it (a new order from the player does) */if(u.task&&!u.task.bomb&&u.task.k==='atk'){u.task=null;u.path=null}if(u.dead||u.gar||S.t>b.until||(u.task&&!u.task.bomb)||peace()){u.bomb=null;if(u.task&&u.task.bomb){u.task=null;u.path=null}if(!u.task&&b.back&&ents.get(b.back.id)&&!u.dead){u.task=b.back;u.path=null}continue}
+function bombTick(){for(const u of units){const b=u.bomb;if(!b)continue;/* the gunners keep to their fire mission: a target that wanders into view does not pull them off it (a new order from the player does) */if(u.task&&!u.task.bomb&&u.task.k==='atk'){u.task=null;u.path=null}if(u.dead||u.gar||S.t>b.until||(u.task&&!u.task.bomb)||peaceO(u.o)){u.bomb=null;if(u.task&&u.task.bomb){u.task=null;u.path=null}if(!u.task&&b.back&&ents.get(b.back.id)&&!u.dead){u.task=b.back;u.path=null}continue}
   const d=Math.hypot(b.x-u.x,b.y-u.y),r=uRng(u)+.5;if(d>r){if(!u.task){/* cannot get any closer (a ship and an inland target): give up rather than sit there */if((b.tries=(b.tries||0)+1)>3&&S.t>(b.tryT||0)){u.bomb=null;if(u.o===0)toast('Out of range: the guns cannot reach that spot from here.','bad',{x:b.x,y:b.y});continue}b.tryT=S.t+2;u.task={k:'move',x:b.x,y:b.y,bomb:1};u.path=null}b.until=Math.max(b.until,S.t+8);continue}
   if(u.task){u.task=null;u.path=null}if(S.t<b.next)continue;const D=ud(u);b.next=S.t+Math.max(1.6,D.rate*.8);faceTo(u,b.x,b.y);u.swing=.3;
   const a=Math.random()*6.283,rr=Math.random()*1.5;shellAt(u.o,u.id,b.x+Math.cos(a)*rr,b.y+Math.sin(a)*rr,uAtk(u)*.9,(uAtk(u)+((D.bon&&D.bon.bld)||0))*.7,1.8);fx.push({k:'smoke',x:u.x,y:u.y,t:0,life:1,s:.8})}}
@@ -82,7 +82,7 @@ function bombTick(){for(const u of units){const b=u.bomb;if(!b)continue;/* the g
 /* ---- command post: barrage, air strike, satellite ---- */
 const CALL={art:{n:'Artillery barrage',cost:{gold:220},cd:75,ph:8,ic:'u_howitzer'},air:{n:'Air strike',cost:{gold:320},cd:110,ph:8,ic:'u_bomber'},sat:{n:'Satellite pass',cost:{gold:250},cd:90,ph:9,ic:'b_radar'}};
 function callOk(b,k){const p=P[b.o],C=CALL[k];return b.built>=1&&p.phase>=C.ph&&((V().cd[b.id+k]||0)<=S.t)&&afford(p,C.cost)}
-function callIn(b,k,x,y){const p=P[b.o],C=CALL[k],v=V(),me=b.o===0;if(!callOk(b,k))return false;if(k!=='sat'&&peace()){if(me)toast('Ceasefire! No fighting until it ends.','bad');return false}
+function callIn(b,k,x,y){const p=P[b.o],C=CALL[k],v=V(),me=b.o===0;if(!callOk(b,k))return false;if(k!=='sat'&&peaceO(b.o)){if(me)toast('Ceasefire! No fighting until it ends.','bad');return false}
  if(jammed(x,y,b.o)){if(me)toast('Jammed! An enemy radio jammer is covering that ground.','bad',{x,y});v.cd[b.id+k]=S.t+8;return false}
  pay(p,C.cost);v.cd[b.id+k]=S.t+C.cd;
  if(k==='sat'){v.eyes.push({x,y,r:12,until:S.t+20,o:b.o});if(me)toast('Satellite overhead: we can see the ground there for 20 seconds.','good',{x,y});return true}
@@ -116,14 +116,19 @@ function droneTick(){for(const u of units){if(!ud(u).circ||u.dead)continue;if(u.
 /* ---- bulldozer ---- */
 function dozeTick(){for(const u of units){if(!ud(u).doze||u.gar||u.dead)continue;
   for(const b of blds.slice()){if(b.dead||!isEnemy(u.o,b.o))continue;if(b.type!=='wire'&&b.type!=='trench'&&b.type!=='palisade')continue;if(Math.hypot(bcx(b)-u.x,bcy(b)-u.y)<1.7){hit(b,b.type==='palisade'?220:900,u.o,u.id);fx.push({k:'dust',x:bcx(b),y:bcy(b),t:0,life:.8,s:.9})}}
-  /* trees under and just ahead of the blade go down */const mv=u.mv||u.path&&u.path.length;if(!mv&&!(u.task))continue;for(let yy=Math.floor(u.y-.45);yy<=Math.floor(u.y+.45);yy++)for(let xx=Math.floor(u.x-.45);xx<=Math.floor(u.x+.45);xx++){if(xx<1||yy<1||xx>=W-1||yy>=H-1)continue;const i=yy*W+xx;if(resT[i]===1&&!occ[i]){clearRes(i);if(typeof treeK!=='undefined')treeK[i]=0;fx.push({k:'dust',x:xx+.5,y:yy+.5,t:0,life:.9,s:1.1});groundDirty120=1}}}}
+  /* trees under and just ahead of the blade go down */const mv=u.mv||u.path&&u.path.length;if(!mv&&!(u.task))continue;for(let yy=Math.floor(u.y-.45);yy<=Math.floor(u.y+.45);yy++)for(let xx=Math.floor(u.x-.45);xx<=Math.floor(u.x+.45);xx++){if(xx<1||yy<1||xx>=W-1||yy>=H-1)continue;const i=yy*W+xx;if(resT[i]===1&&!occ[i]){clearRes(i);if(typeof treeK!=='undefined')treeK[i]=0;fx.push({k:'dust',x:xx+.5,y:yy+.5,t:0,life:.9,s:1.1});groundMark(xx,yy,2)}}}}
 let groundDirty120=0;
+/* v128: a changed tile repaints only its own patch of ground. Repainting the whole map for every felled tree was the freeze behind the bulldozer. */
+let groundRc=[];
+function groundMark(x,y,pad){const r=[x-pad,y-pad,x+pad,y+pad];for(let k=0;k<groundRc.length;k++){const q=groundRc[k];if(r[0]<=q[2]+1&&r[2]>=q[0]-1&&r[1]<=q[3]+1&&r[3]>=q[1]-1){q[0]=Math.min(q[0],r[0]);q[1]=Math.min(q[1],r[1]);q[2]=Math.max(q[2],r[2]);q[3]=Math.max(q[3],r[3]);return}}groundRc.push(r)}
+function groundFlush(){if(typeof renderGround!=='function')return;if(groundDirty120){groundDirty120=0;groundRc=[];renderGround(S.seed);return}if(!groundRc.length)return;const rc=groundRc;groundRc=[];let a=0;for(const q of rc)a+=(q[2]-q[0]+1)*(q[3]-q[1]+1);if(a>W*H*.35){renderGround(S.seed);return}for(const q of rc)renderGround(S.seed,q)}
 
 /* ---- canals and dams ---- */
-function waterChanged(){if(typeof isleFor!=='undefined')isleFor=null;if(typeof landCT!=='undefined')landCT=-99;groundDirty120=1;for(const u of units)if(!u.air)u.path=null}
+/* x,y given: the ground there changed (a canal); without them only the crossings changed (a bridge, a flood) and the ground painting is untouched */
+function waterChanged(x,y){if(typeof isleFor!=='undefined')isleFor=null;if(typeof landCT!=='undefined')landCT=-99;if(x!==undefined)groundMark(x,y,6);for(const u of units)if(!u.air)u.path=null}
 function canalTick(){for(const b of blds.slice()){if(!B[b.type].canal||b.built<1||b.dead)continue;const i=b.y*W+b.x;kill(b,null,true);ter[i]=1;resT[i]=0;resA[i]=0;if(typeof elevL!=='undefined')elevL[i]=0;
   for(const u of units){if(u.air||u.nav||u.gar||ud(u).amph)continue;if(Math.floor(u.x)===b.x&&Math.floor(u.y)===b.y){const q=spotsNear({x:b.x+.5,y:b.y+.5},1,0)[0];if(q){u.x=q.x;u.y=q.y;u.path=null}}}
-  fx.push({k:'sink',x:b.x+.5,y:b.y+.5,t:0,life:1.4,c:'#ffffff'});waterChanged();if(b.o===0)toastOnce('canal','The sea flows into the new canal.',20)}}
+  fx.push({k:'sink',x:b.x+.5,y:b.y+.5,t:0,life:1.4,c:'#ffffff'});waterChanged(b.x,b.y);if(b.o===0)toastOnce('canal','The sea flows into the new canal.',20)}}
 function flood120(o,x,y){S.flood=Math.max(S.flood||0,S.t+60);waterChanged();const who=P[o]?P[o].civN:'Someone';toast(o===0?'The sluices are open: every ford is under water for a minute.':'A dam has burst! Every ford is under water for a minute.',o===0?'good':'bad',{x,y});sfx('boom',x,y)}
 function damOpen(b){const v=V();if((v.cd[b.id+'dam']||0)>S.t){toast('The reservoir is still filling.','bad');return}v.cd[b.id+'dam']=S.t+180;flood120(b.o,bcx(b),bcy(b))}
 
@@ -224,7 +229,7 @@ function v120Tick(){if(!S||S.editor)return;const v=V(),t=S.t;
  if(v.smoke.length)v.smoke=v.smoke.filter(q=>q.until>t);if(v.flare.length)v.flare=v.flare.filter(q=>q.until>t);if(v.eyes.length)v.eyes=v.eyes.filter(q=>q.until>t);
  seaMineTick();bombTick();strikeTick();if(S.tick%4===2){dozeTick();liftTick();tunnelTick()}
  if(S.tick%20===2){fixTick();seaBuildTick();droneTick();canalTick();planTick();orderTick();
-  if(groundDirty120&&S.tick%100===2){groundDirty120=0;if(typeof renderGround==='function')renderGround(S.seed)}
+  groundFlush();
   if(resPick>=0)panelDirty=true;  if(sel.length&&sel.some(id=>{const u=ents.get(id);return u&&u.c120}))panelDirty=true;if(sel.length===1){const b=ents.get(sel[0]);if(b&&b.k==='b'&&(b.type==='cmdpost'||B[b.type].dam))panelDirty=true}}
  if(S.tick%100===6){cipherTick();embargoTick()}
  if(S.tick%40===14&&typeof ai120==='function')ai120();
