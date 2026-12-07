@@ -6026,7 +6026,7 @@ function townLoops(o){const c=LOOPS.get(o);if(c&&c.s===S&&S.t-c.t<10&&S.t>=c.t)r
  LOOPS.set(o,{s:S,t:S.t,L});return L}
 /* every aircraft but the transport helicopter (it waits on the ground for its passengers) and a drone told to watch one spot */const loopPlane=u=>u.air&&u.type!=='theli'&&!u.orb;
 /* pick the loop with the fewest planes on it (nearest first when they are level) */
-function loopPick(u){const L=townLoops(u.o);if(!L.length)return null;const cnt=L.map(()=>0);for(const q of units){if(q===u||q.o!==u.o||!q.pl||q.dead)continue;let bi=-1,bd=4;for(let i=0;i<L.length;i++){const d=Math.hypot(L[i].x-q.pl.x,L[i].y-q.pl.y);if(d<bd){bd=d;bi=i}}if(bi>=0)cnt[bi]++}
+function loopPick(u){const L=townLoops(u.o);if(!L.length)return null;const cnt=L.map(()=>0);for(const q of units){if(q===u||q.o!==u.o||!q.pl||q.dead||q.gnd||q.fl)continue;let bi=-1,bd=4;for(let i=0;i<L.length;i++){const d=Math.hypot(L[i].x-q.pl.x,L[i].y-q.pl.y);if(d<bd){bd=d;bi=i}}if(bi>=0)cnt[bi]++}
  let best=0,bs=1e9;for(let i=0;i<L.length;i++){const s=cnt[i]*1000+Math.hypot(L[i].x-u.x,L[i].y-u.y);if(s<bs){bs=s;best=i}}const l=L[best];return{x:l.x,y:l.y,r:l.r,a:Math.atan2(u.y-l.y,u.x-l.x),t:S.t}}
 /* one step of the patrol; false when this player has nothing to circle */
 function loopFly(u,dt){let q=u.pl;if(!q||!(q.r>0)){q=u.pl=loopPick(u);if(!q)return false}
@@ -6036,6 +6036,7 @@ function loopFly(u,dt){let q=u.pl;if(!q||!(q.r>0)){q=u.pl=loopPick(u);if(!q)retu
 /* called from flight() for an aircraft in the air with no order */
 function airIdle(u,dt){u.idl=(u.idl||0)+dt;const h=airHome(u),hd=h?Math.hypot((h.k==='u'?h.x:h.x+h.w/2)-u.x,(h.k==='u'?h.y:h.y+h.h/2)-u.y):99;
  /* sent to the airfield or the carrier: land, as before */if(h&&u.lk&&hd<7){if(u.idl>2.5){u.pl=null;landStart(u)}return}
+ /* a plane whose nearest home is a carrier belongs to the ship: back to the deck, as before */if(h&&h.k==='u'&&!u.pl){if(u.idl>(hd<7?2.5:9))landStart(u);return}
  if(loopPlane(u)&&(u.pl||u.idl>1.2)&&loopFly(u,dt))return;
  /* the transport helicopter, and anybody with no town to circle, go home and land as they always did */if(h&&u.idl>(hd<7?2.5:9))landStart(u)}
 function V128DRAW(cull,showAll){if(!S||S.editor||!sel.length)return;const seen=new Set();for(const id of sel){const u=ents.get(id);if(!u||u.k!=='u'||u.o!==0||!u.pl||u.task||u.gnd||u.fl)continue;const q=u.pl,k=(q.x|0)+','+(q.y|0);if(seen.has(k))continue;seen.add(k);
