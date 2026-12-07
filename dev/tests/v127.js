@@ -19,10 +19,16 @@ const { chromium } = require('playwright');
   r = await X(`(()=>{const tc=blds.find(b=>b.o===0&&b.type==='tc');const t=mkUnit('titan',0,tc.x+8,tc.y+8),s=mkUnit('infantry',0,tc.x+9,tc.y+9);if(!P[0].techs.includes('composite')){P[0].techs.push('composite');recomputeMods(P[0])}const a0=[uArm(t,'m'),uArm(t,'p'),uArm(s,'p')];P[0].techs.push('reactive');recomputeMods(P[0]);const a1=[uArm(t,'m'),uArm(t,'p'),uArm(s,'p')];kill(t,null,true);return [a0,a1]})()`);
   ck('Reactive Armour protects machines as well as soldiers', r[1][0] === r[0][0] + 3 && r[1][1] === r[0][1] + 4 && r[1][2] === r[0][2] + 4, r);
   // woods cover for tower shots and splash
-  r = await X(`(()=>{const tc=blds.find(b=>b.o===0&&b.type==='tc');const a=mkUnit('infantry',0,tc.x+14,tc.y+14),c=mkUnit('infantry',0,tc.x+18,tc.y+14);for(const u of units.slice())if(u.o===1)kill(u,null,true);a.stance=c.stance='pas';a.wd=1;c.wd=0;const h=[a.hp,c.hp];shoot(a.x-3,a.y,a,20,-1,0,'arrow',0);shoot(c.x-3,c.y,c,20,-1,0,'arrow',0);window.WD={a:a.id,c:c.id,h};return 1})()`);
+  r = await X(`(()=>{const tc=blds.find(b=>b.o===0&&b.type==='tc');const a=mkUnit('infantry',0,tc.x+14,tc.y+14),c=mkUnit('infantry',0,tc.x+18,tc.y+14);for(const u of units.slice())if(u.o===1)kill(u,null,true);a.stance=c.stance='pas';const h=[a.hp,c.hp];const wa=woodAt;woodAt=(x,y)=>Math.abs(x-(a.x|0))<2&&Math.abs(y-(a.y|0))<2?5:0;window.WA0=wa;shoot(a.x-3,a.y,a,20,-1,0,'arrow',0);shoot(c.x-3,c.y,c,20,-1,0,'arrow',0);window.WD={a:a.id,c:c.id,h};return 1})()`);
   await run(12);
   r = await X(`(()=>{const a=ents.get(WD.a),c=ents.get(WD.c);return [WD.h[0]-a.hp,WD.h[1]-c.hp]})()`);
   ck('a shot that does not come from a soldier (a tower) is also weakened by woods', r[0] > 0 && r[0] < r[1] * .8, r);
+  await X(`woodAt=window.WA0;1`);
+  // a new order cancels a run
+  r = await X(`(()=>{const tc=blds.find(b=>b.o===0&&b.type==='tc');const x=tc.x+16,y=tc.y-8;const es=[];for(let k=0;k<3;k++){const e=mkUnit('infantry',1,x+k*.5,y);e.stance='pas';es.push(e.id)}const pl=mkUnit('transport',0,x-1.5,y);pl.gnd=0;pl.fl=null;pl.alt=1;window.LC={es,pl:pl.id};const ok=cast120(pl,'leaflet',x,y);pl.task={k:'move',x:x-12,y};pl.path=null;return ok})()`);
+  await run(30);
+  r = await X(`[LC.es.filter(id=>ents.get(id)&&ents.get(id).o===0).length,ents.get(LC.pl).x21.run,ents.get(LC.pl).task&&ents.get(LC.pl).task.k]`);
+  ck('a new order cancels a leaflet run, even close to the target', r[0] === 0 && !r[1], r);
   // leaflet run ordered right over the target
   r = await X(`(()=>{const tc=blds.find(b=>b.o===0&&b.type==='tc');const x=tc.x+16,y=tc.y+4;const es=[];for(let k=0;k<3;k++){const e=mkUnit('infantry',1,x+k*.5,y);e.stance='pas';es.push(e.id)}const pl=mkUnit('transport',0,x+.1,y+.1);pl.gnd=0;pl.fl=null;pl.alt=1;window.LF={es,pl:pl.id};const g0=P[0].res.gold;const ok=cast120(pl,'leaflet',x,y);return [ok,g0-P[0].res.gold]})()`);
   await run(30);
@@ -31,7 +37,7 @@ const { chromium } = require('playwright');
   r = await X(`(()=>{save('boc-t127');const d=JSON.parse(localStorage.getItem('boc-t127'));localStorage.removeItem('boc-t127');return d.U.filter(u=>u.leafT>S.t).length})()`);
   ck('leaflet immunity is kept in a saved game', r >= 1, r);
   // order resumes when a target hides
-  r = await X(`(()=>{const tc=blds.find(b=>b.o===0&&b.type==='tc');const u=mkUnit('infantry',0,tc.x+10,tc.y-6),e=mkUnit('infantry',1,tc.x+13,tc.y-6);e.stance='pas';e.wh=1;u.task={k:'atk',id:e.id,auto:1,resume:{k:'amove',x:tc.x+20,y:tc.y-6}};window.RS=u.id;return camoOn(e)})()`);
+  r = await X(`(()=>{const tc=blds.find(b=>b.o===0&&b.type==='tc');for(const z of units.slice())if(z.o===1)kill(z,null,true);const u=mkUnit('infantry',0,tc.x+10,tc.y-6),e=mkUnit('infantry',1,tc.x+13,tc.y-6);e.stance='pas';e.wh=1;u.task={k:'atk',id:e.id,auto:1,resume:{k:'amove',x:tc.x+20,y:tc.y-6}};window.RS=u.id;return camoOn(e)})()`);
   await run(2); const cam = r;
   r = await X(`(()=>{const u=ents.get(RS);return u.task&&u.task.k})()`);
   ck('a unit on the march carries on when its target hides in the woods', cam && r === 'amove', [cam, r]);

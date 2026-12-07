@@ -579,7 +579,7 @@ CodeRabbit puts only its Critical/Major findings inline when a review is large; 
 - One great machine: `standWave` swaps a second boss for an ordinary unit; the `give` order refuses when the ally has one; the build panel prices a boss as one under Batch ×5.
 - `runTick` completes a run ordered within 2.4 tiles of the target; napalm sets `u.wx` (reveals a stealth bomber). Computer leaflet/supply/napalm casts skip a plane with an active run; the leaflet target count uses the real radius.
 - `ERA_TRAIN.castle` keeps the Juggernaut in phase 6. `leafT` is saved. `doAttack` restores `t.resume` when the target hides. A builder or king killed aboard a transport credits the killer (`noteKey` in `kill`'s cargo loop). Lesson t9's practice riflemen are passive.
-- Not done: a v125-code rollback cannot read v126+ saves (no rollback path exists). Tests: `dev/tests/v127.js` (16).
+- Not done: a v125-code rollback cannot read v126+ saves (no rollback path exists). Second review pass: a run is cancelled by a new order or Stop (only an instant arrival, `run.t0`, completes without the run task); woods cover at impact reads the tile now (`inWood`), not the cached `u.wd`; the victory checkpoint is tagged `S.wonId` and only that one is discarded on leaving. Tests: `dev/tests/v127.js` (17).
 
 ## v126 (Robotic age, great machines, free play after victory)
 All of it is in `dev/src/p10zn_v126.js` unless a file is named. Test: `dev/tests/v126.js [a|b|c]`.
