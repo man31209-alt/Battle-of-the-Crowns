@@ -152,5 +152,18 @@ const { chromium } = require('playwright');
     await p.keyboard.press(','); r = await X(`[sel.length,units.filter(u=>u.o===0&&isMil(u)&&!u.gar).length]`); ck('comma selects the whole army', r[0] === r[1] && r[0] >= 4, r);
     await X(`sel=[];1`); await p.keyboard.press('i'); r = await X(`sel.length`); ck('I selects idle soldiers', r >= 4, r);
   });
+  await sec('d', async () => {
+    // review fixes
+    await game({ startAge: 10, rivals: 2 }); r = await X(`(()=>{for(const q of P)quickTown(q);return P.map(q=>units.filter(u=>u.o===q.i&&U[u.type].boss).length)})()`);
+    ck('a ready-made army has at most one great machine', r.every(n => n <= 1) && r.some(n => n === 1), r);
+    await game({ startAge: 3, rivals: 1, peace: 0 }); await run(30); await X(wipe); await run(60);
+    r = await X(`[running,document.querySelector('#freeBtn').hidden]`); await p.click('#freeBtn'); await run(40);
+    r = await X(`(()=>{endGame(true,'hill');return [running,S.free,document.querySelector('#end').hidden]})()`);
+    ck('after Keep playing, an old Wonder or the hill cannot end the game', r[0] === true && r[1] === 1 && r[2] === true, r);
+    r = await X(`(()=>{endGame(false,'lost');return [running,!document.querySelector('#end').hidden]})()`); ck('...but the game can still be lost', r[0] === false && r[1] === true, r);
+    await game({ startAge: 3, rivals: 1, peace: 0, vmode: 'castle' }); await run(30);
+    r = await X(`(()=>{const tc=blds.find(b=>b.o===1&&b.type==='tc');const c=mkBld('castle',1,tc.x+8,tc.y+8,true);const n0=blds.filter(b=>b.o===0).length;S.lh={};convert(c,0);const left=blds.filter(b=>b.o===1&&capturable(b)).length;defeat(P[1]);return [left,blds.filter(b=>b.o===0).length-n0,blds.filter(b=>b.o===1).length]})()`);
+    ck('capturing the last castle hands over the rest of the town', r[0] > 0 && r[1] >= r[0] + 1 && r[2] === 0, r);
+  });
   console.log('RESULT pass ' + pass + ' fail ' + fail + ' errs ' + errs.length, errs.slice(0, 3)); await b.close();
 })();
