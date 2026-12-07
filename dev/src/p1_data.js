@@ -3,7 +3,7 @@
    three phases, citizen soldiers, territory, capturing, fields, trade, heroes, ranks and navies. */
 'use strict';
 (function(){
-let W=128,H=128,N=W*H;const DT=0.05;
+let W=128,H=128,N=W*H;/* v131: the square of the map being looked at, [x,y,size] (space.js replaces this) */let VR=()=>[0,0,W];let spMiniCol=null;const DT=0.05;
 const $=s=>document.querySelector(s);
 const cv=$('#game'),ctx=cv.getContext('2d');
 let DPR=1,VW=1,VH=1;
@@ -348,8 +348,8 @@ const TECH={
  herbal:{n:'Herbal Medicine',ph:1,cost:{gold:200},tm:30,ic:'wheat',d:'Monks and buildings heal 50% faster.',fx:m=>{m.heal+=.5}}
 };
 const RATE={berry:.55,farm:.45,wood:.6,gold:.45,stone:.45,hunt:1.2,fish:.6,iron:.36,horse:.3};
-const RT={wood:1,gold:2,stone:3,food:4,fish:5,iron:6,horse:7},RTN=['','wood','gold','stone','food','food','iron','horse'];
-const RAMT=[0,200,1500,1200,200,400,960,140];
+const RT={wood:1,gold:2,stone:3,food:4,fish:5,iron:6,horse:7,he3:8},RTN=['','wood','gold','stone','food','food','iron','horse','he3'];
+const RAMT=[0,200,1500,1200,200,400,960,140,2400];
 const viewPhase=()=>{try{return P&&P[0]?P[0].phase||0:0}catch(_){return 0}};
 /* researches that keep their effect but take a period name in later ages */
 ERA_NAME.t={hoardings:[[6,'Reinforced Masonry'],[8,'Reinforced Concrete']],plate:[[6,'Steel Breastplates']],bracer:[[6,'Marksmanship']],royal:[[6,'State Treasury'],[8,'National Bank']],twoman:[[6,'Steam Sawmill']],crop:[[6,'Scientific Farming']],banking:[[6,'Central Bank']],drill:[[8,'Basic Training']],bastion:[[7,'Fortified Lines']],carto:[[7,'Aerial Survey']]};

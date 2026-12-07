@@ -54,6 +54,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .badge{position:absolute;right:-5px;top:-5px;min-width:20px;height:20px;border-radius:10px;background:var(--red);color:#fff;font-weight:800;font-size:12px;line-height:20px;text-align:center;padding:0 5px;border:1.5px solid #2a1a10}
 .badge:empty,.badge[data-z="1"]{display:none}
 
+#worldBtn{position:fixed;z-index:5;right:calc(var(--sar) + 172px);top:calc(var(--sat) + 60px);height:30px;padding:0 10px;font:700 13px system-ui,sans-serif;color:#f4e6c0;background:rgba(24,18,10,.88);border:1.5px solid #b8944a;border-radius:8px}#worldBtn.alert{border-color:#ff5a4a;color:#ffd0c8;animation:wbp 1s infinite}@keyframes wbp{50%{background:rgba(120,20,10,.9)}}
 #mini{position:fixed;z-index:4;right:calc(var(--sar) + 8px);top:calc(var(--sat) + 58px);width:156px;height:78px;
  border:2px solid var(--edge);border-radius:6px;background:#0c0905;touch-action:none;box-shadow:0 2px 8px #000a}
 
@@ -258,6 +259,7 @@ body.bigui .ab{width:76px;height:80px}body.bigui .rb{width:58px;height:58px}body
  </div>
  <canvas id="mini" width="144" height="144"></canvas>
  <button id="mmBtn" aria-label="Minimap filter">◉</button>
+ <button id="worldBtn" hidden aria-label="Switch world"></button>
  <div id="casCard" hidden></div>
  <div id="groups"><button class="gb" data-g="0" aria-label="Group 1">1<span class="badge"></span></button><button class="gb" data-g="1" aria-label="Group 2">2<span class="badge"></span></button><button class="gb" data-g="2" aria-label="Group 3">3<span class="badge"></span></button><button class="gb" id="grpPg" aria-label="More groups" style="font-size:11px;width:34px">4-6</button></div>
  <button id="alertBtn" hidden>⚔ Under attack</button>
@@ -313,6 +315,7 @@ body.bigui .ab{width:76px;height:80px}body.bigui .rb{width:58px;height:58px}body
   <div><h3>Start</h3><div class="seg wrap" id="nomadSeg"></div></div>
   <h3>Starting age</h3><div class="seg wrap" id="startAge"></div><p class="sub" style="margin:2px 0 0">Everyone starts in this age, with extra resources to match.</p>
   <div class="grid2"><div><h3>Map at the start</h3><div class="seg" id="reveal"></div></div><div><h3>Fog of war</h3><div class="seg" id="nofog"></div></div></div>
+  <h3>Space travel</h3><div class="seg" id="space"></div><p class="sub" style="margin:2px 0 0">From the Modern age, rockets reach the Moon and Mars: colonies there mine Helium-3 for your towns on Earth. Off: the game is as it always was.</p>
   <div class="row setupgo"><button class="big alt" id="setupBack">Back</button><button class="big" id="newBtn">Start game</button></div>
  </div>
 </div>
