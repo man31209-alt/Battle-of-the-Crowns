@@ -155,12 +155,16 @@ const { chromium } = require('playwright');
   await sec('d', async () => {
     // review fixes
     await game({ startAge: 10, rivals: 2 }); r = await X(`(()=>{for(const q of P)quickTown(q);return P.map(q=>units.filter(u=>u.o===q.i&&U[u.type].boss).length)})()`);
-    ck('a ready-made army has at most one great machine', r.every(n => n <= 1) && r.some(n => n === 1), r);
+    ck('a ready-made army has exactly one great machine', r.every(n => n === 1), r);
+    await game({ startAge: 4, rivals: 1 }); r = await X(`(()=>{for(const q of P)quickTown(q);return P.map(q=>units.filter(u=>u.o===q.i&&u.type==='juggernaut').length)})()`); ck('...a Juggernaut in the earlier ages', r.every(n => n === 1), r);
     await game({ startAge: 3, rivals: 1, peace: 0 }); await run(30); await X(wipe); await run(60);
     r = await X(`[running,document.querySelector('#freeBtn').hidden]`); await p.click('#freeBtn'); await run(40);
     r = await X(`(()=>{endGame(true,'hill');return [running,S.free,document.querySelector('#end').hidden]})()`);
     ck('after Keep playing, an old Wonder or the hill cannot end the game', r[0] === true && r[1] === 1 && r[2] === true, r);
     r = await X(`(()=>{endGame(false,'lost');return [running,!document.querySelector('#end').hidden]})()`); ck('...but the game can still be lost', r[0] === false && r[1] === true, r);
+    await game({ startAge: 3, rivals: 1, allies: 1, peace: 0 }); await run(30); await X(wipe); await run(60); await p.click('#freeBtn'); await run(40);
+    r = await X(`(()=>{const al=P.find(q=>q.i&&q.alive&&myTeam(q.i));S.hill={x:8,y:8,o:al.i,t:500};const w=mkBld('wonder',al.i,blds.find(b=>b.o===al.i&&b.type==='tc').x+7,blds.find(b=>b.o===al.i&&b.type==='tc').y+7,true);w.wonderT=S.t-9999;window.WW=w.id;S.wonderWin=1;return [S.free,breakAlly(al.i)]})()`); await run(60);
+    const r2 = await X(`[running,S.free,S.hill.t,Math.round(S.t-ents.get(WW).wonderT)]`); ck('when an ally turns, time on the hill and an old Wonder start counting afresh', r[0] === 1 && r[1] === true && r2[0] === true && r2[1] === 0 && r2[2] < 100 && r2[3] < 100, [r, r2]);
     await game({ startAge: 3, rivals: 1, peace: 0, vmode: 'castle' }); await run(30);
     r = await X(`(()=>{const tc=blds.find(b=>b.o===1&&b.type==='tc');const c=mkBld('castle',1,tc.x+8,tc.y+8,true);const n0=blds.filter(b=>b.o===0).length;S.lh={};convert(c,0);const left=blds.filter(b=>b.o===1&&capturable(b)).length;defeat(P[1]);return [left,blds.filter(b=>b.o===0).length-n0,blds.filter(b=>b.o===1).length]})()`);
     ck('capturing the last castle hands over the rest of the town', r[0] > 0 && r[1] >= r[0] + 1 && r[2] === 0, r);

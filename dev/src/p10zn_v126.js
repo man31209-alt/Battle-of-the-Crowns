@@ -21,6 +21,8 @@ const bossHas=p=>units.some(u=>u.o===p.i&&U[u.type]&&U[u.type].boss&&!u.dead)||b
 function bossTick(){for(const u of units){const d=U[u.type];if(!d||!d.boss||u.bossT)continue;u.bossT=1;u.r=.62;const p=P[u.o];if(u.o===0)toast('Your '+d.n+' is ready. Nothing on the field is stronger.','good',{x:u.x,y:u.y});else if(p&&isEnemy(0,u.o)&&!S.spectate){toast('Scouts report: the '+p.civN+' have built a '+d.n+'!','bad');sfx('horn');chron(`The ${p.civN} sent a ${d.n} into the field.`)}else if(p&&myTeam(u.o))toast('Your ally the '+p.civN+' has built a '+d.n+'.','good')}}
 /* ---------- v126: keep playing after victory, allies that turn, breaking an alliance, a new invader, taking over a fallen rival's town ---------- */
 /* --- keep playing: the Victory screen offers it after a win by wiping the rivals out in an ordinary game --- */
+/* war is back: time on the hill and Wonder countdowns from the quiet years do not count */
+function freeEnd(){if(!S||!S.free)return;S.free=0;if(S.hill)S.hill.t=0;for(const b of blds)if(b.type==='wonder'&&b.wonderT!=null)b.wonderT=S.t}
 function freeOk(){return !!S&&!S.mission&&!S.conq&&!S.hot&&!S.hb&&!S.daily&&!S.tut&&!S.spectate&&!S.demo&&!S.editor}
 function freeHook(win){const b=$('#freeBtn');if(!b)return;const ok=!!(win&&S&&S.canFree);if(S)S.canFree=0;b.hidden=!ok;b.onclick=freeStart}
 function freeStart(){if(!S||running)return;S.free=1;S.freeT=S.t;S.invAt=S.t+360+Math.floor(Math.random()*240);for(const p of P)if(p.ai&&p.alive&&myTeam(p.i)){p.ai.fbAt=S.t+300+Math.floor(Math.random()*600);p.ai.fbW=0}
@@ -30,12 +32,12 @@ function freeStart(){if(!S||running)return;S.free=1;S.freeT=S.t;S.invAt=S.t+360+
 function freeAllyTick(){const ma=armyOf(0);for(const p of P){const ai=p.ai;if(!ai||!p.i||!p.alive||!myTeam(p.i))continue;if(ai.fbAt==null){ai.fbAt=S.t+300+Math.floor(Math.random()*600);ai.fbW=0}
   const ta=armyOf(p.i),loyal=chatOp(p)>=(ai.vassal?35:60)&&ma>=ta*.8;
   if(ai.fbW){if(S.t<ai.fbW)continue;ai.fbW=0;if(loyal){ai.fbAt=S.t+420+Math.floor(Math.random()*300);toast('The '+p.civN+' think better of it. The alliance holds.','good');continue}
-   leaveTeam(p.i);chatAdd(p,-40);ai.fbAt=null;toast('Betrayed! The '+p.civN+' have turned on you.','bad');sfx('lose');chron(`With the war won, the ${p.civN} broke their oath and turned on us.`,true);(chatLog[p.i]||(chatLog[p.i]=[])).push(['them','One crown is enough for this land, and it will be mine.']);return}
+   leaveTeam(p.i);freeEnd();chatAdd(p,-40);ai.fbAt=null;toast('Betrayed! The '+p.civN+' have turned on you.','bad');sfx('lose');chron(`With the war won, the ${p.civN} broke their oath and turned on us.`,true);(chatLog[p.i]||(chatLog[p.i]=[])).push(['them','One crown is enough for this land, and it will be mine.']);return}
   if(S.t<ai.fbAt)continue;if(loyal){ai.fbAt=S.t+420+Math.floor(Math.random()*300);continue}
-  ai.fbW=S.t+90;toast(leaderName(p)+' of the '+p.civN+' eyes your crown: “The war is over. Why should I share what we won?” Send gifts or raise a bigger army, or the alliance will not last.','bad');(chatLog[p.i]||(chatLog[p.i]=[])).push(['them','The war is over. Why should I share what we won?']);return}}
+  ai.fbW=S.t+90;toast(leaderName(p)+' of the '+p.civN+' eyes your crown: “The war is over. Why should I share what we won?” Send gifts and keep your army nearly as big as theirs, or the alliance will not last.','bad');(chatLog[p.i]||(chatLog[p.i]=[])).push(['them','The war is over. Why should I share what we won?']);return}}
 /* --- you can turn on an ally: a Break alliance button on each ally's card (tap twice) --- */
 let breakArm=0;
-function breakAlly(i){const p=P[i];if(!p||!p.alive||!myTeam(i)||!i)return false;leaveTeam(i);if(p.ai){chatAdd(p,-70);p.ai.vassal=0;p.ai.fbAt=null;p.ai.fbW=0}
+function breakAlly(i){const p=P[i];if(!p||!p.alive||!myTeam(i)||!i)return false;leaveTeam(i);freeEnd();if(p.ai){chatAdd(p,-70);p.ai.vassal=0;p.ai.fbAt=null;p.ai.fbW=0}
  for(const q of P)if(q.ai&&q.i!==i&&q.alive&&myTeam(q.i))chatAdd(q,-15);/* the others trust you less */
  toast('You have broken your alliance with the '+p.civN+'. They are your enemy now.','bad');sfx('horn');chron(`We broke our oath to the ${p.civN} and made war on them.`,true);return true}
 {const s0=showAllies;showAllies=function(){s0();const root=$('#allyList');if(!root||!freeOk())return;const al=allyList(),cards=root.querySelectorAll('.ach.got');
@@ -48,13 +50,13 @@ function invSpot(){let best=null,bs=-1;const mine=blds.filter(b=>!B[b.type].flat
   let d=1e9;for(const b of mine){const q=Math.hypot(b.x-x,b.y-y);if(q<d)d=q}if(d<22)continue;const s=Math.min(d,60)+Math.random()*4;if(s>bs){bs=s;best={x,y}}}return best}
 function invade(){const slot=P.find(p=>p.i&&!p.alive&&!myTeam(p.i)&&p.ai);if(!slot)return false;const sp=invSpot();if(!sp)return false;const i=slot.i,used=P.filter(p=>p.alive).map(p=>p.civ),pool=CKEYS.filter(k=>used.indexOf(k)<0&&k!==slot.civ),civ=pool.length?pool[Math.floor(Math.random()*pool.length)]:slot.civ;
  const p=newPlayer(i,civ,'std');P[i]=p;p.team=40+i+Math.floor(S.t);aiInit(p,S.diff);const k=p.phase=Math.max(0,Math.min(PHASE.length-1,P[0].phase));recomputeMods(p);p.res.food+=k*400+600;p.res.wood+=k*400+600;p.res.gold+=k*400+600;p.res.stone+=k*200+300;if(k>=7)p.res.oil=400;eraShift(p);
- const tc=mkBld('tc',i,sp.x,sp.y,true);for(let n=0;n<8;n++){const f=freeAround(tc);if(f)mkUnit('villager',i,f.x,f.y)}if(typeof quickTown==='function')quickTown(p);
+ const tc=mkBld('tc',i,sp.x,sp.y,true);for(let n=0;n<8;n++){const f=freeAround(tc);if(f)mkUnit('villager',i,f.x,f.y)}if(typeof quickTown==='function')quickTown(p,S.diff<1);/* no great machine for an invader on Easy */
  const n=Math.max(8,Math.min(26,Math.round(armyOf(0)*.6))),kinds=['spear','archer','knight','spear','archer','manatarms'];for(let q=0;q<n;q++){const f=freeAround(tc);if(!f)break;const t=eraType(p,kinds[q%kinds.length]);if(U[t])mkUnit(t,i,f.x,f.y)}
- for(const b of blds)if(b.o===i)b.hp=bMaxHp(b);for(const u of units)if(u.o===i)u.hp=uMaxHp(u);calcPop(p);terrDirty=true;if(typeof computeFog==='function')computeFog();S.invN=(S.invN||0)+1;
+ for(const b of blds)if(b.o===i)b.hp=bMaxHp(b);for(const u of units)if(u.o===i)u.hp=uMaxHp(u);calcPop(p);freeEnd();terrDirty=true;if(typeof computeFog==='function')computeFog();S.invN=(S.invN||0)+1;
  toast('A new power has arrived: the '+p.civN+' have settled at the edge of the map and mean to take your crown.','bad',{x:sp.x+2,y:sp.y+2});pings.push({x:sp.x+2,y:sp.y+2,t:S.t});sfx('horn');chron(`A new people, the ${p.civN}, came to our lands in arms.`,true);$('#chatBtn').hidden=!chatLeaders().length;return true}
 /* --- runs from the tick%20===3 block: every test in here must be 3 mod 20 --- */
 function v126Tick(){if(!S||!running)return;bossTick();if(!S.free)return;
- if(P.some(p=>p.i&&p.alive&&isEnemy(0,p.i))){S.free=0;return}/* there is an enemy again: an ordinary war, which can be won again */
+ if(P.some(p=>p.i&&p.alive&&isEnemy(0,p.i))){freeEnd();return}/* there is an enemy again: an ordinary war, which can be won again */
  if(S.tick%200===3)freeAllyTick();if(S.free&&S.invAt&&S.t>=S.invAt&&S.tick%100===3){S.invAt=invade()?0:S.t+120}}
 /* --- a fallen rival's town passes to whoever beat them --- */
 function noteFoe(t,ao){if(ao>=0&&t.o>=0&&t.o!==ao&&S)(S.lh||(S.lh={}))[t.o]=ao}
