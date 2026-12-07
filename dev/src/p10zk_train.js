@@ -117,7 +117,27 @@ const TRAIN=[
   keep(m){for(const u of units)if(u.o===1&&isMil(u)&&u.task&&(u.task.k==='atk'||u.task.k==='attack'||u.task.k==='amove')){u.task=null;u.path=null}},
   steps:[['Select the transport plane, press Leaflet drop and tap the enemy riflemen to the north-east. Up to three foot soldiers change sides.',m=>!!m.did.leaflet],
    ['Send your foot soldiers into the nearest trees. Among trees they take less damage from shooting, and when they stand still the enemy cannot see them.',()=>units.some(u=>u.o===0&&u.wd)],
-   ['Select the Titan and tap the red practice hut to the south to flatten it.',m=>trHutsLeft(m)===0]]}];
+   ['Select the Titan and tap the red practice hut to the south to flatten it.',m=>trHutsLeft(m)===0]]},
+ {id:'t11',n:'Formations',o:TR_O({startAge:3}),
+  intro:'Shield wall, pike square and the other shapes your soldiers can fight in.',goal:'Follow the steps at the top of the screen.',outro:'Each age has its own formations: columns and volley ranks with muskets, spread out and the armoured spearhead with tanks. A formation\'s bonus counts for soldiers standing with at least two others of it. A control group remembers its formation.',
+  setup(){const m=S.mission,tc=trBase();trUnits(['longsword','longsword','longsword','longsword','longsword','longsword','pikeman','pikeman','pikeman','pikeman','archer','archer','archer','archer'],tc.x+2,tc.y+8);toast('Fourteen soldiers stand south of the town centre.','good')},
+  steps:[['Select your soldiers (drag a box round them, or press the army button), press Form and choose Shield Wall. It halves arrows and shot from the front, but they march slower.',m=>!!m.did.form_shield],
+   ['Now tap open ground. They march there and close up into the wall, facing the way they went.',()=>units.filter(u=>u.o===0&&u.fm&&u.fm.k==='shield'&&u.fm.ok).length>=3],
+   ['Press Form again and choose Pike Square: the answer to a cavalry charge. Then tap the ground once more.',m=>!!m.did.form_square],
+   ['Press Form, then Face…, and tap a spot to one side. The formation turns where it stands.',m=>!!m.did.face]]},
+ {id:'t12',n:'Field craft',o:TR_O(),
+  intro:'Ambush, riding on tanks, Retreat, sappers, the Recovery Vehicle and the Army screen.',goal:'Follow the steps at the top of the screen.',outro:'There is more in the Defence tab: tank traps, barrage balloons, camouflage nets and the counter-battery radar. A shot-down pilot bails out: walk him to an airfield and he flies again.',
+  setup(){const m=S.mission,tc=trBase();trUnits(['infantry','infantry','infantry','infantry'],tc.x+2,tc.y+7);const t=trUnits([now30(P[0],'tank')],tc.x+6,tc.y+7)[0];m.tk=t&&t.id;const sp=trUnits(['sapper'],tc.x-2,tc.y+7)[0];m.sp=sp&&sp.id;
+   const w=trSpot(tc.x+14,tc.y+6,3,1,0);if(w){m.walls=[];for(let k=0;k<3;k++){const b=mkBld('wall',1,w.x+k,w.y,true);b.hp=bMaxHp(b);m.walls.push(b.id)}m.wx=w.x+1.5;m.wy=w.y+.5;pings.push({x:m.wx,y:m.wy,t:S.t})}
+   const f=trBld('factory',0,tc.x-8,tc.y+2,3);if(f){const a=trUnits(['arv'],f.x+1,f.y+f.h+2)[0];const q=spotsNear({x:f.x+1,y:f.y+f.h+7},1,0)[0];if(a&&q)v30().wrecks.push({id:S.nid++,x:q.x,y:q.y,type:now30(P[0],'tank'),o:0,t:S.t,rank:1,xp:0})}
+   toast('Four riflemen, a tank and a sapper by the town centre; a Recovery Vehicle by the factory, with the wreck of a tank near it; a short enemy wall to the east.','good')},
+  keep(m){for(const u of units)if(u.o===1&&isMil(u))kill(u,null,true)},
+  steps:[['Select the four riflemen and press Ambush. They hold their fire until an enemy comes within 4 tiles, then all open up at once. Beside trees or at night they cannot be seen.',m=>!!m.did.ambush],
+   ['With the riflemen still selected, tap your tank. They climb on and ride with it (four to a tank). They jump off if it is hit, or when you press Dismount.',m=>!!m.did.ride||!ents.get(m.tk)],
+   ['Select the tank and press Retreat. Whatever you have selected breaks off and runs for the town centre.',m=>!!m.did.retreat],
+   ['Select the Sapper and order him to attack the enemy wall to the east. He stops 3 tiles short, digs for 16 seconds, and the wall comes down.',m=>!!m.did.sap||!ents.get(m.sp)||!(m.walls||[]).some(id=>ents.has(id))],
+   ['The Recovery Vehicle by the factory works by itself: left alone it drives to the wreck, tows it to the factory, and the tank is rebuilt for half price. Wait for it.',m=>!!m.did.recover||!units.some(u=>u.o===0&&ud(u).arv)||!v30().wrecks.some(w=>w.o===0)],
+   ['Press Army (on the orders panel, or the Y key). It lists your army by kind, your groups, your templates and your last battles.',m=>!!m.did.army]]}];
 TRAIN.forEach(L=>{L.tick=m=>trTick(m,L);MISS.push({id:L.id,camp:1,n:L.n,d:L.goal,start(){startChapter(L)},tick(){const m=S.mission,r=L.tick(m);if(r==='win'){missionWin(L.outro);return true}objBar(r[0],r[1]);return false}})});
-CAMPS.push({n:'Training Ground',sub:'Nine short practice lessons for the newest units, buildings and orders. Play them in any order; nothing can be lost.',c:TRAIN,free:1});
+CAMPS.push({n:'Training Ground',sub:'Eleven short practice lessons for the newest units, buildings and orders. Play them in any order; nothing can be lost.',c:TRAIN,free:1});
 {const b=document.getElementById('trainBtn');if(b)b.onclick=()=>showCampaign(CAMPS.length-1)}

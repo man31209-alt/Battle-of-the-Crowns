@@ -22,7 +22,7 @@ BUILD_TABS.def.push('ttrap','bballoon','camonet','cbradar');
 /* the type a player trains today in place of an older one: era successors, then his own upgrades */
 function now30(p,t){t=eraType(p,t);let n=0;while(p.upg&&p.upg[t]&&U[p.upg[t]]&&n++<12)t=p.upg[t];return t}
 const NOPILOT={drone:1,ucav:1,balloon:1,glider:1},RIDE={tank:1,mtank:1,mbt:1,amtank:1,ifv:1};
-const decoyArt=u=>ud(u).decoy===2?(P[u.o]&&P[u.o].phase>=9?'jet':'fighter'):eraType(P[u.o]||P[0],'tank');
+const decoyArt=u=>ud(u).decoy===2?(P[u.o]&&P[u.o].phase>=9?'jet':'fighter'):now30(P[u.o]||P[0],'tank');
 {const a0=unitArtName;unitArtName=function(u){if(u&&U[u.type]&&U[u.type].decoy&&P[u.o])return a0({type:decoyArt(u),o:u.o});return a0(u)};
  const t0=unitTitle;unitTitle=function(u){const d=ud(u);if(d.decoy&&u.o!==0&&isEnemy(0,u.o)&&!(u.x30&&u.x30.known))return U[decoyArt(u)].n;if(d.pilot&&u.x30&&u.x30.pl&&U[u.x30.pl.t])return d.n+' ('+U[u.x30.pl.t].n+')';return t0(u)}}
 /* ---------------- pilots ---------------- */
@@ -155,7 +155,7 @@ function casTick(v){const b=v.bat;if(!b||S.t-b.last<18)return;v.bat=null;if(b.mc
 function casLine(b){return `<b>Battle ${b.w}</b> · you lost ${b.mc}${b.mc?' ('+compText(b.my)+')':''} · the enemy lost ${b.ec}${b.ec?' ('+compText(b.en)+')':''}<br><small>Worth ${Math.round(b.mv)} of yours against ${Math.round(b.ev)} of theirs. ${b.ev>b.mv*1.3?'A good exchange.':b.mv>b.ev*1.3?'A costly one.':'About even.'}</small>`}
 let casT=0;function casShow(b){const el=$('#casCard');if(!el||(typeof SETS!=='undefined'&&SETS.msg==='off'))return;el.innerHTML=casLine(b);el.hidden=false;clearTimeout(casT);casT=setTimeout(()=>{el.hidden=true},12000)}
 /* ---------------- the Army screen ---------------- */
-function armyOpen(){const el=$('#armyScr');if(!el||!S||S.editor)return;armyRender();el.hidden=false}
+function armyOpen(){const el=$('#armyScr');if(!el||!S||S.editor)return;armyRender();el.hidden=false;if(S.mission&&S.mission.did)S.mission.did.army=1}
 function armyRender(){const v=v30(),my=units.filter(u=>u.o===0&&!u.dead&&isMil(u)&&!ud(u).decoy),by={};for(const u of my){const r=by[u.type]||(by[u.type]={n:0,hp:0,idle:0,gar:0});r.n++;r.hp+=u.hp/uMaxHp(u);if(u.gar)r.gar++;else if(!u.task)r.idle++}
  const cls=u=>u.air?'Aircraft':u.nav?'Ships':ud(u).tag==='sie'?'Vehicles and guns':'Soldiers',cc={};for(const u of my)cc[cls(u)]=(cc[cls(u)]||0)+1;
  let h=`<p class="sub">${my.length?Object.keys(cc).map(k=>cc[k]+' '+k.toLowerCase()).join(' · '):'You have no army yet.'}</p>`;
@@ -231,12 +231,13 @@ function v130bTick(){const v=v30();ttTick();pilotTick();decoyTick();stormTick();
 function V130DRAW(cull,showAll){if(!S||S.editor||!S.v130)return;const v=S.v130;
  for(const w of v.wrecks||[]){if(!showAll&&!vis[(w.y|0)*W+(w.x|0)])continue;const p=PJ(w.x,w.y,0);if(!cull(p[0],p[1],0))continue;ctx.save();ctx.fillStyle='rgba(20,18,16,.55)';ctx.beginPath();ctx.ellipse(p[0],p[1]+2,15,7,0,0,7);ctx.fill();ctx.fillStyle='#2b2a27';ctx.strokeStyle='#0d0c0b';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(p[0]-12,p[1]);ctx.lineTo(p[0]-6,p[1]-9);ctx.lineTo(p[0]+7,p[1]-8);ctx.lineTo(p[0]+13,p[1]-1);ctx.lineTo(p[0]+6,p[1]+5);ctx.lineTo(p[0]-8,p[1]+5);ctx.closePath();ctx.fill();ctx.stroke();ctx.strokeStyle='#4a4741';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p[0]+2,p[1]-8);ctx.lineTo(p[0]+15,p[1]-13);ctx.stroke();
    const T=performance.now()/1000;ctx.fillStyle='rgba(70,66,60,.35)';for(let k=0;k<3;k++){const a=(T*.5+k*.33)%1;ctx.beginPath();ctx.arc(p[0]-2+Math.sin(T+k)*3,p[1]-10-a*22,3+a*5,0,7);ctx.fill()}ctx.restore()}
- for(const u of units){if(u.gar||u.dead)continue;const X=u.x30,rd=RIDE[u.type]&&u.cargo&&u.cargo.length;if(!rd&&!(X&&(X.amb||X.dig||X.sh||X.tow))&&!(u.hid>S.t))continue;if(u.o!==0&&!showAll&&(!vis[(u.y|0)*W+(u.x|0)]||camoOn(u)&&isEnemy(0,u.o)))continue;const p=PJ(u.x,u.y,0);if(!cull(p[0],p[1],0))continue;ctx.save();
-  if(rd){const n=rideLoad(u);for(let k=0;k<n;k++){ctx.fillStyle='#3d4a2c';ctx.strokeStyle='#161a10';ctx.lineWidth=.8;ctx.beginPath();ctx.arc(p[0]-7+k*4.6,p[1]-21-(k%2)*2,2.6,0,7);ctx.fill();ctx.stroke()}}
+ for(const u of units){if(u.gar||u.dead)continue;const X=u.x30;if(!(X&&(X.amb||X.dig||X.sh))&&!(u.hid>S.t))continue;if(u.o!==0&&!showAll&&(!vis[(u.y|0)*W+(u.x|0)]||camoOn(u)&&isEnemy(0,u.o)))continue;const p=PJ(u.x,u.y,0);if(!cull(p[0],p[1],0))continue;ctx.save();
   if(u.o===0||showAll||myTeam(u.o)){if(X&&X.amb||u.hid>S.t){ctx.strokeStyle='rgba(150,220,130,.85)';ctx.lineWidth=1.2;ctx.setLineDash([3,3]);ctx.beginPath();ctx.ellipse(p[0],p[1],11,5.5,0,0,7);ctx.stroke()}
    if(X&&X.dig){const f=clamp(1-(X.dig.t-S.t)/16,0,1);ctx.fillStyle='#1a1410';ctx.fillRect(p[0]-12,p[1]-34,24,4);ctx.fillStyle='#d8a040';ctx.fillRect(p[0]-11,p[1]-33,22*f,2)}
    if(X&&X.sh){ctx.strokeStyle='rgba(159,208,255,.55)';ctx.lineWidth=1.2;ctx.setLineDash([6,5]);const a=PJ(X.sh.ax,X.sh.ay,0),b=PJ(X.sh.bx,X.sh.by,0);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()}}ctx.restore()}
  for(const b of blds){const d=B[b.type];if(!(d.cnet||d.bbal||d.cbr)||b.o!==0||b.built<1||!sel.includes(b.id))continue;const r=d.cnet?3:d.bbal?3:30,c=PJ(b.x+b.w/2,b.y+b.h/2,0);ctx.save();ctx.strokeStyle='rgba(159,208,255,.6)';ctx.lineWidth=1.3;ctx.setLineDash([7,6]);ctx.beginPath();ctx.ellipse(c[0],c[1],r*HW*1.4,r*HH*1.4,0,0,7);ctx.stroke();ctx.restore()}}
+/* a tank trap is drawn on the ground layer, so anything standing on it is drawn over it */
+function ttDraw(b,c){const im=artPick(['b_ttrap'])[1],w=HW*2.2;ctx.save();if(b.built<1)ctx.globalAlpha*=.5;if(im)ctx.drawImage(im,c[0]-w/2,c[1]-w*.68,w,w);else{ctx.fillStyle='#8d8f8c';ctx.strokeStyle='#3c3d3b';ctx.lineWidth=1;for(const [dx,dy] of [[-9,0],[0,-4],[9,0],[0,5]]){ctx.beginPath();ctx.moveTo(c[0]+dx-5,c[1]+dy+3);ctx.lineTo(c[0]+dx,c[1]+dy-7);ctx.lineTo(c[0]+dx+5,c[1]+dy+3);ctx.closePath();ctx.fill();ctx.stroke()}}ctx.restore()}
 /* ---------------- icons ---------------- */
 {const m0=makeIcons;makeIcons=function(...a){const r=m0.apply(this,a);try{const mk=(k,f)=>{ICON[k]=iconCanvas(g=>{g.strokeStyle='#f6ecd5';g.fillStyle='#f6ecd5';g.lineWidth=4;g.lineCap='round';g.lineJoin='round';f(g)},['#3a4a5a','#1a2430'])};
   mk('o_retreat',g=>{g.beginPath();g.moveTo(46,16);g.lineTo(20,44);g.moveTo(20,26);g.lineTo(20,44);g.lineTo(38,44);g.stroke()});

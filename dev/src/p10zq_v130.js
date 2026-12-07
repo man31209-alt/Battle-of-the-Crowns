@@ -128,7 +128,7 @@ function fmHit(t,d,a){if(d<=0)return d;const tf=t.k==='u'&&t.fm&&t.fm.ok?t.fm:nu
 {const s0=uSpd;uSpd=function(u){let s=s0(u);const f=u.fm;if(f&&(!u.task||u.task.fm||f.ai)){const k=f.k;if(k==='shield')s*=.75;else if(k==='square')s*=.65;else if(k==='volley')s*=.85;else if(k==='column')s*=typeof roadM!=='undefined'&&roadM&&roadM[(u.y|0)*W+(u.x|0)]===1?1.25:1.15}return s}}
 /* ---- facing: turn the formation where it stands to face a spot ---- */
 function faceGroup(us,w){const grp=us.filter(u=>!u.nav&&!u.air);if(grp.length<2||!S.form||S.form==='loose'){toast('Pick a formation first (Form), then Face.','bad');return}let cx=0,cy=0;for(const u of grp){cx+=u.x;cy+=u.y}cx/=grp.length;cy/=grp.length;
- const f={x:w.x-cx,y:w.y-cy};if(Math.hypot(f.x,f.y)<.5)return;for(const u of grp)fmClear(u);const c={x:cx,y:cy};if(!form130(grp,c,'move',f))formationTask(grp,c,'move',f);fx.push({k:'ring',x:w.x,y:w.y,t:0,life:.5,c:'#9fd0ff'})}
+ const f={x:w.x-cx,y:w.y-cy};if(Math.hypot(f.x,f.y)<.5)return;for(const u of grp)fmClear(u);const c={x:cx,y:cy};if(!form130(grp,c,'move',f))formationTask(grp,c,'move',f);if(S.mission&&S.mission.did)S.mission.did.face=1;fx.push({k:'ring',x:w.x,y:w.y,t:0,life:.5,c:'#9fd0ff'})}
 /* ---- the picker ---- */
 let formOpen=false;
 function formBtns(es){const ph=P[0].phase,us=es.filter(u=>u.k==='u'),land=us.some(u=>!u.nav&&!u.air&&isMil(u)),sea=us.filter(u=>u.nav&&!u.air).length>1,air=us.filter(u=>u.air).length>1,v=st130();let html='';
