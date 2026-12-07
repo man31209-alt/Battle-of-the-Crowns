@@ -147,6 +147,19 @@ const part = process.argv[2] || 'a';
     ok('and the rocket leaves', await X(`S.space.fl.length`) === 1 && await X(`ents.get(${pad}).gar.length`) === 0);
     await run(1400);
     ok('and lands on Earth', await X(`units.filter(u=>u.o===0&&u.type==='trooper'&&wAt(u.x,u.y)===0).length`) === 3);
+    // batch of five needs room for five
+    ok('room for one', await X(`batch5=false;unitOk(P[0],'trooper',ents.get(${hab}))`) === true, await X(`[spPop(0,1),spCap(0,1)]`));
+    ok('no room for a batch of five', await X(`batch5=true;const r=unitOk(P[0],'trooper',ents.get(${hab}));batch5=false;r`) === false);
+    // a pad captured in the countdown does not launch
+    await X(`(()=>{const b=ents.get(${pad});const us=units.filter(u=>u.o===0&&u.type==='trooper'&&wAt(u.x,u.y)===1).slice(0,2);for(const u of us){u.task={k:'gar',id:b.id};u.path=null}})()`); await run(500);
+    ok('two aboard', await X(`ents.get(${pad}).gar.length`) === 2);
+    await X(`ents.get(${pad}).spCd=0;spSt(0).he3[1]=40;1`);
+    ok('launch again', await X(`spLaunch(ents.get(${pad}),0,null,null,0)`) === '', await X(`spLaunch(ents.get(${pad}),0,null,null,0)`));
+    const he0 = await X(`(spSt(0).he3[1]||0)+((ents.get(${pad}).spGo||{}).he||0)`);
+    await X(`(()=>{const b=ents.get(${pad});b.spGo.t=S.t+.4;b.o=1})()`); await run(200);
+    ok('captured pad: no flight', await X(`S.space.fl.filter(f=>S.t<f.t0+f.dur).length`) === 0 && await X(`!ents.get(${pad}).spGo`), [await X(`S.space.fl.length`), he0, await X(`spSt(0).he3[1]`)]);
+    ok('its Helium-3 stays with the owner', await X(`spSt(0).he3[1]||0`) >= he0 && he0 > 0, he0);
+    await X(`ents.get(${pad}).o=0;1`);
     // an unpowered laser is dark
     await X(`kill(ents.get(${sol}),null,true);S.sbx={ai:1,me:1};for(const u of units.slice())if(u.o===0&&wAt(u.x,u.y)===1)kill(u,null,true);1`); await run(140);
     ok('no power flag', await X(`ents.get(${las}).npw`) === 1);
