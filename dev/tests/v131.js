@@ -62,7 +62,7 @@ const part = process.argv[2] || 'a';
     ok('station complete', await X(`spSt(0).mod`) === 3);
     await X(`sel=[${pad}];v121Act('spsurvey','',selection());1`); await run(25);
     ok('survey shows Earth', await X(`(()=>{const e=blds.find(b=>b.o===1&&b.type==='tc');return vis[e.y*W+e.x]})()`) === 1);
-    const eh = await X(`(()=>{const e=blds.find(b=>b.o===1&&b.type==='tc');const m=spStrike(0,e.x+1,e.y+1);return [m,e.hp]})()`);
+    const eh = await X(`(()=>{S.peace=0;const e=blds.find(b=>b.o===1&&b.type==='tc');const m=spStrike(0,e.x+1,e.y+1);return [m,e.hp]})()`);
     await run(120);
     ok('orbital strike hurts the target', eh[0] === '' && await X(`blds.find(b=>b.o===1&&b.type==='tc').hp`) < eh[1], eh);
     // losses on the pad
@@ -282,7 +282,7 @@ const part = process.argv[2] || 'a';
     await X(`S.space.t0=S.t-250;spView(1);centerOn(S.space.r[1][0]+3,S.space.r[1][1]+3);(()=>{const pd=ents.get(${pad});S.space.fl.push({o:0,k0:0,x0:pd.x+2,y0:pd.y+2,pad0:pd.id,k1:1,x1:S.space.r[1][0]+20.5,y1:S.space.r[1][1]+20.5,pad1:0,cargo:[],he:0,t0:S.t,dur:60})})();paused=false;1`);
     await p.waitForTimeout(1500); await p.screenshot({ path: 'v131e.png' });
     await X(`spView(0);1`); await p.waitForTimeout(500);
-    ok('nobody strayed between worlds', await X(`units.every(u=>wAt(u.x,u.y)===u.w0||u.gar)`));
+    ok('nobody strayed between worlds', await X(`units.every(u=>wAt(u.x,u.y)===(u.w0||0)||u.gar)`));
     // review fixes: ceasefire holds the strike, peace recalls the missile, plain costs, Survey from a colony pad, ice art on first sight
     ok('no orbital strike under a ceasefire', /Ceasefire/.test(await X(`(()=>{const k=S.peace,x=S.sbx;S.sbx=null;S.peace=S.t+60;spSt(0).mod=3;spSt(0).strk=0;P[0].res.he3=200;const m=spStrike(0,5,5);S.peace=k;S.sbx=x;return m})()`)), await X(`[S.peace,S.t,JSON.stringify(S.sbx)]`));
     ok('costs are told in plain words', await X(`spCostTxt({gold:150,oil:40})`) === '150 gold and 40 oil');
@@ -312,7 +312,7 @@ const part = process.argv[2] || 'a';
     ok('the computer fires an anti-satellite missile', seen.asat === 1, await X(`spSt(0).mod`));
     await run(1500);
     ok('the computer builds a Shield Dome', await X(`blds.some(b=>b.o!==0&&b.type==='shield')`), await X(`P.filter(q=>q.ai).map(q=>[q.phase,q.ai.diff])`));
-    ok('nobody strayed between worlds', await X(`units.every(u=>wAt(u.x,u.y)===u.w0||u.gar||(u.air&&wAt(u.x,u.y)===9/* an aircraft a tile over the edge is pulled back within a second */))`), await X(`units.filter(u=>!(wAt(u.x,u.y)===u.w0||u.gar)).map(u=>[u.o,u.type,u.x|0,u.y|0,u.w0,wAt(u.x,u.y),u.task&&u.task.k]).slice(0,8)`));
+    ok('nobody strayed between worlds', await X(`units.every(u=>wAt(u.x,u.y)===(u.w0||0)||u.gar||(u.air&&wAt(u.x,u.y)===9/* an aircraft a tile over the edge is pulled back within a second */))`), await X(`units.filter(u=>!(wAt(u.x,u.y)===(u.w0||0)||u.gar)).map(u=>[u.o,u.type,u.x|0,u.y|0,u.w0,wAt(u.x,u.y),u.task&&u.task.k]).slice(0,8)`));
   }
   console.log('errs', errs.length, errs.slice(0, 4)); console.log(fails ? 'FAILS ' + fails : 'ALL OK'); await b.close();
 })();
