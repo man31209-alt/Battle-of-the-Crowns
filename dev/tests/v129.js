@@ -202,6 +202,9 @@ const { chromium } = require('playwright');
     await run(60);
     const r3 = await X(`(()=>({gone:!ents.get(GL9),out:GC9.map(id=>{const u=ents.get(id);return u?[u.gar||0,Math.round(u.x),Math.round(u.y)]:null})}))()`);
     ck('a glider with no room round it still lets its passengers out', r && r3.gone && r3.out.every(o => o && o[0] === 0), [r, r3]);
+    r = await X(`(()=>{const tc=blds.find(b=>b.o===0&&b.type==='tc');const a=mkUnit('apc',0,tc.x-6,tc.y+7),c=mkUnit('apc',0,tc.x-6,tc.y+9),m=mkUnit('marine',0,tc.x-5,tc.y+7);a.gar=c.id;(c.cargo=c.cargo||[]).push(a.id);m.lift=a.id;m.task={k:'move',x:a.x,y:a.y,lift:a.id};window.MB9=m.id;window.AB9=a.id;return 1})()`);
+    await run(60); r = await X(`(()=>{const m=ents.get(MB9),a=ents.get(AB9);return [m.gar||0,m.lift||0,(a.cargo||[]).length]})()`);
+    ck('nobody boards a carrier that has itself gone aboard something', r[0] === 0 && r[1] === 0 && r[2] === 0, r);
   }
   console.log('RESULT pass ' + pass + ' fail ' + fail + (errs.length ? ' ERRS ' + JSON.stringify(errs.slice(0, 4)) : '')); await b.close();
 })();
