@@ -187,5 +187,21 @@ const { chromium } = require('playwright');
     ck('the computer carries soldiers into battle', lifts >= 1, lifts);
     console.log('  seen', JSON.stringify(seen), 'lifts', lifts, 'pads', pads, 'strips', strips);
   }
+  if (part === 'all' || part === 'f') {
+    // ---- F: review fixes ----
+    await game({ startAge: 9, map: 'islands' }); await X(SPOT); await run(20);
+    r = await X(`(()=>{const o={};const d=blds.find(b=>b.o===0&&b.type==='dock')||mkBld('dock',0,6,6,true);const p0=P[0].phase;for(const ph of [6,7,9,10]){P[0].phase=ph;o[ph]=trainList(d).filter(t=>t==='hover'||t==='minelayer').join(',')}P[0].phase=p0;return o})()`);
+    ck('the dock offers the minelayer from the Great War and the hovercraft from Modern', r[6] === '' && r[7] === 'minelayer' && r[9] === 'minelayer,hover' && r[10] === 'minelayer,hover', r);
+    r = await X(`(()=>{const tc=blds.find(b=>b.o===0&&b.type==='tc');const a=mkUnit('apc',0,tc.x-4,tc.y+5);a.task={k:'move',x:a.x+3,y:a.y};a.oq=[{x:a.x+3,y:a.y+3},{x:a.x,y:a.y+3}];routeLoop([a]);window.RA9=a.id;const on=!!a.rt9;sel=[a.id];panelDirty=true;return on})()`);
+    await run(40); const hadRoute = r;
+    r = await X(`(()=>{const a=ents.get(RA9);const b=[...document.querySelectorAll('#acts button')].find(q=>/^Stop$/.test(q.textContent.trim()));if(b)b.click();return [!!b,!!a.rt9,!!a.task]})()`);
+    await run(60); const r2 = await X(`(()=>{const a=ents.get(RA9);return [!!a.rt9,!!a.task]})()`);
+    ck('Stop ends a looping route', hadRoute && r[0] && !r[1] && !r2[0] && !r2[1], [hadRoute, r, r2]);
+    // glider on a one-tile rock: passengers must not be lost with the glider
+    r = await X(`(()=>{let p=null;for(let y=6;y<H-6&&!p;y++)for(let x=6;x<W-6&&!p;x++){let w=true;for(let dy=-5;dy<=5&&w;dy++)for(let dx=-5;dx<=5&&w;dx++)if(ter[(y+dy)*W+x+dx]!==1)w=false;if(w)p={x,y}}if(!p)return null;const i=p.y*W+p.x;ter[i]=0;block[i]=0;const g=mkUnit('glider',0,p.x+.5,p.y+.5);g.cargo=[];for(let k=0;k<3;k++){const u=mkUnit('apc',0,g.x,g.y);u.gar=g.id;g.cargo.push(u.id)}window.GC9=g.cargo.slice();g.gnd=1;g.alt=0;g.fl={st:'park',fld:1,px:g.x,py:g.y};window.GL9=g.id;return p})()`);
+    await run(60);
+    const r3 = await X(`(()=>({gone:!ents.get(GL9),out:GC9.map(id=>{const u=ents.get(id);return u?[u.gar||0,Math.round(u.x),Math.round(u.y)]:null})}))()`);
+    ck('a glider with no room round it still lets its passengers out', r && r3.gone && r3.out.every(o => o && o[0] === 0), [r, r3]);
+  }
   console.log('RESULT pass ' + pass + ' fail ' + fail + (errs.length ? ' ERRS ' + JSON.stringify(errs.slice(0, 4)) : '')); await b.close();
 })();

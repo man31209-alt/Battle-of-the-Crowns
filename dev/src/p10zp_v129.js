@@ -4,7 +4,7 @@
    p10zo_v128.js); pads on roofs and sea forts; Land all / Scramble all; nine control groups; looping routes; colour-blind colours.
    Landing sites are decided by airSite/padB (p10n_abil.js); who fits aboard what by liftRoom (p10zf_v120.js). */
 Object.assign(U,{
- c17:{n:'C-17 Transport',hp:1100,atk:0,at:'p',rng:0,arm:[3,10],spd:3.3,los:12,cost:{wood:500,gold:1100},tm:70,ph:9,tag:'shp',rate:1,nav:1,air:1,lift:50,liftV:10,rwy:1,look:'galley',d:'A giant jet freighter: up to 50 soldiers and 10 vehicles. It loads on the ground at an airfield or forward airstrip. Land it at another one to unload, or use Airdrop in the air to parachute the soldiers and two vehicles at a time.'},
+ c17:{n:'C-17 Transport',hp:1100,atk:0,at:'p',rng:0,arm:[3,10],spd:3.3,los:12,cost:{wood:500,gold:1100},tm:70,ph:9,tag:'shp',rate:1,nav:1,air:1,lift:50,liftV:10,rwy:1,look:'galley',d:'A giant jet freighter: up to 50 soldiers and 10 vehicles. It loads on the ground at an airfield or forward airstrip. Land it at another one and press Set down to unload, or use Airdrop in the air to parachute the soldiers and two vehicles at a time.'},
  mheli:{n:'Medical Helicopter',hp:340,atk:0,at:'p',rng:0,arm:[2,8],spd:3,los:10,cost:{wood:180,gold:380},tm:32,ph:9,tag:'shp',rate:1,nav:1,air:1,lift:4,medic:1,fland:1,look:'galley',d:'Unarmed. Set it down near the fighting and it treats every wounded soldier within 5 tiles. It can also carry four men home.'},
  hheli:{n:'Heavy-Lift Helicopter',hp:520,atk:0,at:'p',rng:0,arm:[2,9],spd:2.6,los:10,cost:{wood:260,gold:520},tm:38,ph:9,tag:'shp',rate:1,nav:1,air:1,lift:10,liftV:1,liftX:1,fland:1,look:'galley',d:'Carries one vehicle or gun slung underneath, or ten soldiers, and sets them down anywhere.'},
  tanker:{n:'Air Tanker',hp:520,atk:0,at:'p',rng:0,arm:[2,8],spd:3.1,los:12,cost:{wood:300,gold:600},tm:44,ph:9,tag:'shp',rate:1,nav:1,air:1,tank:1,look:'galley',d:'Unarmed. Your aircraft and your allies\' aircraft flying within 5 tiles of it are refuelled in the air, so they can stay up.'},
@@ -25,6 +25,7 @@ B.airfield.train=B.airfield.train.filter(t=>t!=='heli'&&t!=='theli');B.airfield.
 B.airfield.d='A whole air base in one building: hangars, control tower, apron and two runways laid out in front (the outlined ground must be clear). Builds aeroplanes, which land here on their own, two at a time. Helicopters are built at the Helipad.';
 B.factory.train.push('apc');B.dock.train.push('hover','minelayer');B.workshop.train.push('balloon');
 for(const [ph,l] of ERA_TRAIN.workshop)if(ph>=6)l.push('balloon');
+/* the dock's era lists replace its plain list from the Renaissance on, so the new ships go into those too */for(const [ph,l] of ERA_TRAIN.dock)if(ph>=7)l.push('minelayer');{const top=ERA_TRAIN.dock[ERA_TRAIN.dock.length-1];if(top[0]<9)ERA_TRAIN.dock.push([9,top[1].concat('hover')])}
 BUILD_TABS.mil.splice(BUILD_TABS.mil.indexOf('airfield')+1,0,'helipad','fstrip');
 Object.assign(AB120,{
  airdrop:{n:'Airdrop',ic:'unload',cd:20,d:'Parachutes every soldier aboard, and two vehicles, onto the ground below. The other vehicles need a runway.'},
@@ -32,7 +33,7 @@ Object.assign(AB120,{
 {const a0=abils121;abils121=function(u,out){a0(u,out);const d=ud(u);if(d.rwy&&d.lift&&!d.glide)out.push('airdrop');if(d.mlay)out.push('laymine')}}
 function airdrop129(u){const me=u.o===0&&!P[0].ai,ids=(u.cargo||[]).filter(id=>ents.has(id));if(!ids.length){if(me)toast('Nobody aboard.','bad');return false}
  if(u.gnd||(u.alt!=null&&u.alt<1)){if(me)toast('An airdrop is made from the air. On the ground, use Set down.','bad');return false}
- const sp=landSpots(u,ids.length).filter(q=>ter[(q.y|0)*W+(q.x|0)]!==2);if(!sp.length){if(me)toast('No open ground below to drop on.','bad');return false}
+ const sp=landSpots(u,ids.length+24).filter(q=>ter[(q.y|0)*W+(q.x|0)]!==2).slice(0,ids.length);if(!sp.length){if(me)toast('No open ground below to drop on.','bad');return false}
  let nv=0,k=0;const keep=[];for(const id of ids){const c=ents.get(id);if(isVehT(c)&&nv>=2){keep.push(id);continue}if(isVehT(c))nv++;const q=sp[k++%sp.length];c.gar=0;c.x=q.x;c.y=q.y;c.path=null;c.task=null;c.drop=S.t+1.6;fx.push({k:'chute',x:q.x,y:q.y,t:0,life:1.6})}
  u.cargo=keep;if(me){sfx('ackS');panelDirty=true;if(keep.length)toast(keep.length+' vehicle'+(keep.length>1?'s':'')+' still aboard: drop again in 20 seconds, or land.')}return true}
 const isVehT=c=>ud(c).tag==='sie'||c.type==='motorbike';
@@ -47,7 +48,7 @@ function layMine129(u){const me=u.o===0&&!P[0].ai,p=P[u.o],c=costOf(p,B.seamine.
 /* ---- once a second ---- */
 function v129Tick(){if(!S||S.editor)return;
  for(const u of units.slice()){if(u.dead||u.gar)continue;const d=ud(u);
-  if(d.glide&&u.gnd&&u.fl&&u.fl.fld&&u.fl.st==='park'){/* down: everybody out, and the glider has done its work */const ids=(u.cargo||[]).slice(),o=u.o;if(ids.length)unloadShip(u);fx.push({k:'dust',x:u.x,y:u.y,t:0,life:1,s:1.4});
+  if(d.glide&&u.gnd&&u.fl&&u.fl.fld&&u.fl.st==='park'){/* down: everybody out, and the glider has done its work */const ids=(u.cargo||[]).slice(),o=u.o;if(ids.length&&unloadShip(u)===false){/* no room round about: they climb out where the glider stands, which is dry ground or it could not have landed */for(const id of ids){const c=ents.get(id);if(c&&c.gar===u.id){c.gar=0;c.x=u.x;c.y=u.y;c.path=null;c.task=null}}}fx.push({k:'dust',x:u.x,y:u.y,t:0,life:1,s:1.4});
    if(P[o].ai){let T=null,bd=30;for(const b of blds){if(!isEnemy(o,b.o)||b.dead||B[b.type].flat||B[b.type].wall)continue;const dd=Math.hypot(bcx(b)-u.x,bcy(b)-u.y);if(dd<bd){bd=dd;T=b}}if(T&&!peaceO(o))for(const id of ids){const c=ents.get(id);if(c&&!c.gar){p129wave(o,id);c.task={k:'atk',id:T.id,wave:1};c.path=null}}}
    u.cargo=[];kill(u,null,true);continue}
   if(d.medic&&u.gnd){for(const f of units){if(f.gar||f.dead||f.air||isEnemy(u.o,f.o)||f.o<0)continue;const t=ud(f).tag;if(t==='sie'||t==='shp'||t==='trd')continue;if(Math.abs(f.x-u.x)>5||Math.abs(f.y-u.y)>5)continue;const mx=uMaxHp(f);if(f.hp<mx){f.hp=Math.min(mx,f.hp+Math.max(3,mx*.04));if(Math.random()<.35)fx.push({k:'ring',x:f.x,y:f.y,t:0,life:.5,c:'#7ae87a'})}}}
@@ -60,7 +61,7 @@ function p129wave(o,id){const ai=P[o].ai;if(ai&&ai.waves)ai.waves.add(id)}
 {const r0=uRng;uRng=function(u){const r=r0(u);return r&&u.obs>S.t?r+2:r}}
 /* ---- Land all / Scramble all on an airfield, helipad or airstrip ---- */
 const airBld=b=>isAirB(b)||!!B[b.type].hpad;
-function landAll(b){let n=0;for(const u of units){if(u.o!==b.o||!u.air||u.dead||u.gar||u.gnd||u.fl||ud(u).tether||ud(u).glide)continue;if(airHome(u)!==b)continue;u.plb=0;u.pl=null;u.back=null;u.orb=null;u.rtb=1;u.task={k:'move',x:bcx(b),y:bcy(b),rtb:1};u.path=null;n++}return n}
+function landAll(b){let n=0;for(const u of units){if(u.o!==b.o||!u.air||u.dead||u.gar||u.gnd||u.fl||ud(u).tether||ud(u).glide)continue;if(airHome(u)!==b)continue;u.plb=0;u.pl=null;u.back=null;u.orb=null;u.rt9=null;u.rtb=1;u.task={k:'move',x:bcx(b),y:bcy(b),rtb:1};u.path=null;n++}return n}
 function scrambleAll(b){let n=0;for(const u of units){if(u.o!==b.o||!u.air||u.dead||u.gar||!u.fl||u.fl.b!==b.id||u.fl.st!=='park'||u.task)continue;const d=ud(u);if(d.fland||d.tether||d.lift||!d.atk)continue;const a=n*1.3;u.task={k:'move',x:clamp(bcx(b)+Math.cos(a)*5,1,W-1),y:clamp(bcy(b)+Math.sin(a)*5,1,H-1),plb:1};u.path=null;n++}return n}
 {const p0=v121Panel;v121Panel=function(b){let [html,sig]=p0(b);if(b.o===0&&b.built>=1&&airBld(b)){let up=0,dn=0;for(const u of units){if(u.o!==0||!u.air||u.dead||u.gar)continue;if(u.fl&&u.fl.b===b.id&&u.fl.st==='park'){if(ud(u).atk&&!ud(u).lift)dn++}else if(!u.gnd&&!u.fl&&!ud(u).tether&&!ud(u).glide&&airHome(u)===b)up++}
   html+=btn('v120:scramble','amove','Scramble all',null,dn>0,'',dn+' parked')+btn('v120:landall','unload','Land all',null,up>0,'',up+' flying');sig+='A'+up+'.'+dn}return [html,sig]};

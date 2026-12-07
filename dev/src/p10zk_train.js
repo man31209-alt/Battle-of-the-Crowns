@@ -100,9 +100,9 @@ const TRAIN=[
    const ax=af?af.x-3:tc.x+2,ay=af?af.y+2:tc.y+8;trUnits(['marine','marine','marine','marine','marine','marine','mbt','mbt'],ax,ay);const a=trUnits(['apc','infantry','infantry','infantry','infantry'],tc.x+2,tc.y+7)[0];m.apc=a&&a.id;calcPop(P[0]);
    if(af)pings.push({x:bcx(af),y:bcy(af),t:S.t});toast('An airfield with a C-17 and two jets, a Helipad with a helicopter, and a personnel carrier with four riflemen by the town centre.','good')},
   steps:[['Select the four riflemen and tap the Personnel Carrier: they climb in. Drive it somewhere and press Set down to let them out.',m=>!!m.did.setdown],
-   ['Select the six marines and the two tanks and tap the C-17 standing at the airfield. They go aboard: it holds 50 soldiers and 10 vehicles.',m=>{const c=ents.get(m.c);return !c||(c.cargo||[]).length>=6}],
+   ['Select the six marines and the two tanks and tap the C-17 standing at the airfield. They go aboard: it holds 50 soldiers and 10 vehicles.',m=>{const c=ents.get(m.c);return !c||(c.cargo||[]).length>=8}],
    ['Select the C-17, send it away from the town, and over open ground press Airdrop. The soldiers and two vehicles come down by parachute.',m=>!ents.get(m.c)||!!m.did.airdrop],
-   ['Select the Transport Helicopter on the Helipad and send it to any spot in the town. It sets down where you send it; it does not have to go back to the pad.',m=>{const h=ents.get(m.h);return !h||!!(h.gnd&&h.fl&&h.fl.fld)}],
+   ['Select the Transport Helicopter on the Helipad and send it to any spot in the town. It sets down where you send it; it does not have to go back to the pad.',m=>{const h=ents.get(m.h);if(!h)return true;/* it has to take off first; then any landing counts, on open ground or on a pad or roof */if(!h.gnd)m.hup=1;return !!(m.hup&&h.gnd&&h.fl&&h.fl.st==='park')}],
    ['Tap the airfield and press Scramble all. The jets take off and patrol round the town.',m=>!ents.get(m.af)||!!m.did.scramble],
    ['Now press Land all on the airfield to bring them home.',m=>!ents.get(m.af)||!!m.did.landall]]},
  {id:'t9',n:'The Robotic age',o:TR_O({startAge:10}),
