@@ -2,9 +2,10 @@
 /* ---------- morale: routs and rallies ---------- */
 const steady=(u)=>units.some(f=>f.o===u.o&&f!==u&&!f.gar&&(ud(f).hero||f.flagB)&&Math.abs(f.x-u.x)<6&&Math.abs(f.y-u.y)<6);
 let routToastT=-99,rallyToastT=-99;
-function routTick(){if(!S||peace())return;const rec=DEATHS.filter(d=>S.t-d.t<15);
+function routTick(){/* v126: soldiers no longer break and run; only a Battle Cry or a panicking elephant makes anyone flee. What is left here is rallying to a banner or hero. */if(!S||peace())return;const rec=DEATHS.filter(d=>S.t-d.t<15);
  for(const u of units){if(u.gar||u.nav||!isMil(u))continue;const d=ud(u);if(d.hero||d.tag==='sie'||d.tag==='kng'||u.stance==='hold')continue;
   if(u.flee>S.t){if(u.routed&&steady(u)){u.flee=0;u.routed=0;u.task=null;u.path=null;fx.push({k:'ring',x:u.x,y:u.y,t:0,life:.8,c:'#f2cf6a'});if(u.o===0&&S.t-rallyToastT>15){rallyToastT=S.t;toast('Your troops rally to the banner!','good',{x:u.x,y:u.y})}}continue}
+  continue;/* v126: nobody starts to flee here any more */
   if(S.t-(u.rallyT||-99)<20)continue;let fr=0,en=0;for(const e of units){if(e.gar||!isMil(e))continue;const dx=e.x-u.x,dy=e.y-u.y;if(dx>5||dx<-5||dy>5||dy<-5)continue;if(e.o===u.o)fr++;else if(isEnemy(u.o,e.o))en++}if(!en)continue;
   const lost=rec.filter(x=>x.o===u.o&&Math.abs(x.x-u.x)<6&&Math.abs(x.y-u.y)<6).length;const hpF=u.hp/uMaxHp(u);
   if((lost>=4&&lost>fr&&hpF<.8)||(en>=3*Math.max(1,fr)&&hpF<.6)){if(steady(u))continue;const home=blds.find(b=>b.o===u.o&&(b.type==='tc'||b.type==='castle'));if(!home)continue;
@@ -24,7 +25,7 @@ function supplyTick(){if(!S||S.editor)return;let starving=0;for(const u of units
 const hungryMul=u=>u.hungry>=3?.85:1;
 function supplyFx(g,u,p){if(!(u.hungry>=3)||(u.o!==0&&!vis[(u.y|0)*W+(u.x|0)]))return;g.fillStyle='#e8c070';g.strokeStyle='#5a3a18';g.lineWidth=.8;g.beginPath();g.ellipse(p[0]+8,p[1]-40,3.2,2.2,0,0,7);g.fill();g.stroke();g.strokeStyle='#c03a2a';g.lineWidth=1.2;g.beginPath();g.moveTo(p[0]+5,p[1]-43);g.lineTo(p[0]+11,p[1]-37);g.stroke()}
 /* ---------- spies ---------- */
-const camoOn=u=>(u.type==='sniper'?!u.mv:u.type==='submarine')&&!u.seen&&!(u.exposed>S.t);
+const camoOn=u=>((u.type==='sniper'?!u.mv:u.type==='submarine')&&!u.seen&&!(u.exposed>S.t))||!!u.wh/* v126: lying in wait at the edge of a wood */||(u.type==='bomber'&&P[u.o]&&P[u.o].phase>=10&&!u.gnd&&!(u.wx>S.t)&&!(u.exposed>S.t))/* stealth bomber */;
 const spyHidden=u=>u.type==='spy'&&!(u.exposed>S.t);
 function doSpy(u,t,dt){const b=ents.get(t.id);if(!b||b.dead||!isEnemy(u.o,b.o)){u.task=null;return}if(rectDist(u.x,u.y,b.x,b.y,b.w,b.h)<1.1){u.path=null;u.task=null;spyStrike(u,b);return}
  if(!u.path||!u.path.length){if(u.rp>0||pathBusy(u))return;t.n=(t.n||0)+1;if(t.n>8){u.task=null;return}u.rp=.6;pathToEnt(u,b)}step(u,dt)}

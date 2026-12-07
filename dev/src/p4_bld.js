@@ -40,10 +40,10 @@ function applyTech(p,id){const t=TECH[id];if(t.upg){p.upg=p.upg||{};p.upg[t.upg.
  p.techs.push(id);recomputeMods(p);for(const [b,f] of before)b.hp=f*bMaxHp(b);for(const [u,f] of ub)u.hp=f*uMaxHp(u);
  if(p.i===0)sfx('ready');panelDirty=true}
 const vis0=p=>true;
-function recomputeMods(p){p.m=newMods();p.m.bhp+=[0,0,.1,.25,.35,.45,.55,.65,.75,.85][p.phase||0];CIVS[p.civ].mods(p.m);for(const k of p.techs)(TECH[k].fx&&TECH[k].fx(p.m))}
+function recomputeMods(p){p.m=newMods();p.m.bhp+=[0,0,.1,.25,.35,.45,.55,.65,.75,.85,.95][p.phase||0];CIVS[p.civ].mods(p.m);for(const k of p.techs)(TECH[k].fx&&TECH[k].fx(p.m))}
 function inQueue(o,id){return blds.some(b=>b.o===o&&b.queue.some(q=>q.t===id))}
 function techOk(p,id){const t=TECH[id];if(t.up)return p.phase===t.ph&&!inQueue(p.i,id);return p.phase>=t.ph&&p.techs.indexOf(id)<0&&!inQueue(p.i,id)&&(!t.req||p.techs.indexOf(t.req)>=0)&&!(TECH_OUT[id]&&p.phase>=TECH_OUT[id])&&!(t.upg&&eraOut(p,t.upg.from))}
-function unitOk(p,type,b){const d=U[type];if(p.phase<d.ph)return false;if(type==='train'){/* one goods train for each station */let st=0,tr=0;for(const x of blds)if(x.o===p.i&&x.type==='station'){if(x.built>=1)st++;tr+=x.queue.filter(q=>q.u==='train').length}for(const u of units)if(u.o===p.i&&u.type==='train'&&!(u.rt&&u.rt.troop))tr++;if(tr>=Math.max(1,st))return false}if(d.hero){if(p.hero&&ents.has(p.hero))return false;if(blds.some(x=>x.o===p.i&&x.queue.some(q=>q.u===type)))return false}return true}
+function unitOk(p,type,b){const d=U[type];if(p.phase<d.ph)return false;if(d.boss&&bossHas(p))return false;/* v126: one great machine at a time */if(type==='train'){/* one goods train for each station */let st=0,tr=0;for(const x of blds)if(x.o===p.i&&x.type==='station'){if(x.built>=1)st++;tr+=x.queue.filter(q=>q.u==='train').length}for(const u of units)if(u.o===p.i&&u.type==='train'&&!(u.rt&&u.rt.troop))tr++;if(tr>=Math.max(1,st))return false}if(d.hero){if(p.hero&&ents.has(p.hero))return false;if(blds.some(x=>x.o===p.i&&x.queue.some(q=>q.u===type)))return false}return true}
 function qTime(q){const p=1;if(q.u){return U[q.u].tm*Math.pow(q.n||1,.8)}return TECH[q.t].tm}
 function updBld(b,dt){const d=B[b.type],p=P[b.o];
  if(b.built<1)return;

@@ -9,7 +9,7 @@ const cv=$('#game'),ctx=cv.getContext('2d');
 let DPR=1,VW=1,VH=1;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const R4=['food','wood','stone','gold'];
-const PHASE=['Village','Town','City','Kingdom','Renaissance','Imperial','Industrial','Great War','World War','Modern'];const PHASE_UP=['town','city','kingdom','renaissance','imperial','industrial','greatwar','worldwar','modern'];
+const PHASE=['Village','Town','City','Kingdom','Renaissance','Imperial','Industrial','Great War','World War','Modern','Robotic'];const PHASE_UP=['town','city','kingdom','renaissance','imperial','industrial','greatwar','worldwar','modern','robotic'];
 const PCOL=['#2f6fe0','#d6392b','#3a9a46','#d9a521'];
 const PNAME=['You','Red','Green','Gold'];
 function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -176,7 +176,7 @@ const isHero=t=>t.startsWith('h_');
 /* ---------- buildings ---------- */
 // terr: territory radius when this building is a territory root. any: may be built outside your territory. gar: garrison slots.
 const B={
- tc:{n:'Town Center',w:4,h:4,hp:3000,cost:{wood:300,stone:300,gold:200},tm:120,ph:1,pop:20,drop:['food','wood','stone','gold','iron','horse'],los:10,arr:{n:3,r:7,a:6},train:['villager','spear','archer','wagon'],tech:['loom','treadmill','wheel','masonry','conscript','architecture','town','city','kingdom','renaissance','imperial','industrial','greatwar','worldwar','modern','royal','drill','hoardings','spikes'],gar:20,terr:16,d:'Center of your town. Trains villagers. Claims territory.'},
+ tc:{n:'Town Center',w:4,h:4,hp:3000,cost:{wood:300,stone:300,gold:200},tm:120,ph:1,pop:20,drop:['food','wood','stone','gold','iron','horse'],los:10,arr:{n:3,r:7,a:6},train:['villager','spear','archer','wagon'],tech:['loom','treadmill','wheel','masonry','conscript','architecture','town','city','kingdom','renaissance','imperial','industrial','greatwar','worldwar','modern','robotic','royal','drill','hoardings','spikes'],gar:20,terr:16,d:'Center of your town. Trains villagers. Claims territory.'},
  well:{n:'Well',w:1,h:1,hp:400,cost:{wood:30,stone:30},tm:10,ph:0,los:3,d:'Buildings within 7 tiles never catch fire, and fields nearby work 10% faster.'},
  house:{n:'House',w:2,h:2,hp:600,cost:{wood:60},tm:16,ph:0,pop:10,los:4,d:'+10 population.'},
  farmstead:{n:'Farmstead',w:2,h:2,hp:700,cost:{wood:100},tm:20,ph:0,drop:['food','horse'],los:6,tech:['gather','collar','plow','crop','enclosure','reaper','fertilizer','tractors','greenrev'],d:'Drop off food. Farming upgrades.'},
@@ -283,6 +283,7 @@ const TECH={
  tractors:{n:'Tractors',ph:8,cost:{food:700,gold:600},tm:60,ic:'wheat',req:'fertilizer',d:'Fields +30%.',fx:m=>{m.rate.farm+=.3}},
  penicillin:{n:'Penicillin',ph:8,cost:{food:600,gold:600},tm:60,ic:'wheat',req:'hospitals',d:'Monks and buildings heal 50% faster.',fx:m=>{m.heal+=.5}},
  modern:{n:'Modern Phase',ph:8,cost:{food:4500,stone:1800,gold:4500},tm:190,up:9,need:20,d:'Needs 20 Town-phase buildings. The present day: modern infantry, main battle tanks, rocket artillery, jets, attack helicopters, missile destroyers and missile batteries.'},
+ robotic:{n:'Robotic Phase',ph:9,cost:{food:5000,stone:2000,gold:5000},tm:200,up:10,need:22,d:'Needs 22 Town-phase buildings. The near future: combat robots, robot dogs, robot tanks, armed drones, stealth bombers and the Titan walker.'},
  t_modinf:{n:'Modern Infantry',ph:9,cost:{food:950,gold:850},tm:70,ic:'arrow',req:'t_assault',upg:{from:'smg',to:'marine'},d:'Assault Troopers become Modern Infantry: assault rifles and body armour.'},
  t_mbt:{n:'Main Battle Tank',ph:9,cost:{wood:800,gold:1100},tm:80,ic:'arrow',req:'t_mtank',upg:{from:'mtank',to:'mbt'},d:'Medium Tanks become Main Battle Tanks.'},
  t_jet:{n:'Jet Fighter',ph:9,cost:{wood:700,gold:1100},tm:80,ic:'arrow',req:'t_fighter',upg:{from:'fighter',to:'jet'},d:'Fighters become Jet Fighters: faster and far deadlier.'},

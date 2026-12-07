@@ -29,7 +29,7 @@ function applyColors(o){const pick=COLORS[o&&o.color]||COLORS.blue;const rest=['
 
 /* ---------- morale: badly beaten soldiers run for home ---------- */
 let fleeToastT=-99;
-function moraleTick(){if(peace())return;for(const u of units){if(u.gar||u.nav||!isMil(u))continue;const d=ud(u);if(d.hero||d.tag==='sie'||d.tag==='kng'||u.stance==='hold'||u.flee>S.t)continue;if(u.hp>uMaxHp(u)*.2)continue;
+function moraleTick(){return;/* v126: no more fleeing when hurt and outnumbered */if(peace())return;for(const u of units){if(u.gar||u.nav||!isMil(u))continue;const d=ud(u);if(d.hero||d.tag==='sie'||d.tag==='kng'||u.stance==='hold'||u.flee>S.t)continue;if(u.hp>uMaxHp(u)*.2)continue;
  let foe=0,friend=0;for(const e of units){if(e.gar||!isMil(e))continue;const dd=Math.abs(e.x-u.x)+Math.abs(e.y-u.y);if(dd>8)continue;if(isEnemy(u.o,e.o))foe++;else friend++}
  if(foe<2*Math.max(1,friend))continue;let home=null,hd=1e9;for(const b of blds){if(b.o!==u.o||b.built<1||!(b.type==='tc'||b.type==='castle'||b.type==='tower'))continue;const dd=Math.hypot(b.x-u.x,b.y-u.y);if(dd<hd){hd=dd;home=b}}if(!home)continue;
  u.flee=S.t+7;u.task={k:'move',x:home.x+home.w/2,y:home.y+home.h+.6};u.path=null;if(u.o===0&&S.t-fleeToastT>20){fleeToastT=S.t;toast('Some of your soldiers are fleeing!','bad',{x:u.x,y:u.y})}}}
