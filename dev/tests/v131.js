@@ -116,7 +116,7 @@ const part = process.argv[2] || 'a';
     ok('governor on', await X(`!!spSt(0).gov[1]`));
     await run(2400);
     const g = await X(`[Math.floor(spSt(0).he3[1]),units.filter(u=>u.o===0&&u.type==='wbot'&&u.w0===1).length,P[0].res.he3|0,S.space.fl.length]`);
-    ok('governor mines, builds robots and ships home', (g[0] > 0 || g[2] > 0 || g[3] > 0) && g[1] > 3, g);
+    ok('governor mines, builds robots and ships home', (g[0] > 0 || g[2] > 0 || g[3] > 0) && g[1] > 3, [g, await X(`({rb:units.filter(u=>u.o===0&&u.type==='wbot'&&u.w0===1).map(u=>[u.task&&u.task.k,u.x|0,u.y|0,u.carry&&u.carry.n,u.idleT]),night:typeof spNight==='function'&&spNight(),pw:spPower(0,1),ice:spSt(0).ice,gov:spSt(0).gov,dep:blds.filter(b=>b.o===0&&wAt(b.x,b.y)===1).map(b=>[b.type,b.built,b.npw]),he:spHeTiles(1).length,t:S.t|0})`)]);
     await run(3000);
     ok('Helium-3 came home by itself', await X(`P[0].res.he3`) > 0, await X(`[P[0].res.he3|0,Math.floor(spSt(0).he3[1])]`));
     // an enemy lands and attacks
