@@ -287,8 +287,9 @@ const part = process.argv[2] || 'a';
     ok('no orbital strike under a ceasefire', /Ceasefire/.test(await X(`(()=>{const k=S.peace,x=S.sbx;S.sbx=null;S.peace=S.t+60;spSt(0).mod=3;spSt(0).strk=0;P[0].res.he3=200;const m=spStrike(0,5,5);S.peace=k;S.sbx=x;return m})()`)), await X(`[S.peace,S.t,JSON.stringify(S.sbx)]`));
     ok('costs are told in plain words', await X(`spCostTxt({gold:150,oil:40})`) === '150 gold and 40 oil');
     // last review round: guns under their own ceasefire hold fire; a pad lost in a pod countdown spares what pods cannot carry
-    const gf = await X(`(()=>{const g=mkUnit('aagun',1,${tgt[0]}+2,${tgt[1]}+2),k=S.peace,x=S.sbx,X=g.x,Y=g.y;S.peace=S.t+60;S.sbx=null;const a=spFlakN(0,X,Y);S.sbx={ai:1};const b=spFlakN(0,X,Y);S.peace=0;S.sbx=x;const c=spFlakN(0,X,Y);S.peace=k;kill(g,null,true);return [a,b,c]})()`);
-    ok('landing guns hold fire under their ceasefire', JSON.stringify(gf) === '[0,1,1]', gf);
+    const gf = await X(`(()=>{const g=mkUnit('aagun',1,${tgt[0]}+2,${tgt[1]}+2),k=S.peace,x=S.sbx,X=g.x,Y=g.y;S.peace=S.t+60;S.sbx=null;const a=spFlakN(0,X,Y);S.sbx={ai:1};const b=spFlakN(0,X,Y);S.peace=0;S.sbx=x;const c=spFlakN(0,X,Y);const i=(Y|0)*W+(X|0),v0=vis[i];vis[i]=1;const d=spFlakN(0,X,Y,true);vis[i]=0;const e=spFlakN(0,X,Y,true);vis[i]=v0;S.peace=k;kill(g,null,true);return [a,b,c,d,e]})()`);
+    ok('landing guns hold fire under their ceasefire', JSON.stringify(gf.slice(0,3)) === '[0,1,1]', gf);
+    ok('the landing warning counts a gun in sight, not one out of sight', gf[3] === 1 && gf[4] === 0, gf);
     const pd3 = await X(`(()=>{const t=blds.find(b=>b.o===0&&b.type==='tc');for(let r=5;r<34;r++)for(let a=0;a<16;a++){const x=(t.x+Math.cos(a)*r)|0,y=(t.y+Math.sin(a)*r)|0;if(canPlace('spaceport',x,y,0)){const b=mkBld('spaceport',0,x,y,true);const u=mkUnit('trooper',0,x,y+5),w=mkUnit('wbot',0,x+1,y+5);u.task={k:'gar',id:b.id};w.task={k:'gar',id:b.id};window.PD3=[u.id,w.id];return b.id}}return 0})()`);
     await run(400);
     const pl = await X(`(()=>{const b=ents.get(${pd3});const g=b.gar.length;spSt(0).mod=Math.max(1,spSt(0).mod);P[0].res.gold+=5000;P[0].res.oil=(P[0].res.oil||0)+5000;const m=spDrop(b,${tgt[0]},${tgt[1]});kill(b,1);const u=ents.get(PD3[0]),w=ents.get(PD3[1]);return [g,m,!u||!!u.dead,!!w&&!w.dead&&!w.gar]})()`);
