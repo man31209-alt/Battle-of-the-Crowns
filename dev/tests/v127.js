@@ -19,7 +19,7 @@ const { chromium } = require('playwright');
   r = await X(`(()=>{const tc=blds.find(b=>b.o===0&&b.type==='tc');const t=mkUnit('titan',0,tc.x+8,tc.y+8),s=mkUnit('infantry',0,tc.x+9,tc.y+9);if(!P[0].techs.includes('composite')){P[0].techs.push('composite');recomputeMods(P[0])}const a0=[uArm(t,'m'),uArm(t,'p'),uArm(s,'p')];P[0].techs.push('reactive');recomputeMods(P[0]);const a1=[uArm(t,'m'),uArm(t,'p'),uArm(s,'p')];kill(t,null,true);return [a0,a1]})()`);
   ck('Reactive Armour protects machines as well as soldiers', r[1][0] === r[0][0] + 3 && r[1][1] === r[0][1] + 4 && r[1][2] === r[0][2] + 4, r);
   // woods cover for tower shots and splash
-  r = await X(`(()=>{const tc=blds.find(b=>b.o===0&&b.type==='tc');const a=mkUnit('infantry',1,tc.x+14,tc.y+14),c=mkUnit('infantry',1,tc.x+18,tc.y+14);a.stance=c.stance='pas';a.wd=1;c.wd=0;const h=[a.hp,c.hp];shoot(a.x-3,a.y,a,20,-1,0,'arrow',0);shoot(c.x-3,c.y,c,20,-1,0,'arrow',0);window.WD={a:a.id,c:c.id,h};return 1})()`);
+  r = await X(`(()=>{const tc=blds.find(b=>b.o===0&&b.type==='tc');const a=mkUnit('infantry',0,tc.x+14,tc.y+14),c=mkUnit('infantry',0,tc.x+18,tc.y+14);for(const u of units.slice())if(u.o===1)kill(u,null,true);a.stance=c.stance='pas';a.wd=1;c.wd=0;const h=[a.hp,c.hp];shoot(a.x-3,a.y,a,20,-1,0,'arrow',0);shoot(c.x-3,c.y,c,20,-1,0,'arrow',0);window.WD={a:a.id,c:c.id,h};return 1})()`);
   await run(12);
   r = await X(`(()=>{const a=ents.get(WD.a),c=ents.get(WD.c);return [WD.h[0]-a.hp,WD.h[1]-c.hp]})()`);
   ck('a shot that does not come from a soldier (a tower) is also weakened by woods', r[0] > 0 && r[0] < r[1] * .8, r);
