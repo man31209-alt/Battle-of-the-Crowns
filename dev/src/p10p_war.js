@@ -25,7 +25,7 @@ function supplyTick(){if(!S||S.editor)return;let starving=0;for(const u of units
 const hungryMul=u=>u.hungry>=3?.85:1;
 function supplyFx(g,u,p){if(!(u.hungry>=3)||(u.o!==0&&!vis[(u.y|0)*W+(u.x|0)]))return;g.fillStyle='#e8c070';g.strokeStyle='#5a3a18';g.lineWidth=.8;g.beginPath();g.ellipse(p[0]+8,p[1]-40,3.2,2.2,0,0,7);g.fill();g.stroke();g.strokeStyle='#c03a2a';g.lineWidth=1.2;g.beginPath();g.moveTo(p[0]+5,p[1]-43);g.lineTo(p[0]+11,p[1]-37);g.stroke()}
 /* ---------- spies ---------- */
-const camoOn=u=>((u.type==='sniper'?!u.mv:u.type==='submarine')&&!u.seen&&!(u.exposed>S.t))||!!u.wh/* v126: lying in wait at the edge of a wood */||(u.type==='bomber'&&P[u.o]&&P[u.o].phase>=10&&!u.gnd&&!(u.wx>S.t)&&!(u.exposed>S.t))/* stealth bomber */;
+const camoOn=u=>((u.type==='sniper'?!u.mv:u.type==='submarine')&&!u.seen&&!(u.exposed>S.t))||!!u.wh||u.hid>S.t/* v130: in ambush or under a net */ /* v126: lying in wait at the edge of a wood */||(u.type==='bomber'&&P[u.o]&&P[u.o].phase>=10&&!u.gnd&&!(u.wx>S.t)&&!(u.exposed>S.t))/* stealth bomber */;
 const spyHidden=u=>u.type==='spy'&&!(u.exposed>S.t);
 function doSpy(u,t,dt){const b=ents.get(t.id);if(!b||b.dead||!isEnemy(u.o,b.o)||peaceO(u.o)){u.task=null;return}if(rectDist(u.x,u.y,b.x,b.y,b.w,b.h)<1.1){u.path=null;u.task=null;spyStrike(u,b);return}
  if(!u.path||!u.path.length){if(u.rp>0||pathBusy(u))return;t.n=(t.n||0)+1;if(t.n>8){u.task=null;return}u.rp=.6;pathToEnt(u,b)}step(u,dt)}

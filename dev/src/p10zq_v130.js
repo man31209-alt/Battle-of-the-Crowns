@@ -169,4 +169,4 @@ function aiFormTick(){for(const p of P){const ai=p.ai;if(!ai||!p.alive||ai.diff<
    if(!formOk(k,ph))k='line';let fx0=0,fy0=-1;if(en){const dx=ex/en-cx,dy=ey/en-cy,L=Math.hypot(dx,dy)||1;fx0=dx/L;fy0=dy/L}const id='ai'+p.i;for(const u of us)u.fm={k,id,fx:fx0,fy:fy0,ai:1,hx:u.x,hy:u.y,ok:u.fm&&u.fm.id===id?u.fm.ok:0};ai.form=k}
   /* fleets keep a line, aircraft a V */const sh=[],ar=[];for(const u of units){if(u.o!==p.i||u.dead||u.gar)continue;if(u.air){if(canFight(u)&&!u.gnd)ar.push(u)}else if(fmWarship(u))sh.push(u)}
   for(const [a,k] of [[sh,'fline'],[ar,'vee']]){const id='ai'+k+p.i;for(const u of a){if(a.length>=3)u.fm={k,id,fx:0,fy:-1,ai:1,hx:u.x,hy:u.y,ok:u.fm&&u.fm.id===id?u.fm.ok:0};else if(u.fm&&u.fm.ai)u.fm=null}}}}
-function v130Tick(){if(!S||S.editor)return;const v=st130();fmTick(v);if(S.tick%100===3)aiFormTick()}
+function v130Tick(){if(!S||S.editor)return;const v=st130();fmTick(v);if(S.tick%100===3)aiFormTick();v130bTick()}

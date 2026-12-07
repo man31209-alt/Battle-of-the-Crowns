@@ -59,6 +59,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 .tb{flex:none;height:34px;min-width:38px;border-radius:8px;border:1.5px solid var(--edge);background:linear-gradient(#4a321f,#2e1f13);color:var(--ink);font-weight:800;font-size:13px;padding:0 6px}
 .tb.on{border-color:var(--gold);color:var(--gold)}
+#mmBtn{position:fixed;z-index:5;right:calc(var(--sar) + 142px);top:calc(var(--sat) + 60px);width:24px;height:24px;border-radius:50%;padding:0;font-size:13px;line-height:22px;background:#1c2530cc;color:#e9dcc0;border:1px solid #6b5a3a}#mmBtn.on{border-color:var(--gold);color:var(--gold)}body.lefty #mmBtn{right:auto;left:calc(var(--sal) + 142px)}
+#casCard{position:fixed;z-index:6;left:50%;transform:translateX(-50%);top:calc(var(--sat) + 62px);max-width:min(560px,70vw);background:#1c2530ee;color:#f0e6d0;border:1px solid var(--gold);border-radius:10px;padding:8px 12px;font-size:13px;line-height:1.35;cursor:pointer}#casCard small{opacity:.8}
+.armyT{display:flex;flex-direction:column;gap:6px;margin:6px 0}.armyR{display:flex;align-items:center;gap:8px;background:#0003;border-radius:8px;padding:5px 8px}.armyR img{width:38px;height:38px;border-radius:6px}.armyR .nm{flex:1;min-width:0;text-align:left}.armyR .nm small{display:block;opacity:.8}.armyR .hp{height:5px;background:#000a;border-radius:3px;margin:3px 0;max-width:160px}.armyR .hp i{display:block;height:100%;background:#58c060;border-radius:3px}.armyR .hp.lo i{background:#d05040}.armyR .gn{width:38px;height:38px;border-radius:6px;background:#3f6ea8;display:grid;place-items:center;font-weight:700}.armyR button{padding:6px 10px}
+.keyT{display:flex;flex-direction:column;gap:5px}.keyR{display:flex;justify-content:space-between;align-items:center;gap:8px}.keyR button{min-width:110px;padding:5px 8px}.keyR button.on{border-color:var(--gold)}
 #groups{position:fixed;z-index:4;right:calc(var(--sar) + 8px);top:calc(var(--sat) + 142px);display:flex;gap:6px}
 .gb{position:relative;width:44px;height:34px;border-radius:8px;border:1.5px solid var(--edge);background:linear-gradient(#4a321f,#2e1f13);color:var(--ink);font:900 15px Cinzel,serif;padding:0}
 #alertBtn{position:fixed;z-index:5;right:calc(var(--sar) + 8px);top:calc(var(--sat) + 184px);border-radius:8px;border:2px solid #ff8a6b;background:linear-gradient(#8a2a1c,#4a140c);color:#fff;font-weight:800;font-size:14px;padding:7px 10px;animation:pulse 1s ease-in-out infinite alternate}
@@ -253,6 +257,8 @@ body.bigui .ab{width:76px;height:80px}body.bigui .rb{width:58px;height:58px}body
   <button class="rb" id="bHome" aria-label="Go to town center"><img alt=""></button>
  </div>
  <canvas id="mini" width="144" height="144"></canvas>
+ <button id="mmBtn" aria-label="Minimap filter">◉</button>
+ <div id="casCard" hidden></div>
  <div id="groups"><button class="gb" data-g="0" aria-label="Group 1">1<span class="badge"></span></button><button class="gb" data-g="1" aria-label="Group 2">2<span class="badge"></span></button><button class="gb" data-g="2" aria-label="Group 3">3<span class="badge"></span></button><button class="gb" id="grpPg" aria-label="More groups" style="font-size:11px;width:34px">4-6</button></div>
  <button id="alertBtn" hidden>⚔ Under attack</button>
  <button id="allyBtn" class="gb" hidden aria-label="Allies">🤝</button>
@@ -316,6 +322,7 @@ body.bigui .ab{width:76px;height:80px}body.bigui .rb{width:58px;height:58px}body
 <div id="newsScr" class="screen" hidden><div class="card"><h2>What's new</h2><div id="newsBody"></div><div class="row"><button class="big" id="newsClose">Got it</button></div></div></div>
 <div id="achScr" class="screen" hidden><div class="card"><h2>Achievements</h2><div id="achList"></div><div class="row"><button class="big" id="achClose">Close</button></div></div></div>
 <div id="mercScr" class="screen" hidden><div class="card"><h2>Mercenary camp</h2><p class="sub">Hired soldiers join your army right away. They need room in your houses.</p><div id="mercList"></div><div class="row"><button class="big" id="mercClose">Back to the game</button></div></div></div>
+<div id="armyScr" class="screen" hidden><div class="card"><h2>Army</h2><div id="armyList"></div><div class="row"><button class="big" id="armyClose">Close</button></div></div></div>
 <div id="chatScr" class="screen" hidden><div class="card"><h2>Talk</h2><div id="chatBody"></div><div class="row"><button class="big alt" id="chatClose">Back to the game</button></div></div></div>
 <div id="dipScr" class="screen" hidden><div class="card"><h2>An envoy arrives</h2><p id="dipTxt" class="dip"></p><div class="row"><button class="big" id="dipYes">Yes</button><button class="big alt" id="dipNo">No</button></div></div></div>
 <div id="kgScr" class="screen" hidden><div class="card"><h2>Your kingdom</h2><div id="kgBody"></div><div class="row"><button class="big" id="kgClose">Done</button></div></div></div>

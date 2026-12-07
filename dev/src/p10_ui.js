@@ -25,6 +25,7 @@ function tap(sx,sy,mode,shift){const w=toWorld(sx,sy);const rp0=resPick;resPick=
   sfx(mine.some(isMil)?'ackS':'ackV');
   if(m==='patrol'){if(peaceO(0))toast('Ceasefire: they will patrol, but not fight until it ends.');const fs=mine.filter(canFight);groupTask(fs,w,'patrol');for(const u of fs){const t=u.task;t.ax=u.x;t.ay=u.y;t.bx=t.x;t.by=t.y;t.leg=1}fx.push({k:'ring',x:w.x,y:w.y,t:0,life:.5,c:'#ffd34a'});cmdMode=null;lastSig='';panelDirty=true;return}
   if(m==='face'){faceGroup(mine,w);return}
+  if(cmd130(m,mine,w,hu,hb))return;
   if(m==='guard'){if(hu&&hu.o===0)ringGuard(mine,hu);else toast('Tap one of your own units for them to guard.','bad');return}
   if(m==='amove'){amoveGroup(mine,w);fx.push({k:'ring',x:w.x,y:w.y,t:0,life:.5,c:'#ff8a4a'});return}
   if(m==='gar'){if(hb&&hb.o===0&&B[hb.type].gar){for(const u of mine){if(u.nav)continue;u.task={k:'gar',id:hb.id};u.path=null}fx.push({k:'ring',x:hb.x+hb.w/2,y:hb.y+hb.h/2,t:0,life:.5,c:'#7fc0ff'})}else toast('Tap one of your towers, castles, barracks, monasteries or town centers');return}
@@ -135,7 +136,7 @@ function renderPanel(){if(!S)return;const s=selection(),p=P[0];
   if(es.some(u=>!u.nav))html+=btn('gar','gar','Garrison',null,true,cmdMode==='gar'?'ok':'');
   if(trd)html+=btn('trade','trade','Trade route',null,true,cmdMode==='trade'?'ok':'');
   html+=btn('stop','stop','Stop',null,true)+btn(da?'del2':'del','del',da?'Sure?':'Delete',null,true);
-  if(cmdMode)html+=`<div class="hint">${cmdMode==='patrol'?'Tap a spot. Your soldiers walk back and forth between here and there, fighting any enemy they spot.':cmdMode==='amove'?'Tap a spot. Your soldiers fight anything they meet on the way.':cmdMode==='guard'?'Tap one of your own units. The soldiers ring it and go where it goes.':cmdMode==='face'?'Tap a spot. The formation turns where it stands to face it.':cmdMode==='gar'?'Tap a tower, castle, town center, barracks or monastery to go inside. Units inside heal and add arrows.':'Tap one of your markets.'}</div>`;
+  if(cmdMode)html+=`<div class="hint">${cmdMode==='patrol'?'Tap a spot. Your soldiers walk back and forth between here and there, fighting any enemy they spot.':cmdMode==='amove'?'Tap a spot. Your soldiers fight anything they meet on the way.':cmdMode==='guard'?'Tap one of your own units. The soldiers ring it and go where it goes.':cmdMode==='face'?'Tap a spot. The formation turns where it stands to face it.':hint130(cmdMode)?hint130(cmdMode):cmdMode==='gar'?'Tap a tower, castle, town center, barracks or monastery to go inside. Units inside heal and add arrows.':'Tap one of your markets.'}</div>`;
   if(formOpen&&mil&&!cmdMode)html=formBtns(es);else if(formOpen&&!mil)formOpen=false;
   if(sig!==lastSig||sel.join(',')!==actsKey){lastSig=sig;actsSet(html)}return}
  const b=s.es[0],d=B[b.type],mx=bMaxHp(b),f=b.hp/mx;let st='';

@@ -77,7 +77,7 @@ function flight(u,dt){let f=u.fl;
   case 'down':{if(f.car){u.x=b.x+DECK[f.slot][0];u.y=b.y+DECK[f.slot][1]}u.alt=Math.max(0,(u.alt==null?1:u.alt)-dt/1.3);u.mv=1;if(u.alt<=0){u.gnd=1;f.st='park'}break}
   case 'in':{u.alt=0;u.gnd=1;if(want){f.st='out';break}if(flyTo(u,f.px,f.py,TAXI,dt)<.08){f.st='park';if(s)faceTo(u,u.x+s.dx,u.y+s.dy)}break}
   case 'park':{u.alt=0;u.gnd=1;if(f.car&&!gone){u.x=b.x+DECK[f.slot][0];u.y=b.y+DECK[f.slot][1]}
-   if(want){if(peaceO(u.o)&&u.task.k==='atk'){u.task=null;break}if(s&&stripBusy(u,f.b,1,f.ri)){const o2=f.ri?0:1;if(b._st2&&b._st2.n&&!stripBusy(u,f.b,1,o2))f.ri=o2;break}f.st=s?'out':'up';break}
+   if(want){if(peaceO(u.o)&&u.task.k==='atk'){u.task=null;break}if(typeof stormHold==='function'&&stormHold(u))break;if(s&&stripBusy(u,f.b,1,f.ri)){const o2=f.ri?0:1;if(b._st2&&b._st2.n&&!stripBusy(u,f.b,1,o2))f.ri=o2;break}f.st=s?'out':'up';break}
    /* parked aircraft still keep watch, and scramble if an enemy comes close */idleThink(u,dt);break}
   case 'out':{u.alt=0;u.gnd=1;if(!want){f.st='in';break}if(!s){f.st='up';break}if(flyTo(u,sx+s.dx*L,sy+s.dy*L,TAXI,dt)<.08){f.st='roll';f.s=0}break}
   case 'roll':{if(!s){f.st='up';break}const tot=L+2.5,k=clamp(f.s/tot,0,1),v=TAXI*.6+(spd-TAXI*.6)*k*k+.4;f.s+=v*dt;u.x=clamp(sx+s.dx*(L-f.s),.5,W-.5);u.y=clamp(sy+s.dy*(L-f.s),.5,H-.5);u.mv=1;faceTo(u,u.x-s.dx,u.y-s.dy);

@@ -103,7 +103,7 @@ function fixTick(){for(const u of units){const d=ud(u);if(u.gar||u.dead)continue
    /* helicopters and drones overhead top up their tanks */for(const s of units)if(s.air&&isVtol(s)&&s.o===u.o&&s.fuel!=null&&Math.hypot(s.x-u.x,s.y-u.y)<4)s.fuel=Math.max(s.fuel,AIRFUEL[s.type]||s.fuel)}}}
 
 /* ---- transport helicopter ---- */
-const canLift=u=>{const t=ud(u).tag;return !u.nav&&!u.air&&(t==='inf'||t==='arc'||t==='vil'||t==='mon'||t==='spy'||ud(u).eng)};
+const canLift=u=>{const t=ud(u).tag;return !u.nav&&!u.air&&(t==='inf'||t==='arc'||t==='vil'||t==='mon'||t==='spy'||ud(u).eng||ud(u).pilot)};
 /* v129: carriers take soldiers (lift) and, some of them, vehicles (liftV). liftX: one kind or the other, not both. */
 const RAILU={train:1,atrain:1,railgun:1};
 const isVeh=u=>{const d=ud(u);return !u.nav&&!u.air&&!RAILU[u.type]&&!d.boss&&!d.hov&&u.type!=='stower'&&(d.tag==='sie'||u.type==='motorbike')&&!(u.cargo&&u.cargo.length)};
