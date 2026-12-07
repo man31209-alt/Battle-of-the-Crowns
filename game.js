@@ -805,6 +805,7 @@ function demoBlast(u,e){const x=e.k==='b'?e.x+e.w/2:e.x,y=e.k==='b'?e.y+e.h/2:e.
  for(let k=0;k<8;k++)fx.push({k:'dust',x:x+(Math.random()-.5)*1.5,y:y+(Math.random()-.5)*1.5,t:0,life:.9,s:.7});sfx('crash',x,y);kill(u,u.o)}
 
 function hiGround(u,e){if(!elevL||u.nav)return 0;const c=e.k==='b'?{x:e.x+e.w/2,y:e.y+e.h/2}:e;const a=elevL[(u.y|0)*W+(u.x|0)],b=elevL[(c.y|0)*W+(c.x|0)];return a>b?1:a<b?-1:0}
+/* the queue entry a unit is being trained from, while spawn() runs for it (null for rescues, rebuilds and gifts) */let trainQ=null;
 
 /* ---------- buildings ---------- */
 /* the unit type a player of this age gets in place of an older one (follows ERA_CONV and that player's upgrades) */
@@ -857,7 +858,7 @@ function updBld(b,dt){const d=B[b.type],p=P[b.o];
  if(d.income&&p.alive!==false){if(!p._facN||(S.tick+b.id)%40===0)p._facN=blds.filter(x=>x.o===b.o&&B[x.type].income&&x.built>=1).length||1;const g=d.income*(p.m.factory||1)*dt/Math.sqrt(p._facN);p.res.gold+=g;p.st.gath+=g}
  if(b.queue.length){const q=b.queue[0];const tm=qTime(q)/(q.u?p.m.train*(b.lvl&&UPG[b.type]&&UPG[b.type].train||1):1);
   if(q.p<tm){q.p+=dt;if(q.t&&q.p>=tm){b.queue.shift();applyTech(p,q.t)}}
-  if(q.u&&q.p>=tm){const n=q.n||1;const room=q.u==='sheep'?n:p.popCap-p.pop;if(room>=1){const k=Math.min(n-(q.done||0),room);for(let i=0;i<k;i++)spawn(b,q.u);q.done=(q.done||0)+k;if(q.done>=n)b.queue.shift()}else if(b.o===0)toastOnce('house','You need more houses! Population is full.',20)}}
+  if(q.u&&q.p>=tm){const n=q.n||1;const room=q.u==='sheep'?n:p.popCap-p.pop;if(room>=1){const k=Math.min(n-(q.done||0),room);trainQ=q;try{for(let i=0;i<k;i++)spawn(b,q.u)}finally{trainQ=null}q.done=(q.done||0)+k;if(q.done>=n)b.queue.shift()}else if(b.o===0)toastOnce('house','You need more houses! Population is full.',20)}}
  if(d.gate&&b.built>=1){if((S.tick+b.id)%4===0){let near=false;if(!b.locked)for(const u of units){if(u.gar||u.air||!gateFriend(b,u.o))continue;if(rectDist(u.x,u.y,b.x,b.y,b.w,b.h)<1.5){near=true;break}}if(near&&!b.openT)sfx(stoneGate(b.type)?'chain':'creak',b.x+b.w/2,b.y+b.h/2);b.openT=near?1:0}b.open=(b.open||0)+clamp((b.openT||0)-(b.open||0),-dt*(stoneGate(b.type)?1.1:1.8),dt*(stoneGate(b.type)?1.1:1.8))}
  if(b.cp<cpMax(b)&&(!b.capT||S.t-b.capT>1.5))b.cp=Math.min(cpMax(b),b.cp+(3+b.gar.length*2)*dt);
  if(b.gar.length){const h=(d.heal||1)*p.m.heal*dt;for(const id of b.gar){const u=ents.get(id);if(u&&u.hp<uMaxHp(u))u.hp=Math.min(uMaxHp(u),u.hp+h)}}
@@ -6403,7 +6404,8 @@ function v130Tick(){if(!S||S.editor)return;const v=st130();fmTick(v);if(S.tick%1
    blackout; tank traps; barrage balloons; air-raid siren; counter-battery radar; Retreat; Reinforce; army templates; the Army
    screen; the casualty card. Per-unit state lives in u.x30 (saved), the rest in S.v130. v130bTick runs once a second from v130Tick. */
 const X30=u=>u.x30||(u.x30={});
-const seen30=new WeakSet(),obj30=x=>!!x&&typeof x==='object'&&!Array.isArray(x),bat30=b=>obj30(b)&&obj30(b.my)&&obj30(b.en)&&['t0','x','y','mc','ec','mv','ev','last'].every(k=>Number.isFinite(b[k]));
+const seen30=new WeakSet(),obj30=x=>!!x&&typeof x==='object'&&!Array.isArray(x),cnt30=m=>{const o={};for(const t in m){const n=m[t];if(U[t]&&Number.isFinite(n)&&n>0)o[t]=Math.min(9999,Math.floor(n))}return o},
+ bat30=b=>{if(!obj30(b)||!obj30(b.my)||!obj30(b.en)||!['t0','x','y','mc','ec','mv','ev','last'].every(k=>Number.isFinite(b[k])))return false;b.my=cnt30(b.my);b.en=cnt30(b.en);b.w=typeof b.w==='string'?b.w.slice(0,60):'';return true};
 function v30(){const v=st130();for(const k of ['wrecks','cbs','pend','log'])if(!Array.isArray(v[k]))v[k]=[];for(const k of ['blk','gcomp','sir'])if(!obj30(v[k]))v[k]={};
  if(!seen30.has(v)){seen30.add(v);/* a damaged save must not break the Army screen or the casualty card */v.log=v.log.filter(bat30).slice(0,6);if(v.bat&&!bat30(v.bat))v.bat=null}return v}
 Object.assign(U,{
@@ -6547,7 +6549,7 @@ function pend30(g){const out=[];for(const b of blds){if(b.o!==0||b.dead||!b.queu
 function grpNeed(g){const v=v30(),comp=v.gcomp[g];if(!comp)return null;const p=P[0],want={},have={};groupIds(g);for(const id of (S.groups[g]||[])){const e=ents.get(id);if(e&&!e.dead&&e.o===0){const t=now30(p,e.type);have[t]=(have[t]||0)+1}}for(const t in comp){const e=now30(p,t);want[e]=(want[e]||0)+comp[t]}let tot=0;for(const t0 of pend30(g)){const t=now30(p,t0);have[t]=(have[t]||0)+1}const need={};for(const t in want){const k=want[t]-(have[t]||0);if(k>0){need[t]=k;tot+=k}}return tot?{need,tot}:null}
 function reinforce(g){const nd=grpNeed(g);if(!nd){toast('Group '+(g+1)+' is at full strength.');return}const r=orderUnits(nd.need,g);ordMsg(r,'replacement'+(r.n===1?'':'s')+' for group '+(g+1));if(r.n){toast('They join group '+(g+1)+' as they are trained.');if(S.mission&&S.mission.did)S.mission.did.reinf=1}}
 function pendTick(v){if(v.pend&&v.pend.length)v.pend=[]/* old saves: the marks now ride on the queue entries themselves */}
-{const s0=spawn;spawn=function(b,type){const r=s0(b,type);const it=b.queue&&b.queue[0];if(b.o===0&&r&&r.k==='u'&&it&&it.g30&&it.u===type&&it.gg===ggen(it.g30-1)){const g=it.g30-1,ids=groupIds(g);let x=0,y=0,n=0;for(const id of ids){const e=ents.get(id);if(e){x+=e.x;y+=e.y;n++}}S.groups[g].push(r.id);if(n&&!r.air&&!r.fl){r.task={k:'move',x:x/n,y:y/n};r.path=null}}return r};
+{const s0=spawn;spawn=function(b,type){const r=s0(b,type);const it=trainQ;if(b.o===0&&r&&r.k==='u'&&it&&it.g30&&it.u===type&&it.gg===ggen(it.g30-1)){const g=it.g30-1,ids=groupIds(g);let x=0,y=0,n=0;for(const id of ids){const e=ents.get(id);if(e){x+=e.x;y+=e.y;n++}}S.groups[g].push(r.id);if(n&&!r.air&&!r.fl){r.task={k:'move',x:x/n,y:y/n};r.path=null}}return r};
  const g0=saveGroup;saveGroup=function(g){const r=g0(g);if(S&&S.groups&&S.groups[g]&&sel.length){const v=v30();(v.ggen||(v.ggen={}))[g]=ggen(g)+1;/* replacements still on order were for the old group */const us=S.groups[g].map(id=>ents.get(id)).filter(e=>e&&e.k==='u');if(us.length)v30().gcomp[g]=tcount(us);else delete v30().gcomp[g]}return r}}
 /* a soldier riding in a carrier or on a tank stays in his group; he just cannot be selected until he is out */
 groupIds=function(g){if(!S.groups)S.groups=[[],[],[]];while(S.groups.length<=g)S.groups.push([]);const keep=S.groups[g].filter(id=>{const e=ents.get(id);return e&&!e.dead&&e.o===0});S.groups[g]=keep;return keep.filter(id=>!ents.get(id).gar)};
