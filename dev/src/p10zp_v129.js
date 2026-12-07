@@ -36,10 +36,10 @@ function airdrop129(u){const me=u.o===0&&!P[0].ai,ids=(u.cargo||[]).filter(id=>e
  let nv=0,k=0;const keep=[];for(const id of ids){const c=ents.get(id);if(isVehT(c)&&nv>=2){keep.push(id);continue}if(isVehT(c))nv++;const q=sp[k++%sp.length];c.gar=0;c.x=q.x;c.y=q.y;c.path=null;c.task=null;c.drop=S.t+1.6;fx.push({k:'chute',x:q.x,y:q.y,t:0,life:1.6})}
  u.cargo=keep;if(me){sfx('ackS');panelDirty=true;if(keep.length)toast(keep.length+' vehicle'+(keep.length>1?'s':'')+' still aboard: drop again in 20 seconds, or land.')}return true}
 const isVehT=c=>ud(c).tag==='sie'||c.type==='motorbike';
-function layMine129(u){const me=u.o===0&&!P[0].ai,p=P[u.o],c=costOf(p,B.smine.cost,'b','smine');let at=null;const x0=u.x|0,y0=u.y|0;
- for(const [dx,dy] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]]){const x=x0+dx,y=y0+dy;if(x<1||y<1||x>=W-1||y>=H-1)continue;if(canPlace('smine',x,y,u.o,false)){at=[x,y];break}}
+function layMine129(u){const me=u.o===0&&!P[0].ai,p=P[u.o],c=costOf(p,B.seamine.cost,'b','smine');let at=null;const x0=u.x|0,y0=u.y|0;
+ for(const [dx,dy] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]]){const x=x0+dx,y=y0+dy;if(x<1||y<1||x>=W-1||y>=H-1)continue;if(canPlace('seamine',x,y,u.o,false)){at=[x,y];break}}
  if(!at){if(me)toast('No room for a mine here: mines need a tile of open water between them.','bad');return false}if(!afford(p,c)){if(me)toast('Not enough to lay a mine.','bad');return false}
- pay(p,c);const b=mkBld('smine',u.o,at[0],at[1],true);b.hp=B.smine.hp;if(me)sfx('ackS');fx.push({k:'ring',x:at[0]+.5,y:at[1]+.5,t:0,life:.6,c:'#9fd0ff'});return true}
+ pay(p,c);const b=mkBld('seamine',u.o,at[0],at[1],true);b.hp=B.seamine.hp;if(me)sfx('ackS');fx.push({k:'ring',x:at[0]+.5,y:at[1]+.5,t:0,life:.6,c:'#9fd0ff'});return true}
 {const c0=cast120;cast120=function(u,k,x,y){const me=u.o===0&&!P[0].ai;
  if(k==='airdrop'){if(cd120(u,k)>0)return false;const r=airdrop129(u);if(r)setCd(u,k);return r}
  if(k==='laymine'){if(cd120(u,k)>0)return false;const r=layMine129(u);if(r)setCd(u,k);return r}
@@ -93,7 +93,7 @@ function ai129p(p){const ai=p.ai,o=p.i,d=ai.diff,v=ai.v129||(ai.v129={n:o});v.n+
   if(D.medic){/* fly to where our wounded are and sit down among them */if(u.task||(u.fl&&u.fl.st!=='park')||u.hp<uMaxHp(u)*.5)continue;let bx=0,by=0,n=0;for(const f of my){if(f.air||f.nav||ud(f).tag==='sie')continue;if(f.hp<uMaxHp(f)*.6){bx+=f.x;by+=f.y;n++}}if(n>=3){bx/=n;by/=n;if(Math.hypot(bx-u.x,by-u.y)>6){u.task={k:'move',x:bx,y:by};u.path=null}}continue}
   if(D.tether){if(u.task)continue;let bx=0,by=0,n=0;for(const f of my)if(ARTY[f.type]){bx+=f.x;by+=f.y;n++}if(n){bx/=n;by/=n;if(Math.hypot(bx-u.x,by-u.y)>7){u.task={k:'move',x:bx,y:by};u.path=null}}continue}
   if(D.mlay){if(u.task||!war)continue;const mines=blds.filter(b=>b.o===o&&B[b.type].smine).length;if(mines>=6+d*3)continue;if(u.ml9&&Math.hypot(u.ml9.x-u.x,u.ml9.y-u.y)<1.6){cast120(u,'laymine');u.ml9=null;continue}
-   const dk=blds.find(b=>b.o===o&&b.type==='dock'&&b.built>=1);if(!dk)continue;for(let k=0;k<14;k++){const a=Math.random()*6.283,r=5+Math.random()*7,x=Math.round(bcx(dk)+Math.cos(a)*r),y=Math.round(bcy(dk)+Math.sin(a)*r);if(x<2||y<2||x>=W-2||y>=H-2)continue;if(ter[y*W+x]!==1||!canPlace('smine',x,y,o,false))continue;u.ml9={x:x+.5,y:y+.5};u.task={k:'move',x:x+.5,y:y+.5};u.path=null;break}continue}}}
+   const dk=blds.find(b=>b.o===o&&b.type==='dock'&&b.built>=1);if(!dk)continue;for(let k=0;k<14;k++){const a=Math.random()*6.283,r=5+Math.random()*7,x=Math.round(bcx(dk)+Math.cos(a)*r),y=Math.round(bcy(dk)+Math.sin(a)*r);if(x<2||y<2||x>=W-2||y>=H-2)continue;if(ter[y*W+x]!==1||!canPlace('seamine',x,y,o,false))continue;u.ml9={x:x+.5,y:y+.5};u.task={k:'move',x:x+.5,y:y+.5};u.path=null;break}continue}}}
 /* ---- nine control groups: 1-3 on the buttons, 4-9 on the keyboard (Ctrl+number saves, number selects) ---- */
 {const g0=groupIds;groupIds=function(g){if(!S.groups)S.groups=[[],[],[]];while(S.groups.length<=g)S.groups.push([]);return g0(g)};
  const s0=saveGroup;saveGroup=function(g){if(S&&S.groups)while(S.groups.length<=g)S.groups.push([]);return s0(g)}}

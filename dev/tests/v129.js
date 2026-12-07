@@ -81,5 +81,93 @@ const { chromium } = require('playwright');
     r = await X(`(()=>{const c=ents.get(C17);const t=mkUnit('tanker',0,c.x+10,c.y+10);t.hp=uMaxHp(t);t.born=1;t.alt=1;const j=mkUnit('jet',0,c.x+11,c.y+10);j.hp=uMaxHp(j);j.born=1;j.alt=1;j.fuel=500;t.task={k:'move',x:t.x+20,y:t.y};j.task={k:'move',x:j.x+20,y:j.y};window.JT=j.id;return 1})()`); await run(60);
     r = await X(`ents.get(JT).fuel`); ck('an air tanker refuels aircraft flying near it', r > 3000, r);
   }
+  if (part === 'all' || part === 'c') {
+    // ---- C: the other new units ----
+    await game({ startAge: 9, map: 'lakes' }); await X(SPOT); await run(20);
+    r = await X(`(()=>{const P0=P[0];const out={};const has=(bt,ut)=>{const s=spot(B[bt].w,B[bt].h,6);const b=blds.find(q=>q.o===0&&q.type===bt)||mkBld(bt,0,s.x,s.y,true);return trainList(b).includes(ut)};out.apc=has('factory','apc');out.bal=has('workshop','balloon');const dk=blds.find(q=>q.o===0&&q.type==='dock');out.dock=dk?[trainList(dk).includes('hover'),trainList(dk).includes('minelayer')]:[B.dock.train.includes('hover'),B.dock.train.includes('minelayer')];return out})()`);
+    ck('factory builds the APC, workshop the balloon, dock the hovercraft and minelayer', r.apc && r.bal && r.dock[0] && r.dock[1], r);
+    // APC
+    r = await X(`(()=>{const s=spot(3,3,8);const a=mkUnit('apc',0,s.x+1.5,s.y+1.5);a.hp=uMaxHp(a);const ids=[];for(let i=0;i<10;i++){const u=mkUnit('marine',0,s.x+.5+(i%3),s.y+3.5);u.hp=uMaxHp(u);ids.push(u.id)}const mine=ids.map(i=>ents.get(i));v120Command(mine,{x:a.x,y:a.y},a,null,null,null);window.AP=a.id;window.AM=ids;return mine.filter(u=>u.lift===a.id).length})()`);
+    await run(300);
+    { const g = await X(`(()=>{const a=ents.get(AP);return [(a.cargo||[]).length,abils120(a)]})()`); ck('eight soldiers board the APC (the other two stay)', r === 8 && g[0] === 8 && g[1].includes('setdown'), [r, g]) }
+    r = await X(`(()=>{const a=ents.get(AP);const s=spot(2,2,20);window.AS=s;a.task={k:'move',x:s.x+.5,y:s.y+.5};a.path=null;return 1})()`); await run(700);
+    r = await X(`(()=>{const a=ents.get(AP);const d=Math.hypot(a.x-AS.x-.5,a.y-AS.y-.5);const inside=AM.map(i=>ents.get(i)).filter(u=>u.gar===a.id).every(u=>Math.hypot(u.x-a.x,u.y-a.y)<.1);const ok=cast120(a,'setdown');return {d,inside,ok,out:AM.map(i=>ents.get(i)).filter(u=>!u.gar&&Math.hypot(u.x-a.x,u.y-a.y)<6).length}})()`);
+    ck('the APC drives them across the map and sets them down', r.d < 3 && r.inside && r.ok && r.out === 8, r);
+    // empty APC is a vehicle for the C-17 and the heavy-lift helicopter; a loaded one is not
+    r = await X(`(()=>{const a=ents.get(AP);const h=mkUnit('hheli',0,a.x+2,a.y);h.hp=uMaxHp(h);h.born=1;h.alt=0;h.gnd=1;h.fl={st:'park',fld:1,px:h.x,py:h.y,v:1};window.HHL=h.id;const e=isVeh(a);const room=liftRoom(h,a);const m=ents.get(AM[0]);const rs=liftRoom(h,m);v120Command([a],{x:h.x,y:h.y},h,null,null,null);return [e,room,rs,a.lift===h.id]})()`);
+    await run(200);
+    { const g = await X(`(()=>{const h=ents.get(HHL),a=ents.get(AP),m=ents.get(AM[0]);return [(h.cargo||[]).length,a.gar===h.id,liftRoom(h,m),liftText(h)]})()`);
+      ck('the heavy-lift helicopter takes one vehicle, and then no soldiers', r[0] && r[1] === 1 && r[2] === 10 && r[3] && g[0] === 1 && g[1] && g[2] < 0, [r, g]) }
+    r = await X(`(()=>{const h=ents.get(HHL);const s=spot(2,2,14);window.HS=s;h.task={k:'move',x:s.x+.5,y:s.y+.5};h.path=null;return 1})()`); await run(700);
+    r = await X(`(()=>{const h=ents.get(HHL),a=ents.get(AP);const g=h.gnd;const ok=cast120(h,'setdown');return {g,ok,out:!a.gar,d:Math.hypot(a.x-HS.x,a.y-HS.y)}})()`);
+    ck('it flies the vehicle across and sets it down in the field', r.g && r.ok && r.out && r.d < 6, r);
+    // medical helicopter heals when landed
+    r = await X(`(()=>{const s=spot(3,3,10);const h=mkUnit('mheli',0,s.x+1.5,s.y+1.5);h.hp=uMaxHp(h);h.born=1;h.alt=1;const ids=[];for(let i=0;i<4;i++){const u=mkUnit('marine',0,s.x+.5+i*.6,s.y+3.2);u.hp=10;ids.push(u.id)}const t=mkUnit('mbt',0,s.x+3.5,s.y+1.5);t.hp=50;window.MH=h.id;window.MW=ids;window.MT=t.id;return 1})()`); await run(500);
+    r = await X(`(()=>{const h=ents.get(MH);return {gnd:h.gnd,hp:MW.map(i=>Math.round(ents.get(i).hp)),mx:uMaxHp(ents.get(MW[0])),tank:ents.get(MT).hp}})()`);
+    ck('a medical helicopter lands where it is and heals the soldiers round it (not vehicles)', r.gnd && r.hp.every(v => v > 60) && r.tank <= 60, r);
+    // balloon: stays put, guns near it shoot farther
+    r = await X(`(()=>{const s=spot(3,3,12);const bl=mkUnit('balloon',0,s.x+1.5,s.y+1.5);bl.hp=uMaxHp(bl);bl.born=1;bl.alt=1;const g=mkUnit('howitzer',0,s.x+2.5,s.y+2.5);const far=mkUnit('howitzer',0,s.x+20,s.y+2.5);window.BL=bl.id;window.BG=[g.id,far.id];window.BP=[bl.x,bl.y];return [uRng(g),uRng(far),ud(bl).los]})()`); await run(200);
+    { const g = await X(`(()=>{const bl=ents.get(BL);return {moved:Math.hypot(bl.x-BP[0],bl.y-BP[1]),gnd:bl.gnd,fl:!!bl.fl,rng:BG.map(i=>uRng(ents.get(i)))}})()`);
+      ck('the balloon stays where it is and artillery beside it out-ranges the rest', g.moved < .5 && !g.fl && g.rng[0] === g.rng[1] + 2 && r[0] === r[1] && r[2] >= 16, [r, g]) }
+    // glider: load at the airfield, fly, land, unload, gone
+    r = await X(`(()=>{const s=spot(14,11,9);const af=mkBld('airfield',0,s.x+4,s.y,true);af.hp=B.airfield.hp;airfieldTick();const q=freeAround(af);const g=mkUnit('glider',0,af.x+af.w/2,af.y+af.h+.5);g.hp=uMaxHp(g);window.GL=g.id;return 1})()`); await run(40);
+    r = await X(`(()=>{const g=ents.get(GL);const ids=[];for(let i=0;i<8;i++){const u=mkUnit('marine',0,g.x+1+(i%4)*.4,g.y+1.2+((i/4)|0)*.4);u.hp=uMaxHp(u);ids.push(u.id)}v120Command(ids.map(i=>ents.get(i)),{x:g.x,y:g.y},g,null,null,null);window.GM=ids;return {gnd:g.gnd,st:g.fl&&g.fl.st}})()`);
+    await run(400);
+    { const g = await X(`(()=>{const g=ents.get(GL);const n=(g.cargo||[]).length;const s=spot(3,3,26);window.GS=s;g.task={k:'move',x:s.x+1.5,y:s.y+1.5};g.path=null;return n})()`); ck('eight soldiers board a glider parked at the airfield', r.gnd && g === 8, [r, g]) }
+    await run(1300);
+    r = await X(`(()=>{const g=ents.get(GL);const us=GM.map(i=>ents.get(i)).filter(Boolean);return {gone:!g||!!g.dead,alive:us.length,out:us.filter(u=>!u.gar).length,near:us.every(u=>Math.hypot(u.x-GS.x-1.5,u.y-GS.y-1.5)<8)}})()`);
+    ck('the glider lands where it was sent, the men get out and the glider is used up', r.gone && r.alive === 8 && r.out === 8 && r.near, r);
+    // hovercraft: crosses water with soldiers and a vehicle; minelayer lays a mine
+    r = await X(`(()=>{let w=null;for(let y=8;y<H-8&&!w;y++)for(let x=8;x<W-8&&!w;x++){const i=y*W+x;if(ter[i]!==1)continue;let land=0,wat=0;for(let k=1;k<=3;k++){{const t=ter[i-k];if(t!==1&&t!==2&&t!==4&&!block[i-k]&&!occ[i-k]&&!resT[i-k])land++}if(ter[i+k]===1)wat++}if(land===3&&wat===3)w={x,y}}if(!w)return null;const h=mkUnit('hover',0,w.x-1.5,w.y+.5);h.hp=uMaxHp(h);const ids=[];for(let i=0;i<3;i++){const u=mkUnit('marine',0,w.x-2.5,w.y+.5);u.hp=uMaxHp(u);ids.push(u.id)}const t=mkUnit('armcar',0,w.x-2.5,w.y+.5);ids.push(t.id);v120Command(ids.map(i=>ents.get(i)),{x:h.x,y:h.y},h,null,null,null);window.HV=h.id;window.HVW=w;const ml=mkUnit('minelayer',0,w.x+2.5,w.y+.5);ml.hp=uMaxHp(ml);window.ML=ml.id;return [w,mvNav(h),uSpd(h)]})()`);
+    if (r) {
+      await run(200);
+      r = await X(`(()=>{const h=ents.get(HV);const L=liftLoad(h);h.task={k:'move',x:HVW.x+2.5,y:HVW.y+.5};h.path=null;return [L.s,L.v]})()`); await run(160);
+      { const g = await X(`(()=>{const h=ents.get(HV);return {wet:ter[(h.y|0)*W+(h.x|0)]===1,spd:uSpd(h),base:ud(h).spd,x:h.x,hw:HVW.x}})()`); ck('a hovercraft takes soldiers and a vehicle aboard and rides out over the water at full speed', r[0] === 3 && r[1] === 1 && g.wet && g.spd >= g.base * .85, [r, g]) }
+      r = await X(`(()=>{const ml=ents.get(ML);const n0=blds.filter(b=>b.type==='seamine'&&b.o===0).length;const g0=P[0].res.gold;const ok=cast120(ml,'laymine');const again=cast120(ml,'laymine');const m=blds.filter(b=>b.type==='seamine'&&b.o===0);return {ok,again,n:m.length-n0,paid:g0-P[0].res.gold,built:m.length&&m[m.length-1].built,d:m.length?Math.hypot(m[m.length-1].x-ml.x,m[m.length-1].y-ml.y):9}})()`);
+      ck('the minelayer drops a sea mine where it is, for the usual price, with a pause before the next', r.ok && !r.again && r.n === 1 && r.paid > 0 && r.built >= 1 && r.d < 2.5, r);
+    } else console.log('SKIP hovercraft and minelayer (no straight shore)');
+    await p.screenshot({ path: '/tmp/claude-0/sp/v129_units.png' });
+  }
+  if (part === 'all' || part === 'd') {
+    // ---- D: controls ----
+    await game({ startAge: 9 }); await X(SPOT); await run(20);
+    r = await X(`(()=>{const s=spot(14,11,9);const af=mkBld('airfield',0,s.x+4,s.y,true);af.hp=B.airfield.hp;airfieldTick();window.AF=af.id;const ids=[];for(let i=0;i<3;i++){const j=mkUnit('jet',0,af.x+af.w/2,af.y+af.h+.5);j.hp=uMaxHp(j);ids.push(j.id)}const t=mkUnit('transport',0,af.x+af.w/2,af.y+af.h+.5);t.hp=uMaxHp(t);window.JS=ids;window.TP=t.id;return 1})()`); await run(60);
+    r = await X(`(()=>{sel=[AF];panelDirty=true;lastSig='';return JS.map(i=>ents.get(i).gnd)})()`); await p.waitForTimeout(400);
+    { const g = await p.evaluate(() => [...document.querySelectorAll('#acts [data-a]')].filter(b => /scramble|landall/.test(b.dataset.a)).map(b => [b.dataset.a, b.textContent, b.classList.contains('no')]));
+      ck('the airfield panel has Scramble all and Land all', r.every(v => v) && g.length === 2 && /4 parked/.test(g[0][1]) && !g[0][2] && g[1][2], [r, g]) }
+    await p.evaluate(() => document.querySelector('#acts [data-a="v120:scramble"]').click()); await run(700);
+    r = await X(`({jets:JS.map(i=>{const u=ents.get(i);return [u.gnd?1:0,u.pl?1:0]}),tp:ents.get(TP).gnd})`);
+    ck('Scramble all sends the parked aircraft up to patrol', r.jets.every(j => !j[0]) && r.jets.some(j => j[1]), r);
+    await X(`sel=[AF];panelDirty=true;lastSig='';1`); await p.waitForTimeout(400);
+    await p.evaluate(() => document.querySelector('#acts [data-a="v120:landall"]').click()); await run(1500);
+    r = await X(`JS.map(i=>{const u=ents.get(i);return [u.gnd?1:0,u.fl&&u.fl.st,u.pl?1:0]})`);
+    ck('Land all brings them back down and they stay parked', r.every(j => j[0] && j[1] === 'park'), r);
+    await run(300); r = await X(`JS.map(i=>ents.get(i).gnd?1:0)`); ck('landed aircraft do not take off again by themselves', r.every(v => v), r);
+    // helipad too
+    r = await X(`(()=>{const s=spot(2,2,7);const b=mkBld('helipad',0,s.x,s.y,true);b.hp=B.helipad.hp;const [h]=v121Panel(b);return /scramble/.test(h)&&/landall/.test(h)})()`); ck('the Helipad has the same two buttons', r, r);
+    // looping route
+    r = await X(`(()=>{const tc=blds.find(b=>b.o===0&&b.type==='tc');const s=spot(8,8,10);const u=mkUnit('marine',0,s.x+.5,s.y+.5);u.hp=uMaxHp(u);window.RU=u.id;window.RS=s;u.task={k:'move',x:s.x+6.5,y:s.y+.5};u.oq=[{x:s.x+6.5,y:s.y+6.5,hu:0,hb:0},{x:s.x+.5,y:s.y+6.5,hu:0,hb:0}];const [h0]=v120UnitBtns([u]);routeLoop([u]);const [h1]=v120UnitBtns([u]);return {btn:/Loop route/.test(h0),stop:/Stop route/.test(h1),n:u.rt9&&u.rt9.p.length}})()`);
+    ck('with orders queued a Loop route button appears and sets the route', r.btn && r.stop && r.n === 4, r);
+    { const seen = new Set(); for (let k = 0; k < 14; k++) { await run(120); const q = await X(`(()=>{const u=ents.get(RU);return [Math.round(u.x-RS.x),Math.round(u.y-RS.y),u.rt9?1:0]})()`); seen.add((q[0] > 3 ? 'E' : 'W') + (q[1] > 3 ? 'S' : 'N')) }
+      r = await X(`(()=>{const u=ents.get(RU);return [u.rt9?u.rt9.i:-1,!!u.task]})()`); ck('the unit goes round and round its route', seen.size === 4 && r[0] >= 0, [[...seen], r]) }
+    r = await X(`(()=>{const u=ents.get(RU);u.task={k:'move',x:u.x+3,y:u.y};u.path=null;return 1})()`); await run(40); r = await X(`!!ents.get(RU).rt9`); ck('a new order ends the route', r === false, r);
+    // nine groups
+    r = await X(`(()=>{const u=ents.get(RU);sel=[u.id];saveGroup(7);sel=[];tapGroup(7);const a=sel.slice();sel=[];return [a.length,S.groups.length,a[0]===u.id]})()`);
+    ck('group 8 can be saved and recalled', r[0] === 1 && r[1] >= 8 && r[2], r);
+    await X(`sel=[RU];1`); await p.keyboard.press('Shift+Digit5'); await X(`sel=[];1`); await p.keyboard.press('Digit5'); r = await X(`[sel.length,sel[0]===RU]`); ck('Shift+5 saves a group and 5 selects it', r[0] === 1 && r[1], r);
+    r = await p.evaluate(() => { const pg = document.querySelector('#grpPg'); pg.click(); const t = [...document.querySelectorAll('#groups [data-g]')].map(b => b.firstChild.nodeValue + ':' + b.querySelector('.badge').textContent); return [t, pg.textContent] });
+    ck('the page button shows groups 4 to 6 on the three buttons', r[0][0].startsWith('4') && r[0][1] === '5:1' && r[1] === '7-9', r);
+    await p.evaluate(() => { document.querySelector('#grpPg').click(); document.querySelector('#grpPg').click() });
+    // save and load keep groups, route, cargo
+    r = await X(`(()=>{const u=ents.get(RU);u.rt9={p:[{x:u.x,y:u.y},{x:u.x+3,y:u.y}],i:0};const ok0=save('boc-t129');const ok=load('boc-t129');const v=ents.get(RU);return [ok,S.groups.length,!!(v&&v.rt9),units.filter(q=>q.type==='jet').length]})()`);
+    ck('groups and routes survive save and load', r[0] && r[1] >= 8 && r[2] && r[3] === 3, r);
+    // colour-blind colours
+    r = await X(`(()=>{const a=PCOL.slice();SETS.cb=1;applyColors(colLast);const b=PCOL.slice();SETS.cb=0;applyColors(colLast);const c=PCOL.slice();applySets();return [a,b,c]})()`);
+    ck('colour-blind colours swap the team colours and swap back', r[1][0] === '#0072b2' && r[1][1] === '#e69f00' && r[0].join() === r[2].join() && r[0].join() !== r[1].join(), r);
+    await X(`paused=true;showSets();1`); r = await p.evaluate(() => { const b = document.querySelector('[data-cb="1"]'); if (!b) return null; b.click(); return [document.querySelector('[data-cb="1"]').classList.contains('on')] });
+    { const g = await X(`[SETS.cb,PCOL[0]]`); ck('the option is in Settings and works', r && r[0] && g[0] === 1 && g[1] === '#0072b2', [r, g]) }
+    await X(`document.querySelector('#setScr').hidden=true;paused=false;1`); await run(10); await p.screenshot({ path: '/tmp/claude-0/sp/v129_cb.png' });
+    await X(`SETS.cb=0;applySets();applyColors(colLast);1`);
+  }
   console.log('RESULT pass ' + pass + ' fail ' + fail + (errs.length ? ' ERRS ' + JSON.stringify(errs.slice(0, 4)) : '')); await b.close();
 })();
