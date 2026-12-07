@@ -7,7 +7,7 @@ const AI120_ONLY={flamer:1,motorbike:1,theli:1,drone:1,dozer:1,jammer:1,amtank:1
 function ai120(){if(!S||S.editor)return;for(const p of P){if(!p.ai||p.alive===false||trHold(p.i))continue;ai120p(p)}}
 function ai120p(p){const ai=p.ai,o=p.i,v=ai.v120||(ai.v120={n:o*3,cd:{}});v.n++;
  const tc=blds.find(b=>b.o===o&&(b.type==='tc'||b.type==='castle')&&b.built>=1);if(!tc)return;
- const hx=bcx(tc),hy=bcy(tc),my=units.filter(u=>u.o===o&&!u.dead&&!u.gar),war=!peace();
+ const hx=bcx(tc),hy=bcy(tc),my=units.filter(u=>u.o===o&&!u.dead&&!u.gar),war=!peaceO(o);
  const cnt=t=>{let n=0;for(const u of units)if(u.o===o&&u.type===t)n++;for(const b of blds)if(b.o===o&&b.queue)for(const q of b.queue)if(q.u===t)n++;return n};
  const nb=t=>{let n=0;for(const b of blds)if(b.o===o&&b.type===t)n++;return n};
  const train=(ut,max)=>{const d=U[ut];if(!d||d.ph>p.phase||ai.saving||p.popCap-p.pop<2||cnt(ut)>=max)return false;const b=blds.find(b=>b.o===o&&b.built>=1&&b.queue&&b.queue.length<2&&trainList(b).indexOf(ut)>=0);if(!b||!unitOk(p,ut,b))return false;const c=costOf(p,d.cost,'u',ut);if(!afford(p,c)||!aiSpare(p,c,1.3))return false;pay(p,c);b.queue.push({u:ut,p:0});return true};

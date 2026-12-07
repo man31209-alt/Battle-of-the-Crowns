@@ -59,7 +59,8 @@ function stripPick(u,b){if(!(b._st2&&b._st2.n))return 0;const n=[0,0];for(const 
 function flight(u,dt){let f=u.fl;
  if(u.born==null){u.born=1;if(!f&&!u.gnd){/* fresh from the hangar (or an old save): start parked if we are at a field */const b=blds.find(q=>q.o===u.o&&q.type==='airfield'&&q.built>=1&&Math.hypot(q.x+q.w/2-u.x,q.y+q.h/2-u.y)<q.w/2+2.2);if(b){const sl=airSlotFor(u,b);u.x=sl.x;u.y=sl.y;u.alt=0;u.gnd=1;f=u.fl={st:'park',b:b.id,slot:sl.i,px:sl.x,py:sl.y,v:u.type==='heli'||u.type==='theli'||u.type==='drone'||!stripOf(b)?1:0}}}}
  if(!f){u.gnd=0;if(u.alt!=null&&u.alt<1)u.alt=Math.min(1,u.alt+dt);
-  if(!u.task&&!(u.path&&u.path.length)){u.idl=(u.idl||0)+dt;const h=airHome(u);if(h){const hd=Math.hypot((h.k==='u'?h.x:h.x+h.w/2)-u.x,(h.k==='u'?h.y:h.y+h.h/2)-u.y);if(u.idl>(hd<7?2.5:9))landStart(u)}}else u.idl=0;
+  /* v128: with nothing to do an aircraft patrols a loop round one of its towns (airIdle); it lands when it is sent to the field, runs low on fuel or is badly hurt */
+  if(!u.task&&!(u.path&&u.path.length))airIdle(u,dt);else{u.idl=0;if(u.task){u.lk=u.task.k==='move'&&!u.task.auto&&!u.task.orb&&!u.task.plb?1:0;if(!u.task.auto&&!u.task.plb&&!u.task.rtb)u.plb=0}}
   return !!u.fl}
  const b=ents.get(f.b),gone=!b||b.dead||(b.k==='b'&&b.o!==u.o),spd=uSpd(u),s=!gone&&!f.v?stripOf(b,f.ri):null,want=!!u.task;
  /* an order while still in the air cancels the landing; on the ground it means take off */
@@ -76,7 +77,7 @@ function flight(u,dt){let f=u.fl;
   case 'down':{if(f.car){u.x=b.x+DECK[f.slot][0];u.y=b.y+DECK[f.slot][1]}u.alt=Math.max(0,(u.alt==null?1:u.alt)-dt/1.3);u.mv=1;if(u.alt<=0){u.gnd=1;f.st='park'}break}
   case 'in':{u.alt=0;u.gnd=1;if(want){f.st='out';break}if(flyTo(u,f.px,f.py,TAXI,dt)<.08){f.st='park';if(s)faceTo(u,u.x+s.dx,u.y+s.dy)}break}
   case 'park':{u.alt=0;u.gnd=1;if(f.car&&!gone){u.x=b.x+DECK[f.slot][0];u.y=b.y+DECK[f.slot][1]}
-   if(want){if(peace()&&u.task.k==='atk'){u.task=null;break}if(s&&stripBusy(u,f.b,1,f.ri)){const o2=f.ri?0:1;if(b._st2&&b._st2.n&&!stripBusy(u,f.b,1,o2))f.ri=o2;break}f.st=s?'out':'up';break}
+   if(want){if(peaceO(u.o)&&u.task.k==='atk'){u.task=null;break}if(s&&stripBusy(u,f.b,1,f.ri)){const o2=f.ri?0:1;if(b._st2&&b._st2.n&&!stripBusy(u,f.b,1,o2))f.ri=o2;break}f.st=s?'out':'up';break}
    /* parked aircraft still keep watch, and scramble if an enemy comes close */idleThink(u,dt);break}
   case 'out':{u.alt=0;u.gnd=1;if(!want){f.st='in';break}if(!s){f.st='up';break}if(flyTo(u,sx+s.dx*L,sy+s.dy*L,TAXI,dt)<.08){f.st='roll';f.s=0}break}
   case 'roll':{if(!s){f.st='up';break}const tot=L+2.5,k=clamp(f.s/tot,0,1),v=TAXI*.6+(spd-TAXI*.6)*k*k+.4;f.s+=v*dt;u.x=clamp(sx+s.dx*(L-f.s),.5,W-.5);u.y=clamp(sy+s.dy*(L-f.s),.5,H-.5);u.mv=1;faceTo(u,u.x-s.dx,u.y-s.dy);

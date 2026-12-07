@@ -16,7 +16,7 @@ Object.assign(TECH,{
  reactive:{n:'Reactive Armour',ph:10,cost:{food:900,gold:900},tm:80,ic:'brick',req:'composite',d:'Soldiers and machines +3 armour, and +4 against bullets.',fx:m=>{m.arm[0]+=3;m.arm[1]+=4;m.marm=[3,4]}},
  automation:{n:'Automation',ph:10,cost:{wood:800,gold:1100},tm:80,ic:'wheel',req:'computers',d:'Machines do the work: units are built 25% faster and factories earn 30% more.',fx:m=>{m.train+=.25;m.factory=(m.factory||1)*1.3}}});
 B.smith.tech.push('aitarget','reactive');B.factory.tech.push('automation');
-AIRFUEL.ucav=500;
+AIRFUEL.ucav=5400;
 const bossHas=p=>units.some(u=>u.o===p.i&&U[u.type]&&U[u.type].boss&&!u.dead)||blds.some(b=>b.o===p.i&&b.queue&&b.queue.some(q=>q.u&&U[q.u]&&U[q.u].boss));
 function bossTick(){for(const u of units){const d=U[u.type];if(!d||!d.boss||u.bossT)continue;u.bossT=1;u.r=.62;const p=P[u.o];if(u.o===0)toast('Your '+d.n+' is ready. Nothing on the field is stronger.','good',{x:u.x,y:u.y});else if(p&&isEnemy(0,u.o)&&!S.spectate){toast('Scouts report: the '+p.civN+' have built a '+d.n+'!','bad');sfx('horn');chron(`The ${p.civN} sent a ${d.n} into the field.`)}else if(p&&myTeam(u.o))toast('Your ally the '+p.civN+' has built a '+d.n+'.','good')}}
 /* ---------- v126: keep playing after victory, allies that turn, breaking an alliance, a new invader, taking over a fallen rival's town ---------- */

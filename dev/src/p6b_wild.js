@@ -36,7 +36,7 @@ function wildTick(){if(!S.sites)return;if(siteStampFor!==S)stampSites();
   if(!b.burn&&b.hp<mx*.3&&!nearWell(b)){b.burn=1;if(b.o===0)toastOnce('fire'+b.id,'Your '+d.n.toLowerCase()+' is on fire! Repair it or build a well nearby.',20)}
   if(b.burn){if(b.hp>mx*.5||nearWell(b)){b.burn=0;continue}hit(b,mx*.006,-1,0)}}
  // AI uses villages and mercenaries
- if(S.tick%1200===3)for(const p of P){if(!p.ai||p.alive===false||peace())continue;const tc=blds.find(b=>b.o===p.i&&b.type==='tc');if(!tc)continue;
+ if(S.tick%1200===3)for(const p of P){if(!p.ai||p.alive===false||peaceO(p.i))continue;const tc=blds.find(b=>b.o===p.i&&b.type==='tc');if(!tc)continue;
   const free=units.filter(u=>u.o===p.i&&isMil(u)&&canFight(u)&&!u.gar&&(!u.task||u.task.auto)&&!(p.ai.waves&&p.ai.waves.has(u.id))&&!(p.ai.raid&&p.ai.raid.includes(u.id)));
   const vs=S.sites.filter(s=>s.kind==='village'&&sideOfS(s.o)!==sideOfS(p.i)).sort((a,b)=>Math.hypot(a.x-tc.x,a.y-tc.y)-Math.hypot(b.x-tc.x,b.y-tc.y));
   if(vs.length&&free.length>=3&&Math.hypot(vs[0].x-tc.x,vs[0].y-tc.y)<60)moveGroup(free.slice(0,4),{x:vs[0].x+2,y:vs[0].y+vs[0].h+.8});

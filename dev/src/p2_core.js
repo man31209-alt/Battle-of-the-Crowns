@@ -22,7 +22,7 @@ const isMil=u=>{const t=ud(u).tag;return t!=='vil'&&t!=='mon'&&t!=='trd'&&t!=='k
 const canFight=u=>ud(u).atk>0&&u.type!=='fishboat';
 const isEnemy=(a,b)=>a!==b&&a>=0&&b>=0&&!(P[a]&&P[b]&&P[a].team!=null&&P[a].team===P[b].team)&&!(S&&S.truceT&&S.truceT[a*4+b]>S.t);
 const myTeam=o=>o===0||(o>0&&P[o]&&P[0]&&P[o].team!=null&&P[o].team===P[0].team);
-const peace=()=>S&&S.t<S.peace;
+const peace=()=>S&&S.t<S.peace;/* v128: in the kids' sandbox each side can be let off the ceasefire on its own (S.sbx.me: you may attack, S.sbx.ai: the computer may). peaceO(o) asks whether player o must hold fire. */const peaceO=o=>peace()&&!(S.sbx&&(P[o]&&P[o].ai?S.sbx.ai:S.sbx.me));
 function rankMul(u){return u.rank===3?1.3:u.rank===2?1.2:u.rank===1?1.1:1}
 const heroEra=u=>{const d=U[u.type];if(!d||!d.hero)return 0;const ph=P[u.o]?P[u.o].phase:0;return ph>=8?3:ph>=6?2:ph>=4?1:0};
 function uMaxHp(u){const d=ud(u),m=P[u.o].m;let h=d.hp;if(d.hero)h*=1+.3*heroEra(u);if(d.uu&&m.eliteUU)h*=1.25;if(d.tag==='vil')h+=m.vhp;if(m.hp[d.tag])h*=1+m.hp[d.tag];return Math.round(h*rankMul(u))}
@@ -43,7 +43,7 @@ function costStr(c){const m={food:'cf',wood:'cw',gold:'cg',stone:'cs2',iron:'ci'
 function need(p,c){const out=[];for(const r in c){const d=c[r]-(p.res[r]||0);if(d>0)out.push(Math.ceil(d)+' more '+r)}return out.join(' and ')}
 const land=i=>ter[i]!==1&&ter[i]!==4;
 /* your gates open for you and for your team-mates */
-const gateFriend=(g,o)=>g.o===o||(o>=0&&P[o]&&P[g.o]&&P[o].team!=null&&P[o].team===P[g.o].team);
+const gateFriend=(g,o)=>g.dbm===2||g.o===o||(o>=0&&P[o]&&P[g.o]&&P[o].team!=null&&P[o].team===P[g.o].team);/* v128: a drawbridge held down (dbm 2) lets anybody across; held up it is locked */
 const pass=(i,o,nav)=>{if(nav===3)return true;if(nav===5){/* a bulldozer drives through trees */if(ter[i]===0&&block[i]&&!occ[i]&&resT[i]===1)return true;nav=0}if(nav===4){if(ter[i]===4)return false;if(ter[i]===1||ter[i]===2)return block[i]===0;nav=0}if(nav===2){if(ter[i]===4||(ter[i]===1&&!(S&&S.frozen&&iceM&&iceM[i]))||(ter[i]===2&&S&&S.flood>S.t&&!(brM&&brM[i]===1)&&!(S.frozen&&iceM&&iceM[i])))return false;const b=block[i];if(b===0)return true;if(overM&&overM[i]&&!isEnemy(o,overM[i]-1))return true;const g=ents.get(occ[i]);if(g&&B[g.type].wall&&!B[g.type].gate&&g.type!=='wire'&&isEnemy(o,g.o))return true;if(b===3)return !!g&&gateFriend(g,o)&&!g.locked;return false}
  if(nav){if(!(ter[i]===1||ter[i]===2)||(S&&S.frozen&&iceM&&iceM[i]))return false;if(block[i]===0)return true;/* a water gate lets its own side's ships through */if(block[i]===3){const g=ents.get(occ[i]);return !!g&&g.built>=1&&gateFriend(g,o)&&!g.locked}return false}if((ter[i]===1&&!(S&&S.frozen&&iceM&&iceM[i]))||ter[i]===4||(ter[i]===2&&S&&S.flood>S.t&&!(brM&&brM[i]===1)&&!(S.frozen&&iceM&&iceM[i])))return false;const b=block[i];if(b===0)return true;if(overM&&overM[i]&&!isEnemy(o,overM[i]-1))return true;if(b===3){const g=ents.get(occ[i]);return !!g&&gateFriend(g,o)&&!g.locked}return false};
 const passXY=(x,y,o,nav)=>x>=0&&y>=0&&x<W&&y<H&&pass(y*W+x,o,nav);

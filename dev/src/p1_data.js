@@ -235,8 +235,10 @@ const ERA_CONV=[[5,['archer','elitearcher','xbow'],'arquebus'],[5,['militia','ma
 const TECH_OUT={forge:6,iron:6,blast:6,ladders:6,boil:6,spikes:6,t_eliteuu:6,barding:7};
 /* gates are one building three tiles long; the 'v' twins are the same gate turned to run down the map */
 for(const k of ['gate','pgate'])B[k+'v']=Object.assign({},B[k],{w:1,h:3,hidden:1,rot:k});
-const stoneGate=t=>t==='gate'||t==='gatev',gateBase=t=>B[t].rot||t,wallDrag=d=>!!d.wall&&!d.gate;
+const stoneGate=t=>t==='gate'||t==='gatev',gateBase=t=>B[t].rot||t,wallDrag=d=>!!d.wall&&!d.gate,/* v128: anything laid in a line by click and drag: walls, roads, moats, canals */lineDrag=d=>wallDrag(d)||!!d.road||!!d.drag;
 ERA_NAME.b.gatev=ERA_NAME.b.gate;
+/* v128: guns on a building that grow with the ages: [phase from, replacement arr] */
+const ERA_ARR={};const bArr=b=>{const d=B[b.type],L=ERA_ARR[b.type];if(!L||!d.arr)return d.arr;const ph=typeof P!=='undefined'&&P[b.o]?P[b.o].phase||0:0;let a=d.arr;for(const [f,x] of L)if(ph>=f)a=x;return a};
 const ERA_BLD=[[4,'palisade','wall'],[4,'pgate','gate'],[4,'pgatev','gatev'],[4,'sentry','tower'],[7,'btower','bunker']];
 const eraPick=(list,ph)=>{let r=null;if(list)for(const [p,v] of list)if(ph>=p)r=v;return r};
 const BUILD_TABS={eco:['house','farmstead','storehouse','field','road','rail','station','corral','well','dock','market','factory','refinery','powerplant','tc','wonder'],mil:['barracks','range','stable','smith','temple','workshop','airfield','castle'],def:['radar','sam','silo','palisade','pgate','sentry','outpost','wall','gate','wire','trench','minefield','tower','btower','bunker','coastgun']};
@@ -374,7 +376,7 @@ Object.assign(B,{
  oilrig:{n:'Oil Rig',w:2,h:2,hp:1500,cost:{wood:350,gold:300},tm:55,ph:7,los:8,water:1,deepok:1,deeponly:1,any:1,rig:1,income:.4,d:'Pumps oil from under the sea. Build it on open water away from the shore. Works like a refinery, so guard it.'},
  cmdpost:{n:'Command Post',w:2,h:2,hp:1400,cost:{wood:250,stone:150,gold:300},tm:45,ph:8,los:9,d:'Radio link to the guns and the air force. Calls in an artillery barrage or an air strike on any spot you can see, and later a satellite pass.'},
  cipher:{n:'Code-breaking Station',w:2,h:2,hp:1100,cost:{wood:200,gold:400},tm:50,ph:8,los:6,d:'Reads enemy signals. Warns you when a rival is gathering an attack, loading an invasion fleet, sending paratroopers or aiming a missile.'},
- canal:{n:'Canal',w:1,h:1,hp:200,cost:{wood:20,stone:30},tm:14,ph:6,los:1,flat:1,any:1,nocap:1,canal:1,d:'Dig through a neck of land, one piece at a time starting from the water. When a piece is finished the sea flows in and ships can pass.'},
+ canal:{n:'Canal',w:1,h:1,hp:200,cost:{wood:20,stone:30},tm:14,ph:6,los:1,flat:1,any:1,nocap:1,canal:1,drag:1,d:'Dig through a neck of land: click and drag a line from the water\'s edge. When a piece is finished the sea flows in and ships can pass.'},
  dam:{n:'Dam',w:1,h:1,hp:1600,cost:{stone:300,wood:100},tm:50,ph:6,los:4,any:1,dam:1,d:'Build it on a ford. Open the sluices, or let the enemy break it, and every ford on the map floods for a minute: nothing crosses on foot.'}});
 BUILD_TABS.eco.splice(BUILD_TABS.eco.indexOf('powerplant')+1,0,'oilrig','canal','dam');BUILD_TABS.mil.splice(BUILD_TABS.mil.indexOf('castle'),0,'cmdpost','cipher');BUILD_TABS.def.push('lighthouse','tunnel','seamine');
 B.airfield.train.push('theli','drone');B.dock.train.push('minesweeper','repairship');B.factory.train.push('amtank','dozer','jammer');

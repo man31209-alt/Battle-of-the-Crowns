@@ -27,7 +27,7 @@ function ferryTick(){if(!S||S.editor)return;airborneTick();for(const p of P){if(
 function ferWant(p){const d=p.ai.diff;return p.phase>=6?(d>=2?4:d>=1?3:2):(d>=1?2:1)}
 /* the invasion fleet leaves: transports head for beaches side by side, warships go ahead to cover them, a carrier stands off, swimming tanks set out */
 function fleetGo(p,ai,rd,home){const pt=ai.ferTgt.pt,T=ents.get(ai.ferTgt.id);rd.forEach((c,k)=>{const f=c.fer;f.st='go';f.rdy=0;f.g0=S.t;f.tries=0;const s=Math.ceil(k/2)*3*(k%2?1:-1),q=k&&T?(coastPoint(ai.ferTgt.isl,pt.x+s,pt.y-s)||pt):pt;c.task={k:'land',x:q.x,y:q.y};c.path=null});
- ai.fleets=(ai.fleets||0)+1;ai.fleetMax=Math.max(ai.fleetMax||0,rd.length);if(peace())return;
+ ai.fleets=(ai.fleets||0)+1;ai.fleetMax=Math.max(ai.fleetMax||0,rd.length);if(peaceO(p.i))return;
  let esc=0;for(const u of units){if(u.o!==p.i||!u.nav||u.air||u.gar||u.dead||!(U[u.type].atk>0)||u.type==='submarine'||u.type==='carrier'||u.type==='fishboat')continue;u.task={k:'move',x:pt.x,y:pt.y,amove:1};u.path=null;u.esc=S.t+200;esc++}ai.escMax=Math.max(ai.escMax||0,esc);
  const car=units.find(u=>u.o===p.i&&u.type==='carrier'&&!u.dead);if(car){const dx=home.x-pt.x,dy=home.y-pt.y,L=Math.hypot(dx,dy)||1,s=seaSpots({x:clamp(pt.x+dx/L*9,2,W-3),y:clamp(pt.y+dy/L*9,2,H-3)},1)[0];if(s){car.task={k:'move',x:s.x,y:s.y};car.path=null;car.esc=S.t+200;ai.carGo=(ai.carGo||0)+1}}
  if(T)for(const u of units)if(u.o===p.i&&ud(u).amph&&!u.gar&&!u.dead&&isleAt(u.x,u.y)!==ai.ferTgt.isl){ai.waves.add(u.id);u.task={k:'atk',id:T.id,wave:1};u.path=null}
@@ -37,7 +37,7 @@ function fleetGo(p,ai,rd,home){const pt=ai.ferTgt.pt,T=ents.get(ai.ferTgt.id);rd
 function dropZone(o,b){const cx=b.x+b.w/2,cy=b.y+b.h/2,c=[];for(let r=3;r<=6;r++)for(let k=0;k<16;k++){const a=k*Math.PI/8,x=Math.floor(cx+Math.cos(a)*r),y=Math.floor(cy+Math.sin(a)*r);if(x<2||y<2||x>=W-2||y>=H-2)continue;const i=y*W+x;if(ter[i]===1||ter[i]===4||block[i])continue;
   /* stay out from under towers, bunkers and anti-air */let hot=0;for(const d of blds){if(!isEnemy(o,d.o)||d.built<1)continue;const D=B[d.type];if(!(D.arr||D.atk||d.type==='sam'||d.type==='bunker'))continue;if(Math.hypot(d.x+D.w/2-x,d.y+D.h/2-y)<6)hot++}c.push({x:x+.5,y:y+.5,hot})}
  if(!c.length)return null;c.sort((a,b)=>a.hot-b.hot);const best=c.filter(q=>q.hot===c[0].hot);return best[Math.floor(Math.random()*best.length)]}
-function airborneTick(){if(peace())return;for(const p of P){if(!p.ai||p.alive===false||p.phase<8)continue;const ai=p.ai,planes=units.filter(u=>u.o===p.i&&u.type==='transport'&&!u.dead);
+function airborneTick(){for(const p of P){if(!p.ai||p.alive===false||p.phase<8||peaceO(p.i))continue;const ai=p.ai,planes=units.filter(u=>u.o===p.i&&u.type==='transport'&&!u.dead);
   /* an island power keeps a second plane */if(ai.overseas&&ai.diff>=1&&planes.length===1&&p.res.gold>1200&&p.res.wood>500&&p.pop<p.popCap-6){const af=blds.find(b=>b.o===p.i&&b.type==='airfield'&&b.built>=1&&!b.queue.length),c=costOf(p,U.transport.cost,'u','transport');if(af&&afford(p,c)){pay(p,c);af.queue.push({u:'transport',p:0})}}
   const needF=ai.overseas?450:650,needG=ai.overseas?300:450;
   for(const t of planes){if(t.rtb||t.gar||(t.x21&&t.x21.run))continue;/* v126: a plane on a supply or leaflet run finishes it first */const ready=(t.abCd||0)<=S.t+12&&p.res.food>=needF&&p.res.gold>=needG&&p.pop+5<=p.popCap;

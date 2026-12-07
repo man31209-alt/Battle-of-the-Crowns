@@ -22,7 +22,7 @@ function moatDraw(b,T){const d=B[b.type],x=b.x,y=b.y,ok=moatM&&moatM.length===N,
  if(d.dbr)dbrDraw(b,mo)}
 function dbrDraw(b,mo){const x=b.x,y=b.y;let st=b.dbs;if(!st){/* the bridge spans the ditch: across the line the moat runs in; its hinge is on the owner's side */const alongX=mo(x,y-1)||mo(x,y+1)||!(mo(x-1,y)||mo(x+1,y));let tc=null,td=1e9;for(const q of blds){if(q.o!==b.o||(q.type!=='tc'&&q.type!=='castle'))continue;const dd=Math.hypot(q.x+q.w/2-x,q.y+q.h/2-y);if(dd<td){td=dd;tc=q}}
    const he=tc?(alongX?(tc.x+tc.w/2<x+.5?0:1):(tc.y+tc.h/2<y+.5?0:1)):0;st=b.dbs={alongX,he,a:0}}
- let up=false;for(const u of units)if(isEnemy(b.o,u.o)&&!u.gar&&!u.air&&Math.abs(u.x-x)<4&&Math.abs(u.y-y)<4){up=true;break}
+ let up=b.dbm===1;if(!b.dbm)for(const u of units)if(isEnemy(b.o,u.o)&&!u.gar&&!u.air&&Math.abs(u.x-x)<4&&Math.abs(u.y-y)<4){up=true;break}
  st.a+=((up?1:0)-st.a)*.1;if(Math.abs((up?1:0)-st.a)<.01)st.a=up?1:0;
  const ang=st.a*1.2,a0=st.he?1:0,dir=st.he?-1:1,a1=a0+dir*Math.cos(ang),z1=Math.sin(ang)*HW*1.25,PT=(a,c,z)=>st.alongX?PJ(x+a,y+c,z):PJ(x+c,y+a,z);
  const A=PT(a0,.2,0),Bq=PT(a0,.8,0),C=PT(a1,.8,z1),D=PT(a1,.2,z1);

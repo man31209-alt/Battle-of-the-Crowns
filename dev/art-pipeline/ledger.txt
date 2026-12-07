@@ -1635,3 +1635,4 @@ v121 seven units (front+back), pirate ship, eight buildings/objects: 23 images ~
 v124 ten upgraded medieval buildings (Keep, Manor, towers, guilds, drill yards, bazaar): 10 images ~$0.50
 v125: 60 upgraded-building paintings per civilisation/tradition (gen125.py), ~$3.00
 v126  16 paintings (robot, robodog, ugv, ucav, stealth, juggernaut, landship, titan; front+back)  ~$0.80
+v128  3 paintings (sea fort: industrial, modern, robotic)  ~$0.15

@@ -16,7 +16,7 @@ function freeRun(u,dt){const d=U[u.type],t=u.task;u.path=null;u.task=null;
   else{r.s=s;moving=true;u.mv=1;u.an+=dt*8;u.setT=S.t+1.6;if(SETS.gfx>0&&(u.puff=(u.puff||0)-dt)<=0&&vis[(u.y|0)*W+(u.x|0)]){u.puff=.4;fx.push({k:'smoke',x:u.x,y:u.y-.5,t:0,life:1.3,s:.42})}}
   }
  if(n>=1)trainPlace(u);
- if(u.cd>0||peace())return;if(d.still&&(moving||u.setT>S.t)){u.cd=.3;return}
+ if(u.cd>0||peaceO(u.o))return;if(d.still&&(moving||u.setT>S.t)){u.cd=.3;return}
  const rng=uRng(u),dist=e=>e.k==='b'?rectDist(u.x,u.y,e.x,e.y,e.w,e.h):Math.hypot(e.x-u.x,e.y-u.y),ok=e=>e&&!e.dead&&isEnemy(u.o,e.o)&&dist(e)<=rng&&dist(e)>=(d.minR||0)&&!(e.k==='u'&&(e.air||e.gar||camoOn(e)));
  let e=u.aim?ents.get(u.aim):null;if(u.aim&&(!e||e.dead||!isEnemy(u.o,e.o)))u.aim=0;
  if(!ok(e)){e=null;if(d.still){/* the big gun looks for buildings first */let bd=1e9;for(const b of blds){if(B[b.type].flat||B[b.type].wall||!ok(b))continue;const dd=dist(b);if(dd<bd){bd=dd;e=b}}if(!e)for(const x of units){if(!ok(x)||x.nav&&0)continue;const dd=dist(x);if(dd<bd){bd=dd;e=x}}}

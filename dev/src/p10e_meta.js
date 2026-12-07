@@ -74,5 +74,5 @@ function customGen(name,np,seed){const d=myMaps()[name];if(!d)return genMap(seed
  return starts}
 regMaps();
 /* home menu -> setup screen */
-$('#setupBtn').onclick=()=>{$('#setupScr').hidden=false;const c=$('#setupScr .card');if(c)c.scrollTop=0};$('#setupBack').onclick=()=>{$('#setupScr').hidden=true};
+$('#setupBtn').onclick=()=>{sbSetupMode(0);$('#setupScr').hidden=false;const c=$('#setupScr .card');if(c)c.scrollTop=0};$('#setupBack').onclick=()=>{$('#setupScr').hidden=true};
 $('#newBtn').addEventListener('click',()=>{$('#setupScr').hidden=true});

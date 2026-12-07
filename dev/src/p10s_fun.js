@@ -46,10 +46,14 @@ $('#csDel').onclick=()=>{if(!CSD[csK])return;CSD[csK]=null;while(CSD.length&&!CS
 csApply();
 
 /* ---------- sandbox (kid-friendly) ---------- */
-function startSandbox(){$('#title').hidden=true;$('#end').hidden=true;$('#loading').hidden=false;setTimeout(()=>{newGame(Object.assign({},SETUP,{rivals:1,diff:0,peace:9999,res:'high',vmode:'conquest'}),false);S.sandbox=true;$('#loading').hidden=true;beginPlay();
- toast('Sandbox: nobody will attack you, resources never run out, and buildings go up fast. Build anything you like!','good')},30)}
+/* v128: the sandbox has its own setup (the New game screen with the war settings swapped for two switches): map, size, how many kingdoms, and who may fight */
+let sbSetup=0;
+function sbSetupMode(on){sbSetup=on?1:0;$('#setupH').textContent=on?'Kids sandbox':'New game';$('#suSand').hidden=!on;$('#suDiffRow').hidden=!!on;$('#suVicRow').hidden=!!on;$('#newBtn').textContent=on?'Start sandbox':'Start game'}
+function sbxNote(){const x=S.sbx||{};return x.me&&x.ai?'Everybody may fight.':x.me?'You may attack; the computer holds its fire.':x.ai?'The computer may attack; your side holds its fire.':'Nobody will attack you.'}
+function startSandbox(){$('#title').hidden=true;$('#end').hidden=true;$('#loading').hidden=false;setTimeout(()=>{newGame(Object.assign({},SETUP,{diff:0,peace:9999,res:'high',vmode:'conquest'}),false);S.sandbox=true;S.sbx={me:SETUP.sbMe?1:0,ai:SETUP.sbAi?1:0};$('#loading').hidden=true;beginPlay();
+ toast('Sandbox: '+sbxNote()+' Resources never run out, and buildings go up fast. Build anything you like!','good')},30)}
 function sandboxTick(){if(!S||!S.sandbox)return;const r=P[0].res;for(const k of R4)if(r[k]<5000)r[k]=5000;for(const k of STRAT)if((r[k]||0)<200)r[k]=200}
-$('#sandBtn').onclick=startSandbox;
+$('#sandBtn').onclick=()=>{sbSetupMode(1);$('#setupScr').hidden=false;const c=$('#setupScr .card');if(c)c.scrollTop=0};
 /* ---------- quick battle: everyone starts in the chosen age with a town and an army already standing ---------- */
 function quickTown(p,noBoss){const tc=blds.find(b=>b.o===p.i&&b.type==='tc');if(!tc)return;const cx=tc.x+2,cy=tc.y+2;
  const made=[];const put=t=>{for(const [ph,from,to] of ERA_BLD)if(t===from&&p.phase>=ph)t=to;if(!B[t]||B[t].ph>p.phase)return null;const d=B[t];if(d.water)return null;const free=(x,y)=>{for(let yy=y-1;yy<=y+d.h;yy++)for(let xx=x-1;xx<=x+d.w;xx++){if(xx<1||yy<1||xx>=W-1||yy>=H-1)return false;const i=yy*W+xx;if(block[i]||occ[i]||ter[i]!==0||resT[i])return false}return true};for(let r=5;r<=24;r++){const c=[];for(let y=cy-r;y<=cy+r;y++)for(let x=cx-r;x<=cx+r;x++)if(Math.max(Math.abs(x-cx),Math.abs(y-cy))===r&&free(x,y))c.push([x,y]);if(c.length){const q=c[(c.length*.37*(made.length+1))%c.length|0];return mkBld(t,p.i,q[0],q[1],true)}}return null};

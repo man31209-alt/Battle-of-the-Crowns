@@ -34,8 +34,9 @@ const TRAIN=[
   setup(){const m=S.mission,tc=trBase();trTech('moat','drawbridge','beacon');trUnits(['elephant','elephant','horsearcher','horsearcher','horsearcher','chariot','chariot'],tc.x+2,tc.y+8);trHuts(m,tc.x-4,tc.y+15,2);trBld('range',0,tc.x+8,tc.y+2,4);
    toast('Your riders wait south of the town. The two practice huts are a little further south.','good')},
   steps:[['Select your elephants and riders (drag a box round them) and tap the red practice huts to knock them down.',m=>trHutsLeft(m)===0],
-   ['Select a villager, open Build, choose the defence tab and dig three Moat tiles in a row.',()=>trHas('moat',3)],
+   ['Select a villager, open Build, choose the defence tab, pick Moat and drag a line at least three tiles long, the way you lay a wall.',()=>trHas('moat',3)],
    ['Build a Drawbridge at the end of the moat or on it. Only your side can cross it.',()=>trHas('drawbridge')],
+   ['Tap the finished drawbridge and press Raise bridge. Now nobody can cross, not even you, until you lower it or set it back to Automatic.',()=>blds.some(b=>b.o===0&&b.type==='drawbridge'&&b.dbm===1)],
    ['Build a Beacon Tower. Beacons light up in a chain when an enemy comes near.',()=>trHas('beacon')],
    ['Tap the Archery Range and research Fire Arrows. Arrows then set wooden buildings alight.',()=>!!(P[0].m&&P[0].m.fireArr)]]},
  {id:'t2',n:'Engineers',o:TR_O(),
@@ -49,7 +50,7 @@ const TRAIN=[
    ['Select a villager, open Build and put up two Tunnel Entrances, some way apart.',()=>trHas('tunnel',2)],
    ['Select the infantry and tap one Tunnel Entrance. They come out of the other. Only foot soldiers fit.',m=>!!m.tun]]},
  {id:'t3',n:'Air support',o:TR_O(),
-  intro:'Napalm runs, supply drops and the transport helicopter.',goal:'Follow the steps at the top of the screen. The aircraft never run out of fuel here.',outro:'Napalm burns your own men too, so mind where you put it.',
+  intro:'Napalm runs, supply drops and the transport helicopter.',goal:'Follow the steps at the top of the screen. The aircraft never run out of fuel here. A warplane with no orders patrols a loop round your town by itself.',outro:'Napalm burns your own men too, so mind where you put it.',
   setup(){const m=S.mission,tc=trBase();trAir('bomber',tc.x+2,tc.y-4);trAir('transport',tc.x+6,tc.y-4);const h=trAir('theli',tc.x-3,tc.y+7);m.h=h.id;const us=trUnits(['infantry','infantry','infantry','infantry','infantry','infantry'],tc.x-3,tc.y+10);us.forEach(u=>{u.hp=uMaxHp(u)*.4});
    toast('A bomber and a transport plane circle over the town. The helicopter and six tired soldiers are south-west of it.','good')},
   steps:[['Select the Bomber, press Napalm run and tap some empty ground away from the town.',m=>!!m.did.napalm],
