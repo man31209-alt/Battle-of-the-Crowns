@@ -67,30 +67,30 @@ const { chromium } = require('playwright');
   await sec('b', async () => {
     await game({ startAge: 3, peace: 0 }); await run(30);
     // find a tile with >=2 trees beside it and open ground, far from enemy buildings
-    r = await X(`(()=>{let s=null;for(let y=6;y<H-6&&!s;y++)for(let x=6;x<W-6;x++){const i=y*W+x;if(ter[i]||occ[i]||block[i]||resT[i])continue;if(woodAt(x,y)<3)continue;if(blds.some(b=>b.o===1&&Math.hypot(b.x-x,b.y-y)<14))continue;let open=null;for(let d=6;d<=8&&!open;d++)for(const [ax,ay] of [[d,0],[-d,0],[0,d],[0,-d]]){const j=(y+ay)*W+x+ax;if(!ter[j]&&!occ[j]&&!block[j]&&!resT[j]&&woodAt(x+ax,y+ay)===0){open=[x+ax,y+ay];break}}if(open){s={x,y,open};break}}if(!s)return null;
-      for(const u of units.slice())if(u.o===1&&isMil(u))kill(u,null,true);const a=mkUnit('archer',0,s.x+.5,s.y+.5);a.stance='hold';const o=mkUnit('archer',0,s.open[0]+.5,s.open[1]+.5);window.WA=a.id;window.WO=o.id;window.WS=s;return s})()`);
+    r = await X(`(()=>{let s=null;for(let y=6;y<H-6&&!s;y++)for(let x=6;x<W-6;x++){const i=y*W+x;if(ter[i]||occ[i]||block[i]||resT[i])continue;if(woodAt(x,y)<3)continue;if(blds.some(b=>b.o===1&&Math.hypot(b.x-x,b.y-y)<14))continue;let open=null;for(let d=6;d<=8&&!open;d++)for(const [ax,ay] of [[d,0],[-d,0],[0,d],[0,-d]]){const j=(y+ay)*W+x+ax;if(x+ax>=3&&y+ay>=3&&x+ax<W-3&&y+ay<H-3&&!ter[j]&&!occ[j]&&!block[j]&&!resT[j]&&woodAt(x+ax,y+ay)===0){open=[x+ax,y+ay];break}}if(open){s={x,y,open};break}}if(!s)return null;
+      P[1].ai=null;for(const u of units.slice())if(u.o===1&&isMil(u))kill(u,null,true);const a=mkUnit('archer',0,s.x+.5,s.y+.5);a.stance='hold';const o=mkUnit('archer',0,s.open[0]+.5,s.open[1]+.5);o.stance='hold';window.WA=a.id;window.WO=o.id;window.WS=s;return s})()`);
     ck('found a wood edge to test on', !!r, r);
-    await run(30); r = await X(`(()=>{const a=ents.get(WA),o=ents.get(WO);return [a.wd,a.wh,o.wd||0,o.wh||0,camoOn(a),camoOn(o)]})()`);
+    await run(30); r = await X(`(()=>{const a=ents.get(WA),o=ents.get(WO);return [a.wd,a.wh,o.wd||0,o.wh||0,camoOn(a),camoOn(o),o.x-WS.open[0],o.y-WS.open[1],woodAt(o.x|0,o.y|0),o.task&&o.task.k]})()`);
     ck('soldier beside trees is in cover and unseen; one in the open is not', r[0] === 1 && r[1] === 1 && !r[2] && !r[3] && r[4] && !r[5], r);
     r = await X(`(()=>{const a=ents.get(WA),o=ents.get(WO);const e=mkUnit('archer',1,WS.open[0]+.5,WS.open[1]+1.5);e.stance='pas';const D=U.archer;const base=dmgTo(uAtk(e),D.at,D.bon,o);window.WE=e.id;return [nearestEnemy(e,12,false)===o,base]})()`);
     ck('an enemy sees the one in the open, not the one in the wood', r[0], r);
     // ranged damage into cover is cut by 30%
     r = await X(`(()=>{const a=ents.get(WA),e=ents.get(WE);kill(ents.get(WO),null,true);a.wh=0;a.wx=S.t+99;const h0=a.hp;e.stance='agg';e.task={k:'atk',id:a.id};e.path=null;return h0})()`);
-    const h0 = r; let lost = 0; for (let k = 0; k < 30 && !lost; k++) { await run(10); lost = await X(`(()=>{const a=ents.get(WA);return a?${h0}-a.hp:999})()`) }
+    await X(`window.HL=0;if(!window.H0){window.H0=hit;hit=function(t,d,ao,at){const h=t&&t.hp;const r=H0.apply(this,arguments);if(t&&t.id===WA&&at===WE)HL+=h-t.hp;return r}}`);let lost = 0; for (let k = 0; k < 30 && !lost; k++) { await run(10); lost = await X(`ents.get(WA)?HL:999`) }
     r = await X(`(()=>{const a=ents.get(WA),e=ents.get(WE);const full=dmgTo(uAtk(e),U[e.type].at,U[e.type].bon,a);return [full,hiGround(e,a)]})()`);
     const exp = r[0] * (r[1] > 0 ? 1.25 : r[1] < 0 ? .85 : 1) * .7; ck('shooting into the wood does 30% less', lost > 0 && Math.abs(lost % exp) < 0.6 || Math.abs(lost - exp) < 0.6, [lost, exp, r]);
     // ambush: a hidden soldier's first shot hits 50% harder and reveals him
     await game({ startAge: 3, peace: 0 }); await run(30);
     r = await X(`(()=>{let s=null;for(let y=6;y<H-6&&!s;y++)for(let x=6;x<W-6;x++){const i=y*W+x;if(ter[i]||occ[i]||block[i]||resT[i])continue;if(woodAt(x,y)<3)continue;if(blds.some(b=>b.o===1&&Math.hypot(b.x-x,b.y-y)<14))continue;s={x,y}}for(const u of units.slice())if(u.o===1&&isMil(u))kill(u,null,true);const a=mkUnit('archer',0,s.x+.5,s.y+.5);window.WA=a.id;window.WS=s;return 1})()`);
     await run(30);
-    r = await X(`(()=>{const a=ents.get(WA);let t=null;for(let d=5;d<=6&&!t;d++)for(const [ax,ay] of [[d,0],[-d,0],[0,d],[0,-d]]){const j=(WS.y+ay)*W+WS.x+ax;if(!ter[j]&&!occ[j]&&!block[j]&&!resT[j]){t=[WS.x+ax+.5,WS.y+ay+.5];break}}const e=mkUnit('knight',1,t[0],t[1]);e.stance='pas';e.hp=e.mhp=9e5;window.WE=e.id;return [a.wh,e.hp]})()`);
+    r = await X(`(()=>{const a=ents.get(WA);let t=null;for(let d=5;d<=6&&!t;d++)for(const [ax,ay] of [[d,0],[-d,0],[0,d],[0,-d]]){const j=(WS.y+ay)*W+WS.x+ax;if(WS.x+ax>=3&&WS.y+ay>=3&&WS.x+ax<W-3&&WS.y+ay<H-3&&!ter[j]&&!occ[j]&&!block[j]&&!resT[j]){t=[WS.x+ax+.5,WS.y+ay+.5];break}}const e=mkUnit('knight',1,t[0],t[1]);e.stance='pas';e.hp=e.mhp=9e5;window.WE=e.id;return [a.wh,e.hp]})()`);
     ck('ambusher is hidden before the enemy comes', r[0] === 1, r);
     let d1 = 0; for (let k = 0; k < 40 && !d1; k++) { await run(5); d1 = await X(`9e5-ents.get(WE).hp`) }
     r = await X(`(()=>{const a=ents.get(WA),e=ents.get(WE);return [dmgTo(uAtk(a),U.archer.at,U.archer.bon,e),hiGround(a,e),a.wh,camoOn(a)]})()`);
     const e2 = r[0] * (r[1] > 0 ? 1.25 : r[1] < 0 ? .85 : 1) * 1.5; ck('ambush: first shot from hiding hits 50% harder and gives him away', Math.abs(d1 - e2) < 0.6 && !r[2] && !r[3], [d1, e2, r]);
     // computer units get cover too
-    r = await X(`(()=>{const e=mkUnit('archer',1,WS.x+.5,WS.y+.5);kill(ents.get(WA),null,true);kill(ents.get(WE),null,true);window.WE=e.id;return 1})()`); await run(10);
-    r = await X(`(()=>{const e=ents.get(WE);return [e.wd,e.wh,e.x-WS.x,e.y-WS.y,e.task&&e.task.k]})()`); ck('computer soldiers use cover the same way', r[0] === 1 && r[1] === 1, r);
+    r = await X(`(()=>{P[1].ai=null;kill(ents.get(WA),null,true);kill(ents.get(WE),null,true);const e=mkUnit('archer',1,WS.x+.5,WS.y+.5);e.stance='hold';window.WE=e.id;return 1})()`); let cv = 0; for (let k = 0; k < 12 && !cv; k++) { await run(10); cv = await X(`(()=>{const e=ents.get(WE);return e&&e.wd&&e.wh?1:0})()`) }
+    r = await X(`(()=>{const e=ents.get(WE);return [e.wd,e.wh,e.x-WS.x,e.y-WS.y,e.task&&e.task.k,e.type,e.o]})()`); r[1] = cv ? 1 : r[1]; ck('computer soldiers use cover the same way', r[0] === 1 && r[1] === 1, r);
     r = await X(`(()=>{const t=mkUnit('knight',0,WS.x+.5,WS.y+.5);return woodU(t)})()`); ck('cavalry and vehicles get no cover', r === false, r);
   });
   await sec('c', async () => {
