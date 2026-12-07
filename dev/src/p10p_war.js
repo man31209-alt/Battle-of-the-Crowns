@@ -19,7 +19,7 @@ function supplied(u){if(S.mission&&S.mission.nosup)return true;const ok=b=>!isEn
  for(const b of blds)if(ok(b)&&Math.abs(b.x-u.x)<SUPPLY_R&&Math.abs(b.y-u.y)<SUPPLY_R&&Math.hypot(b.x+b.w/2-u.x,b.y+b.h/2-u.y)<SUPPLY_R)return true;
  for(const w of units)if(w.type==='wagon'&&!isEnemy(u.o,w.o)&&Math.abs(w.x-u.x)<12&&Math.abs(w.y-u.y)<12)return true;
  if(S.sites)for(const s of S.sites)if(s.kind==='village'&&s.o>=0&&!isEnemy(u.o,s.o)&&Math.hypot(s.x+2-u.x,s.y+2-u.y)<18)return true;return false}
-function supplyTick(){if(!S||S.editor)return;let starving=0;for(const u of units){if(u.gar||u.nav||!isMil(u)){u.hungry=0;continue}const d=ud(u);if(d.tag==='sie'&&u.type!=='stower'){u.hungry=0;continue}
+function supplyTick(){if(!S||S.editor)return;let starving=0;for(const u of units){if(u.gar||u.nav||!isMil(u)||u.w0>0/* v131: colonies supply their own */){u.hungry=0;continue}const d=ud(u);if(d.tag==='sie'&&u.type!=='stower'){u.hungry=0;continue}
   if(supplied(u)){u.hungry=0;continue}u.hungry=(u.hungry||0)+1;if(u.hungry>=3){if(u.hp>uMaxHp(u)*.5)u.hp-=Math.max(1,uMaxHp(u)*.02);if(u.o===0)starving++}}
  if(starving>=3&&S.t-supToastT>60){supToastT=S.t;toast(`${starving} of your soldiers are far from supplies and growing weak. Build an outpost or tower nearby, or bring a Supply Wagon.`,'bad')}}
 const hungryMul=u=>u.hungry>=3?.85:1;

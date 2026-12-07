@@ -25,7 +25,7 @@ let eraSwN=0;function eraTick(){if(typeof P==='undefined'||!P)return;for(const p
 
 function spawn(b,type){const nav=!!U[type].nav;const p=freeAround(b,null,null,U[type].air?3:nav);
  if(type==='sheep'){const a=mkAnimal('sheep',p.x,p.y,b.o);a.hx=p.x;a.hy=p.y;P[b.o].st.trained++;return a}
- const u=mkUnit(type,b.o,p.x,p.y);P[b.o].st.trained++;if(b.o===0)sfx('ready');u.home={x:p.x,y:p.y};
+ const u=mkUnit(type,b.o,p.x,p.y);P[b.o].st.trained++;if(b.o===0)sfx('ready');u.home={x:p.x,y:p.y};if(S.space){const k=wAt(b.x,b.y);if(k>0){u.w0=k;calcPop(P[b.o])}}/* v131: born in a colony, so not one of Earth's people */
  const r=b.rally;if(r&&!nav){if(r.rt&&canGather(u,r.rt==='food'?'berry':r.rt)&&resT[r.ty*W+r.tx]===RT[r.rt])u.task={k:'gather',rt:r.rt,tx:r.tx,ty:r.ty};
   else if(r.bid&&ents.has(r.bid)&&canBuild(u)){const e=ents.get(r.bid);if(e.o===u.o){if(e.type==='field'&&e.built>=1)u.task={k:'field',id:e.id};else if(e.built<1)u.task={k:'build',id:e.id,q:[]};else if(B[e.type].gar)u.task={k:'gar',id:e.id}}}
   else u.task={k:'move',x:r.x,y:r.y}}
@@ -50,13 +50,13 @@ function updBld(b,dt){const d=B[b.type],p=P[b.o];
  if(b.built<1)return;
  if(d.income&&p.alive!==false){if(!p._facN||(S.tick+b.id)%40===0)p._facN=blds.filter(x=>x.o===b.o&&B[x.type].income&&x.built>=1).length||1;const g=d.income*(p.m.factory||1)*dt/Math.sqrt(p._facN);p.res.gold+=g;p.st.gath+=g}
  if(b.queue.length){const q=b.queue[0];const tm=qTime(q)/(q.u?p.m.train*(b.lvl&&UPG[b.type]&&UPG[b.type].train||1):1);
-  if(q.p<tm){q.p+=dt;if(q.t&&q.p>=tm){b.queue.shift();applyTech(p,q.t)}}
-  if(q.u&&q.p>=tm){const n=q.n||1;const room=q.u==='sheep'?n:p.popCap-p.pop;if(room>=1){const k=Math.min(n-(q.done||0),room);trainQ=q;try{for(let i=0;i<k;i++)spawn(b,q.u)}finally{trainQ=null}q.done=(q.done||0)+k;if(q.done>=n)b.queue.shift()}else if(b.o===0)toastOnce('house','You need more houses! Population is full.',20)}}
+  if(q.p<tm){q.p+=b.npw?dt*.5:dt;/* v131: a colony short of power works at half speed */if(q.t&&q.p>=tm){b.queue.shift();applyTech(p,q.t)}}
+  if(q.u&&q.p>=tm){const n=q.n||1;const spk=S.space?wAt(b.x,b.y):0;const room=q.u==='sheep'?n:spk>0?spCap(b.o,spk)-spHere(b.o,spk):p.popCap-p.pop;/* v131: a colony has its own limit */if(room>=1){const k=Math.min(n-(q.done||0),room);trainQ=q;try{for(let i=0;i<k;i++)spawn(b,q.u)}finally{trainQ=null}q.done=(q.done||0)+k;if(q.done>=n)b.queue.shift()}else if(b.o===0)toastOnce(spk>0?'dome'+spk:'house',spk>0?'The colony is full: build a Living Dome.':'You need more houses! Population is full.',20)}}
  if(d.gate&&b.built>=1){if((S.tick+b.id)%4===0){let near=false;if(!b.locked)for(const u of units){if(u.gar||u.air||!gateFriend(b,u.o))continue;if(rectDist(u.x,u.y,b.x,b.y,b.w,b.h)<1.5){near=true;break}}if(near&&!b.openT)sfx(stoneGate(b.type)?'chain':'creak',b.x+b.w/2,b.y+b.h/2);b.openT=near?1:0}b.open=(b.open||0)+clamp((b.openT||0)-(b.open||0),-dt*(stoneGate(b.type)?1.1:1.8),dt*(stoneGate(b.type)?1.1:1.8))}
  if(b.cp<cpMax(b)&&(!b.capT||S.t-b.capT>1.5))b.cp=Math.min(cpMax(b),b.cp+(3+b.gar.length*2)*dt);
  if(b.gar.length){const h=(d.heal||1)*p.m.heal*dt;for(const id of b.gar){const u=ents.get(id);if(u&&u.hp<uMaxHp(u))u.hp=Math.min(uMaxHp(u),u.hp+h)}}
  if(!peaceO(b.o)&&b.built>=1&&(S.tick+b.id)%20===0&&((d.wall&&p.m.spikes)||(p.m.boil&&(b.type==='tower'||b.type==='castle'||stoneGate(b.type)))))scald(b,p);
- const A=d.arr&&bArr(b);/* v128: the gun a building fires steps up with its owner's age (ERA_ARR) */if(A&&!peaceO(b.o)&&(!d.wall||b.gar.length)){b.cd-=dt;if(b.cd<=0){const r=A.r+p.m.rng+(b.lvl&&UPG[b.type]&&UPG[b.type].rng||0)+Math.max(b.w,b.h)/2+((b.type==='tower'||b.type==='castle')?(p.m.towerRng||0):0);const c=ec(b);let e=null,bd=r;
+ const A=d.arr&&bArr(b);/* v128: the gun a building fires steps up with its owner's age (ERA_ARR) */if(A&&!peaceO(b.o)&&(!d.wall||b.gar.length)&&!b.npw/* v131: no power, no laser */){b.cd-=dt;if(b.cd<=0){const r=A.r+p.m.rng+(b.lvl&&UPG[b.type]&&UPG[b.type].rng||0)+Math.max(b.w,b.h)/2+((b.type==='tower'||b.type==='castle')?(p.m.towerRng||0):0);const c=ec(b);let e=null,bd=r;
   for(const u of units){if(!isEnemy(b.o,u.o)||u.gar||(A.air&&!u.air)||((u.type==="spy"||U[u.type].sneak)&&!(u.exposed>S.t))||camoOn(u))continue;const dd=Math.hypot(u.x-c.x,u.y-c.y);if(dd<bd){bd=dd;e=u}}
   if(e){const n=A.fix?A.n:Math.min(14,(b.lvl&&UPG[b.type]&&UPG[b.type].arr||0)+A.n+(A.n?p.m.towerArr*(b.type==='tower'||b.type==='sentry'?1:0):0)+b.gar.filter(id=>{const g=ents.get(id);return g&&ud(g).tag!=='vil'||b.type==='tc'}).length),a=A.a+p.m.atk.p;
    for(let k=0;k<n;k++)shoot(c.x+(Math.random()-.5)*b.w*.6,c.y-.8-(Math.random()*.4),e,dmgTo(a,'p',A.bon||null,e),b.o,b.id,A.kind||'arrow',A.kind==='ball'?.8:0);b.cd=A.cd||2}else b.cd=.4}}}

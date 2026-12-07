@@ -1638,3 +1638,6 @@ v126  16 paintings (robot, robodog, ugv, ucav, stealth, juggernaut, landship, ti
 v128  3 paintings (sea fort: industrial, modern, robotic)  ~$0.15
 v129  20 paintings (c17, tanker, mheli, hheli, glider, balloon, apc, hover, minelayer front+back; helipad, forward airstrip)  ~$1.00
 v130  10 paintings (pilot, recovery vehicle, sapper front+back; tank trap, barrage balloon, camouflage net, counter-battery radar)  ~$0.50
+v131  17 paintings (worker robot, space trooper, armed rover front+back; launch pad, habitat, living dome, solar array, greenhouse, helium depot, laser turret, fusion plant; Helium-3 deposit; Moon and Mars ground)  ~$0.90
+v131b 5 paintings (battery bank, rover garage, jamming mast, shield dome; ice deposit)  ~$0.25
+v131c 6 paintings (space rocket, exhaust flame, launch smoke, lift-off backdrops for Earth, Moon and Mars)  ~$0.35

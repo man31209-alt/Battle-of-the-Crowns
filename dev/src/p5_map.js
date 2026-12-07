@@ -114,7 +114,7 @@ function renderGround(seed,rc){const S2=Math.max(10,Math.min(20,Math.floor(3072/
   if(foam>0){const k=clamp(foam,0,1)*.55;r=r+(235-r)*k;gg=gg+(242-gg)*k;b=b+(245-b)*k}
   const o=((y-py0)*pw+(x-px0))*4;d[o]=r;d[o+1]=gg;d[o+2]=b;d[o+3]=255}
  g.putImageData(id,px0,py0);if(rc){g.save();g.beginPath();g.rect(px0,py0,pw,ph);g.clip()}
- g.globalAlpha=.5;const tuft=S.biome==='desert'?['#b09050','#8a7a3a']:S.biome==='steppe'?['#c4b860','#7a7a30']:S.biome==='snow'?['#ffffff','#b8c4d0']:['#a3c460','#3f6a24'];
+ g.globalAlpha=.5;const tuft=S.biome==='moon'?['#a4a4aa','#7c7c84']:S.biome==='mars'?['#c88a60','#8a4a34']:S.biome==='desert'?['#b09050','#8a7a3a']:S.biome==='steppe'?['#c4b860','#7a7a30']:S.biome==='snow'?['#ffffff','#b8c4d0']:['#a3c460','#3f6a24'];
  const sh2=S.biome==='snow'?'rgba(90,110,130,.5)':'rgba(20,40,8,.55)';for(let k=0;k<W*W*2.4*frac;k++){const x=px0+r2()*pw,y=py0+r2()*ph,ti=((y/S2)|0)*W+((x/S2)|0);if(resT[ti]||ter[ti]===1||ter[ti]===4||ter[ti]===3)continue;if(dirtM&&dirtM[ti]&&r2()<.85)continue;const hh=2+r2()*2.6,lean=(r2()-.5)*1.2;g.fillStyle=sh2;g.fillRect(x+.6,y+.4,1,hh*.6);g.fillStyle=tuft[k%2];g.beginPath();g.moveTo(x,y+hh);g.lineTo(x+lean,y);g.lineTo(x+1.2,y+hh);g.fill()}
  for(let k=0;k<W*W*.5*frac;k++){const x=px0+r2()*pw,y=py0+r2()*ph,ti=((y/S2)|0)*W+((x/S2)|0);if(!(dirtM&&dirtM[ti])&&ter[ti]!==3)continue;if(ter[ti]===1)continue;const s=.7+r2()*1.3;g.fillStyle='rgba(60,45,30,.5)';g.fillRect(x+.5,y+.5,s,s*.7);g.fillStyle='rgba(225,210,180,.55)';g.fillRect(x,y,s,s*.7)}
  if(S.biome==='temp')for(let k=0;k<W*W*.03*frac;k++){const x=px0+r2()*pw,y=py0+r2()*ph,ti=((y/S2)|0)*W+((x/S2)|0);if(resT[ti]||ter[ti]===1)continue;g.fillStyle=['#e8e2a0','#d9a0c8','#f4f0e6'][k%3];g.fillRect(x,y,1.4,1.4)}g.globalAlpha=1;if(rc)g.restore()}

@@ -29,6 +29,7 @@ function decoFor(i,x,y,h){const t=ter[i];if(resT[i]&&resT[i]!==5)return null;if(
  if(nearT(4))return r<70?'scree':null;
  if(t===3)return r<22?'shells':null;
  if(dirtM&&dirtM[i])return r<14?'pebbles':null;
+ if(S.space&&wAt(x,y)>0)return r<16?'pebbles':null;/* v131: nothing grows on the Moon or Mars */
  const b=S.biome;
  if(b==='desert')return r<18?'pebbles':r<30?'tuft':r<38?'bush':r<46?'cracks':null;
  if(b==='snow')return r<14?'tuft':r<24?'pebbles':r<30?'bush':null;

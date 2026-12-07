@@ -2,8 +2,8 @@
 /* ---------- fog ---------- */
 function computeFog(){if(S&&(S.spectate||(S.opts&&S.opts.nofog&&!S.hot))){vis.fill(1);explored.fill(1);return}if(S&&S.opts&&S.opts.reveal&&!S.hot)explored.fill(1);vis.fill(0);const mark=(cx,cy,r)=>{const r2=r*r+r;const x0=Math.max(0,Math.floor(cx-r)),x1=Math.min(W-1,Math.ceil(cx+r)),y0=Math.max(0,Math.floor(cy-r)),y1=Math.min(H-1,Math.ceil(cy+r));
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const dx=x+.5-cx,dy=y+.5-cy;if(dx*dx+dy*dy<=r2){const i=y*W+x;vis[i]=1;explored[i]=1}}};
- const nl=1-.2*nightF();for(const u of units)if(myTeam(u.o)&&!u.gar)mark(u.x,u.y,ud(u).los*nl*(S.wx&&S.wx.k==='fog'?.6:1));
- for(const b of blds)if(myTeam(b.o))mark(b.x+b.w/2,b.y+b.h/2,(v120Los(b)+Math.max(b.w,b.h)/2)*(S.wx&&S.wx.k==='fog'?.7:1));v120Fog(mark);
+ const nl=1-.2*nightF();for(const u of units)if(myTeam(u.o)&&!u.gar){const off=S.space&&wAt(u.x,u.y)>0;/* v131: no night or fog off Earth */mark(u.x,u.y,ud(u).los*(off?1:nl*(S.wx&&S.wx.k==='fog'?.6:1)))}
+ for(const b of blds)if(myTeam(b.o))mark(b.x+b.w/2,b.y+b.h/2,(v120Los(b)+Math.max(b.w,b.h)/2)*(S.wx&&S.wx.k==='fog'&&!(S.space&&wAt(b.x,b.y)>0)?.7:1));v120Fog(mark);
  for(const a of animals)if(a.o===0)mark(a.x,a.y,3);
  const d=fogImg.data;for(let i=0;i<N;i++){d[i*4+3]=vis[i]?0:explored[i]?118:255}fogCtx.putImageData(fogImg,0,0)}
 
