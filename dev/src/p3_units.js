@@ -42,7 +42,7 @@ function nearestEnemy(u,r,withBld){if(peace())return null;let best=null,bd=r;con
 function nearestEnemyBld(u,r){let best=null,bd=r;for(const b of blds){if(!isEnemy(u.o,b.o)||B[b.type].flat)continue;const d=rectDist(u.x,u.y,b.x,b.y,b.w,b.h);if(d<bd){bd=d;best=b}}return best}
 const capturer=u=>{const t=ud(u).tag;return (t==='inf'||t==='cav')&&!uRng(u)};
 const capturable=b=>!B[b.type].nocap&&b.built>=1;
-function convert(b,no){const old=b.o;if(no!==old)noteFoe(b,no);/* v126: a capture counts as the last blow when the owner then falls */for(const it of b.queue){const pp=P[old];if(!pp)continue;const c=it.cost||(it.u?costOf(pp,U[it.u].cost,'u',it.u):costOf(pp,TECH[it.t].cost,'t'));refund(pp,c,it.done?1-it.done/(it.n||1):1)}b.queue=[];ejectAll(b);b.slots=[];b.rally=null;b.o=no;b.cp=Math.round(cpMax(b)*.3);b.hp=Math.min(b.hp,bMaxHp(b));
+function convert(b,no){const old=b.o;if(no!==old)noteFoe(b,no,b.type==='tc'||b.type==='castle'||b.type==='wonder');/* v126: a capture counts as the last blow when the owner then falls */for(const it of b.queue){const pp=P[old];if(!pp)continue;const c=it.cost||(it.u?costOf(pp,U[it.u].cost,'u',it.u):costOf(pp,TECH[it.t].cost,'t'));refund(pp,c,it.done?1-it.done/(it.n||1):1)}b.queue=[];ejectAll(b);b.slots=[];b.rally=null;b.o=no;b.cp=Math.round(cpMax(b)*.3);b.hp=Math.min(b.hp,bMaxHp(b));
  P[no].st.captured=(P[no].st.captured||0)+1;calcPop(P[old]);calcPop(P[no]);terrDirty=true;
  if(old===0)toast('Your '+B[b.type].n.toLowerCase()+' was captured!','bad',ec(b));else if(no===0)toast(B[b.type].n+' captured!','good');
  if(b.type==='wonder')b.wonderT=S.t;const k=sel.indexOf(b.id);if(k>=0)panelDirty=true}

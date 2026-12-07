@@ -76,7 +76,7 @@ function hit(t,d,ao,aid){if(t.dead)return;d=v120Hit(t,d,ao,aid);if(ao>=0){noteHi
  if(t.o===0&&ao!==0&&ao>=0)alertAttack(t);
  if(t.k==='u'&&t.hp>0&&a&&a.k==='u'&&canFight(t)&&ud(t).tag!=='sie'&&t.stance!=='pas'&&(!t.task||t.task.auto)&&!(a.nav&&!uRng(t))&&!(a.noR&&a.noR[t.o]>S.t&&!(t.task&&t.task.id===aid))&&canHitTarget(t,a)&&!(t.task&&t.task.k==='atk'&&t.task.id===aid))t.task={k:'atk',id:aid,auto:1,resume:t.task&&t.task.resume};
  if(t.hp<=0){if(a){gainXp(a,12);noteKill(a)}kill(t,ao)}}
-function kill(e,by,silent){if(e.dead)return;e.dead=true;ents.delete(e.id);v120Kill(e,by,silent);if(e.k==='b'&&e.br)bridgeGone(e);if(e.k==='u'&&e.type==='train'&&!silent&&by!=null&&by>=0)trainLoot(e,by);if(!silent)noteAIKill(e,by);if(e.k==='u'){const cap=!silent&&tryCapture(e,by);if(e.vn&&!cap)vetDeath(e);noteDeath(e);noteFallen(e)}
+function kill(e,by,silent){if(e.dead)return;if(!silent)noteKey(e,by);e.dead=true;ents.delete(e.id);v120Kill(e,by,silent);if(e.k==='b'&&e.br)bridgeGone(e);if(e.k==='u'&&e.type==='train'&&!silent&&by!=null&&by>=0)trainLoot(e,by);if(!silent)noteAIKill(e,by);if(e.k==='u'){const cap=!silent&&tryCapture(e,by);if(e.vn&&!cap)vetDeath(e);noteDeath(e);noteFallen(e)}
  if(e.k==='u'){units.splice(units.indexOf(e),1);P[e.o].pop--;P[e.o].st.lost++;if(by!=null&&by>=0&&P[by])P[by].st.kills++;if(P[e.o].hero===e.id)P[e.o].hero=0;
   if(e.gar){const b=ents.get(e.gar);if(b)b.gar=b.gar.filter(i=>i!==e.id)}
   if(e.cargo)for(const id of e.cargo){const c=ents.get(id);if(c){c.gar=0;kill(c,by,true)}}if(e.k==='u'&&(e.air||(ud(e).tag==='sie'&&ud(e).ph>=7))){fx.push({k:'boom',x:e.x,y:e.y,t:0,life:.8,s:1.3,air:e.air?1:0});sfx('boom',e.x,e.y)}fx.push({k:e.nav&&!e.air?'sink':'die',x:e.x,y:e.y,t:0,life:e.nav&&!e.air?2:1.2,c:PCOL[e.o]});if(!silent)sfx('die',e.x,e.y)}

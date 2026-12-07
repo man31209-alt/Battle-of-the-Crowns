@@ -59,8 +59,10 @@ function v126Tick(){if(!S||!running)return;bossTick();if(!S.free)return;
  if(P.some(p=>p.i&&p.alive&&isEnemy(0,p.i))){freeEnd();return}/* there is an enemy again: an ordinary war, which can be won again */
  if(S.tick%200===3)freeAllyTick();if(S.free&&S.invAt&&S.t>=S.invAt&&S.tick%100===3){S.invAt=invade()?0:S.t+120}}
 /* --- a fallen rival's town passes to whoever beat them --- */
-function noteFoe(t,ao){if(ao>=0&&t.o>=0&&t.o!==ao&&S)(S.lh||(S.lh={}))[t.o]=ao}
-function takeTown(p){const v=S&&S.lh?S.lh[p.i]:null;if(v==null||!P[v]||!P[v].alive||v===p.i||!isEnemy(v,p.i))return 0;let n=0;for(const b of blds.slice()){if(b.o!==p.i||b.dead||!capturable(b))continue;convert(b,v);b.cp=cpMax(b);n++}
+function noteFoe(t,ao,key){if(ao>=0&&t.o>=0&&t.o!==ao&&S){(S.lh||(S.lh={}))[t.o]=ao;if(key)(S.lk||(S.lk={}))[t.o]=ao}}
+/* the decisive blow: whoever destroys or captures a town centre, castle or wonder, or kills a builder or the king, is remembered ahead of the last one to land any hit */
+function noteKey(e,by){if(by==null||!(by>=0)||!S||!(e.o>=0)||e.o===by)return;const p=P[e.o];if(e.k==='b'?(e.type==='tc'||e.type==='castle'||e.type==='wonder'):e.k==='u'&&(canBuild(e)||(p&&p.king===e.id)))(S.lk||(S.lk={}))[e.o]=by}
+function takeTown(p){const ok=v=>v!=null&&P[v]&&P[v].alive&&v!==p.i&&isEnemy(v,p.i);let v=S&&S.lk?S.lk[p.i]:null;if(!ok(v))v=S&&S.lh?S.lh[p.i]:null;if(!ok(v))return 0;let n=0;for(const b of blds.slice()){if(b.o!==p.i||b.dead||!capturable(b))continue;convert(b,v);b.cp=cpMax(b);n++}
  if(n&&v===0)toast('The '+p.civN+' are beaten: their '+n+' remaining building'+(n>1?'s are':' is')+' now yours.','good');else if(n&&myTeam(v))toast('Your ally the '+P[v].civN+' takes over what is left of the '+p.civN+'.','good');return n}
 /* ---------- woods as cover: foot soldiers beside trees are harder to shoot, and when they stand still nobody sees them until close ---------- */
 const woodU=u=>!u.air&&!u.nav&&!u.gar&&isMil(u)&&(ud(u).tag==='inf'||ud(u).tag==='arc');

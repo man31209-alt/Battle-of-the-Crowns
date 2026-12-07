@@ -460,7 +460,7 @@ function hit(t,d,ao,aid){if(t.dead)return;d=v120Hit(t,d,ao,aid);if(ao>=0){noteHi
  if(t.o===0&&ao!==0&&ao>=0)alertAttack(t);
  if(t.k==='u'&&t.hp>0&&a&&a.k==='u'&&canFight(t)&&ud(t).tag!=='sie'&&t.stance!=='pas'&&(!t.task||t.task.auto)&&!(a.nav&&!uRng(t))&&!(a.noR&&a.noR[t.o]>S.t&&!(t.task&&t.task.id===aid))&&canHitTarget(t,a)&&!(t.task&&t.task.k==='atk'&&t.task.id===aid))t.task={k:'atk',id:aid,auto:1,resume:t.task&&t.task.resume};
  if(t.hp<=0){if(a){gainXp(a,12);noteKill(a)}kill(t,ao)}}
-function kill(e,by,silent){if(e.dead)return;e.dead=true;ents.delete(e.id);v120Kill(e,by,silent);if(e.k==='b'&&e.br)bridgeGone(e);if(e.k==='u'&&e.type==='train'&&!silent&&by!=null&&by>=0)trainLoot(e,by);if(!silent)noteAIKill(e,by);if(e.k==='u'){const cap=!silent&&tryCapture(e,by);if(e.vn&&!cap)vetDeath(e);noteDeath(e);noteFallen(e)}
+function kill(e,by,silent){if(e.dead)return;if(!silent)noteKey(e,by);e.dead=true;ents.delete(e.id);v120Kill(e,by,silent);if(e.k==='b'&&e.br)bridgeGone(e);if(e.k==='u'&&e.type==='train'&&!silent&&by!=null&&by>=0)trainLoot(e,by);if(!silent)noteAIKill(e,by);if(e.k==='u'){const cap=!silent&&tryCapture(e,by);if(e.vn&&!cap)vetDeath(e);noteDeath(e);noteFallen(e)}
  if(e.k==='u'){units.splice(units.indexOf(e),1);P[e.o].pop--;P[e.o].st.lost++;if(by!=null&&by>=0&&P[by])P[by].st.kills++;if(P[e.o].hero===e.id)P[e.o].hero=0;
   if(e.gar){const b=ents.get(e.gar);if(b)b.gar=b.gar.filter(i=>i!==e.id)}
   if(e.cargo)for(const id of e.cargo){const c=ents.get(id);if(c){c.gar=0;kill(c,by,true)}}if(e.k==='u'&&(e.air||(ud(e).tag==='sie'&&ud(e).ph>=7))){fx.push({k:'boom',x:e.x,y:e.y,t:0,life:.8,s:1.3,air:e.air?1:0});sfx('boom',e.x,e.y)}fx.push({k:e.nav&&!e.air?'sink':'die',x:e.x,y:e.y,t:0,life:e.nav&&!e.air?2:1.2,c:PCOL[e.o]});if(!silent)sfx('die',e.x,e.y)}
@@ -587,7 +587,7 @@ function nearestEnemy(u,r,withBld){if(peace())return null;let best=null,bd=r;con
 function nearestEnemyBld(u,r){let best=null,bd=r;for(const b of blds){if(!isEnemy(u.o,b.o)||B[b.type].flat)continue;const d=rectDist(u.x,u.y,b.x,b.y,b.w,b.h);if(d<bd){bd=d;best=b}}return best}
 const capturer=u=>{const t=ud(u).tag;return (t==='inf'||t==='cav')&&!uRng(u)};
 const capturable=b=>!B[b.type].nocap&&b.built>=1;
-function convert(b,no){const old=b.o;if(no!==old)noteFoe(b,no);/* v126: a capture counts as the last blow when the owner then falls */for(const it of b.queue){const pp=P[old];if(!pp)continue;const c=it.cost||(it.u?costOf(pp,U[it.u].cost,'u',it.u):costOf(pp,TECH[it.t].cost,'t'));refund(pp,c,it.done?1-it.done/(it.n||1):1)}b.queue=[];ejectAll(b);b.slots=[];b.rally=null;b.o=no;b.cp=Math.round(cpMax(b)*.3);b.hp=Math.min(b.hp,bMaxHp(b));
+function convert(b,no){const old=b.o;if(no!==old)noteFoe(b,no,b.type==='tc'||b.type==='castle'||b.type==='wonder');/* v126: a capture counts as the last blow when the owner then falls */for(const it of b.queue){const pp=P[old];if(!pp)continue;const c=it.cost||(it.u?costOf(pp,U[it.u].cost,'u',it.u):costOf(pp,TECH[it.t].cost,'t'));refund(pp,c,it.done?1-it.done/(it.n||1):1)}b.queue=[];ejectAll(b);b.slots=[];b.rally=null;b.o=no;b.cp=Math.round(cpMax(b)*.3);b.hp=Math.min(b.hp,bMaxHp(b));
  P[no].st.captured=(P[no].st.captured||0)+1;calcPop(P[old]);calcPop(P[no]);terrDirty=true;
  if(old===0)toast('Your '+B[b.type].n.toLowerCase()+' was captured!','bad',ec(b));else if(no===0)toast(B[b.type].n+' captured!','good');
  if(b.type==='wonder')b.wonderT=S.t;const k=sel.indexOf(b.id);if(k>=0)panelDirty=true}
@@ -5953,8 +5953,10 @@ function v126Tick(){if(!S||!running)return;bossTick();if(!S.free)return;
  if(P.some(p=>p.i&&p.alive&&isEnemy(0,p.i))){freeEnd();return}/* there is an enemy again: an ordinary war, which can be won again */
  if(S.tick%200===3)freeAllyTick();if(S.free&&S.invAt&&S.t>=S.invAt&&S.tick%100===3){S.invAt=invade()?0:S.t+120}}
 /* --- a fallen rival's town passes to whoever beat them --- */
-function noteFoe(t,ao){if(ao>=0&&t.o>=0&&t.o!==ao&&S)(S.lh||(S.lh={}))[t.o]=ao}
-function takeTown(p){const v=S&&S.lh?S.lh[p.i]:null;if(v==null||!P[v]||!P[v].alive||v===p.i||!isEnemy(v,p.i))return 0;let n=0;for(const b of blds.slice()){if(b.o!==p.i||b.dead||!capturable(b))continue;convert(b,v);b.cp=cpMax(b);n++}
+function noteFoe(t,ao,key){if(ao>=0&&t.o>=0&&t.o!==ao&&S){(S.lh||(S.lh={}))[t.o]=ao;if(key)(S.lk||(S.lk={}))[t.o]=ao}}
+/* the decisive blow: whoever destroys or captures a town centre, castle or wonder, or kills a builder or the king, is remembered ahead of the last one to land any hit */
+function noteKey(e,by){if(by==null||!(by>=0)||!S||!(e.o>=0)||e.o===by)return;const p=P[e.o];if(e.k==='b'?(e.type==='tc'||e.type==='castle'||e.type==='wonder'):e.k==='u'&&(canBuild(e)||(p&&p.king===e.id)))(S.lk||(S.lk={}))[e.o]=by}
+function takeTown(p){const ok=v=>v!=null&&P[v]&&P[v].alive&&v!==p.i&&isEnemy(v,p.i);let v=S&&S.lk?S.lk[p.i]:null;if(!ok(v))v=S&&S.lh?S.lh[p.i]:null;if(!ok(v))return 0;let n=0;for(const b of blds.slice()){if(b.o!==p.i||b.dead||!capturable(b))continue;convert(b,v);b.cp=cpMax(b);n++}
  if(n&&v===0)toast('The '+p.civN+' are beaten: their '+n+' remaining building'+(n>1?'s are':' is')+' now yours.','good');else if(n&&myTeam(v))toast('Your ally the '+P[v].civN+' takes over what is left of the '+p.civN+'.','good');return n}
 /* ---------- woods as cover: foot soldiers beside trees are harder to shoot, and when they stand still nobody sees them until close ---------- */
 const woodU=u=>!u.air&&!u.nav&&!u.gar&&isMil(u)&&(ud(u).tag==='inf'||ud(u).tag==='arc');
