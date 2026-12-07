@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
   let pass = 0, fail = 0; const ck = (n, ok, d) => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 'FAIL ') + n + (ok ? '' : '  ' + JSON.stringify(d))) };
   const game = (o) => X(`newGame(Object.assign({civ:'english',map:'mainland',size:'m',rivals:1,allies:0,diff:1,peace:99,vmode:'conquest',res:'std',pop:200,seasons:0},${JSON.stringify(o || {})}),false);document.querySelectorAll('.screen').forEach(s=>s.hidden=true);if(!running)beginPlay();paused=false;1`);
   // helpers inside the game: an open patch near the town, spawn a block of units, wipe test units
-  const H0 = `window.T9={ids:[],open(){const tc=blds.find(b=>b.o===0&&b.type==='tc');let best=null,bd=1e9;for(let y=14;y<H-14;y+=2)for(let x=14;x<W-14;x+=2){let ok=true;for(let yy=y-9;yy<=y+9&&ok;yy++)for(let xx=x-9;xx<=x+9&&ok;xx++){const i=yy*W+xx;if(ter[i]!==0||block[i]||occ[i])ok=false}if(!ok)continue;const d=Math.hypot(x-tc.x,y-tc.y);if(d>14&&d<bd){bd=d;best={x,y}}}return best},
+  const H0 = `window.T9={ids:[],open(R,dm){R=R||9;dm=dm||14;const tc=blds.find(b=>b.o===0&&b.type==='tc');let best=null,bd=1e9;for(let y=14;y<H-14;y+=2)for(let x=14;x<W-14;x+=2){let ok=true;for(let yy=y-R;yy<=y+R&&ok;yy++)for(let xx=x-R;xx<=x+R&&ok;xx++){const i=yy*W+xx;if(ter[i]!==0||block[i]||occ[i])ok=false}if(!ok)continue;const d=Math.hypot(x-tc.x,y-tc.y);if(d>dm&&d<bd){bd=d;best={x,y}}}return best},
    mk(t,n,o,x,y){const out=[];for(let i=0;i<n;i++){const u=mkUnit(t,o,x+(i%5)*.9,y+Math.floor(i/5)*.9);u.hp=uMaxHp(u);out.push(u);this.ids.push(u.id)}return out},
    wipe(){for(const id of this.ids){const u=ents.get(id);if(u)kill(u,null,true)}this.ids=[];S.v130.bnd=[];S.v130.rings=[]},
    rows(us,f){const fx=f[0],fy=f[1];const v=us.map(u=>u.x*fx+u.y*fy).sort((a,b)=>a-b);const out=[];let last=-1e9,g=0;for(const x of v){if(x-last>.45)g++;last=x;out.push(g)}return out}};1`;
@@ -31,12 +31,11 @@ const { chromium } = require('playwright');
       const front={k:'u',type:'archer',o:1,x:t.x+f[0]*5,y:t.y+f[1]*5,fm:null},back={k:'u',type:'archer',o:1,x:t.x-f[0]*5,y:t.y-f[1]*5,fm:null},sw={k:'u',type:'longsword',o:1,x:t.x+f[0],y:t.y+f[1],fm:null};
       return {rows,ok,front:fmHit(t,100,front),back:fmHit(t,100,back),melee:fmHit(t,100,sw)}})()`);
     ck('it stands in two rows and arrows from the front do much less, from behind the same', r.rows === 2 && r.ok && Math.abs(r.front - 55) < .01 && r.back === 100 && r.melee === 100, r);
-    // real fight: archers shooting a shield wall from the front versus the same men loose
-    r = await X(`(()=>{const us=A9.map(id=>ents.get(id));const f=[us[0].fm.fx,us[0].fm.fy];let cx=0,cy=0;for(const u of us){cx+=u.x;cy+=u.y;u.stance='hold'}cx/=8;cy/=8;const ar=T9.mk('elitearcher',8,1,cx+f[0]*5-2,cy+f[1]*5);for(const a of ar)a.stance='hold';window.H0=us.reduce((s,u)=>s+u.hp,0);return 1})()`);
-    await run(300); const lossWall = await X(`H0-A9.reduce((s,id)=>s+(ents.get(id)?ents.get(id).hp:0),0)`);
-    await X(`(()=>{for(const id of A9){const u=ents.get(id);if(u){u.hp=uMaxHp(u);u.fm=null}}window.H0=A9.reduce((s,id)=>s+(ents.get(id)?ents.get(id).hp:0),0);return 1})()`);
-    await run(300); const lossLoose = await X(`H0-A9.reduce((s,id)=>s+(ents.get(id)?ents.get(id).hp:0),0)`);
-    ck('in a real fight the wall loses clearly less to archers than the same men out of formation', lossWall > 0 && lossWall < lossLoose * .85, [lossWall, lossLoose]);
+    // real fight: archers shooting the wall from the front; count what their arrows would have done and what they did
+    r = await X(`(()=>{const us=A9.map(id=>ents.get(id));const f=[us[0].fm.fx,us[0].fm.fy];let cx=0,cy=0;for(const u of us){cx+=u.x;cy+=u.y;u.stance='hold'}cx/=8;cy/=8;const ar=T9.mk('elitearcher',8,1,cx+f[0]*5-2,cy+f[1]*5);for(const a of ar)a.stance='hold';
+      window.RAW9=0;window.GOT9=0;window.FH9=fmHit;fmHit=function(t,d,a){const g=FH9(t,d,a);if(t.o===0&&t.type==='spear'&&a&&a.type==='elitearcher'){RAW9+=d;GOT9+=g}return g};return 1})()`);
+    await run(240); r = await X(`(()=>{fmHit=FH9;return [Math.round(RAW9),Math.round(GOT9)]})()`);
+    ck('in a real fight arrows from the front do 45% less to the wall', r[0] > 40 && Math.abs(r[1] / r[0] - .55) < .03, r);
     await X(`T9.wipe()`);
     // pike square against cavalry
     r = await X(`(()=>{const us=T9.mk('pikeman',8,0,O9.x-2,O9.y+3).concat(T9.mk('archer',3,0,O9.x,O9.y+5));S.form='square';groupTask(us,{x:O9.x,y:O9.y},'move');window.A9=us.map(u=>u.id);return us.every(u=>u.fm&&u.fm.k==='square')})()`);
@@ -100,6 +99,58 @@ const { chromium } = require('playwright');
     // save and load keep the formation
     r = await X(`(()=>{const us=sel.map(id=>ents.get(id));groupTask(us,{x:O9.x,y:O9.y},'move');const k0=us[0].fm.k;const ok=save('boc-t130');const ld=load('boc-t130');localStorage.removeItem('boc-t130');const u=ents.get(us[0].id);return [k0,ok,ld!==false,u&&u.fm&&u.fm.k]})()`);
     ck('formations survive saving and loading', r[0] === 'crescent' && r[1] && r[2] && r[3] === 'crescent', r);
+  }
+  if (part === 'all' || part === 'b') {
+    await game({ startAge: 9, peace: 0 }); await X(H0); await run(20); await X(`P[1].ai=null;for(const u of units.slice())if(u.o===1&&isMil(u))kill(u,null,true);window.O9=T9.open();1`);
+    // spread out
+    r = await X(`(()=>{const us=T9.mk('marine',9,0,O9.x-2,O9.y+3);S.form='spread';groupTask(us,{x:O9.x,y:O9.y},'move');window.A9=us.map(u=>u.id);return us[0].type})()`); await run(500);
+    r = await X(`(()=>{const us=A9.map(id=>ents.get(id));let mn=99;for(const a of us)for(const b of us)if(a!==b)mn=Math.min(mn,Math.hypot(a.x-b.x,a.y-b.y));const art={k:'u',type:'howitzer',o:1,x:0,y:0},inf={k:'u',type:'marine',o:1,x:0,y:0};return {mn,ok:us.every(u=>u.fm&&u.fm.ok),shell:fmHit(us[0],100,art),bullet:fmHit(us[0],100,inf),bomb:fmHit(us[0],100,null)}})()`);
+    ck('Spread out leaves wide gaps and shells and bombs do less', r.mn > 1.7 && r.ok && r.shell === 70 && r.bullet === 100 && r.bomb === 70, r);
+    await X(`T9.wipe()`);
+    // armoured spearhead
+    r = await X(`(()=>{const us=T9.mk('mbt',4,0,O9.x-3,O9.y+5).concat(T9.mk('marine',5,0,O9.x-2,O9.y+3),T9.mk('apc',1,0,O9.x+2,O9.y+5),T9.mk('rocket',2,0,O9.x+3,O9.y+3));S.form='spear';groupTask(us,{x:O9.x,y:O9.y-2},'move');window.A9=us.map(u=>u.id);return us.map(u=>u.type).join(',')})()`); await run(600);
+    r = await X(`(()=>{const us=A9.map(id=>ents.get(id));const f=[us[0].fm.fx,us[0].fm.fy];const pr=u=>u.x*f[0]+u.y*f[1];const by=t=>us.filter(u=>u.type===t).map(pr);const tk=us.filter(fmVeh),ar=us.filter(u=>u.type==='rocket'),inf=us.filter(u=>!fmVeh(u)&&u.type!=='rocket');
+      return {tk:tk.length,front:Math.min(...tk.map(pr))>Math.max(...inf.map(pr))-.3,last:Math.max(...ar.map(pr))<Math.min(...inf.map(pr))+.3,lead:Math.max(...tk.map(pr))-Math.min(...tk.map(pr))>1,d:fmHit(tk[0],100,null)}})()`);
+    ck('the spearhead puts tanks in a wedge in front, infantry and carriers behind, guns last', r.tk === 4 && r.front && r.last && r.lead && r.d === 90, r);
+    await X(`T9.wipe()`);
+    // bounding advance
+    r = await X(`(()=>{const us=T9.mk('marine',8,0,O9.x-2,O9.y+6);S.form='bound';groupTask(us,{x:O9.x,y:O9.y-6},'move');window.A9=us.map(u=>u.id);return [S.v130.bnd.length,us.filter(u=>u.fm.cover).length,us.filter(u=>u.task&&u.task.k==='move').length]})()`);
+    ck('a bounding advance starts with half moving and half covering', r[0] === 1 && r[1] === 4 && r[2] === 4, r);
+    let swaps = 0, lastCov = ''; for (let i = 0; i < 40; i++) { await run(40); const c = await X(`A9.map(id=>{const u=ents.get(id);return u&&u.fm&&u.fm.cover?1:0}).join('')`); if (c !== lastCov) { swaps++; lastCov = c } if (!(await X(`S.v130.bnd.length`))) break }
+    r = await X(`(()=>{const us=A9.map(id=>ents.get(id));const cov=us.find(u=>u.fm);cov.fm.cover=1;const d=fmHit({k:'u',type:'marine',o:1,x:0,y:0},100,cov);cov.fm.cover=0;return {left:S.v130.bnd.length,far:Math.max(...us.map(u=>Math.hypot(u.x-u.fm.tx,u.y-u.fm.ty))),d}})()`);
+    ck('the halves take turns and everyone arrives; the covering half shoots harder', swaps >= 3 && r.left === 0 && r.far < 1.6 && Math.abs(r.d - 115) < .01, [swaps, r]);
+    await X(`T9.wipe()`);
+    // fleets
+    await game({ startAge: 9, peace: 0, map: 'islands' }); await X(H0); await run(20); await X(`P[1].ai=null;for(const u of units.slice())if(u.o===1&&isMil(u))kill(u,null,true);1`);
+    r = await X(`(()=>{let p=null;for(let y=12;y<H-12&&!p;y+=2)for(let x=12;x<W-12&&!p;x+=2){let w=true;for(let dy=-9;dy<=9&&w;dy++)for(let dx=-9;dx<=9&&w;dx++)if(ter[(y+dy)*W+x+dx]!==1)w=false;if(w)p={x,y}}window.W9=p;if(!p)return null;const us=T9.mk('destroyer',5,0,p.x-2,p.y+5);S.formN='fline';groupTask(us,{x:p.x,y:p.y-4},'move');window.A9=us.map(u=>u.id);return us.every(u=>u.fm&&u.fm.k==='fline')})()`);
+    await run(700);
+    const fl = await X(`(()=>{const us=A9.map(id=>ents.get(id));const f=[us[0].fm.fx,us[0].fm.fy];const lat=us.map(u=>u.x*-f[1]+u.y*f[0]),pr=us.map(u=>u.x*f[0]+u.y*f[1]);return {w:Math.max(...lat)-Math.min(...lat),l:Math.max(...pr)-Math.min(...pr),ok:us.every(u=>u.fm.ok),d:fmHit({k:'u',type:'destroyer',o:1,x:0,y:0},100,us[0])}})()`);
+    ck('line of battle: warships in line ahead, hitting harder', r && fl.w < 1.6 && fl.l > 6 && fl.ok && Math.abs(fl.d - 110) < .01, [r, fl]);
+    await X(`T9.wipe()`);
+    r = await X(`(()=>{const p=W9;const us=T9.mk('carrier',1,0,p.x,p.y+5).concat(T9.mk('torpboat',5,0,p.x-2,p.y+7));S.formN='screen';groupTask(us,{x:p.x,y:p.y-3},'move');window.A9=us.map(u=>u.id);return us.map(u=>u.fm&&(u.fm.core?'core':u.fm.k)).join(',')})()`);
+    await run(700);
+    const sc = await X(`(()=>{const us=A9.map(id=>ents.get(id));const c=us[0];const ds=us.slice(1).map(u=>Math.hypot(u.x-c.x,u.y-c.y));return {min:Math.min(...ds),max:Math.max(...ds),d:fmHit(c,100,null)}})()`);
+    ck('escort screen: small ships ring the carrier, which takes less', /^core,screen/.test(r) && sc.min > 2 && sc.max < 6.5 && sc.d === 85, [r, sc]);
+    await X(`T9.wipe();S.formN='loose';1`);
+    // flying V
+    r = await X(`(()=>{const tc=blds.find(b=>b.o===0&&b.type==='tc');const us=[];for(const t of ['jet','jet','jet','jet','bomber','bomber']){const u=mkUnit(t,0,tc.x+us.length,tc.y-8);u.gnd=0;u.fl=null;u.alt=1;u.born=1;us.push(u);T9.ids.push(u.id)}S.formA='vee';groupTask(us,{x:tc.x+14,y:tc.y-20},'move');window.A9=us.map(u=>u.id);return us.map(u=>u.fm?u.fm.k:'-').join(',')})()`);
+    await run(60);
+    const ve = await X(`(()=>{const us=A9.map(id=>ents.get(id));const f=[us[0].fm.fx,us[0].fm.fy];const lat=u=>Math.abs((u.task?u.task.x:u.x)*-f[1]+(u.task?u.task.y:u.y)*f[0]);const js=us.filter(u=>u.type!=='bomber'),bs=us.filter(u=>u.type==='bomber');const c=js.reduce((s,u)=>s+(u.task?u.task.x:u.x)*-f[1]+(u.task?u.task.y:u.y)*f[0],0)/js.length;const off=u=>Math.abs((u.task?u.task.x:u.x)*-f[1]+(u.task?u.task.y:u.y)*f[0]-c);return {jw:Math.max(...js.map(off)),bw:Math.max(...bs.map(off)),d:(()=>{us[0].fm.ok=1;return fmHit({k:'u',type:'jet',o:1,x:0,y:0,air:1},100,us[0])})()}})()`);
+    ck('aircraft fly a V with the bombers inside, and fight aircraft better', /^vee,vee,vee,vee,vee,vee$/.test(r) && ve.jw > 1.4 && ve.bw < .8 && Math.abs(ve.d - 110) < .01, [r, ve]);
+    await X(`T9.wipe();S.formA='loose';1`);
+  }
+  if (part === 'all' || part === 'c') {
+    // the computer uses formations
+    const seen = {}; let fleet = 0, air = 0;
+    for (const age of [2, 5, 9]) {
+      await game({ startAge: age, peace: 0, diff: 2, rivals: 2, map: age === 9 ? 'islands' : 'mainland' }); await run(40);
+      for (let i = 0; i < 16; i++) { await run(900); r = await X(`(()=>{const o={};let ok=0,fl=0,ar=0;for(const u of units){if(u.o>0&&u.fm&&u.fm.ai){if(u.nav&&!u.air)fl++;else if(u.air)ar++;else{o[u.fm.k]=(o[u.fm.k]||0)+1;if(u.fm.ok)ok++}}}return {o,ok,fl,ar,t:Math.round(S.t),forms:P.filter(p=>p.ai).map(p=>p.ai.form||'')}})()`); for (const k in r.o) seen[age + ':' + k] = (seen[age + ':' + k] || 0) + r.o[k]; fleet += r.fl; air += r.ar; if (Object.keys(r.o).length && i > 5) break }
+    }
+    console.log('  seen', JSON.stringify(seen), 'fleet', fleet, 'air', air);
+    const ks = Object.keys(seen);
+    ck('computer attack waves march in a formation fitting their age', ks.some(k => /^2:/.test(k)) && ks.some(k => /^5:/.test(k)) && ks.some(k => /^9:/.test(k)) && !ks.some(k => /^9:(shield|square|volley)/.test(k)) && !ks.some(k => /^2:(spread|spear|volley)/.test(k)), seen);
+    r = await X(`(()=>{let p=null;for(let y=12;y<H-12&&!p;y+=2)for(let x=12;x<W-12&&!p;x+=2){let w=true;for(let dy=-4;dy<=4&&w;dy++)for(let dx=-4;dx<=4&&w;dx++)if(ter[(y+dy)*W+x+dx]!==1)w=false;if(w)p={x,y}}const o=P.find(q=>q.ai).i;const sh=[],ar=[];for(let i=0;i<3;i++){sh.push(mkUnit('destroyer',o,p.x+i*2-2,p.y));const j=mkUnit('jet',o,p.x+i,p.y+3);j.gnd=0;j.fl=null;j.alt=1;j.born=1;ar.push(j)}aiFormTick();return [sh.map(u=>u.fm&&u.fm.k).join(','),ar.map(u=>u.fm&&u.fm.k).join(',')]})()`);
+    ck('computer fleets keep a line and its aircraft a V', r[0] === 'fline,fline,fline' && r[1] === 'vee,vee,vee', r);
   }
   console.log('RESULT pass ' + pass + ' fail ' + fail + (errs.length ? ' ERRS ' + JSON.stringify(errs.slice(0, 4)) : '')); await b.close();
 })();
