@@ -4,7 +4,7 @@
    V120DRAW (render), v120Tap (tap), v120Command (command), v120Act (act), v120Panel/v120UnitBtns (renderPanel),
    v120Kill (kill). The computer's use of all this is in p10zg_ai120.js. */
 function V(){const v=S.v120||(S.v120={});for(const k of ['smoke','flare','eyes','plans','calls'])if(!v[k])v[k]=[];for(const k of ['emb','embBy','cd','cb'])if(!v[k])v[k]={};return v}
-let aim120=null,queueOn=false,qBusy=0,shiftQ=false;
+let aim120=null,queueOn=false,qBusy=0,shiftQ=false;/* v128: set while the placing preview checks a dragged canal, where each piece will touch the one before it */let canalChain=0;
 const dist2=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const bcx=b=>b.x+b.w/2,bcy=b=>b.y+b.h/2;
 
@@ -57,7 +57,7 @@ function v120Los(b){const l=B[b.type].los;return b.type==='radar'&&jammed(bcx(b)
 /* ---- placement rules for the new buildings ---- */
 function v120Place(type,x,y,o){const d=B[type];
  if(d.dam&&ter[y*W+x]!==2)return false;
- if(d.canal){const i=y*W+x;if(ter[i]===1||ter[i]===2||ter[i]===4)return false;if(resT[i])return false;let wet=false;for(let k=0;k<4;k++){const xx=x+DX[k],yy=y+DY[k];if(xx<0||yy<0||xx>=W||yy>=H)continue;const j=yy*W+xx;if(ter[j]===1||ter[j]===2)wet=true;const e=occ[j]&&ents.get(occ[j]);if(e&&e.k==='b'&&B[e.type].canal)wet=true}if(!wet)return false}
+ if(d.canal){const i=y*W+x;if(ter[i]===1||ter[i]===2||ter[i]===4)return false;if(resT[i])return false;let wet=false;for(let k=0;k<4;k++){const xx=x+DX[k],yy=y+DY[k];if(xx<0||yy<0||xx>=W||yy>=H)continue;const j=yy*W+xx;if(ter[j]===1||ter[j]===2)wet=true;const e=occ[j]&&ents.get(occ[j]);if(e&&e.k==='b'&&B[e.type].canal)wet=true}if(!wet&&!canalChain)return false}
  if(d.deeponly){for(let yy=y-2;yy<y+d.h+2;yy++)for(let xx=x-2;xx<x+d.w+2;xx++){if(xx<0||yy<0||xx>=W||yy>=H)continue;if(ter[yy*W+xx]!==1)return false}}
  if(d.smine){for(const b of blds)if(B[b.type].smine&&Math.abs(b.x-x)<2&&Math.abs(b.y-y)<2)return false}
  return true}

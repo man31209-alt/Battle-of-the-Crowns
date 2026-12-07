@@ -24,7 +24,7 @@ function loopFly(u,dt){let q=u.pl;if(!q||!(q.r>0)){q=u.pl=loopPick(u);if(!q)retu
 function airIdle(u,dt){u.idl=(u.idl||0)+dt;const h=airHome(u),hd=h?Math.hypot((h.k==='u'?h.x:h.x+h.w/2)-u.x,(h.k==='u'?h.y:h.y+h.h/2)-u.y):99;
  /* sent to the airfield or the carrier: land, as before */if(h&&u.lk&&hd<7){if(u.idl>2.5){u.pl=null;landStart(u)}return}
  /* a plane whose nearest home is a carrier belongs to the ship: back to the deck, as before */if(h&&h.k==='u'&&!u.pl){if(u.idl>(hd<7?2.5:9))landStart(u);return}
- if(loopPlane(u)&&(u.pl||u.idl>1.2)&&loopFly(u,dt))return;
+ if(loopPlane(u)&&(u.pl||u.idl>1.2)&&loopFly(u,dt)){u.lk=0;return}
  /* the transport helicopter, and anybody with no town to circle, go home and land as they always did */if(h&&u.idl>(hd<7?2.5:9))landStart(u)}
 function V128DRAW(cull,showAll){if(!S||S.editor||!sel.length)return;const seen=new Set();for(const id of sel){const u=ents.get(id);if(!u||u.k!=='u'||u.o!==0||!u.pl||u.task||u.gnd||u.fl)continue;const q=u.pl,k=(q.x|0)+','+(q.y|0);if(seen.has(k))continue;seen.add(k);
   ctx.save();ctx.beginPath();for(let i=0;i<=48;i++){const a=i/48*Math.PI*2,p=PJ(clamp(q.x+Math.cos(a)*q.r,1,W-1),clamp(q.y+Math.sin(a)*q.r,1,H-1),0);if(i)ctx.lineTo(p[0],p[1]);else ctx.moveTo(p[0],p[1])}ctx.setLineDash([6,5]);ctx.lineWidth=1.6;ctx.strokeStyle='rgba(159,208,255,.75)';ctx.stroke();ctx.restore()}}
@@ -33,7 +33,12 @@ function V128DRAW(cull,showAll){if(!S||S.editor||!sel.length)return;const seen=n
  $('#setList').insertAdjacentHTML('afterbegin','<h3 style="margin-top:0">Kids sandbox</h3>'+row('me','You can attack')+row('ai','The computer can attack')+'<p class="sub">'+sbxNote()+'</p>');
  $('#setList').querySelectorAll('[data-sbx]').forEach(b=>b.onclick=()=>{const [k,v]=b.dataset.sbx.split(':');sbxSet(k,+v);showSets()})}}
 function sbxSet(k,v){if(!S||!S.sandbox)return;const x=S.sbx||(S.sbx={me:0,ai:0});x[k]=v?1:0;/* a side told to hold fire drops the fights it is in */for(const u of units)if(u.task&&(u.task.k==='atk'||u.task.k==='amove')&&peaceO(u.o)){const e=u.task.k==='atk'&&ents.get(u.task.id);if(u.task.k==='amove'||!e||e.k!=='a'){u.task=null;u.path=null}}
- if(k==='ai'&&v)for(const p of P)if(p.ai){/* let off the leash: the first attack is a couple of minutes away, not at once */p.ai.nextWave=Math.max(p.ai.nextWave||0,p.ai.t+120)}}
+ /* bombing runs on their way and strikes called but not yet fired are called off too (shots already in the air still land) */for(const u of units)if(peaceO(u.o)&&u.x21&&u.x21.run){u.x21.run=null;if(u.task&&u.task.x21r){u.task=null;u.path=null}}
+ for(const u of units)if(peaceO(u.o)&&u.task&&u.task.k==='spy'){u.task=null;u.path=null}
+ if(S.v120&&S.v120.calls)S.v120.calls=S.v120.calls.filter(c=>!peaceO(c.o));
+ if(k==='ai'&&v)for(const p of P)if(p.ai){/* let off the leash: the first attack is a couple of minutes away, not at once */p.ai.nextWave=Math.min(p.ai.nextWave||0,Math.max(p.ai.t+120,sbxWave(p)))}}
+/* the sandbox's endless ceasefire is not part of the computer's own timetable: its first attack comes when a gentle computer's would */
+function sbxWave(p){return Math.round([900,620,430,330][p.ai.diff||0]*.5)}
 /* ---- the sea fort keeps up with the times: cannon, then naval guns, then turrets, then rail guns ---- */
 ERA_ARR.seafort=[[6,{n:2,r:12.5,a:62,kind:'ball',cd:4,fix:1,bon:{shp:105,sie:25}}],[8,{n:2,r:14,a:92,kind:'ball',cd:3.8,fix:1,bon:{shp:165,sie:45}}],[10,{n:3,r:16,a:115,kind:'ball',cd:3.4,fix:1,bon:{shp:230,sie:70}}]];
 ERA_NAME.b.seafort=[[6,'Sea Battery'],[8,'Sea Fortress'],[10,'Sea Citadel']];eraNames();

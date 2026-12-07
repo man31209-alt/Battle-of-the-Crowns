@@ -96,7 +96,7 @@ function beginPlay(){running=true;paused=false;lastAtk=null;pierPurge();$('#chat
 function setSpeedUI(){$('#speed').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.s===S.speed))}
 $('#newBtn').onclick=()=>{if(typeof sbSetup!=='undefined'&&sbSetup)startSandbox();else startGame()};
 $('#contBtn').onclick=()=>{$('#loading').hidden=false;setTimeout(()=>{const ok=load();$('#loading').hidden=true;if(ok){$('#title').hidden=true;beginPlay();toast('Welcome back.','good')}else{toast('That save could not be loaded','bad');$('#contBtn').hidden=true}},30)};
-$('#againBtn').onclick=startGame;$('#endTitleBtn').onclick=showTitle;
+$('#againBtn').onclick=()=>{if(S&&S.sandbox)startSandbox();else startGame()};$('#endTitleBtn').onclick=showTitle;
 $('#menuBtn').onclick=()=>{paused=true;save();setSpeedUI();{const e=$('#perfLine');if(e)e.textContent=perfText()}$('#pause').hidden=false};
 $('#resumeBtn').onclick=()=>{paused=false;$('#pause').hidden=true;setSpeedLbl()};
 $('#quitBtn').onclick=()=>{save();showTitle()};

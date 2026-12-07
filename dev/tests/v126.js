@@ -16,7 +16,7 @@ const { chromium } = require('playwright');
     r = await X(`(()=>{const tc=blds.find(b=>b.o===0&&b.type==='tc');const me=[];for(let k=0;k<3;k++){const u=mkUnit('spear',0,tc.x+12+k,tc.y+12);u.hp=uMaxHp(u)*.1+200;me.push(u.id)}for(let k=0;k<14;k++){const e=mkUnit('spear',1,tc.x+12+(k%7),tc.y+14+(k>>3));e.stance='pas'}window.ME=me;return 1})()`);
     let fled = 0; for (let k = 0; k < 10; k++) { await run(20); fled += await X(`units.filter(u=>u.o===0&&u.flee>S.t).length`) }
     ck('no fleeing: hurt and outnumbered soldiers stand', fled === 0, fled);
-    r = await X(`[AIRFUEL.jet,AIRFUEL.biplane,AIRFUEL.drone]`); ck('aircraft fuel (v128: 45 minutes, drones 90)', r[0] === 2700 && r[1] === 2700 && r[2] === 5400, r);
+    r = await X(`[AIRFUEL.jet,AIRFUEL.biplane,AIRFUEL.drone]`); ck('aircraft fuel (v128: 45 minutes, drones 90)', r[0] === 4050 && r[1] === 4050 && r[2] === 8100, r);
     // keep playing
     await game({ allies: 1, rivals: 1, startAge: 3 }); await run(40);
     r = await X(`[myTeam(1),P.length,S.allies]`); ck('setup: one ally, one rival', r[0] && r[1] === 3, r);
@@ -108,7 +108,7 @@ const { chromium } = require('playwright');
     r = await X(`(()=>{const out={};const mk=(bt,ut)=>{const b=blds.find(q=>q.o===0&&q.type===bt&&q.built>=1);if(!b){out[ut]='no '+bt;return}b.queue=[{u:ut,p:0,n:1}]};mk('barracks','robot');mk('factory','ugv');mk('airfield','ucav');return out})()`);
     for (let k = 0; k < 20; k++) { await run(200); if (await X(`['robot','ugv','ucav'].every(t=>units.some(u=>u.o===0&&u.type===t))`)) break }
     r = await X(`['robot','ugv','ucav'].map(t=>units.filter(u=>u.o===0&&u.type===t).length)`); ck('robot, robot tank and combat drone come out of their buildings', r.every(n => n >= 1), r);
-    r = await X(`(()=>{const d=units.find(u=>u.o===0&&u.type==='ucav');return [d.air,AIRFUEL.ucav,d.fuel>100||d.fuel==null]})()`); ck('combat drone flies and has fuel', r[0] === 1 && r[1] === 5400, r);
+    r = await X(`(()=>{const d=units.find(u=>u.o===0&&u.type==='ucav');return [d.air,AIRFUEL.ucav,d.fuel>100||d.fuel==null]})()`); ck('combat drone flies and has fuel', r[0] === 1 && r[1] === 8100, r);
     // techs
     r = await X(`(()=>{const p=P[0];const a0=p.m.gunAtk,t0=p.m.train;for(const t of ['guided','composite','computers','aitarget','reactive','automation'])if(!p.techs.includes(t))p.techs.push(t);recomputeMods(p);return [p.m.gunAtk-a0,p.m.train>t0,B.smith.tech.includes('aitarget'),B.factory.tech.includes('automation')]})()`);
     ck('three Robotic techs apply', r[0] >= 8 && r[1] && r[2] && r[3], r);

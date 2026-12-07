@@ -2281,8 +2281,9 @@ function render(){const z=cam.z;TT=performance.now()/1000;ctx.setTransform(DPR,0
  OVERLAYS(selSet);BIRDS();
  const sb=sel.length===1&&ents.get(sel[0]);if(sb&&sb.k==='b'&&sb.o===0&&sb.rally){const q=PJ(sb.rally.x,sb.rally.y,0);flagAt(q[0],q[1])}
  if(placing&&placing.tx!=null){const d=B[placing.type];const tiles=lineDrag(d)?wallLine(placing.ax??placing.tx,placing.ay??placing.ty,placing.tx,placing.ty):[[placing.tx,placing.ty]];
+  /* v128: a dragged canal is judged the way it will be dug: from the water end, each piece touching the one before, stopping at the first gap */let cOk=null;if(d.canal&&tiles.length>1){cOk=new Map();let ts=tiles;if(!canPlace(placing.type,ts[0][0],ts[0][1],0,false))ts=ts.slice().reverse();let prev=0,cut=0;for(const [x,y] of ts){canalChain=prev;let ok=false;try{ok=!cut&&canPlace(placing.type,x,y,0,false)}finally{canalChain=0}if(!ok&&prev)cut=1;prev=ok?1:0;cOk.set(x+','+y,ok)}}
   tiles.sort((a,b)=>a[0]+a[1]-b[0]-b[1]);
-  for(const [x,y] of tiles){const ok=canPlace(placing.type,x,y,0,false);if(placing.type==='airfield'){footprint(ctx,x+AIR_G.dx,y+AIR_G.dy,AIR_G.w,AIR_G.h);ctx.fillStyle=ok?'rgba(110,230,90,.22)':'rgba(240,70,50,.3)';ctx.fill();ctx.strokeStyle=ok?'#9cff7c':'#ff6a50';ctx.lineWidth=1.2;ctx.setLineDash([5,4]);ctx.stroke();ctx.setLineDash([])}footprint(ctx,x,y,d.w,d.h);ctx.fillStyle=ok?'rgba(110,230,90,.3)':'rgba(240,70,50,.4)';ctx.fill();ctx.strokeStyle=ok?'#9cff7c':'#ff6a50';ctx.lineWidth=1.5;ctx.stroke();
+  for(const [x,y] of tiles){const ok=cOk?cOk.get(x+','+y):canPlace(placing.type,x,y,0,false);if(placing.type==='airfield'){footprint(ctx,x+AIR_G.dx,y+AIR_G.dy,AIR_G.w,AIR_G.h);ctx.fillStyle=ok?'rgba(110,230,90,.22)':'rgba(240,70,50,.3)';ctx.fill();ctx.strokeStyle=ok?'#9cff7c':'#ff6a50';ctx.lineWidth=1.2;ctx.setLineDash([5,4]);ctx.stroke();ctx.setLineDash([])}footprint(ctx,x,y,d.w,d.h);ctx.fillStyle=ok?'rgba(110,230,90,.3)':'rgba(240,70,50,.4)';ctx.fill();ctx.strokeStyle=ok?'#9cff7c':'#ff6a50';ctx.lineWidth=1.5;ctx.stroke();
    ctx.globalAlpha=.6;if(d.road){const sp=placing.type==='rail'?railSprite(10):roadSprite(15),p=PJ(x,y,0);ctx.drawImage(sp,p[0]-sp.ox,p[1]-sp.oy,sp.w,sp.h)}else if(d.flat){const sp=farmSprite(d.w,d.h,0,false),p=PJ(x,y,0);ctx.drawImage(sp,p[0]-sp.ox,p[1]-sp.oy,sp.w,sp.h)}else{const c=(d.gate&&gateSprite({type:placing.type,o:0,open:0}))||bSprite(placing.type,P[0].style,0,bTier(0)),p=PJ(x,y,0);ctx.drawImage(c,p[0]-c.ox,p[1]-c.oy,c.width/c.sc,c.height/c.sc)}ctx.globalAlpha=1}}
  ctx.setTransform(DPR,0,0,DPR,0,0);
  if(gest&&gest.type==='box'){const x=Math.min(gest.sx,gest.cx),y=Math.min(gest.sy,gest.cy),w=Math.abs(gest.cx-gest.sx),h=Math.abs(gest.cy-gest.sy);ctx.fillStyle='rgba(244,240,216,.12)';ctx.fillRect(x,y,w,h);ctx.strokeStyle='#f4f0d8';ctx.lineWidth=1.5;ctx.strokeRect(x+.5,y+.5,w,h)}}
@@ -3890,7 +3891,7 @@ function mineTick(){for(const b of blds.filter(b=>B[b.type].mine&&!B[b.type].smi
   fx.push({k:'boom',x:cx,y:cy,t:0,life:.9,s:1.6});fx.push({k:'dust',x:cx,y:cy,t:0,life:1,s:1.3});sfx('boom',cx,cy);if(trip.o===0)toast('Mines! Our troops have walked into a minefield.','bad',{x:cx,y:cy});else if(b.o===0)toast('An enemy set off our mines.','good',{x:cx,y:cy});kill(b,null,true)}}
 function airBase(u){let best=null,bd=1e9;for(const c of units)if(c.o===u.o&&c.type==='carrier'&&!c.dead){const d=Math.hypot(c.x-u.x,c.y-u.y);if(d<bd){bd=d;best={x:c.x,y:c.y}}}for(const b of blds)if(b.o===u.o&&b.type==='airfield'&&b.built>=1){const d=Math.hypot(b.x+b.w/2-u.x,b.y+b.h/2-u.y);if(d<bd){bd=d;best={x:b.x+b.w/2,y:b.y+b.h/2}}}return best&&{...best,d:bd}}
 /* sorties: planes carry fuel for about a minute and a half away from an airfield or carrier, then fly home, refuel and go back to what they were doing */
-/* v128: every aircraft flies 45 minutes of game time on a tank (2700 s at normal speed), drones 90 */const AIRFUEL={biplane:2700,fighter:2700,bomber:2700,transport:2700,jet:2700,heli:2700,theli:2700,awacs:2700,drone:5400};/* v125: helicopters and drones can set down anywhere, so they never crash for want of fuel */const VTOL={heli:1,theli:1,drone:1};
+/* v128: every aircraft flies 45 real minutes on a tank at Normal speed (1.5x, so 4050 s of game time), drones 90 */const AIRFUEL={biplane:4050,fighter:4050,bomber:4050,transport:4050,jet:4050,heli:4050,theli:4050,awacs:4050,drone:8100};/* v125: helicopters and drones can set down anywhere, so they never crash for want of fuel */const VTOL={heli:1,theli:1,drone:1};
 function airTick(){const dt=DT*20;for(const u of units.slice()){if(!u.air||u.dead)continue;const mx=uMaxHp(u),fm=AIRFUEL[u.type]||0,b=airBase(u),going=u.task&&u.task.k==='move'&&u.task.rtb;
   /* wheels down: refuel and repair beside the hangar or on the deck, then go back to what we were doing */
   if(u.gnd){if(b&&(b.d<5||(u.fl&&u.fl.st==='park'&&b.d<12))){/* v125: a parking place at the far end of the apron still counts */if(u.hp<mx){u.hp=Math.min(mx,u.hp+mx*.06);if(S.tick%40===0)fx.push({k:'ring',x:u.x,y:u.y,t:0,life:.6,c:'#7ae87a'})}if(fm)u.fuel=fm;if(u.rtb&&u.hp>=mx*.95){u.rtb=0;if(u.back){const e=u.back.k==='atk'?ents.get(u.back.id):1;if(e&&!e.dead){if(!u.task){u.task=u.back;u.path=null}else if(u.task.auto&&!u.task.resume)u.task.resume=u.back/* an automatic target: go back to the saved order afterwards */}else if(u.back.resume){if(!u.task){u.task=u.back.resume;u.path=null}else if(u.task.auto&&!u.task.resume)u.task.resume=u.back.resume}u.back=null}else if(u.plb&&u.pl&&!u.task){/* v128: back up to the patrol it left to refuel */u.plb=0;u.task={k:'move',x:clamp(u.pl.x+Math.cos(u.pl.a)*u.pl.r,1,W-1),y:clamp(u.pl.y+Math.sin(u.pl.a)*u.pl.r,1,H-1),plb:1};u.path=null}else if(u.orb&&!u.task){/* v125: a refuelled drone goes back to its orbit */u.task={k:'move',x:u.orb.x,y:u.orb.y,orb:1};u.path=null}}}continue}
@@ -4025,7 +4026,7 @@ function supplyFx(g,u,p){if(!(u.hungry>=3)||(u.o!==0&&!vis[(u.y|0)*W+(u.x|0)]))r
 /* ---------- spies ---------- */
 const camoOn=u=>((u.type==='sniper'?!u.mv:u.type==='submarine')&&!u.seen&&!(u.exposed>S.t))||!!u.wh/* v126: lying in wait at the edge of a wood */||(u.type==='bomber'&&P[u.o]&&P[u.o].phase>=10&&!u.gnd&&!(u.wx>S.t)&&!(u.exposed>S.t))/* stealth bomber */;
 const spyHidden=u=>u.type==='spy'&&!(u.exposed>S.t);
-function doSpy(u,t,dt){const b=ents.get(t.id);if(!b||b.dead||!isEnemy(u.o,b.o)){u.task=null;return}if(rectDist(u.x,u.y,b.x,b.y,b.w,b.h)<1.1){u.path=null;u.task=null;spyStrike(u,b);return}
+function doSpy(u,t,dt){const b=ents.get(t.id);if(!b||b.dead||!isEnemy(u.o,b.o)||peaceO(u.o)){u.task=null;return}if(rectDist(u.x,u.y,b.x,b.y,b.w,b.h)<1.1){u.path=null;u.task=null;spyStrike(u,b);return}
  if(!u.path||!u.path.length){if(u.rp>0||pathBusy(u))return;t.n=(t.n||0)+1;if(t.n>8){u.task=null;return}u.rp=.6;pathToEnt(u,b)}step(u,dt)}
 function spyStrike(u,b){if((u.spyCd||0)>S.t){if(u.o===0)toast(`Your spy must lie low for ${Math.ceil(u.spyCd-S.t)} more seconds.`,'bad');return}u.spyCd=S.t+60;u.exposed=S.t+15;const P0=P[u.o],V=P[b.o];
  if(b.type==='tc'||b.type==='market'||b.type==='castle'){const g=Math.min(200,Math.floor(V.res.gold*.15));V.res.gold-=g;P0.res.gold+=g;if(u.o===0)toast(`Your spy stole ${g} gold from the ${V.civN}!`,'good',{x:u.x,y:u.y});else if(b.o===0)toast(`A ${P0.civN} spy stole ${g} gold from your ${B[b.type].n.toLowerCase()}!`,'bad',{x:u.x,y:u.y});if(typeof chron==='function')chron(u.o===0?`Our spy stole ${g} gold from the ${V.civN}.`:b.o===0?`A spy of the ${P0.civN} stole ${g} gold from us.`:'')}
@@ -4187,9 +4188,9 @@ csApply();
 /* ---------- sandbox (kid-friendly) ---------- */
 /* v128: the sandbox has its own setup (the New game screen with the war settings swapped for two switches): map, size, how many kingdoms, and who may fight */
 let sbSetup=0;
-function sbSetupMode(on){sbSetup=on?1:0;$('#setupH').textContent=on?'Kids sandbox':'New game';$('#suSand').hidden=!on;$('#suDiffRow').hidden=!!on;$('#suVicRow').hidden=!!on;$('#newBtn').textContent=on?'Start sandbox':'Start game'}
+function sbSetupMode(on){sbSetup=on?1:0;$('#setupH').textContent=on?'Kids sandbox':'New game';$('#suSand').hidden=!on;$('#suDiffRow').hidden=!!on;$('#suVicRow').hidden=!!on;{const n=$('#nomadSeg');if(n&&n.parentElement)n.parentElement.hidden=!!on}$('#newBtn').textContent=on?'Start sandbox':'Start game'}
 function sbxNote(){const x=S.sbx||{};return x.me&&x.ai?'Everybody may fight.':x.me?'You may attack; the computer holds its fire.':x.ai?'The computer may attack; your side holds its fire.':'Nobody will attack you.'}
-function startSandbox(){$('#title').hidden=true;$('#end').hidden=true;$('#loading').hidden=false;setTimeout(()=>{newGame(Object.assign({},SETUP,{diff:0,peace:9999,res:'high',vmode:'conquest'}),false);S.sandbox=true;S.sbx={me:SETUP.sbMe?1:0,ai:SETUP.sbAi?1:0};$('#loading').hidden=true;beginPlay();
+function startSandbox(){$('#title').hidden=true;$('#end').hidden=true;$('#loading').hidden=false;setTimeout(()=>{newGame(Object.assign({},SETUP,{diff:0,peace:9999,res:'high',vmode:'conquest'}),false);S.sandbox=true;S.sbx={me:SETUP.sbMe?1:0,ai:SETUP.sbAi?1:0};if(S.sbx.ai)for(const p of P)if(p.ai)p.ai.nextWave=Math.max(120,p.ai.nextWave-S.peace);$('#loading').hidden=true;beginPlay();
  toast('Sandbox: '+sbxNote()+' Resources never run out, and buildings go up fast. Build anything you like!','good')},30)}
 function sandboxTick(){if(!S||!S.sandbox)return;const r=P[0].res;for(const k of R4)if(r[k]<5000)r[k]=5000;for(const k of STRAT)if((r[k]||0)<200)r[k]=200}
 $('#sandBtn').onclick=()=>{sbSetupMode(1);$('#setupScr').hidden=false;const c=$('#setupScr .card');if(c)c.scrollTop=0};
@@ -4914,7 +4915,7 @@ function airGrow(b){const x=b.x-1,y=b.y-1;if(x<1||y<1||x+5>=W||y+5>=H)return;for
    V120DRAW (render), v120Tap (tap), v120Command (command), v120Act (act), v120Panel/v120UnitBtns (renderPanel),
    v120Kill (kill). The computer's use of all this is in p10zg_ai120.js. */
 function V(){const v=S.v120||(S.v120={});for(const k of ['smoke','flare','eyes','plans','calls'])if(!v[k])v[k]=[];for(const k of ['emb','embBy','cd','cb'])if(!v[k])v[k]={};return v}
-let aim120=null,queueOn=false,qBusy=0,shiftQ=false;
+let aim120=null,queueOn=false,qBusy=0,shiftQ=false;/* v128: set while the placing preview checks a dragged canal, where each piece will touch the one before it */let canalChain=0;
 const dist2=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const bcx=b=>b.x+b.w/2,bcy=b=>b.y+b.h/2;
 
@@ -4967,7 +4968,7 @@ function v120Los(b){const l=B[b.type].los;return b.type==='radar'&&jammed(bcx(b)
 /* ---- placement rules for the new buildings ---- */
 function v120Place(type,x,y,o){const d=B[type];
  if(d.dam&&ter[y*W+x]!==2)return false;
- if(d.canal){const i=y*W+x;if(ter[i]===1||ter[i]===2||ter[i]===4)return false;if(resT[i])return false;let wet=false;for(let k=0;k<4;k++){const xx=x+DX[k],yy=y+DY[k];if(xx<0||yy<0||xx>=W||yy>=H)continue;const j=yy*W+xx;if(ter[j]===1||ter[j]===2)wet=true;const e=occ[j]&&ents.get(occ[j]);if(e&&e.k==='b'&&B[e.type].canal)wet=true}if(!wet)return false}
+ if(d.canal){const i=y*W+x;if(ter[i]===1||ter[i]===2||ter[i]===4)return false;if(resT[i])return false;let wet=false;for(let k=0;k<4;k++){const xx=x+DX[k],yy=y+DY[k];if(xx<0||yy<0||xx>=W||yy>=H)continue;const j=yy*W+xx;if(ter[j]===1||ter[j]===2)wet=true;const e=occ[j]&&ents.get(occ[j]);if(e&&e.k==='b'&&B[e.type].canal)wet=true}if(!wet&&!canalChain)return false}
  if(d.deeponly){for(let yy=y-2;yy<y+d.h+2;yy++)for(let xx=x-2;xx<x+d.w+2;xx++){if(xx<0||yy<0||xx>=W||yy>=H)continue;if(ter[yy*W+xx]!==1)return false}}
  if(d.smine){for(const b of blds)if(B[b.type].smine&&Math.abs(b.x-x)<2&&Math.abs(b.y-y)<2)return false}
  return true}
@@ -5396,14 +5397,14 @@ function burnTick(){const v=V1(),L=v.burn;for(let i=L.length-1;i>=0;i--){const q
 let moatM=null,dbM=null,moatN=0;
 function moatSync(){if(!moatM||moatM.length!==N){moatM=new Uint8Array(N);dbM=new Uint8Array(N)}else if(moatN){moatM.fill(0);dbM.fill(0)}moatN=0;for(const b of blds){const d=B[b.type];if(!d.moat||b.built<1||b.dead)continue;const i=b.y*W+b.x;moatM[i]=b.o+1;if(d.dbr)dbM[i]=b.dbm===2?2:1;moatN++;if(occ[i]===b.id)block[i]=d.dbr?3:2}}
 /* v128: the owner chooses: 0 automatic, 1 held up, 2 held down */
-function dbrSet(b,m){b.dbm=m||undefined;b.locked=m===1||undefined;if(dbM)dbM[b.y*W+b.x]=m===2?2:1;for(const u of units)if(!u.air&&!u.nav&&u.path&&Math.abs(u.x-b.x)<40&&Math.abs(u.y-b.y)<40)u.path=null}
+function dbrSet(b,m){b.dbm=m||undefined;b.locked=m===1||undefined;if(dbM)dbM[b.y*W+b.x]=m===2?2:1;for(const u of units)if(!u.air&&!u.nav&&u.path)u.path=null}
 /* v124: an enemy moat or drawbridge in the way of a blocked attacker: it fills the ditch in (or breaks the bridge) to get across */
 function moatNear(u,r){let best=null,bd=r;for(const b of blds){if(!B[b.type].moat||b.dead||b.built<1||!isEnemy(u.o,b.o))continue;const d=rectDist(u.x,u.y,b.x,b.y,1,1)-(B[b.type].dbr?.6:0);if(d<bd){bd=d;best=b}}return best}
 function moatMul(u){if(!moatN||u.nav||u.air)return 1;const i=(u.y|0)*W+(u.x|0),m=moatM[i];if(!m)return 1;const fr=!isEnemy(m-1,u.o);if(dbM[i])return fr||dbM[i]===2?1:.3;return fr?.5:.3}
 function moatFill(){if(!moatN)return;for(const u of units){if(!ud(u).doze||u.gar||u.dead)continue;for(const b of blds.slice()){if(!B[b.type].moat||b.dead||!isEnemy(u.o,b.o))continue;if(Math.abs(b.x+.5-u.x)<1.4&&Math.abs(b.y+.5-u.y)<1.4){kill(b,u.o);fx.push({k:'dust',x:b.x+.5,y:b.y+.5,t:0,life:.8,s:1})}}}}
 
 /* ---- units that shoot on the move ---- */
-function skirmTick(){if(peace())return;for(const u of units){const D=ud(u);if(!D.skirm||u.gar||u.dead||!u.mv)continue;if((u.skT||0)>S.t)continue;const t=u.task;if(!t||(t.k!=='move'&&t.k!=='amove'&&t.k!=='patrol'))continue;const e=nearestEnemy(u,uRng(u),false);if(!e)continue;shoot(u.x,u.y-.35,e,dmgTo(uAtk(u),D.at,D.bon,e),u.o,u.id);u.skT=S.t+D.rate*1.25;u.face=e.x<u.x?-1:1}}
+function skirmTick(){for(const u of units){const D=ud(u);if(!D.skirm||u.gar||u.dead||!u.mv||peaceO(u.o))continue;if((u.skT||0)>S.t)continue;const t=u.task;if(!t||(t.k!=='move'&&t.k!=='amove'&&t.k!=='patrol'))continue;const e=nearestEnemy(u,uRng(u),false);if(!e)continue;shoot(u.x,u.y-.35,e,dmgTo(uAtk(u),D.at,D.bon,e),u.o,u.id);u.skT=S.t+D.rate*1.25;u.face=e.x<u.x?-1:1}}
 
 /* ---- auto-scout ---- */
 function scoutTick(){for(const u of units){const q=u.x21;if(!q||!q.auto||u.o!==0||u.dead)continue;if(u.gar||u.gnd&&u.fl){continue}if(u.task){if(u.task.auto&&!u.task.x21a){/* v124: an explorer that stops to fight goes on exploring afterwards */continue}if(!u.task.x21a&&!u.task.orb){q.auto=0;panelDirty=true;lastSig=''}else if(u.task.x21a&&explored[(u.task.y|0)*W+(u.task.x|0)]&&Math.hypot(u.task.x-u.x,u.task.y-u.y)<(ud(u).los-2)){u.task=null;u.path=null}else continue}
@@ -5937,7 +5938,7 @@ Object.assign(TECH,{
  reactive:{n:'Reactive Armour',ph:10,cost:{food:900,gold:900},tm:80,ic:'brick',req:'composite',d:'Soldiers and machines +3 armour, and +4 against bullets.',fx:m=>{m.arm[0]+=3;m.arm[1]+=4;m.marm=[3,4]}},
  automation:{n:'Automation',ph:10,cost:{wood:800,gold:1100},tm:80,ic:'wheel',req:'computers',d:'Machines do the work: units are built 25% faster and factories earn 30% more.',fx:m=>{m.train+=.25;m.factory=(m.factory||1)*1.3}}});
 B.smith.tech.push('aitarget','reactive');B.factory.tech.push('automation');
-AIRFUEL.ucav=5400;
+AIRFUEL.ucav=8100;
 const bossHas=p=>units.some(u=>u.o===p.i&&U[u.type]&&U[u.type].boss&&!u.dead)||blds.some(b=>b.o===p.i&&b.queue&&b.queue.some(q=>q.u&&U[q.u]&&U[q.u].boss));
 function bossTick(){for(const u of units){const d=U[u.type];if(!d||!d.boss||u.bossT)continue;u.bossT=1;u.r=.62;const p=P[u.o];if(u.o===0)toast('Your '+d.n+' is ready. Nothing on the field is stronger.','good',{x:u.x,y:u.y});else if(p&&isEnemy(0,u.o)&&!S.spectate){toast('Scouts report: the '+p.civN+' have built a '+d.n+'!','bad');sfx('horn');chron(`The ${p.civN} sent a ${d.n} into the field.`)}else if(p&&myTeam(u.o))toast('Your ally the '+p.civN+' has built a '+d.n+'.','good')}}
 /* ---------- v126: keep playing after victory, allies that turn, breaking an alliance, a new invader, taking over a fallen rival's town ---------- */
@@ -6037,7 +6038,7 @@ function loopFly(u,dt){let q=u.pl;if(!q||!(q.r>0)){q=u.pl=loopPick(u);if(!q)retu
 function airIdle(u,dt){u.idl=(u.idl||0)+dt;const h=airHome(u),hd=h?Math.hypot((h.k==='u'?h.x:h.x+h.w/2)-u.x,(h.k==='u'?h.y:h.y+h.h/2)-u.y):99;
  /* sent to the airfield or the carrier: land, as before */if(h&&u.lk&&hd<7){if(u.idl>2.5){u.pl=null;landStart(u)}return}
  /* a plane whose nearest home is a carrier belongs to the ship: back to the deck, as before */if(h&&h.k==='u'&&!u.pl){if(u.idl>(hd<7?2.5:9))landStart(u);return}
- if(loopPlane(u)&&(u.pl||u.idl>1.2)&&loopFly(u,dt))return;
+ if(loopPlane(u)&&(u.pl||u.idl>1.2)&&loopFly(u,dt)){u.lk=0;return}
  /* the transport helicopter, and anybody with no town to circle, go home and land as they always did */if(h&&u.idl>(hd<7?2.5:9))landStart(u)}
 function V128DRAW(cull,showAll){if(!S||S.editor||!sel.length)return;const seen=new Set();for(const id of sel){const u=ents.get(id);if(!u||u.k!=='u'||u.o!==0||!u.pl||u.task||u.gnd||u.fl)continue;const q=u.pl,k=(q.x|0)+','+(q.y|0);if(seen.has(k))continue;seen.add(k);
   ctx.save();ctx.beginPath();for(let i=0;i<=48;i++){const a=i/48*Math.PI*2,p=PJ(clamp(q.x+Math.cos(a)*q.r,1,W-1),clamp(q.y+Math.sin(a)*q.r,1,H-1),0);if(i)ctx.lineTo(p[0],p[1]);else ctx.moveTo(p[0],p[1])}ctx.setLineDash([6,5]);ctx.lineWidth=1.6;ctx.strokeStyle='rgba(159,208,255,.75)';ctx.stroke();ctx.restore()}}
@@ -6046,7 +6047,12 @@ function V128DRAW(cull,showAll){if(!S||S.editor||!sel.length)return;const seen=n
  $('#setList').insertAdjacentHTML('afterbegin','<h3 style="margin-top:0">Kids sandbox</h3>'+row('me','You can attack')+row('ai','The computer can attack')+'<p class="sub">'+sbxNote()+'</p>');
  $('#setList').querySelectorAll('[data-sbx]').forEach(b=>b.onclick=()=>{const [k,v]=b.dataset.sbx.split(':');sbxSet(k,+v);showSets()})}}
 function sbxSet(k,v){if(!S||!S.sandbox)return;const x=S.sbx||(S.sbx={me:0,ai:0});x[k]=v?1:0;/* a side told to hold fire drops the fights it is in */for(const u of units)if(u.task&&(u.task.k==='atk'||u.task.k==='amove')&&peaceO(u.o)){const e=u.task.k==='atk'&&ents.get(u.task.id);if(u.task.k==='amove'||!e||e.k!=='a'){u.task=null;u.path=null}}
- if(k==='ai'&&v)for(const p of P)if(p.ai){/* let off the leash: the first attack is a couple of minutes away, not at once */p.ai.nextWave=Math.max(p.ai.nextWave||0,p.ai.t+120)}}
+ /* bombing runs on their way and strikes called but not yet fired are called off too (shots already in the air still land) */for(const u of units)if(peaceO(u.o)&&u.x21&&u.x21.run){u.x21.run=null;if(u.task&&u.task.x21r){u.task=null;u.path=null}}
+ for(const u of units)if(peaceO(u.o)&&u.task&&u.task.k==='spy'){u.task=null;u.path=null}
+ if(S.v120&&S.v120.calls)S.v120.calls=S.v120.calls.filter(c=>!peaceO(c.o));
+ if(k==='ai'&&v)for(const p of P)if(p.ai){/* let off the leash: the first attack is a couple of minutes away, not at once */p.ai.nextWave=Math.min(p.ai.nextWave||0,Math.max(p.ai.t+120,sbxWave(p)))}}
+/* the sandbox's endless ceasefire is not part of the computer's own timetable: its first attack comes when a gentle computer's would */
+function sbxWave(p){return Math.round([900,620,430,330][p.ai.diff||0]*.5)}
 /* ---- the sea fort keeps up with the times: cannon, then naval guns, then turrets, then rail guns ---- */
 ERA_ARR.seafort=[[6,{n:2,r:12.5,a:62,kind:'ball',cd:4,fix:1,bon:{shp:105,sie:25}}],[8,{n:2,r:14,a:92,kind:'ball',cd:3.8,fix:1,bon:{shp:165,sie:45}}],[10,{n:3,r:16,a:115,kind:'ball',cd:3.4,fix:1,bon:{shp:230,sie:70}}]];
 ERA_NAME.b.seafort=[[6,'Sea Battery'],[8,'Sea Fortress'],[10,'Sea Citadel']];eraNames();
@@ -6148,7 +6154,7 @@ function beginPlay(){running=true;paused=false;lastAtk=null;pierPurge();$('#chat
 function setSpeedUI(){$('#speed').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.s===S.speed))}
 $('#newBtn').onclick=()=>{if(typeof sbSetup!=='undefined'&&sbSetup)startSandbox();else startGame()};
 $('#contBtn').onclick=()=>{$('#loading').hidden=false;setTimeout(()=>{const ok=load();$('#loading').hidden=true;if(ok){$('#title').hidden=true;beginPlay();toast('Welcome back.','good')}else{toast('That save could not be loaded','bad');$('#contBtn').hidden=true}},30)};
-$('#againBtn').onclick=startGame;$('#endTitleBtn').onclick=showTitle;
+$('#againBtn').onclick=()=>{if(S&&S.sandbox)startSandbox();else startGame()};$('#endTitleBtn').onclick=showTitle;
 $('#menuBtn').onclick=()=>{paused=true;save();setSpeedUI();{const e=$('#perfLine');if(e)e.textContent=perfText()}$('#pause').hidden=false};
 $('#resumeBtn').onclick=()=>{paused=false;$('#pause').hidden=true;setSpeedLbl()};
 $('#quitBtn').onclick=()=>{save();showTitle()};

@@ -27,7 +27,7 @@ function supplyFx(g,u,p){if(!(u.hungry>=3)||(u.o!==0&&!vis[(u.y|0)*W+(u.x|0)]))r
 /* ---------- spies ---------- */
 const camoOn=u=>((u.type==='sniper'?!u.mv:u.type==='submarine')&&!u.seen&&!(u.exposed>S.t))||!!u.wh/* v126: lying in wait at the edge of a wood */||(u.type==='bomber'&&P[u.o]&&P[u.o].phase>=10&&!u.gnd&&!(u.wx>S.t)&&!(u.exposed>S.t))/* stealth bomber */;
 const spyHidden=u=>u.type==='spy'&&!(u.exposed>S.t);
-function doSpy(u,t,dt){const b=ents.get(t.id);if(!b||b.dead||!isEnemy(u.o,b.o)){u.task=null;return}if(rectDist(u.x,u.y,b.x,b.y,b.w,b.h)<1.1){u.path=null;u.task=null;spyStrike(u,b);return}
+function doSpy(u,t,dt){const b=ents.get(t.id);if(!b||b.dead||!isEnemy(u.o,b.o)||peaceO(u.o)){u.task=null;return}if(rectDist(u.x,u.y,b.x,b.y,b.w,b.h)<1.1){u.path=null;u.task=null;spyStrike(u,b);return}
  if(!u.path||!u.path.length){if(u.rp>0||pathBusy(u))return;t.n=(t.n||0)+1;if(t.n>8){u.task=null;return}u.rp=.6;pathToEnt(u,b)}step(u,dt)}
 function spyStrike(u,b){if((u.spyCd||0)>S.t){if(u.o===0)toast(`Your spy must lie low for ${Math.ceil(u.spyCd-S.t)} more seconds.`,'bad');return}u.spyCd=S.t+60;u.exposed=S.t+15;const P0=P[u.o],V=P[b.o];
  if(b.type==='tc'||b.type==='market'||b.type==='castle'){const g=Math.min(200,Math.floor(V.res.gold*.15));V.res.gold-=g;P0.res.gold+=g;if(u.o===0)toast(`Your spy stole ${g} gold from the ${V.civN}!`,'good',{x:u.x,y:u.y});else if(b.o===0)toast(`A ${P0.civN} spy stole ${g} gold from your ${B[b.type].n.toLowerCase()}!`,'bad',{x:u.x,y:u.y});if(typeof chron==='function')chron(u.o===0?`Our spy stole ${g} gold from the ${V.civN}.`:b.o===0?`A spy of the ${P0.civN} stole ${g} gold from us.`:'')}

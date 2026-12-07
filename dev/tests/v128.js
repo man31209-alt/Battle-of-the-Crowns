@@ -50,7 +50,7 @@ const { chromium } = require('playwright');
     // ---- C: flying time and the town patrol ----
     await game({ startAge: 9, peace: 0, size: 'm' }); await run(20); await X(`P[1].ai=null;for(const u of units.slice())if(u.o===1&&isMil(u))kill(u,null,true);1`);
     r = await X(`[AIRFUEL.biplane,AIRFUEL.fighter,AIRFUEL.bomber,AIRFUEL.transport,AIRFUEL.jet,AIRFUEL.heli,AIRFUEL.theli,AIRFUEL.awacs,AIRFUEL.drone,AIRFUEL.ucav,Object.keys(U).filter(k=>U[k].air&&!AIRFUEL[k])]`);
-    ck('every aircraft carries 45 minutes of fuel, drones 90', r.slice(0, 8).every(v => v === 2700) && r[8] === 5400 && r[9] === 5400 && r[10].length === 0, r);
+    ck('every aircraft carries 45 minutes of fuel, drones 90', r.slice(0, 8).every(v => v === 4050) && r[8] === 8100 && r[9] === 8100 && r[10].length === 0, r);
     r = await X(`(()=>{const tc=blds.find(b=>b.o===0&&b.type==='tc');const ids=[];for(let k=0;k<4;k++){const u=mkUnit('jet',0,tc.x+2+k,tc.y-6);u.gnd=0;u.fl=null;u.alt=1;u.born=1;ids.push(u.id)}window.JT=ids;return townLoops(0).length})()`);
     await run(600);
     r = await X(`(()=>{const L=townLoops(0)[0];return {n:townLoops(0).length,us:JT.map(id=>{const u=ents.get(id);return {pl:!!u.pl,fl:!!u.fl,gnd:!!u.gnd,task:!!u.task,off:Math.abs(Math.hypot(u.x-L.x,u.y-L.y)-L.r)}})}})()`);
@@ -118,6 +118,10 @@ const { chromium } = require('playwright');
     r = await X(`(()=>{const a=ents.get(SB.a),w=ents.get(SB.w),f=ents.get(SB.f);return {hurt:HL.length>0,foe:f&&f.hp===SB.h[2]}})()`);
     ck('with only "The computer can attack" on: they fire, your soldiers do not', r.hurt && r.foe, r);
     await X(`paused=true;showSets();1`);
+    r = await X(`(()=>{const a=P.filter(p=>p.ai).map(p=>p.ai.nextWave-p.ai.t);sbxSet('me',1);const v=V();v.calls.push({k:'art',o:1,x:5,y:5,t0:S.t,n:0},{k:'art',o:0,x:5,y:5,t0:S.t,n:0});sbxSet('ai',0);const n1=v.calls?S.v120.calls.length:-1;const o=S.v120.calls.map(c=>c.o);sbxSet('ai',1);sbxSet('me',0);return [a,n1,o]})()`);
+    ck('with the computer let loose its first attack is minutes away, not hours', r[0].length && r[0].every(v => v < 1000), r[0]);
+    ck('a side told to hold fire has its called strikes cancelled', r[1] === 1 && r[2][0] === 0, r);
+    await X(`S.v120.calls.length=0;1`);
     r = await p.evaluate(() => { const n = document.querySelectorAll('[data-sbx]').length; const e = document.querySelector('[data-sbx="me:1"]'); e && e.click(); return [n, document.querySelector('[data-sbx="me:1"]').classList.contains('on')] });
     { const g = await X(`[S.sbx.me,S.sbx.ai,peaceO(0),peaceO(1)]`); ck('both switches are in Settings while you play, and work', r[0] === 4 && r[1] && g[0] === 1 && g[1] === 1 && !g[2] && !g[3], [r, g]) }
     await p.screenshot({ path: '/tmp/claude-0/sp/v128_sets.png' });

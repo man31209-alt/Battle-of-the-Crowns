@@ -48,9 +48,9 @@ csApply();
 /* ---------- sandbox (kid-friendly) ---------- */
 /* v128: the sandbox has its own setup (the New game screen with the war settings swapped for two switches): map, size, how many kingdoms, and who may fight */
 let sbSetup=0;
-function sbSetupMode(on){sbSetup=on?1:0;$('#setupH').textContent=on?'Kids sandbox':'New game';$('#suSand').hidden=!on;$('#suDiffRow').hidden=!!on;$('#suVicRow').hidden=!!on;$('#newBtn').textContent=on?'Start sandbox':'Start game'}
+function sbSetupMode(on){sbSetup=on?1:0;$('#setupH').textContent=on?'Kids sandbox':'New game';$('#suSand').hidden=!on;$('#suDiffRow').hidden=!!on;$('#suVicRow').hidden=!!on;{const n=$('#nomadSeg');if(n&&n.parentElement)n.parentElement.hidden=!!on}$('#newBtn').textContent=on?'Start sandbox':'Start game'}
 function sbxNote(){const x=S.sbx||{};return x.me&&x.ai?'Everybody may fight.':x.me?'You may attack; the computer holds its fire.':x.ai?'The computer may attack; your side holds its fire.':'Nobody will attack you.'}
-function startSandbox(){$('#title').hidden=true;$('#end').hidden=true;$('#loading').hidden=false;setTimeout(()=>{newGame(Object.assign({},SETUP,{diff:0,peace:9999,res:'high',vmode:'conquest'}),false);S.sandbox=true;S.sbx={me:SETUP.sbMe?1:0,ai:SETUP.sbAi?1:0};$('#loading').hidden=true;beginPlay();
+function startSandbox(){$('#title').hidden=true;$('#end').hidden=true;$('#loading').hidden=false;setTimeout(()=>{newGame(Object.assign({},SETUP,{diff:0,peace:9999,res:'high',vmode:'conquest'}),false);S.sandbox=true;S.sbx={me:SETUP.sbMe?1:0,ai:SETUP.sbAi?1:0};if(S.sbx.ai)for(const p of P)if(p.ai)p.ai.nextWave=Math.max(120,p.ai.nextWave-S.peace);$('#loading').hidden=true;beginPlay();
  toast('Sandbox: '+sbxNote()+' Resources never run out, and buildings go up fast. Build anything you like!','good')},30)}
 function sandboxTick(){if(!S||!S.sandbox)return;const r=P[0].res;for(const k of R4)if(r[k]<5000)r[k]=5000;for(const k of STRAT)if((r[k]||0)<200)r[k]=200}
 $('#sandBtn').onclick=()=>{sbSetupMode(1);$('#setupScr').hidden=false;const c=$('#setupScr .card');if(c)c.scrollTop=0};
