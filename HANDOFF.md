@@ -581,7 +581,9 @@ One file, `dev/src/p10zs_space.js`. Optional (`S.opts.space`, setup switch `#spa
 - **Governor / standing route**: `spSt(o).gov[k]`, `.route[k]`, run by `spGovern` (also for computer players) with `spBuilders`. **Fusion**: `spFusion` (`p.fus` expiry time, `p.fusOn`), cost cut in the `recomputeMods` wrapper. **Station**: `spSt(o).mod` 0..3, `spModule`, Survey (`computeFog` wrapper), `spStrike`/`spHits`.
 - **Computer**: `aiSpace(p)` every 5 s: Earth pad, an expedition paid for and sent as a flight record, colony build order through `spAiBuild` (not `aiBuild`, which would pick an Earth villager), guards, raids, Fusion Plant, station, strikes.
 - Panel buttons are `v120:sp*` handled in the `v121Act` wrapper; the panel text comes from the `v121Panel` wrapper.
-- Lesson `t13` To the Moon. Tests: `dev/tests/v131.js [a|b|c]` (player 35, computer 7, colony 13) and sweep modes `space`, `space2` in `t700_browser.js`. Paintings: `dev/art-pipeline/gen131.sh`.
+- Lesson `t13` To the Moon. Tests: `dev/tests/v131.js [a|b|c|d]` (player 35, computer 7, colony 13, review fixes 11) and sweep modes `space`, `space2` in `t700_browser.js`. Paintings: `dev/art-pipeline/gen131.sh`.
+- Saved per building: `spGo` (countdown), `spCd`, `npw` (colony short of power: set by `spColony` every 5 s, read in `updBld` to halve queue progress and silence `arr` turrets). Training completion in `updBld` uses `spCap-spHere` for a colony building, not Earth's `popCap`. `computeFog` skips night and fog for units and buildings off Earth. A pad that changes hands in a countdown cancels the launch and returns the Helium-3 to its owner.
+- CodeRabbit on PR #10: all inline findings fixed. Left alone: projectiles in the air are dropped at the moment the worlds are added (one tick, once a game), and a save made with space on is not guarded against an older build (older builds are never served again).
 - Not built: connecting tubes between domes, a start-in-space mode, more worlds. Old saves load unchanged; a game saved with space on needs v131.
 
 ## v130 (formations, field craft, army screen)

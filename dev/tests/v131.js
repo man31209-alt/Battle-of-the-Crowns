@@ -126,5 +126,34 @@ const part = process.argv[2] || 'a';
     ok('the world button flags it', await X(`!!S.space.alert&&S.space.alert.k===1`) , await X(`document.getElementById('worldBtn').className`));
     ok('lasers shoot back', await X(`units.filter(u=>u.o===1&&u.w0===1).length<6||units.some(u=>u.o===1&&u.w0===1&&u.hp<uMaxHp(u)*.8)`), await X(`units.filter(u=>u.o===1&&u.w0===1).map(u=>Math.round(u.hp))`));
   }
+  if (part === 'd') { /* review fixes: colony training with Earth full, saving in a countdown, lasers without power */
+    await start();
+    await X(`P[0].res={food:9e4,wood:9e4,gold:9e4,stone:9e4,iron:9e3,oil:9e3,he3:0};(()=>{const r=S.space.r[1];for(let y=r[1];y<r[1]+r[2];y++)for(let x=r[0];x<r[0]+r[2];x++)explored[y*W+x]=1})();1`);
+    const put = (t, dx, dy) => X(`(()=>{const r=S.space.r[1],cx=r[0]+32,cy=r[1]+32;for(let rr=0;rr<8;rr++)for(let a=0;a<12;a++){const x=(cx+${dx}+Math.cos(a)*rr)|0,y=(cy+${dy}+Math.sin(a)*rr)|0;if(canPlace('${t}',x,y,0))return mkBld('${t}',0,x,y,true).id}return 0})()`);
+    const hab = await put('hab', 0, -4), sol = await put('solar', 5, -5), las = await put('laser', -4, 4), pad = await put('spaceport', -9, 0);
+    await X(`(()=>{const t=blds.find(b=>b.o===0&&b.type==='tc');calcPop(P[0]);for(let i=0;i<260&&P[0].pop<P[0].popCap;i++){const s=spotsNear({x:t.x+2,y:t.y+6},1,0)[0];if(!s)break;mkUnit('smg',0,s.x,s.y);calcPop(P[0])}return [P[0].pop,P[0].popCap]})()`);
+    ok('Earth is full', await X(`P[0].pop>=P[0].popCap`), await X(`[P[0].pop,P[0].popCap]`));
+    await X(`(()=>{const h=ents.get(${hab});h.queue.push({u:'trooper',p:0,cost:{},n:5})})()`); await run(2600);
+    ok('the colony still trains', await X(`units.filter(u=>u.o===0&&u.type==='trooper'&&wAt(u.x,u.y)===1).length`) === 5, await X(`units.filter(u=>u.o===0&&u.type==='trooper'&&wAt(u.x,u.y)===1).length`));
+    await X(`(()=>{const h=ents.get(${hab});h.queue.push({u:'trooper',p:0,cost:{},n:20})})()`); await run(9000);
+    ok('but never past its own limit', await X(`spHere(0,1)`) === 18, await X(`[spHere(0,1),spCap(0,1)]`));
+    await X(`ents.get(${hab}).queue.length=0;1`);
+    // save in the countdown
+    await X(`(()=>{const b=ents.get(${pad});const us=units.filter(u=>u.o===0&&u.type==='trooper').slice(0,3);for(const u of us){u.task={k:'gar',id:b.id};u.path=null}})()`); await run(500);
+    ok('three aboard', await X(`ents.get(${pad}).gar.length`) === 3);
+    ok('launch home', await X(`spLaunch(ents.get(${pad}),0,null,null,0)`) === ''); await run(40);
+    await X(`paused=true;save('boc_t131');1`); await X(`load('boc_t131')`);
+    ok('countdown survives a save', await X(`!!ents.get(${pad}).spGo`)); await run(200);
+    ok('and the rocket leaves', await X(`S.space.fl.length`) === 1 && await X(`ents.get(${pad}).gar.length`) === 0);
+    await run(1400);
+    ok('and lands on Earth', await X(`units.filter(u=>u.o===0&&u.type==='trooper'&&wAt(u.x,u.y)===0).length`) === 3);
+    // an unpowered laser is dark
+    await X(`kill(ents.get(${sol}),null,true);S.sbx={ai:1,me:1};for(const u of units.slice())if(u.o===0&&wAt(u.x,u.y)===1)kill(u,null,true);1`); await run(140);
+    ok('no power flag', await X(`ents.get(${las}).npw`) === 1);
+    await X(`(()=>{const l=ents.get(${las});const s=spSpot(l.x+3,l.y+3,1);const u=mkUnit('rover',1,s.x,s.y);u.w0=1;u.stance='pas';u.task=null;window.__r=u.id})()`); await run(300);
+    ok('unpowered laser holds its fire', await X(`(()=>{const u=ents.get(window.__r);return !!u&&u.hp>=uMaxHp(u)})()`), await X(`(()=>{const u=ents.get(window.__r);return u&&[u.hp,uMaxHp(u)]})()`));
+    await put('solar', 5, -5); await run(300);
+    ok('powered again, it fires', await X(`(()=>{const u=ents.get(window.__r);return !u||u.hp<uMaxHp(u)})()`));
+  }
   console.log('errs', errs.length, errs.slice(0, 4)); console.log(fails ? 'FAILS ' + fails : 'ALL OK'); await b.close();
 })();
