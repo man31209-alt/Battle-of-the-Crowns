@@ -156,6 +156,7 @@ const { chromium } = require('playwright');
     // review fixes
     await game({ startAge: 10, rivals: 2 }); r = await X(`(()=>{for(const q of P)quickTown(q);return P.map(q=>units.filter(u=>u.o===q.i&&U[u.type].boss).length)})()`);
     ck('a ready-made army has exactly one great machine', r.every(n => n === 1), r);
+    await game({ startAge: 10, rivals: 1 }); r = await X(`(()=>{quickTown(P[1],true);return units.filter(u=>u.o===1&&U[u.type].boss).length})()`); ck('...and none when asked for none (an invader on Easy)', r === 0, r);
     await game({ startAge: 4, rivals: 1 }); r = await X(`(()=>{for(const q of P)quickTown(q);return P.map(q=>units.filter(u=>u.o===q.i&&u.type==='juggernaut').length)})()`); ck('...a Juggernaut in the earlier ages', r.every(n => n === 1), r);
     await game({ startAge: 3, rivals: 1, peace: 0 }); await run(30); await X(wipe); await run(60);
     r = await X(`[running,document.querySelector('#freeBtn').hidden]`); await p.click('#freeBtn'); await run(40);
