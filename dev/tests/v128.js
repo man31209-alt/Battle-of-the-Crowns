@@ -49,7 +49,7 @@ const { chromium } = require('playwright');
   if (part === 'all' || part === 'c') {
     // ---- C: flying time and the town patrol ----
     await game({ startAge: 9, peace: 0, size: 'm' }); await run(20); await X(`P[1].ai=null;for(const u of units.slice())if(u.o===1&&isMil(u))kill(u,null,true);1`);
-    r = await X(`[AIRFUEL.biplane,AIRFUEL.fighter,AIRFUEL.bomber,AIRFUEL.transport,AIRFUEL.jet,AIRFUEL.heli,AIRFUEL.theli,AIRFUEL.awacs,AIRFUEL.drone,AIRFUEL.ucav,Object.keys(U).filter(k=>U[k].air&&!AIRFUEL[k])]`);
+    r = await X(`[AIRFUEL.biplane,AIRFUEL.fighter,AIRFUEL.bomber,AIRFUEL.transport,AIRFUEL.jet,AIRFUEL.heli,AIRFUEL.theli,AIRFUEL.awacs,AIRFUEL.drone,AIRFUEL.ucav,Object.keys(U).filter(k=>U[k].air&&!AIRFUEL[k]&&!U[k].glide&&!U[k].tether)]`);
     ck('every aircraft carries 45 minutes of fuel, drones 90', r.slice(0, 8).every(v => v === 4050) && r[8] === 8100 && r[9] === 8100 && r[10].length === 0, r);
     r = await X(`(()=>{const tc=blds.find(b=>b.o===0&&b.type==='tc');const ids=[];for(let k=0;k<4;k++){const u=mkUnit('jet',0,tc.x+2+k,tc.y-6);u.gnd=0;u.fl=null;u.alt=1;u.born=1;ids.push(u.id)}window.JT=ids;return townLoops(0).length})()`);
     await run(600);

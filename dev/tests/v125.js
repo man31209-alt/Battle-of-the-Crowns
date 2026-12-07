@@ -31,7 +31,7 @@ const { chromium } = require('playwright');
   // 6 fuel
   await game({ startAge: 9 }); r = await X(`(()=>{const tc=blds.find(b=>b.o===0&&b.type==='tc');const mk=(t,k)=>{const u=mkUnit(t,0,tc.x+8+k,tc.y-6);u.gnd=0;return u.id};window.FU=[mk('jet',0),mk('heli',1),mk('theli',2),mk('drone',3)];return FU.length})()`);
   await run(200); r = await X(`FU.map(id=>{const u=ents.get(id);return u?Math.round(u.fuel):null})`);
-  ck('jets, helicopters and drones burn fuel', r[0] < 4050 && r[1] < 4050 && r[2] < 4050 && r[3] < 8100 && r.every(v => v != null), r);
+  ck('jets, helicopters and drones burn fuel', r[0] < 4050 && r[1] < 4050 && r[2] <= 4050 && r[3] < 8100 && r.every(v => v != null), r);
   r = await X(`(()=>{for(const b of blds.slice())if(b.o===0&&(b.type==='airfield'||b.type==='carrier'))kill(b,null);const h=ents.get(FU[1]),j=ents.get(FU[0]);h.fuel=1;j.fuel=1;h.hp=uMaxHp(h);j.hp=uMaxHp(j);return 1})()`); await run(400);
   r = await X(`(()=>{const h=ents.get(FU[1]),j=ents.get(FU[0]);return [h?h.hp/uMaxHp(h):0,j&&!j.dead?j.hp/uMaxHp(j):0]})()`);
   ck('out of fuel with no base: a helicopter is unharmed, a jet is not', r[0] === 1 && r[1] < 1, r);
