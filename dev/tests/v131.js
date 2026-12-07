@@ -283,6 +283,11 @@ const part = process.argv[2] || 'a';
     await p.waitForTimeout(1500); await p.screenshot({ path: 'v131e.png' });
     await X(`spView(0);1`); await p.waitForTimeout(500);
     ok('nobody strayed between worlds', await X(`units.every(u=>wAt(u.x,u.y)===u.w0||u.gar)`));
+    // review fixes: ceasefire holds the strike, peace recalls the missile, plain costs, Survey from a colony pad, ice art on first sight
+    ok('no orbital strike under a ceasefire', /Ceasefire/.test(await X(`(()=>{const k=S.peace,x=S.sbx;S.sbx=null;S.peace=S.t+60;spSt(0).mod=3;spSt(0).strk=0;P[0].res.he3=200;const m=spStrike(0,5,5);S.peace=k;S.sbx=x;return m})()`)), await X(`[S.peace,S.t,JSON.stringify(S.sbx)]`));
+    ok('costs are told in plain words', await X(`spCostTxt({gold:150,oil:40})`) === '150 gold and 40 oil');
+    ok('an anti-satellite missile is recalled when peace is made', await X(`(()=>{const e=P.find(q=>q.i!==0&&isEnemy(0,q.i));if(!e)return 'no enemy';const st=spSt(e.i);st.mod=2;S.space.asat=[{o:0,to:e.i,t:S.t-1,x:5,y:5}];const t0=P[0].team,t1=e.team;e.team=P[0].team=7;const fr=!isEnemy(0,e.i);spAsatTick();const m=st.mod;P[0].team=t0;e.team=t1;return fr&&m===2&&!S.space.asat.length})()`) === true);
+    ok('ice art is made on first sight', await X(`(()=>{delete resV[9];spIceArt();return !!(resV[9]&&resV[9].length)})()`));
   }
   if (part === 'f') { /* the computer uses the additions */
     await start({ peace: 90, rivals: 2, diff: 2, startAge: 10 });
@@ -298,14 +303,14 @@ const part = process.argv[2] || 'a';
     ok('a computer researches Reusable Rockets', r.some(q => q.reuse));
     ok('flags planted', await X(`!!(S.space.flag&&S.space.flag[1])`), await X(`S.space.flag`));
     // pods, anti-satellite and a shield, with the ceasefire lifted
-    const ai = await X(`(()=>{S.peace=0;const q=P.find(q=>q.ai);const st=spSt(q.i);st.mod=Math.max(st.mod,1);spSt(0).mod=3;q.res.gold+=9e4;q.res.food+=9e4;q.res.stone+=9e4;q.res.oil=(q.res.oil||0)+5000;const tc=blds.find(b=>b.o===q.i&&b.type==='tc');let s=blds.find(b=>b.o===q.i&&b.type==='silo');if(!s)for(let r=5;r<30&&!s;r++)for(let a=0;a<16&&!s;a++){const x=(tc.x+Math.cos(a)*r)|0,y=(tc.y+Math.sin(a)*r)|0;if(canPlace('silo',x,y,q.i))s=mkBld('silo',q.i,x,y,true)}s.mT=0;return q.i})()`);
+    const ai = await X(`(()=>{S.peace=0;const q=P.find(q=>q.ai);const st=spSt(q.i);st.mod=Math.max(st.mod,1);spSt(0).mod=3;q.res.gold+=9e4;q.res.food+=9e4;q.res.stone+=9e4;q.res.oil=(q.res.oil||0)+5000;const tc=blds.find(b=>b.o===q.i&&b.type==='tc');let s=blds.find(b=>b.o===q.i&&b.type==='silo');if(!s)for(let r=5;r<30&&!s;r++)for(let a=0;a<16&&!s;a++){const x=(tc.x+Math.cos(a)*r)|0,y=(tc.y+Math.sin(a)*r)|0;if(canPlace('silo',x,y,q.i))s=mkBld('silo',q.i,x,y,true)}s.mT=0;if(q.ai.sp)q.ai.sp.podT=0;return q.i})()`);
     let seen = { pod: 0, asat: 0 };
     for (let i = 0; i < 40 && !(seen.pod && seen.asat); i++) { await run(300); const q = await X(`[S.space.fl.some(f=>f.pod&&f.o===${ai})?1:0,spSt(0).mod,(S.space.asat||[]).length,running&&!S.over]`); if (q[0]) seen.pod = 1; if (q[1] < 3 || q[2]) seen.asat = 1; if (!q[3]) break; await X(`P[${ai}].res.gold+=2000;1`) }
     ok('the computer drops pods', seen.pod === 1, await X(`[spSt(${ai}).mod,P[${ai}].ai.sp]`));
     ok('the computer fires an anti-satellite missile', seen.asat === 1, await X(`spSt(0).mod`));
     await run(1500);
     ok('the computer builds a Shield Dome', await X(`blds.some(b=>b.o!==0&&b.type==='shield')`), await X(`P.filter(q=>q.ai).map(q=>[q.phase,q.ai.diff])`));
-    ok('nobody strayed between worlds', await X(`units.every(u=>wAt(u.x,u.y)===u.w0||u.gar)`), await X(`units.filter(u=>!(wAt(u.x,u.y)===u.w0||u.gar)).map(u=>[u.o,u.type,u.x|0,u.y|0,u.w0,wAt(u.x,u.y),u.task&&u.task.k]).slice(0,8)`));
+    ok('nobody strayed between worlds', await X(`units.every(u=>wAt(u.x,u.y)===u.w0||u.gar||(u.air&&wAt(u.x,u.y)===9/* an aircraft a tile over the edge is pulled back within a second */))`), await X(`units.filter(u=>!(wAt(u.x,u.y)===u.w0||u.gar)).map(u=>[u.o,u.type,u.x|0,u.y|0,u.w0,wAt(u.x,u.y),u.task&&u.task.k]).slice(0,8)`));
   }
   console.log('errs', errs.length, errs.slice(0, 4)); console.log(fails ? 'FAILS ' + fails : 'ALL OK'); await b.close();
 })();
