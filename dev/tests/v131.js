@@ -37,6 +37,7 @@ const part = process.argv[2] || 'a';
     await run(1600);
     const he = await X(`spSt(0).he3[1]`);
     ok('Helium-3 mined into the colony stock, not the treasury', he > 5 && await X(`P[0].res.he3`) === 0, he);
+    if (!(he > 5)) console.log('DIAG', JSON.stringify(await X(`({w:units.filter(u=>u.o===0&&u.type==='wbot').map(u=>[u.x|0,u.y|0,u.w0,u.task&&u.task.k,u.task&&u.task.tx,u.task&&u.task.ty,u.carry,u.gar||0,!!u.path]),d:blds.filter(b=>b.type==='he3depot').map(b=>[b.x,b.y,b.built]),r:S.space.r[1],over:S.over||0,t:S.t|0})`)));
     ok('colony cap from domes', await X(`[spCap(0,1),spPop(0,1)]`).then(v => v[0] === 18 && v[1] === 6), await X(`[spCap(0,1),spPop(0,1)]`));
     ok('habitat trains a trooper but not a villager', await X(`(()=>{const h=blds.find(b=>b.type==='hab');return unitOk(P[0],'trooper',h)&&!unitOk(P[0],'villager',h)&&!unitOk(P[0],'smg',h)})()`));
     ok('power ok with one array', await X(`spPower(0,1)`).then(v => v.ok), await X(`spPower(0,1)`));
