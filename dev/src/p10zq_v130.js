@@ -43,14 +43,15 @@ function formPlan(form,grp){const n=grp.length,sl=[];let sp=.95,cat;const rows=(
   for(let j=0;j<rest;j++){const rr=Math.floor(j/wm),c=j%wm,inRow=Math.min(wm,rest-rr*wm);sl.push([(c-(inRow-1)/2)*1.2,r0+rr*1.2])}cat=u=>{const d=ud(u);return fmVeh(u)?0:d.lift?1:d.tag==='sie'?3:2};return {slots:sl,sp,cat,keep:1}}
  else return null;return {slots:sl,sp,cat}}
 /* hand the slots out: units sorted by kind take the slots in order (front rows first), and within a row whoever is nearest that side */
-function fmAssign(grp,w,k,form,dx,dy,plan,extra){const rx=-dy,ry=dx,sp=plan.sp,slots=plan.slots,sorted=grp.slice().sort((a,b)=>plan.cat(a)-plan.cat(b));let gs=99;for(const u of grp)gs=Math.min(gs,uSpd(u));
+function fmAssign(grp,w,k,form,dx,dy,plan,extra){const rx=-dy,ry=dx,sp=plan.sp,slots=plan.slots,sorted=grp.slice().sort((a,b)=>plan.cat(a)-plan.cat(b));
  let cx=0,cy=0;for(const u of grp){cx+=u.x;cy+=u.y}cx/=grp.length;cy/=grp.length;const far=Math.hypot(w.x-cx,w.y-cy)>4,id=fmId();
  const order=plan.keep?slots.map((s,i)=>i):slots.map((s,i)=>i).sort((a,b)=>slots[a][1]-slots[b][1]||slots[a][0]-slots[b][0]);
  let i=0;while(i<sorted.length){const c0=plan.cat(sorted[i]),row=slots[order[i]][1],ids=[];while(i<sorted.length&&(plan.keep?plan.cat(sorted[i])===c0:slots[order[i]][1]===row)){ids.push(i);i++}
   const us=ids.map(j=>sorted[j]).sort((a,b)=>(a.x*rx+a.y*ry)-(b.x*rx+b.y*ry)),ss=ids.map(j=>slots[order[j]]).sort((a,b)=>a[0]-b[0]);
   us.forEach((u,n)=>{const s=ss[n];let tx=w.x+rx*s[0]*sp-dx*s[1]*sp,ty=w.y+ry*s[0]*sp-dy*s[1]*sp;tx=clamp(tx,1.5,W-1.5);ty=clamp(ty,1.5,H-1.5);
    if(!u.air&&!passXY(Math.floor(tx),Math.floor(ty),0,u.nav?1:0)){const alt=spotsNear({x:tx,y:ty},1,u.nav?1:0)[0];if(alt){tx=alt.x;ty=alt.y}}
-   u.task={k,x:tx,y:ty,gs:far?gs:0,fm:1};u.path=null;u.home={x:tx,y:ty};u.fm=Object.assign({k:form,id,fx:dx,fy:dy,hx:tx,hy:ty},extra&&extra(u)||{})})}return id}
+   u.task={k,x:tx,y:ty,gs:0,fm:1};u.path=null;u.home={x:tx,y:ty};u.fm=Object.assign({k:form,id,fx:dx,fy:dy,hx:tx,hy:ty},extra&&extra(u)||{})})}
+ /* the pace of the slowest, worked out with the formation's own speed (a column marches faster, a shield wall slower) */if(far){let gs=99;for(const u of grp)gs=Math.min(gs,uSpd(u));for(const u of grp)if(u.task)u.task.gs=gs}return id}
 /* the old four keep their own lay-out (formationTask); this marks the units as being in formation */
 function fmMark(grp,form,dx,dy){const id=fmId();for(const u of grp){if(u.task)u.task.fm=1;u.fm={k:form,id,fx:dx,fy:dy,hx:u.home?u.home.x:u.x,hy:u.home?u.home.y:u.y}}}
 function fmDir(grp,w,face){if(face){const L=Math.hypot(face.x,face.y)||1;return [face.x/L,face.y/L]}let cx=0,cy=0;for(const u of grp){cx+=u.x;cy+=u.y}cx/=grp.length;cy/=grp.length;let dx=w.x-cx,dy=w.y-cy;const L=Math.hypot(dx,dy);
@@ -60,18 +61,18 @@ function form130(grp,w,k,face){const form=S.form;if(!FORM130[form]||form==='loos
  if(form==='circle'){ringForm(grp,w,k,null);return true}
  const plan=formPlan(form,grp);if(!plan)return false;
  if(form==='bound'){const id=fmAssign(grp,w,k,form,dx,dy,plan);let cx=0,cy=0;for(const u of grp){cx+=u.x;cy+=u.y}cx/=grp.length;cy/=grp.length;
-  if(Math.hypot(w.x-cx,w.y-cy)>9){/* long way: go by bounds */const A=[],Bh=[];grp.forEach((u,i)=>(i%2?Bh:A).push(u.id));for(const u of grp){u.fm.tx=u.task.x;u.fm.ty=u.task.y;u.fm.ord=k}v.bnd.push({id,a:A,b:Bh,ph:0,t:S.t,k});boundStep(v.bnd[v.bnd.length-1],true)}return true}
+  if(k!=='patrol'&&Math.hypot(w.x-cx,w.y-cy)>9){/* long way: go by bounds */const A=[],Bh=[];grp.forEach((u,i)=>(i%2?Bh:A).push(u.id));for(const u of grp){u.fm.tx=u.task.x;u.fm.ty=u.task.y;u.fm.ord=k;u.fm.bnd=1}v.bnd.push({id,a:A,b:Bh,ph:0,t:S.t,k});boundStep(v.bnd[v.bnd.length-1],true)}return true}
  fmAssign(grp,w,k,form,dx,dy,plan);return true}
 /* ---- circle guard: a ring round a unit that follows it ---- */
 function ringForm(grp,w,k,core){const v=st130();if(!core){const cs=grp.filter(fmCore).sort((a,b)=>(ud(b).king?9:ud(b).hero?8:ud(b).lift?5:1)-(ud(a).king?9:ud(a).hero?8:ud(a).lift?5:1));core=cs[0]||null}
  const guards=grp.filter(u=>u!==core&&!(core&&fmCore(u)&&u!==core&&!isMil(u)));const inner=grp.filter(u=>u!==core&&!guards.includes(u)),id=fmId();
  const n=guards.length,r=Math.max(1.7,n*1.05/(Math.PI*2)),gs=Math.min(...grp.map(uSpd));
- if(core&&grp.includes(core)){core.task={k:k==='patrol'?'move':k,x:w.x,y:w.y,gs,fm:1};core.path=null;core.home={x:w.x,y:w.y};core.fm={k:'circle',id,fx:0,fy:-1,core:1,hx:w.x,hy:w.y}}
- inner.forEach((u,i)=>{const a=i*2.4,tx=w.x+Math.cos(a)*.8,ty=w.y+Math.sin(a)*.8;u.task={k:'move',x:tx,y:ty,gs,fm:1};u.path=null;u.home={x:tx,y:ty};u.fm={k:'circle',id,fx:0,fy:-1,core:1,hx:tx,hy:ty}});
- ringPlace(guards,w,r,id,k,gs);if(core)v.rings.push({id,core:core.id,ids:guards.map(u=>u.id),r,x:w.x,y:w.y});return id}
+ if(core&&grp.includes(core)){core.task={k,x:w.x,y:w.y,gs,fm:1};core.path=null;core.home={x:w.x,y:w.y};core.fm={k:'circle',id,fx:0,fy:-1,core:1,hx:w.x,hy:w.y}}
+ inner.forEach((u,i)=>{const a=i*2.4,tx=w.x+Math.cos(a)*.8,ty=w.y+Math.sin(a)*.8;u.task={k:k==='patrol'?k:'move',x:tx,y:ty,gs,fm:1};u.path=null;u.home={x:tx,y:ty};u.fm={k:'circle',id,fx:0,fy:-1,core:1,hx:tx,hy:ty}});
+ ringPlace(guards,w,r,id,k,gs);/* on patrol each walks his own beat in the ring's shape; the ring does not chase the core */if(core&&k!=='patrol')v.rings.push({id,core:core.id,ids:guards.map(u=>u.id),r,x:w.x,y:w.y,k:k==='amove'?'amove':'move'});return id}
 function ringPlace(guards,c,r,id,k,gs){const n=guards.length;if(!n)return;const us=guards.slice().sort((a,b)=>Math.atan2(a.y-c.y,a.x-c.x)-Math.atan2(b.y-c.y,b.x-c.x));
  us.forEach((u,i)=>{const a=-Math.PI+(i+.5)*Math.PI*2/n;let tx=clamp(c.x+Math.cos(a)*r,1.5,W-1.5),ty=clamp(c.y+Math.sin(a)*r,1.5,H-1.5);if(!u.air&&!passXY(Math.floor(tx),Math.floor(ty),0,u.nav?1:0)){const alt=spotsNear({x:tx,y:ty},1,u.nav?1:0)[0];if(alt){tx=alt.x;ty=alt.y}}
-  u.task={k:k==='amove'?'amove':'move',x:tx,y:ty,gs:gs||0,fm:1};u.path=null;u.home={x:tx,y:ty};u.fm={k:u.nav&&!u.air?'screen':'circle',id,fx:Math.cos(a),fy:Math.sin(a),hx:tx,hy:ty}})}
+  u.task={k:k==='amove'||k==='patrol'?k:'move',x:tx,y:ty,gs:gs||0,fm:1};u.path=null;u.home={x:tx,y:ty};u.fm={k:u.nav&&!u.air?'screen':'circle',id,fx:Math.cos(a),fy:Math.sin(a),hx:tx,hy:ty}})}
 /* soldiers told to guard one of your own units: ring it and stay with it */
 function ringGuard(us,core){const gs=us.filter(u=>u!==core&&canFight(u)&&!!u.nav===!!core.nav&&!u.air);if(!gs.length)return false;for(const u of gs)fmClear(u);const v=st130(),id=fmId(),r=Math.max(1.7,gs.length*1.05/(Math.PI*2));
  core.fm={k:'circle',id,fx:0,fy:-1,core:1,hx:core.x,hy:core.y};ringPlace(gs,core,r,id,'move',0);v.rings=v.rings.filter(q=>q.core!==core.id);v.rings.push({id,core:core.id,ids:gs.map(u=>u.id),r,x:core.x,y:core.y});
@@ -79,14 +80,14 @@ function ringGuard(us,core){const gs=us.filter(u=>u!==core&&canFight(u)&&!!u.nav
 function ringTick(v){v.rings=v.rings.filter(q=>{const c=ents.get(q.core);if(!c||c.dead||c.gar)return endRing(q);const gs=q.ids.map(id=>ents.get(id)).filter(u=>u&&!u.dead&&!u.gar&&u.fm&&u.fm.id===q.id);if(!gs.length)return endRing(q);
   q.ids=gs.map(u=>u.id);if(!c.fm||c.fm.id!==q.id)c.fm={k:'circle',id:q.id,fx:0,fy:-1,core:1,hx:c.x,hy:c.y};
   if(Math.hypot(c.x-q.x,c.y-q.y)>1.3){/* it has moved: the ring goes with it, a step ahead of where it is heading */let ax=c.x,ay=c.y;if(c.task&&c.task.x!=null){const dx=c.task.x-c.x,dy=c.task.y-c.y,L=Math.hypot(dx,dy);if(L>.5){const s=Math.min(L,2.2);ax+=dx/L*s;ay+=dy/L*s}}
-   q.x=c.x;q.y=c.y;const free=gs.filter(u=>!u.task||u.task.fm||(u.task.auto&&Math.hypot(u.x-c.x,u.y-c.y)>q.r+5));ringPlace(free,{x:ax,y:ay},q.r,q.id,'move',0)}return true})}
+   q.x=c.x;q.y=c.y;const free=gs.filter(u=>!u.task||u.task.fm||(u.task.auto&&Math.hypot(u.x-c.x,u.y-c.y)>q.r+5));ringPlace(free,{x:ax,y:ay},q.r,q.id,q.k==='amove'&&c.task&&c.task.k==='amove'?'amove':'move',0)}return true})}
 function endRing(q){const c=ents.get(q.core);if(c&&c.fm&&c.fm.id===q.id)c.fm=null;return false}
 /* ---- bounding advance ---- */
 function boundStep(q,first){const mv=(q.ph?q.b:q.a).map(id=>ents.get(id)).filter(u=>u&&!u.dead&&u.fm&&u.fm.id===q.id),cv=(q.ph?q.a:q.b).map(id=>ents.get(id)).filter(u=>u&&!u.dead&&u.fm&&u.fm.id===q.id);
  for(const u of cv){u.fm.cover=1;if(u.task&&u.task.fm&&(u.task.k==='move'||u.task.k==='amove')){u.task=null;u.path=null}}
  for(const u of mv){u.fm.cover=0;const dx=u.fm.tx-u.x,dy=u.fm.ty-u.y,L=Math.hypot(dx,dy);if(L<.7)continue;const s=Math.min(L,first?4:8);u.task={k:u.fm.ord==='amove'?'amove':'move',x:L<=s?u.fm.tx:u.x+dx/L*s,y:L<=s?u.fm.ty:u.y+dy/L*s,fm:1};u.path=null;u.home={x:u.task.x,y:u.task.y}}q.t=S.t}
-function boundTick(v){v.bnd=v.bnd.filter(q=>{const all=q.a.concat(q.b).map(id=>ents.get(id)).filter(u=>u&&!u.dead&&u.fm&&u.fm.id===q.id);if(all.length<2){for(const u of all)u.fm.cover=0;return false}
-  if(all.every(u=>Math.hypot(u.fm.tx-u.x,u.fm.ty-u.y)<1.2)){for(const u of all){u.fm.cover=0;u.fm.hx=u.fm.tx;u.fm.hy=u.fm.ty;u.home={x:u.fm.tx,y:u.fm.ty}}return false}
+function boundTick(v){v.bnd=v.bnd.filter(q=>{const all=q.a.concat(q.b).map(id=>ents.get(id)).filter(u=>u&&!u.dead&&u.fm&&u.fm.id===q.id);if(all.length<2){for(const u of all){u.fm.cover=0;u.fm.bnd=0}return false}
+  if(all.every(u=>Math.hypot(u.fm.tx-u.x,u.fm.ty-u.y)<1.2)){for(const u of all){u.fm.cover=0;u.fm.bnd=0;u.fm.hx=u.fm.tx;u.fm.hy=u.fm.ty;u.home={x:u.fm.tx,y:u.fm.ty}}return false}
   const mv=(q.ph?q.b:q.a).map(id=>ents.get(id)).filter(u=>u&&!u.dead&&u.fm&&u.fm.id===q.id);
   if(!mv.some(u=>u.task&&u.task.fm&&(u.task.k==='move'||u.task.k==='amove'))||S.t-q.t>14){q.ph=q.ph?0:1;boundStep(q)}return true})}
 /* ---- fleets and aircraft (called from groupTask for the water/air half of a selection); returns the units it did not handle ---- */
@@ -98,14 +99,14 @@ function form130nav(grp,w,k){if(k!=='move'&&k!=='amove'&&k!=='patrol')return grp
  const ships=rest.filter(u=>!u.air&&u.nav),f=S.formN||'loose';
  if(f==='fline'&&ships.filter(fmWarship).length>1){const ws=ships.filter(fmWarship),[dx,dy]=fmDir(ws,w),sl=ws.map((u,i)=>[0,i*2]);fmAssign(ws,w,k,'fline',dx,dy,{slots:sl,sp:1,cat:u=>-(uMaxHp(u)),keep:0});rest=rest.filter(u=>!ws.includes(u))}
  else if(f==='screen'&&ships.length>2){const core=ships.filter(u=>ud(u).lift||!canFight(u)||u.type==='carrier'),esc=ships.filter(u=>!core.includes(u));if(core.length&&esc.length>1){const id=fmId(),gs=Math.min(...ships.map(uSpd));
-   core.forEach((u,i)=>{const a=i*2.4,rr=core.length>1?1.6:0,tx=w.x+Math.cos(a)*rr,ty=w.y+Math.sin(a)*rr;u.task={k:'move',x:tx,y:ty,gs,fm:1};u.path=null;u.home={x:tx,y:ty};u.fm={k:'screen',id,fx:0,fy:-1,core:1,hx:tx,hy:ty}});
+   core.forEach((u,i)=>{const a=i*2.4,rr=core.length>1?1.6:0,tx=w.x+Math.cos(a)*rr,ty=w.y+Math.sin(a)*rr;u.task={k:k==='patrol'?k:'move',x:tx,y:ty,gs,fm:1};u.path=null;u.home={x:tx,y:ty};u.fm={k:'screen',id,fx:0,fy:-1,core:1,hx:tx,hy:ty}});
    ringPlace(esc,w,Math.max(3.4,esc.length*2.2/(Math.PI*2)+1.6),id,k,gs);rest=rest.filter(u=>!ships.includes(u))}}
  return rest}
 /* ---- membership, bonuses ---- */
 function fmClear(u){if(u.fm)u.fm=null}
 function fmTick(v){/* who is still standing with their formation: two mates within reach */const by=new Map();for(const u of units){const f=u.fm;if(!f)continue;if(u.dead||u.gar){u.fm=null;continue}
    /* a new order that is not a formation order ends it, unless it is only a fight picked up on the way */if(u.task&&!u.task.fm&&!u.task.auto&&!u.task.wave&&!f.ai&&!f.core){u.fm=null;continue}let a=by.get(f.id);if(!a)by.set(f.id,a=[]);a.push(u)}
- for(const a of by.values()){const reach=a[0].nav||a[0].air?6.5:FORM130[a[0].fm.k]&&a[0].fm.k==='spread'?5.5:3.2;for(const u of a){let n=0;for(const m of a)if(m!==u&&Math.abs(m.x-u.x)<reach&&Math.abs(m.y-u.y)<reach&&++n>=2)break;u.fm.ok=n>=2||(a.length<3&&n>=1)?1:0}}
+ for(const a of by.values()){const reach=a[0].nav||a[0].air?6.5:FORM130[a[0].fm.k]&&a[0].fm.k==='spread'?5.5:3.2;for(const u of a){let n=0;for(const m of a)if(m!==u&&Math.abs(m.x-u.x)<reach&&Math.abs(m.y-u.y)<reach&&++n>=2)break;u.fm.ok=n>=2?1:0}}
  /* skirmishers fall back behind the line when the enemy closes, and come forward again when he is gone */
  for(const u of units){const f=u.fm;if(!f||f.k!=='skirm'||!fmRanged(u)||f.ai)continue;let near=false;for(const e of units){if(e.gar||e.dead||e.air||!isEnemy(u.o,e.o)||fmRanged(e))continue;if(Math.abs(e.x-u.x)<3.2&&Math.abs(e.y-u.y)<3.2){near=true;break}}
   if(near&&!f.back){f.back=1;const tx=clamp(f.hx-f.fx*4.6,1.5,W-1.5),ty=clamp(f.hy-f.fy*4.6,1.5,H-1.5);if(passXY(tx|0,ty|0,0,0)){u.task={k:'move',x:tx,y:ty,fm:1};u.path=null;u.home={x:tx,y:ty}}}

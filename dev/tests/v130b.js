@@ -1,4 +1,4 @@
-// checks for v130, second part. d: aircraft and vehicles  e: ground orders and defences  f: army screen, keys, minimap, save  g: the computer
+// checks for v130, second part. d: aircraft and vehicles  e: ground orders and defences  f: army screen, keys, minimap, save  g: the computer  h: review points
 const { chromium } = require('playwright');
 (async () => {
   const part = process.argv[2] || 'all';
@@ -158,10 +158,10 @@ const { chromium } = require('playwright');
     await game({}); await X(H0); await run(20); await X(`T9.quiet();window.O9=T9.open(10);const tc=blds.find(b=>b.o===0&&b.type==='tc');if(!blds.some(b=>b.o===0&&b.type==='barracks'&&b.built>=1)){const o=T9.open(3,8);T9.bld('barracks',0,o.x-1,o.y-1)}{const o=T9.open(4,18);T9.bld('factory',0,o.x-1,o.y-1)}for(let k=0;k<6;k++)T9.bld('house',0,2,2);calcPop(P[0]);1`);
     r = await X(`(()=>{const t=now30(P[0],'rifleman');window.TY=t;const m=T9.mk(t,6,0,O9.x,O9.y);sel=m.map(u=>u.id);saveGroup(0);window.M9=sel.slice();kill(m[0],1);kill(m[1],1);const nd=grpNeed(0);return {t,ok:blds.some(b=>b.o===0&&b.built>=1&&trainList(b).includes(t)),tot:nd&&nd.tot,comp:S.v130.gcomp[0]}})()`);
     ck('a saved group knows it is two men short', r.ok && r.tot === 2, r);
-    r = await X(`(()=>{reinforce(0);return {pend:S.v130.pend.length,q:blds.reduce((a,b)=>a+(b.o===0&&b.queue?b.queue.filter(q=>q.u===TY).length:0),0),again:grpNeed(0)}})()`);
+    r = await X(`(()=>{reinforce(0);return {pend:pend30(0).length,q:blds.reduce((a,b)=>a+(b.o===0&&b.queue?b.queue.filter(q=>q.u===TY).length:0),0),again:grpNeed(0)}})()`);
     ck('Reinforce orders exactly the missing ones, once', r.pend === 2 && r.q === 2 && r.again === null, r);
     await run(1400);
-    r = await X(`({n:groupIds(0).length,pend:S.v130.pend.length})`); ck('the replacements join the group when trained', r.n === 6 && r.pend === 0, r);
+    r = await X(`({n:groupIds(0).length,pend:pend30(0).length})`); ck('the replacements join the group when trained', r.n === 6 && r.pend === 0, r);
     r = await X(`(()=>{TPL.length=0;const m=T9.mk(TY,3,0,O9.x,O9.y+3),t=T9.mk('mbt',1,0,O9.x+4,O9.y+3);/* the factory here still builds the tank the mbt is upgraded from: the template falls back to it */sel=m.concat(t).map(u=>u.id);tplAdd();const c=TPL[0]&&TPL[0].c;tplTrain(0);const q=blds.reduce((a,b)=>a+(b.o===0&&b.queue?b.queue.length:0),0);return {c,q,pend:S.v130.pend.map(x=>x.g),gc:S.v130.gcomp[1]}})()`);
     ck('a template saves the selection and orders it again as a new group', r.c && r.c.mbt === 1 && r.c[Object.keys(r.c).find(k => k !== 'mbt')] === 3 && r.q === 4 && r.pend.length === 4 && r.pend.every(g => g === 1) && !!r.gc, r);
     r = await X(`(()=>{armyOpen();const el=$('#armyScr');const txt=$('#armyList').textContent;const b=$('#armyList').querySelector('[data-army^="sel:"]');const t=b.dataset.army.split(':')[1];sel=[];b.click();return {open:/By kind/.test(txt),grp:/Groups/.test(txt),tpl:/Templates/.test(txt),closed:el.hidden,sel:sel.length,all:sel.every(id=>ents.get(id).type===t)}})()`);
@@ -199,7 +199,7 @@ const { chromium } = require('playwright');
     await game({ diff: 2 }); await X(H0); await run(20);
     r = await X(`(()=>{const p=P[1],tc=blds.find(b=>b.o===1&&b.type==='tc');p.res={food:9e4,wood:9e4,gold:9e4,stone:9e4,iron:9e4,oil:9e4};p.phase=9;window.O1=T9.open(6,9,1)||T9.open(4,7,1);return 1})()`).catch(e => String(e));
     r = await X(`(()=>{const p=P[1];const o=T9.open(10);window.O9=o;for(let k=0;k<3;k++){const j=T9.fly('bomber',0,o.x+k,o.y);j.stance='pas'}T9.mk('mbt',4,0,o.x,o.y+3).forEach(u=>u.stance='pas');T9.mk('artillery',3,0,o.x,o.y+5).forEach(u=>u.stance='pas');
-      if(!blds.some(b=>b.o===1&&b.type==='factory'&&b.built>=1))T9.bld('factory',1,O1.x-1,O1.y-1);const v=T9.mk('mbt',4,1,O1.x+3,O1.y+3);for(const u of v)u.stance='pas';const n0=nightF;nightF=()=>1;for(let k=0;k<12;k++){T9.mk('villager',2,1,O1.x-2,O1.y+2);ai130p(p)}const blk=S.v130.blk[1];nightF=n0;
+      if(!blds.some(b=>b.o===1&&b.type==='factory'&&b.built>=1))T9.bld('factory',1,O1.x-1,O1.y-1);const v=T9.mk('mbt',4,1,O1.x+3,O1.y+3);for(const u of v)u.stance='pas';const n0=nightF;nightF=()=>1;for(let k=0;k<12;k++){T9.mk('villager',2,1,O1.x-2,O1.y+2);p.popCap=Math.max(p.popCap,p.pop+10);ai130p(p)}const blk=S.v130.blk[1];nightF=n0;
       const bt=t=>blds.filter(b=>b.o===1&&b.type===t).length,q=t=>blds.reduce((a,b)=>a+(b.o===1&&b.queue?b.queue.filter(x=>x.u===t).length:0),0)+units.filter(u=>u.o===1&&u.type===t).length;return {blk,bb:bt('bballoon'),cb:bt('cbradar'),tt:bt('ttrap'),arv:q('arv'),dec:q('decoyt')}})()`);
     ck('the computer blacks out at night, and builds balloons, radar or traps against what it faces', r.blk === 1 && r.bb + r.cb + r.tt >= 2, r);
     ck('the computer orders a recovery vehicle and decoys', r.arv >= 1 && r.dec >= 1, r);
@@ -229,6 +229,27 @@ const { chromium } = require('playwright');
     await run(520);
     r = await X(`W9.filter(id=>{const b=ents.get(id);return !b||b.dead||b.hp<bMaxHp(b)*.6}).length`);
     ck('and the wall comes down', r >= 1, r);
+  }
+  if (part === 'all' || part === 'h') {
+    // points raised in review
+    await game({}); await X(H0); await run(20); await X(`T9.quiet();window.O9=T9.open(10);1`);
+    r = await X(`(()=>{const tw=T9.bld('tower',1,O9.x+6,O9.y);const m=T9.mk('marine',6,0,O9.x,O9.y);S.form='shield';for(const u of m)u.fm={k:'shield',id:'t',fx:1,fy:0,hx:u.x,hy:u.y,ok:1};const a=v120Hit(m[0],10,1,null),b=v120Hit(m[0],10,1,tw.id);kill(tw,null,true);return [a,b]})()`).catch(e => String(e));
+    ck('a tower shooting at a shield wall does not crash, and the wall stops part of it', Array.isArray(r) && r[1] < r[0], r);
+    await X(`T9.wipe();S.form='bound';1`);
+    r = await X(`(()=>{const m=T9.mk('marine',6,0,O9.x-6,O9.y);window.M9=m.map(u=>u.id);const w={x:O9.x+8,y:O9.y};groupTask(m,w,'patrol');let ok=true;for(const u of m){const t=u.task;if(!t||t.k!=='patrol')ok=false}return {ok,bnd:S.v130.bnd.length}})()`).catch(e => String(e));
+    ck('Patrol in Bounding Advance stays a patrol (no bounds)', r && r.ok && r.bnd === 0, r);
+    r = await X(`(()=>{const m=M9.map(id=>ents.get(id));groupTask(m,{x:O9.x+9,y:O9.y+1},'move');const n=S.v130.bnd.length;const sl={es:m};for(const u of m){u.task=null;u.path=null;fmClear(u)}return {n,fm:m.some(u=>u.fm)}})()`); await run(60);
+    r.after = await X(`M9.filter(id=>ents.get(id).task).length`);
+    ck('a long move in Bounding Advance goes by bounds, and after Stop nobody starts off again', r.n === 1 && !r.fm && r.after === 0, r);
+    await X(`T9.wipe();S.form='loose';S.v130.bnd=[];1`);
+    r = await X(`(()=>{const t=T9.mk('mbt',1,0,O9.x,O9.y)[0];const m=T9.mk('marine',4,0,O9.x-3,O9.y+2);window.K9=t.id;window.M9=m.map(u=>u.id);sel=M9.slice();saveGroup(0);cmdMode='ride';return cmd130('ride',m,{x:t.x,y:t.y},t,null)})()`); await run(140);
+    r = { ok: r, c: await X(`(ents.get(K9).cargo||[]).length`), need: await X(`grpNeed(0)`), ids: await X(`groupIds(0).length`), raw: await X(`S.groups[0].length`) };
+    ck('Ride a tank… (the touch way) puts them on it; riders still count as members of their group', r.ok === true && r.c === 4 && r.need === null && r.ids === 0 && r.raw === 4, r);
+    r = await X(`(()=>{dismount30(ents.get(K9),0);return groupIds(0).length})()`); ck('and they can be selected with the group again once they are off', r === 4, r);
+    r = await X(`(()=>{const a=tplClean([{c:{mbt:'<img src=x onerror=alert(1)>',marine:3,nope:2}},{c:{marine:1e9}},null]);return JSON.stringify(a)+compText({marine:'<b>'})+casLine({w:'<i>x</i>',mc:'<u>',ec:2,my:{},en:{marine:2},mv:1,ev:2})})()`);
+    ck('template and battle records from storage cannot carry HTML', r.indexOf('<img') < 0 && r.indexOf('<i>') < 0 && r.indexOf('<u>') < 0 && r.indexOf('"marine":3') > 0 && r.indexOf('"marine":99') > 0, r);
+    r = await X(`(()=>{const a=T9.mk('apc',1,0,O9.x-7,O9.y+5)[0];a.task={k:'move',x:O9.x-2,y:O9.y+5};shuttleSet([a],{x:O9.x+8,y:O9.y+5});window.C9=a.id;return 1})()`); await run(40);
+    r = await X(`!!(ents.get(C9).x30&&ents.get(C9).x30.sh)`); ck('a carrier that was moving keeps the shuttle it is given', r === true, r);
   }
   console.log('RESULT pass ' + pass + ' fail ' + fail + (errs.length ? ' ERRS ' + JSON.stringify(errs.slice(0, 4)) : '')); await b.close();
 })();
