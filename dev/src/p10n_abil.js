@@ -35,7 +35,7 @@ function mineTick(){for(const b of blds.filter(b=>B[b.type].mine&&!B[b.type].smi
 function airBase(u){let best=null,bd=1e9;for(const c of units)if(c.o===u.o&&c.type==='carrier'&&!c.dead){const d=Math.hypot(c.x-u.x,c.y-u.y);if(d<bd){bd=d;best={x:c.x,y:c.y}}}for(const b of blds)if(b.o===u.o&&b.built>=1&&!b.dead&&airSite(u,b)){const d=Math.hypot(b.x+b.w/2-u.x,b.y+b.h/2-u.y);if(d<bd){bd=d;best={x:b.x+b.w/2,y:b.y+b.h/2}}}return best&&{...best,d:bd}}
 /* v129: where an aircraft may land. Aeroplanes need a runway (airfield or forward airstrip); helicopters and drones can also use a helipad, and from the Modern age the roof of a town centre or castle and a sea fort (one machine each). */
 const isAirB=b=>!!B[b.type].airb;
-const padB=b=>!!B[b.type].hpad||((b.type==='tc'||b.type==='castle'||b.type==='seafort')&&P[b.o]&&P[b.o].phase>=9);
+const padB=b=>!!B[b.type].hpad||((b.type==='tc'||b.type==='castle'||b.type==='seafort'||b.type==='temple'/* v130: the hospital roof */)&&P[b.o]&&P[b.o].phase>=9);
 function airSite(u,b){if(isAirB(b))return true;if(!VTOL[u.type]||!padB(b))return false;if(B[b.type].hpad)return true;/* a roof holds one */for(const o of units)if(o!==u&&o.fl&&o.fl.b===b.id)return false;return true}
 /* parking on a pad: the pad itself first, then the ground round it */
 function padSlot(u,b){const used=new Set();for(const o of units)if(o!==u&&o.fl&&o.fl.b===b.id&&o.fl.slot!=null)used.add(o.fl.slot);const c={x:b.x+b.w/2,y:b.y+b.h/2};if(!used.has(0)||!B[b.type].hpad)return{x:c.x,y:c.y,i:0};const sl=airSlots(b);for(let k=0;k<sl.length;k++)if(!used.has(k+1))return{x:sl[k].x,y:sl[k].y,i:k+1};return{x:c.x,y:c.y,i:0}}

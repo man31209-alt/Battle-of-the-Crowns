@@ -103,7 +103,7 @@ function fixTick(){for(const u of units){const d=ud(u);if(u.gar||u.dead)continue
    /* helicopters and drones overhead top up their tanks */for(const s of units)if(s.air&&isVtol(s)&&s.o===u.o&&s.fuel!=null&&Math.hypot(s.x-u.x,s.y-u.y)<4)s.fuel=Math.max(s.fuel,AIRFUEL[s.type]||s.fuel)}}}
 
 /* ---- transport helicopter ---- */
-const canLift=u=>{const t=ud(u).tag;return !u.nav&&!u.air&&(t==='inf'||t==='arc'||t==='vil'||t==='mon'||t==='spy'||ud(u).eng)};
+const canLift=u=>{const t=ud(u).tag;return !u.nav&&!u.air&&(t==='inf'||t==='arc'||t==='vil'||t==='mon'||t==='spy'||ud(u).eng||ud(u).pilot)};
 /* v129: carriers take soldiers (lift) and, some of them, vehicles (liftV). liftX: one kind or the other, not both. */
 const RAILU={train:1,atrain:1,railgun:1};
 const isVeh=u=>{const d=ud(u);return !u.nav&&!u.air&&!RAILU[u.type]&&!d.boss&&!d.hov&&u.type!=='stower'&&(d.tag==='sie'||u.type==='motorbike')&&!(u.cargo&&u.cargo.length)};
@@ -181,7 +181,7 @@ function planTick(){const v=V();if(!v.plans.length)return;const p=P[0];for(let k
 function planAt(w){const v=S.v120;if(!v||!v.plans)return -1;return v.plans.findIndex(q=>w.x>=q.x&&w.x<q.x+B[q.type].w&&w.y>=q.y&&w.y<q.y+B[q.type].h)}
 
 /* ---- queued orders ---- */
-function orderTick(){for(const u of units){if(u.o!==0||!u.oq||!u.oq.length||u.task||u.gar||u.fl&&u.fl.st!=='park')continue;const o=u.oq.shift();const hu=o.hu&&ents.get(o.hu),hb=o.hb&&ents.get(o.hb);if((o.hu&&!hu)||(o.hb&&!hb))continue;
+function orderTick(){for(const u of units){if(u.o!==0||!u.oq||!u.oq.length||u.task||(u.fm&&u.fm.bnd)||u.gar||u.fl&&u.fl.st!=='park')continue;const o=u.oq.shift();const hu=o.hu&&ents.get(o.hu),hb=o.hb&&ents.get(o.hb);if((o.hu&&!hu)||(o.hb&&!hb))continue;
   const pj=PJ(o.x,o.y,0);qBusy=1;try{command([u],{x:o.x,y:o.y,px:pj[0],py:pj[1]},hu&&hu.k==='u'?hu:null,hb||null,hu&&hu.k==='a'?hu:null,'cmd')}finally{qBusy=0}}}
 
 /* ---- the taps and buttons ---- */
@@ -199,7 +199,7 @@ function v120Command(mine,w,hu,hb,ha,mode){for(const u of mine)if(u.bomb&&!(queu
  /* walk into a tunnel */
  if(hb&&hb.o===0&&B[hb.type].tun&&hb.built>=1){const lu=mine.filter(canLift);if(lu.length){if(!tunnelMate(hb)){toast('This entrance has no partner yet. Build a second tunnel entrance.','bad');return true}for(const u of lu){u.tun={id:hb.id};u.task={k:'move',x:bcx(hb),y:bcy(hb),tun:hb.id};u.path=null}fx.push({k:'ring',x:bcx(hb),y:bcy(hb),t:0,life:.6,c:'#c9a26a'});sfx('ackS');return true}}
  /* queue the order behind what they are already doing */
- if((queueOn||shiftQ)&&!qBusy){const busy=mine.filter(u=>u.task),free=mine.filter(u=>!u.task);if(!busy.length)return false;for(const u of busy){const q=u.oq||(u.oq=[]);if(q.length<8)q.push({x:w.x,y:w.y,hu:(hu||ha)?(hu||ha).id:0,hb:hb?hb.id:0})}fx.push({k:'ring',x:w.x,y:w.y,t:0,life:.6,c:'#c8a0ff'});sfx('click');if(free.length){qBusy=1;try{command(free,w,hu,hb,ha,mode)}finally{qBusy=0}}return true}
+ if((queueOn||shiftQ)&&!qBusy){const bz=u=>!!(u.task||(u.fm&&u.fm.bnd))/* v130: the covering half of a bounding advance is busy too */,busy=mine.filter(bz),free=mine.filter(u=>!bz(u));if(!busy.length)return false;for(const u of busy){const q=u.oq||(u.oq=[]);if(q.length<8)q.push({x:w.x,y:w.y,hu:(hu||ha)?(hu||ha).id:0,hb:hb?hb.id:0})}fx.push({k:'ring',x:w.x,y:w.y,t:0,life:.6,c:'#c8a0ff'});sfx('click');if(free.length){qBusy=1;try{command(free,w,hu,hb,ha,mode)}finally{qBusy=0}}return true}
  if(!qBusy)for(const u of mine)if(u.oq)u.oq=null;
  return false}
 function safeName(s){return String(s||'').replace(/[<>&"'`]/g,'').trim().slice(0,18)}
