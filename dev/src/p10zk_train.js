@@ -90,7 +90,20 @@ const TRAIN=[
   intro:'Giving units to an ally and asking an ally to attack or defend a spot.',goal:'Follow the steps at the top of the screen.',outro:'An ally who thinks you are weak may refuse, or even turn on you. Gifts keep them friendly.',
   setup(){const tc=trBase();trUnits(['spear','spear','spear','spear'],tc.x+2,tc.y+7);toast('Four spearmen wait south of the town. Your ally is somewhere on the map.','good')},
   steps:[['Select one or more spearmen and press Give to ally. They join your ally\'s army.',m=>!!m.did.give],
-   ['Open the 🤝 screen, choose Allies, press "Attack a spot I tap" (or Defend), then tap anywhere on the map.',m=>!!m.did.ping]]}];
+   ['Open the 🤝 screen, choose Allies, press "Attack a spot I tap" (or Defend), then tap anywhere on the map.',m=>!!m.did.ping]]},
+ {id:'t9',n:'The Robotic age',o:TR_O({startAge:10}),
+  intro:'Leaflet drops, woods as cover, and the Titan, a great war machine.',goal:'Follow the steps at the top of the screen.',outro:'You may only have one great machine at a time. Castles build the Juggernaut and factories the Landship and the Titan.',
+  setup(){const m=S.mission,tc=trBase();const s=trSpot(tc.x+16,tc.y-8,3,3,0)||{x:tc.x+12,y:tc.y-6};m.fx=s.x+1;m.fy=s.y+1;
+   for(const u of trUnits(['infantry','infantry','infantry'],m.fx,m.fy,1)){u.stance='hold';u.hp=Math.round(uMaxHp(u)*.6)}
+   const pl=trAir('transport',tc.x+4,tc.y-3);pl.task={k:'move',x:tc.x+6,y:tc.y-2};
+   trUnits(['infantry','infantry','robodog'],tc.x+2,tc.y+7);{const q=trSpot(tc.x+7,tc.y+3,2,2,0)||{x:tc.x+7,y:tc.y+3};const u=mkUnit('titan',0,q.x+.5,q.y+.5);u.hp=uMaxHp(u);u.stance='pas';calcPop(P[0])}trHuts(m,tc.x-2,tc.y+17,1);
+   /* the nearest clump of trees */let bd=1e9;for(let y=3;y<H-3;y++)for(let x=3;x<W-3;x++){if(resT[y*W+x]===1||occ[y*W+x]||block[y*W+x]||ter[y*W+x]===1||ter[y*W+x]===2)continue;const n=woodAt(x,y);if(n<3)continue;const d=Math.hypot(x-m.hx,y-m.hy)+(n<5?12:0);if(d<bd){bd=d;m.wx=x;m.wy=y}}
+   if(m.wx!=null)pings.push({x:m.wx,y:m.wy,t:S.t});pings.push({x:m.fx,y:m.fy,t:S.t});
+   toast('A transport plane circles your town. Three enemy riflemen stand to the north-east.','good',{x:m.fx,y:m.fy})},
+  keep(m){for(const u of units)if(u.o===1&&isMil(u)&&u.task&&(u.task.k==='atk'||u.task.k==='attack'||u.task.k==='amove')){u.task=null;u.path=null}},
+  steps:[['Select the transport plane, press Leaflet drop and tap the enemy riflemen to the north-east. Up to three foot soldiers change sides.',m=>!!m.did.leaflet],
+   ['Send your foot soldiers into the nearest trees. Among trees they take less damage from shooting, and when they stand still the enemy cannot see them.',()=>units.some(u=>u.o===0&&u.wd)],
+   ['Select the Titan and tap the red practice hut to the south to flatten it.',m=>trHutsLeft(m)===0]]}];
 TRAIN.forEach(L=>{L.tick=m=>trTick(m,L);MISS.push({id:L.id,camp:1,n:L.n,d:L.goal,start(){startChapter(L)},tick(){const m=S.mission,r=L.tick(m);if(r==='win'){missionWin(L.outro);return true}objBar(r[0],r[1]);return false}})});
-CAMPS.push({n:'Training Ground',sub:'Eight short practice lessons for the newest units, buildings and orders. Play them in any order; nothing can be lost.',c:TRAIN,free:1});
+CAMPS.push({n:'Training Ground',sub:'Nine short practice lessons for the newest units, buildings and orders. Play them in any order; nothing can be lost.',c:TRAIN,free:1});
 {const b=document.getElementById('trainBtn');if(b)b.onclick=()=>showCampaign(CAMPS.length-1)}

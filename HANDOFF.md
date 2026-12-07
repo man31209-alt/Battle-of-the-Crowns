@@ -569,6 +569,24 @@ commands and expects a win. `pirateTick` now still clears sunk pirates inside mi
 - Test: `dev/tests/v123.js` (16 checks).
 - Not done: army keeping together around water (pathing; units take their own routes and siege is slower), Campaign chapter 1 difficulty, "Wall in Village" in the tech tree (not reproduced: the tree lists Palisade in Village and Stone Wall in Town), two-tab save race.
 
+## v126 (Robotic age, great machines, free play after victory)
+All of it is in `dev/src/p10zn_v126.js` unless a file is named. Test: `dev/tests/v126.js [a|b|c]`.
+- **No fleeing**: `routTick` (`p10p_war.js`) and `moraleTick` (`p9e_world.js`) return at once. Battle Cry (`u.rout`) and elephant panic still work.
+- **Flying time**: `AIRFUEL` (`p10n_abil.js`) is doubled; `ucav` 500.
+- **Keep playing**: `checkEnd` sets `S.canFree=freeOk()` before an elimination win; `endGame` calls `freeHook(win)`, which shows `#freeBtn`; `freeStart` sets `S.free`. While `S.free`, `checkEnd` does not award victory. `v126Tick` (from the `S.tick%20===3` block, so its timers are 3 mod 20) clears `S.free` as soon as an enemy is alive again: then it is an ordinary game that can be won again.
+- **Allies turning** (`freeAllyTick`): per ally `ai.fbAt` (next think) and `ai.fbW` (warning deadline, 90 s). Loyal if opinion is at least 60 (35 for a vassal) and your army is at least 0.8 of theirs. `breakAlly(i)` is the player's side (button `[data-brk]` added by the `showAllies` wrapper, two taps). A gift on the Allies screen now gives +5 opinion.
+- **Invader** (`invade`): once, 6 to 10 minutes into free play, reusing a dead non-ally slot (`newPlayer`, `aiInit`, a town from `quickTown`, an army sized from yours). Its `team` is unique.
+- **Town takeover**: `hit` (`p2_core.js`) records the last enemy to damage each player in `S.lh` (`noteFoe`); `defeat` calls `takeTown(p)` first, which `convert`s every `capturable` building to that player.
+- **Robotic age**: phase 10 (`PHASE`, `PHASE_UP`, tech `robotic` at the Town Center). Units `robot`, `robodog` (`sniff:6`), `ugv`, `ucav`; bombers of a phase-10 owner are Stealth Bombers (`ERA_NAME`, art `u_stealth`, hidden by `camoOn` while airborne until they shoot: `u.wx`). Techs `aitarget`, `reactive` (smith), `automation` (factory). Arrays indexed by phase were extended (`p4_bld.js` hp, `p6_ai.js` `phT`, `p10_icons.js`).
+- **Great machines** (`boss:1`): `juggernaut` (castle, phase 3), `landship` (factory, 7), `titan` (factory, 10); `ERA_CONV` upgrades one into the next. `unitOk` refuses a second while `bossHas(p)` (alive or queued). `aiCounterPick` (`p6d_ai2.js`) gives them weight only on Normal and up when rich. `bossTick` announces them; `V126DRAW` draws name and health bar. `artH` on a unit scales its painting.
+- **Woods**: `woodTick` (every 10 ticks, `p11_main.js`) sets `u.wd` (cover: ranged damage x0.7 in `doAttack`, `p3_units.js`) and `u.wh` (hidden: standing still, no enemy unit within 4 or building within 5; `camoOn` returns true). First shot from hiding x1.5 and reveals for 4 s (`u.wx`). Robot dogs clear `wh` and expose snipers/spies within `sniff`.
+- **Leaflets**: `AB120.leaflet` in `p10zi_v121.js` (transport, phase 7+, 150 gold, 90 s); `leafOk`/`leafletHit` here. Up to three foot soldiers change sides via `giveUnit`; `steady(e)`, heroes, kings, bosses and `NOREAD` types are immune; a turned soldier is immune for 120 s (`leafT`). The computer casts it from `ai121p` (`p10zj_pad.js`, `ai.leafs`). `airborneTick` (`p6c_ferry.js`) now leaves planes on an ability run (`x21.run`) alone.
+- **Keys**: comma = whole army, I = idle soldiers.
+- **Lesson** `t9` (The Robotic age) in `p10zk_train.js`; steps in `dev/tests/train122.js`.
+- Paintings: `dev/art-pipeline/gen126.sh` (16). `meta.py` needs `masters/`, so their `artmeta.json` entries were computed from `art/*.webp`.
+- Already in the game before this (asked for again, not rebuilt): high ground bonus, soldiers on walls, surrender (the vassal offer), the army and idle-soldier buttons, daily challenge.
+- Offered but not chosen, so not built: cyber attack, laser air defence, drone swarm, solar/wind power, hypersonic missile. Matthew turned down: slow motion, late-game crisis, victory celebration, score/time-limit victory.
+
 ## v125 (audit defects, playtest issues, map editor pieces)
 - **Tick gates**: everything called from the `S.tick%20===3` block in `p11_main.js` must test a remainder that is 3 mod 20. Six timers were dead and are fixed: bazaar gold (`%1200===3`), AI building upgrades (`===603`), AI miracles (`%400===123`), `prisonAITick` (`===203`), `aiSpyTick` (`===303`), `adviseTick` (`%100===23`).
 - **Campaign**: `checkEnd` does not award the elimination win when the chapter's `tick` takes the mission state (`ch.tick.length>0` = a chapter with its own task). Conquest chapters use `tick()` with no argument.
