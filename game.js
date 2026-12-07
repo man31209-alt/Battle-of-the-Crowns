@@ -5397,7 +5397,7 @@ function burnTick(){const v=V1(),L=v.burn;for(let i=L.length-1;i>=0;i--){const q
 let moatM=null,dbM=null,moatN=0;
 function moatSync(){if(!moatM||moatM.length!==N){moatM=new Uint8Array(N);dbM=new Uint8Array(N)}else if(moatN){moatM.fill(0);dbM.fill(0)}moatN=0;for(const b of blds){const d=B[b.type];if(!d.moat||b.built<1||b.dead)continue;const i=b.y*W+b.x;moatM[i]=b.o+1;if(d.dbr)dbM[i]=b.dbm===2?2:1;moatN++;if(occ[i]===b.id)block[i]=d.dbr?3:2}}
 /* v128: the owner chooses: 0 automatic, 1 held up, 2 held down */
-function dbrSet(b,m){b.dbm=m||undefined;b.locked=m===1||undefined;if(dbM)dbM[b.y*W+b.x]=m===2?2:1;for(const u of units)if(!u.air&&!u.nav&&u.path)u.path=null}
+function dbrSet(b,m){b.dbm=m||undefined;b.locked=m===1||undefined;if(dbM)dbM[b.y*W+b.x]=m===2?2:1;for(const u of units)if(!u.air&&!u.nav&&u.path){u.path=null;/* not the unit's fault: do not use up its tries */if(u.task&&u.task.n)u.task.n=0}}
 /* v124: an enemy moat or drawbridge in the way of a blocked attacker: it fills the ditch in (or breaks the bridge) to get across */
 function moatNear(u,r){let best=null,bd=r;for(const b of blds){if(!B[b.type].moat||b.dead||b.built<1||!isEnemy(u.o,b.o))continue;const d=rectDist(u.x,u.y,b.x,b.y,1,1)-(B[b.type].dbr?.6:0);if(d<bd){bd=d;best=b}}return best}
 function moatMul(u){if(!moatN||u.nav||u.air)return 1;const i=(u.y|0)*W+(u.x|0),m=moatM[i];if(!m)return 1;const fr=!isEnemy(m-1,u.o);if(dbM[i])return fr||dbM[i]===2?1:.3;return fr?.5:.3}
@@ -6045,9 +6045,10 @@ function V128DRAW(cull,showAll){if(!S||S.editor||!sel.length)return;const seen=n
 /* ---- kids' sandbox: the two ceasefire switches can be changed while playing (Settings) ---- */
 {const showSets0=showSets;showSets=function(){showSets0();if(!S||!S.sandbox||!running)return;const x=S.sbx||(S.sbx={me:0,ai:0}),row=(k,l)=>`<h3>${l}</h3><div class="seg">${[[0,'No'],[1,'Yes']].map(([v,t])=>`<button data-sbx="${k}:${v}" class="${(x[k]?1:0)===v?'on':''}">${t}</button>`).join('')}</div>`;
  $('#setList').insertAdjacentHTML('afterbegin','<h3 style="margin-top:0">Kids sandbox</h3>'+row('me','You can attack')+row('ai','The computer can attack')+'<p class="sub">'+sbxNote()+'</p>');
- $('#setList').querySelectorAll('[data-sbx]').forEach(b=>b.onclick=()=>{const [k,v]=b.dataset.sbx.split(':');sbxSet(k,+v);showSets()})}}
+ $('#setList').querySelectorAll('[data-sbx]').forEach(b=>b.onclick=()=>{const [k,v]=b.dataset.sbx.split(':');sbxSet(k,+v);showSets()})}
+ /* the Settings buttons were wired to the old function before this file loaded */for(const id of ['#setBtn','#setBtn2']){const b=$(id);if(b)b.onclick=()=>showSets()}}
 function sbxSet(k,v){if(!S||!S.sandbox)return;const x=S.sbx||(S.sbx={me:0,ai:0});x[k]=v?1:0;/* a side told to hold fire drops the fights it is in */for(const u of units)if(u.task&&(u.task.k==='atk'||u.task.k==='amove')&&peaceO(u.o)){const e=u.task.k==='atk'&&ents.get(u.task.id);if(u.task.k==='amove'||!e||e.k!=='a'){u.task=null;u.path=null}}
- /* bombing runs on their way and strikes called but not yet fired are called off too (shots already in the air still land) */for(const u of units)if(peaceO(u.o)&&u.x21&&u.x21.run){u.x21.run=null;if(u.task&&u.task.x21r){u.task=null;u.path=null}}
+ /* bombing runs on their way and strikes called but not yet fired are called off too (shots already in the air still land) */for(const u of units)if(peaceO(u.o)&&u.x21&&u.x21.run&&(u.x21.run.k==='napalm'||u.x21.run.k==='leaflet')){/* a supply drop is no attack: it flies on */u.x21.run=null;if(u.task&&u.task.x21r){u.task=null;u.path=null}}
  for(const u of units)if(peaceO(u.o)&&u.task&&u.task.k==='spy'){u.task=null;u.path=null}
  if(S.v120&&S.v120.calls)S.v120.calls=S.v120.calls.filter(c=>!peaceO(c.o));
  if(k==='ai'&&v)for(const p of P)if(p.ai){/* let off the leash: the first attack is a couple of minutes away, not at once */p.ai.nextWave=Math.min(p.ai.nextWave||0,Math.max(p.ai.t+120,sbxWave(p)))}}
