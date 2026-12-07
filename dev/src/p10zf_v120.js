@@ -104,8 +104,15 @@ function fixTick(){for(const u of units){const d=ud(u);if(u.gar||u.dead)continue
 
 /* ---- transport helicopter ---- */
 const canLift=u=>{const t=ud(u).tag;return !u.nav&&!u.air&&(t==='inf'||t==='arc'||t==='vil'||t==='mon'||t==='spy'||ud(u).eng)};
-function liftTick(){for(const u of units){if(!u.lift)continue;const h=ents.get(u.lift),t=u.task;if(!h||h.dead||h.o!==u.o||u.gar||(h.cargo||[]).length>=U[h.type].lift||(t&&!t.lift)){if(t&&t.lift){u.task=null;u.path=null}u.lift=0;continue}
-  h.idl=0;const d=Math.hypot(h.x-u.x,h.y-u.y);if(d<1.9&&(h.gnd||!h.fl||h.fl.st==='park')){(h.cargo||(h.cargo=[])).push(u.id);u.gar=h.id;u.lift=0;u.task=null;u.path=null;const k=sel.indexOf(u.id);if(k>=0)sel.splice(k,1);if(u.o===0)panelDirty=true;fx.push({k:'ring',x:h.x,y:h.y,t:0,life:.5,c:'#9fd0ff'});continue}
+/* v129: carriers take soldiers (lift) and, some of them, vehicles (liftV). liftX: one kind or the other, not both. */
+const RAILU={train:1,atrain:1,railgun:1};
+const isVeh=u=>{const d=ud(u);return !u.nav&&!u.air&&!RAILU[u.type]&&!d.boss&&!d.hov&&u.type!=='stower'&&(d.tag==='sie'||u.type==='motorbike')&&!(u.cargo&&u.cargo.length)};
+function liftLoad(h){let s=0,v=0;for(const id of h.cargo||[]){const c=ents.get(id);if(!c)continue;if(ud(c).tag==='sie'||c.type==='motorbike')v++;else s++}for(const q of units)if(q.lift===h.id&&!q.gar){if(isVeh(q))v++;else s++}return{s,v}}
+/* places left for a unit like u (counting those already on their way; u itself too if it is one of them) */
+function liftRoom(h,u){const d=ud(h),L=liftLoad(h),veh=isVeh(u);if(h===u||(veh?!d.liftV:!canLift(u)))return -1;if(d.liftX){if(veh)return L.s?-1:d.liftV-L.v;return L.v?-1:d.lift-L.s}return veh?d.liftV-L.v:d.lift-L.s}
+const liftText=h=>{const d=ud(h),L=liftLoad(h);return d.liftV?(d.liftX?(L.v?L.v+'/'+d.liftV+' vehicle':L.s+'/'+d.lift+' aboard'):L.s+'/'+d.lift+' men, '+L.v+'/'+d.liftV+' vehicles'):L.s+'/'+d.lift+' aboard'};
+function liftTick(){for(const u of units){if(!u.lift)continue;const h=ents.get(u.lift),t=u.task;if(!h||h.dead||h.o!==u.o||u.gar||liftRoom(h,u)<0||(t&&!t.lift)){if(t&&t.lift){u.task=null;u.path=null}u.lift=0;continue}
+  h.idl=0;const d=Math.hypot(h.x-u.x,h.y-u.y);/* v129: a helicopter on a roof is boarded from the foot of the building */const rb=h.fl&&h.fl.b&&!h.fl.car?ents.get(h.fl.b):null,R9=rb&&rb.k==='b'&&!isAirB(rb)?Math.max(rb.w,rb.h)/2+1.8:ud(h).rwy?2.6:1.9;if(d<R9&&(ud(h).rwy?h.gnd&&h.fl&&h.fl.st==='park':h.gnd||!h.fl||h.fl.st==='park')){(h.cargo||(h.cargo=[])).push(u.id);u.gar=h.id;u.lift=0;u.task=null;u.path=null;const k=sel.indexOf(u.id);if(k>=0)sel.splice(k,1);if(u.o===0)panelDirty=true;fx.push({k:'ring',x:h.x,y:h.y,t:0,life:.5,c:'#9fd0ff'});continue}
   if(!t||Math.abs(t.x-h.x)>.6||Math.abs(t.y-h.y)>.6){if(!t&&d<3.2&&(u._lw=(u._lw||0)+1)>12){u.lift=0;u._lw=0;continue}u.task={k:'move',x:h.x,y:h.y,lift:h.id};u.path=null}}}
 
 /* ---- recon drone: circles the place it was sent to ---- */
@@ -188,7 +195,7 @@ function v120Tap(w){if(!aim120)return false;const a=aim120;aim120=null;lastSig='
 function v120Command(mine,w,hu,hb,ha,mode){for(const u of mine)if(u.bomb&&!(queueOn||shiftQ))u.bomb=null;
  if(v121Command(mine,w,hu,hb,ha,mode))return true;
  /* board a transport helicopter */
- if(hu&&hu.o===0&&ud(hu).lift&&!mine.includes(hu)){const lu=mine.filter(canLift);if(lu.length){const room=U[hu.type].lift-(hu.cargo||[]).length-units.filter(q=>q.lift===hu.id).length;if(room<=0){toast('The helicopter is full.','bad');return true}lu.slice(0,room).forEach(u=>{u.lift=hu.id;u.task={k:'move',x:hu.x,y:hu.y,lift:hu.id};u.path=null});if(lu.length>room)toast('Only '+room+' fit; the rest stay.','bad');fx.push({k:'ring',x:hu.x,y:hu.y,t:0,life:.6,c:'#9fd0ff'});sfx('ackS');return true}}
+ if(hu&&hu.o===0&&ud(hu).lift&&!mine.includes(hu)){const lu=mine.filter(u=>!u.gar&&(canLift(u)||(ud(hu).liftV&&isVeh(u))));if(lu.length){if(ud(hu).rwy&&!hu.gnd){toast('The '+ud(hu).n+' loads on the ground. Land it at an airfield or airstrip first.','bad');return true}let n=0;for(const u of lu){if(u.lift===hu.id){n++;continue}if(liftRoom(hu,u)<=0)continue;u.lift=hu.id;u.task={k:'move',x:hu.x,y:hu.y,lift:hu.id};u.path=null;n++}if(!n){toast('No room aboard the '+ud(hu).n+' for these.','bad');return true}if(lu.length>n)toast('Only '+n+' fit; the rest stay.','bad');fx.push({k:'ring',x:hu.x,y:hu.y,t:0,life:.6,c:'#9fd0ff'});sfx('ackS');return true}}
  /* walk into a tunnel */
  if(hb&&hb.o===0&&B[hb.type].tun&&hb.built>=1){const lu=mine.filter(canLift);if(lu.length){if(!tunnelMate(hb)){toast('This entrance has no partner yet. Build a second tunnel entrance.','bad');return true}for(const u of lu){u.tun={id:hb.id};u.task={k:'move',x:bcx(hb),y:bcy(hb),tun:hb.id};u.path=null}fx.push({k:'ring',x:bcx(hb),y:bcy(hb),t:0,life:.6,c:'#c9a26a'});sfx('ackS');return true}}
  /* queue the order behind what they are already doing */
@@ -205,7 +212,7 @@ function v120Act(v,s){const [k,arg]=v.split('.');const us=s.es.filter(u=>u.k==='
  if(k==='noplans'){V().plans=[];toast('Plans cleared.');lastSig='';return}}
 /* extra buttons under a unit selection */
 function v120UnitBtns(es){let html='',sig='';const ks={};for(const u of es){if(u.k!=='u'||u.o!==0)continue;for(const k of abils120(u)){const r=cd120(u,k);if(!(k in ks)||r<ks[k])ks[k]=r}}
- for(const k in ks){const A=AB120[k],r=ks[k],on=aim120&&aim120.k===k;let sub=r>0?Math.ceil(r)+'s':'Ready';if(k==='setdown'){const h=es.find(u=>ud(u).lift);sub=h?((h.cargo||[]).length+'/'+U[h.type].lift+' aboard'):sub}html+=btn('v120:ab.'+k,A.ic,A.n,null,r<=0,on?'ok':'',sub);sig+=k+(r>0?Math.ceil(r):'')+(on?'!':'')+(k==='setdown'?sub:'')}
+ for(const k in ks){const A=AB120[k],r=ks[k],on=aim120&&aim120.k===k;let sub=r>0?Math.ceil(r)+'s':'Ready';if(k==='setdown'){const h=es.find(u=>ud(u).lift);sub=h?liftText(h):sub}html+=btn('v120:ab.'+k,A.ic,A.n,null,r<=0,on?'ok':'',sub);sig+=k+(r>0?Math.ceil(r):'')+(on?'!':'')+(k==='setdown'?sub:'')}
  if(es.some(u=>u.k==='u'&&u.o===0)){html+=btn('v120:queue','patrol','Queue orders',null,true,queueOn?'ok':'',queueOn?'on':'off');sig+=queueOn?'Q':'q'}
  if(es.length===1&&es[0].k==='u'&&es[0].o===0&&isMil(es[0])){html+=btn('v120:name','hero',es[0].nm?'Rename':'Name',null,true);sig+='n'+(es[0].nm||'')}
  const np=S.v120&&S.v120.plans?S.v120.plans.length:0;if(np&&es.some(canBuild)){html+=btn('v120:noplans','no','Clear plans',null,true,'',np+' planned');sig+='p'+np}

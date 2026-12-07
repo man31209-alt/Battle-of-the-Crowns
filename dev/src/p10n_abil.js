@@ -36,7 +36,7 @@ function airBase(u){let best=null,bd=1e9;for(const c of units)if(c.o===u.o&&c.ty
 /* v129: where an aircraft may land. Aeroplanes need a runway (airfield or forward airstrip); helicopters and drones can also use a helipad, and from the Modern age the roof of a town centre or castle and a sea fort (one machine each). */
 const isAirB=b=>!!B[b.type].airb;
 const padB=b=>!!B[b.type].hpad||((b.type==='tc'||b.type==='castle'||b.type==='seafort')&&P[b.o]&&P[b.o].phase>=9);
-function airSite(u,b){if(isAirB(b))return !(B[b.type].fstrip&&ud(u).big&&0);if(!VTOL[u.type]||!padB(b))return false;if(B[b.type].hpad)return true;/* a roof holds one */for(const o of units)if(o!==u&&o.fl&&o.fl.b===b.id)return false;return true}
+function airSite(u,b){if(isAirB(b))return true;if(!VTOL[u.type]||!padB(b))return false;if(B[b.type].hpad)return true;/* a roof holds one */for(const o of units)if(o!==u&&o.fl&&o.fl.b===b.id)return false;return true}
 /* parking on a pad: the pad itself first, then the ground round it */
 function padSlot(u,b){const used=new Set();for(const o of units)if(o!==u&&o.fl&&o.fl.b===b.id&&o.fl.slot!=null)used.add(o.fl.slot);const c={x:b.x+b.w/2,y:b.y+b.h/2};if(!used.has(0)||!B[b.type].hpad)return{x:c.x,y:c.y,i:0};const sl=airSlots(b);for(let k=0;k<sl.length;k++)if(!used.has(k+1))return{x:sl[k].x,y:sl[k].y,i:k+1};return{x:c.x,y:c.y,i:0}}
 /* sorties: planes carry fuel for about a minute and a half away from an airfield or carrier, then fly home, refuel and go back to what they were doing */
