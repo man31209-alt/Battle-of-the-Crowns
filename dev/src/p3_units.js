@@ -86,7 +86,7 @@ function idleThink(u,dt){const d=ud(u);u.th-=dt;if(u.th>0)return;u.th=.5+Math.ra
  const r=u.stance==='hold'?uRng(u)+(uRng(u)?.5:1):d.los+.5;const e=nearestEnemy(u,r,d.tag==='sie'||(capturer(u)&&u.stance==='agg'));
  if(e){if(!u.home)u.home={x:u.x,y:u.y};u.task={k:'atk',id:e.id,auto:1}}
  else if(u.stance==='def'&&u.home&&Math.hypot(u.home.x-u.x,u.home.y-u.y)>1.5){u.task={k:'move',x:u.home.x,y:u.home.y}}}
-function doAttack(u,t,dt){const e=ents.get(t.id);if(e&&e.k==='u'&&e.o!==u.o&&camoOn(e)){u.task=null;u.path=null;return}
+function doAttack(u,t,dt){const e=ents.get(t.id);if(e&&e.k==='u'&&e.o!==u.o&&camoOn(e)){u.path=null;u.task=t.resume||null;if(t.resume)t.resume.n=0;/* v127: carry on with the patrol or march */return}
  const done=()=>{u.path=null;u.task=null;if(t.after&&ents.has(t.after)){u.task={k:'atk',id:t.after,wave:t.wave,auto:t.auto};return}
   if(t.resume){u.task=t.resume;t.resume.n=0;return}
   if(t.auto||t.wave){const n=nearestEnemy(u,ud(u).los+2,!!t.wave||ud(u).tag==='sie');if(n){u.task={k:'atk',id:n.id,auto:1,wave:t.wave};return}}
@@ -103,7 +103,7 @@ function doAttack(u,t,dt){const e=ents.get(t.id);if(e&&e.k==='u'&&e.o!==u.o&&cam
  if(d<=reach){u.path=null;u._wf=0;u._wfN=0;const c=ec(e);faceTo(u,c.x,c.y);
   if(u.cd<=0){u.cd=uRate(u);u.swing=.3;
    if(e.k==='b'&&capturer(u)&&capturable(e)&&!t.dmg){const cap=Math.max(.6,2.6*rankMul(u)*(u.aura==='atk'?1.2:1)-e.gar.length*.35)*uRate(u);e.cp-=cap;e.capT=S.t;e.capBy=u.o;if(e.o===0)alertAttack(e);gainXp(u,1.5);if(e.cp<=0)convert(e,u.o);return}
-   let dm=dmgTo(uAtk(u),D.at,D.bon,e)*(hg>0?1.25:hg<0?.85:1);/* v126: woods are cover against shooting, and troops lying in wait there hit hard the first time */if(rng>0&&e.k==='u'&&e.wd)dm*=.7;if(u.wh){dm*=1.5;u.wh=0;if(u.o===0||e.o===0)fx.push({k:'ring',x:u.x,y:u.y,t:0,life:.6,c:'#7ac060'})}u.wx=S.t+4;if(rng>0&&wxWet())dm*=.85;if(!(rng>0)&&e.k==='u'){if(D.tag==='cav'&&(u.chg||0)>3){dm*=1.8;fx.push({k:'dust',x:e.x,y:e.y,t:0,life:.6,s:.6});if(u.o===0)sfx('thud',e.x,e.y)}else if(e.task&&e.task.k==='atk'&&e.task.id!==u.id)dm*=1.2;else if(e.flee>S.t||(e.task&&e.task.k==='move'))dm*=1.25}u.chg=0;
+   let dm=dmgTo(uAtk(u),D.at,D.bon,e)*(hg>0?1.25:hg<0?.85:1);/* v126: woods are cover against shooting, and troops lying in wait there hit hard the first time */if(u.wh){dm*=1.5;u.wh=0;if(u.o===0||e.o===0)fx.push({k:'ring',x:u.x,y:u.y,t:0,life:.6,c:'#7ac060'})}u.wx=S.t+4;if(rng>0&&wxWet())dm*=.85;if(!(rng>0)&&e.k==='u'){if(D.tag==='cav'&&(u.chg||0)>3){dm*=1.8;fx.push({k:'dust',x:e.x,y:e.y,t:0,life:.6,s:.6});if(u.o===0)sfx('thud',e.x,e.y)}else if(e.task&&e.task.k==='atk'&&e.task.id!==u.id)dm*=1.2;else if(e.flee>S.t||(e.task&&e.task.k==='move'))dm*=1.25}u.chg=0;
    if(rng>0){if(u.type==='sniper')u.exposed=S.t+1.2;else if(u.type==='submarine')u.exposed=S.t+2.2;else if(u.type==='mgun'&&e.k==='u'&&!e.air)e.slow=S.t+2.5;const k=D.multi||1;for(let i=0;i<k;i++)shoot(u.x,u.y-.35,e,dm,u.o,u.id,D.gun||(D.hero&&heroEra(u)>=3)?(D.gun===2?'ball':'shot'):u.type==='treb'||u.type==='mangonel'?'rock':u.type==='jinete'?'jav':'arrow',abOn(u,'volley')?Math.max(D.splash||0,.9):D.splash)}else{hit(e,dm,u.o,u.id);sfx(e.k==='b'?'thud':'clang',u.x,u.y);if(ud(u).demo){demoBlast(u,e);return}}}return}
  if(u.stance==='hold'){if(t.auto){u.path=null;u.task=t.resume||null}return}
  const leash=u.stance==='def'&&u.home?Math.hypot(u.x-u.home.x,u.y-u.home.y)>7:false;

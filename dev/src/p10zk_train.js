@@ -94,7 +94,7 @@ const TRAIN=[
  {id:'t9',n:'The Robotic age',o:TR_O({startAge:10}),
   intro:'Leaflet drops, woods as cover, and the Titan, a great war machine.',goal:'Follow the steps at the top of the screen.',outro:'You may only have one great machine at a time. Castles build the Juggernaut and factories the Landship and the Titan.',
   setup(){const m=S.mission,tc=trBase();const s=trSpot(tc.x+16,tc.y-8,3,3,0)||{x:tc.x+12,y:tc.y-6};m.fx=s.x+1;m.fy=s.y+1;
-   for(const u of trUnits(['infantry','infantry','infantry'],m.fx,m.fy,1)){u.stance='hold';u.hp=Math.round(uMaxHp(u)*.6)}
+   for(const u of trUnits(['infantry','infantry','infantry'],m.fx,m.fy,1)){u.stance='pas';u.hp=Math.round(uMaxHp(u)*.6)}
    const pl=trAir('transport',tc.x+4,tc.y-3);pl.task={k:'move',x:tc.x+6,y:tc.y-2};
    trUnits(['infantry','infantry','robodog'],tc.x+2,tc.y+7);{const q=trSpot(tc.x+7,tc.y+3,2,2,0)||{x:tc.x+7,y:tc.y+3};const u=mkUnit('titan',0,q.x+.5,q.y+.5);u.hp=uMaxHp(u);u.stance='pas';calcPop(P[0])}trHuts(m,tc.x-2,tc.y+17,1);
    /* the nearest clump of trees */let bd=1e9;for(let y=3;y<H-3;y++)for(let x=3;x<W-3;x++){if(resT[y*W+x]===1||occ[y*W+x]||block[y*W+x]||ter[y*W+x]===1||ter[y*W+x]===2)continue;const n=woodAt(x,y);if(n<3)continue;const d=Math.hypot(x-m.hx,y-m.hy)+(n<5?12:0);if(d<bd){bd=d;m.wx=x;m.wy=y}}

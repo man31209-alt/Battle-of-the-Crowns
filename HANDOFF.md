@@ -569,6 +569,18 @@ commands and expects a win. `pirateTick` now still clears sunk pirates inside mi
 - Test: `dev/tests/v123.js` (16 checks).
 - Not done: army keeping together around water (pathing; units take their own routes and siege is slower), Campaign chapter 1 difficulty, "Wall in Village" in the tech tree (not reproduced: the tree lists Palisade in Village and Stone Wall in Town), two-tab save race.
 
+## v127 (CodeRabbit's in-body findings on v126)
+CodeRabbit puts only its Critical/Major findings inline when a review is large; the rest (Minor, "outside diff", architecture notes) sit **inside the review body**. v126 was merged having read only the inline ones. **Always read `gh api repos/…/pulls/N/reviews --jq '.[].body'` as well as `…/pulls/N/comments`.** v127 fixes what was missed:
+- `uArm` adds `m.marm` (set by Reactive Armour) for machines (`sie`/`shp` tags), which `m.arm` skips.
+- Woods cover (×0.7) is applied where a projectile lands (`p11_main.js` proj loop), so tower shots and splash victims get it; it is no longer in `doAttack`.
+- `takeTown` passes every finished building, `nocap` ones included (walls, gates, roads, rail); only capturable ones are counted in the message.
+- `endGame`: a victory that offers Keep playing (`S.canFree`) saves a checkpoint (`S.won=1`) and keeps it; Main menu / Play again from that screen removes it (listeners in `p10zn_v126.js`). `recordGame` is skipped for a win when `S.won` is already set.
+- One invader a game (`freeStart` checks `S.invN`); `invade` gives the newcomer a castle in Last Castle and a king in Regicide.
+- One great machine: `standWave` swaps a second boss for an ordinary unit; the `give` order refuses when the ally has one; the build panel prices a boss as one under Batch ×5.
+- `runTick` completes a run ordered within 2.4 tiles of the target; napalm sets `u.wx` (reveals a stealth bomber). Computer leaflet/supply/napalm casts skip a plane with an active run; the leaflet target count uses the real radius.
+- `ERA_TRAIN.castle` keeps the Juggernaut in phase 6. `leafT` is saved. `doAttack` restores `t.resume` when the target hides. A builder or king killed aboard a transport credits the killer (`noteKey` in `kill`'s cargo loop). Lesson t9's practice riflemen are passive.
+- Not done: a v125-code rollback cannot read v126+ saves (no rollback path exists). Tests: `dev/tests/v127.js` (16).
+
 ## v126 (Robotic age, great machines, free play after victory)
 All of it is in `dev/src/p10zn_v126.js` unless a file is named. Test: `dev/tests/v126.js [a|b|c]`.
 - **No fleeing**: `routTick` (`p10p_war.js`) and `moraleTick` (`p9e_world.js`) return at once. Battle Cry (`u.rout`) and elephant panic still work.

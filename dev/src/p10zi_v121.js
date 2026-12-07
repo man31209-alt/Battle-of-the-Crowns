@@ -51,13 +51,13 @@ function abils121(u,out){const d=ud(u),t=u.type;
  if(d.blay)out.push('laybridge');
  if(CRUISERS[t]&&P[u.o].phase>=9)out.push('cruise');
  if(t==='bomber')out.push('napalm');
- if(t==='transport'){out.push('supply');if(P[u.o].phase>=7)out.push('leaflet')}
+ if(t==='transport'){out.push('supply');out.push('leaflet')}
  if(u.o===0&&!d.hero&&u.type!=='king'&&P[0].king!==u.id&&aiAllies().length&&(!S.mission||S.mission.train))out.push('give')}
 function payAb(u,A){if(!A.cost)return true;const p=P[u.o];if(!afford(p,A.cost)){if(u.o===0)toast('Need '+need(p,A.cost),'bad');return false}pay(p,A.cost);return true}
 /* called from cast120 for the abilities above. Returns true if it happened. */
 function cast121(u,k,x,y){const A=AB120[k],me=u.o===0,v=V1();
  if(k==='explore'){const q=X21(u);q.auto=q.auto?0:1;q.bad=null;if(q.auto&&u.task&&!u.task.x21a){u.task=null;u.path=null}if(me)toast(q.auto?'Exploring. Give it any order to stop.':'Exploring stopped.');return true}
- if(k==='give'){const al=aiAllies();if(!al.length)return false;const tc=a=>blds.find(b=>b.o===a.i&&b.type==='tc');al.sort((a,b)=>{const ta=tc(a),tb=tc(b);return (ta?Math.hypot(ta.x-u.x,ta.y-u.y):1e9)-(tb?Math.hypot(tb.x-u.x,tb.y-u.y):1e9)});const to=al[0];if(u.gar||(u.cargo&&u.cargo.length))return false;giveUnit(u,to.i);return true}
+ if(k==='give'){const al=aiAllies();if(!al.length)return false;const tc=a=>blds.find(b=>b.o===a.i&&b.type==='tc');al.sort((a,b)=>{const ta=tc(a),tb=tc(b);return (ta?Math.hypot(ta.x-u.x,ta.y-u.y):1e9)-(tb?Math.hypot(tb.x-u.x,tb.y-u.y):1e9)});const to=al[0];if(u.gar||(u.cargo&&u.cargo.length))return false;if(U[u.type].boss&&bossHas(to)){if(me)toast('The '+to.civN+' already have a great war machine.','bad');return false}giveUnit(u,to.i);return true}
  if(peace()&&(k==='cruise'||k==='napalm'||k==='leaflet')){if(me)toast('Ceasefire! No fighting until it ends.','bad');return false}
  if(k==='laybridge'){const i=(y|0)*W+(x|0);if(ter[i]!==1&&ter[i]!==2){if(me)toast('Tap the water you want to bridge.','bad');return false}X21(u).bl={x:(x|0)+.5,y:(y|0)+.5,t:S.t+40};u.task={k:'move',x,y,x21b:1};u.path=null;return true}
  if(k==='cruise'){const d=Math.hypot(x-u.x,y-u.y);if(d>A.rng){if(me)toast('Too far: a cruise missile reaches '+A.rng+' tiles.','bad');return false}if(me&&!explored[(y|0)*W+(x|0)]){toast('Pick a spot you have seen.','bad');return false}
@@ -124,8 +124,8 @@ function abmTick(){const L=S.msl;if(!L||!L.length)return;for(let i=L.length-1;i>
 
 /* ---- bomber and transport runs: napalm, supply crate ---- */
 function runTick(){const v=V1();for(const u of units){const q=u.x21;if(!q)continue;
-  if(q.run){const r=q.run;if(u.dead||!u.task||!u.task.x21r){q.run=null;continue}if(Math.hypot(r.x-u.x,r.y-u.y)<2.4){q.run=null;u.task=null;u.path=null;
-    if(r.k==='napalm'){for(let j=-2;j<=2;j++){const x=clamp(r.x+Math.cos(r.ang)*j*1.7,1,W-2),y=clamp(r.y+Math.sin(r.ang)*j*1.7,1,H-2);v.fire.push({x,y,r:1.6,until:S.t+18,o:u.o});fx.push({k:'boom',x,y,t:0,life:.9+Math.random()*.3,s:1.4})}sfx('boom',r.x,r.y);const ai=P[u.o].ai;if(ai)ai.naps=(ai.naps||0)+1}
+  if(q.run){const r=q.run;const near=Math.hypot(r.x-u.x,r.y-u.y)<2.4;/* v127: a run ordered right over the target still happens */if(u.dead||(!near&&(!u.task||!u.task.x21r))){q.run=null;continue}if(near){q.run=null;u.task=null;u.path=null;
+    if(r.k==='napalm'){for(let j=-2;j<=2;j++){const x=clamp(r.x+Math.cos(r.ang)*j*1.7,1,W-2),y=clamp(r.y+Math.sin(r.ang)*j*1.7,1,H-2);v.fire.push({x,y,r:1.6,until:S.t+18,o:u.o});fx.push({k:'boom',x,y,t:0,life:.9+Math.random()*.3,s:1.4})}sfx('boom',r.x,r.y);u.wx=S.t+4;/* the strike gives a stealth bomber away */const ai=P[u.o].ai;if(ai)ai.naps=(ai.naps||0)+1}
     else if(r.k==='leaflet')leafletHit(r,u);
     else{v.crates.push({x:r.x,y:r.y,o:u.o,until:S.t+45,t0:S.t});fx.push({k:'ring',x:r.x,y:r.y,t:0,life:1,c:'#7ae87a'});if(u.o===0)toast('Supplies are down.','good',{x:r.x,y:r.y})}}}
   if(q.bl){const b=q.bl;if(u.dead||S.t>b.t||!u.task&&Math.hypot(b.x-u.x,b.y-u.y)>4.5){q.bl=null;if(u.o===0&&!u.dead)toast('The bridge-layer could not reach the bank.','bad',{x:u.x,y:u.y});continue}
