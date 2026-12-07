@@ -61,7 +61,7 @@ function V131DRAW(cull,showAll){if(!spOn())return;const r=VR(),a=PJ(r[0],r[1],0)
 /* no seasons, weather or night away from Earth */
 {const offE=()=>spOn()&&(S.space.view|0)>0;const s0=SEASONTINT;SEASONTINT=function(){if(offE())return;return s0()};const w0=WXFX;WXFX=function(){if(offE())return;return w0()};const n0=NIGHT;NIGHT=function(){if(offE())return;return n0.apply(this,arguments)};const x0=NIGHTX;NIGHTX=function(n){if(offE())return;return x0(n)};const i0=ICE;ICE=function(){if(offE())return;return i0()};const f0=WATERFX;WATERFX=function(){if(offE())return;return f0()};const g0=GROUNDDETAIL;GROUNDDETAIL=function(){if(offE())return;return g0()}}
 /* ---- once a second ---- */
-function v131Tick(){if(!S||S.editor)return;if(!S.space){/* the worlds come within reach when anyone enters the Modern age */if(S.opts&&S.opts.space&&!S.hb&&!S.demo&&P.some(p=>p.alive!==false&&p.phase>=9)&&S.tick>40){if(spaceEmbed()&&!P[0].ai&&P[0].phase>=9)toast('Space is within reach: build a Launch Pad to send a rocket to the Moon.','good')}return}
+function v131Tick(){if(!S||S.editor)return;if(!S.space){/* the worlds come within reach when anyone enters the Modern age */if(S.opts&&S.opts.space&&!S.hb&&!S.demo&&P.some(p=>p.alive!==false&&p.phase>=9)&&S.tick>40){spaceEmbed()}return}
  spClamp();spBtn();if(typeof spaceTick==='function')spaceTick()}
 
 {const el=document.getElementById('worldBtn');if(el)el.addEventListener('click',e=>{e.stopPropagation();spCycle()})}
@@ -78,7 +78,7 @@ Object.assign(B,{
  solar:{n:'Solar Array',w:2,h:2,hp:500,cost:{wood:80,gold:120},tm:25,ph:9,los:4,solar:1,sp:2,any:1,d:'Powers four colony buildings. A colony short of power trains at half speed and its laser turrets go dark. Dust storms on Mars halve it.'},
  greenhouse:{n:'Greenhouse',w:3,h:3,hp:700,cost:{wood:150,stone:100,gold:100},tm:40,ph:9,los:5,cpop:15,sp:2,mars:1,any:1,d:'Mars only, where there is ice to melt: the colony feeds itself. Room for 15 more.'},
  he3depot:{n:'Helium Depot',w:2,h:2,hp:1000,cost:{wood:150,gold:150},tm:35,ph:9,los:5,drop:['he3','stone','gold','iron'],sp:2,any:1,d:'Worker Robots bring Helium-3 here. Build it beside the deposits to save them the walk.'},
- laser:{n:'Laser Turret',w:1,h:1,hp:900,cost:{stone:150,gold:200},tm:35,ph:9,los:9,arr:{n:1,r:8,a:30},sp:2,any:1,d:'Guards a colony. Needs power.'},
+ laser:{n:'Laser Turret',w:1,h:1,hp:1500,cost:{stone:150,gold:200},tm:35,ph:9,los:10,arr:{n:2,r:9,a:45},sp:2,any:1,d:'Guards a colony. Needs power.'},
  fusion:{n:'Fusion Plant',w:3,h:3,hp:2400,cost:{wood:400,stone:400,gold:600},tm:90,ph:9,los:6,fus:1,sp:3,d:'Burns Helium-3 brought from space: one unit every five seconds. While it is fed, everything you train and research is 25% quicker, Robotic-age units cost a fifth less, and your oil tops itself up. One plant is enough.'}});
 RATE.he3=.6;STRAT.push('he3');if(typeof JOBN!=='undefined')JOBN.he3='Helium Miner';
 {const SPT={tc:'wbot',barracks:'trooper',factory:'rover'};const t0=trainList;trainList=function(b){const l=t0(b),t=SPT[b.type];if(t&&spSwitch()&&P[b.o].phase>=9&&l.indexOf(t)<0&&!(spOn()&&wAt(b.x,b.y)>0))l.push(t);return l}}
@@ -178,7 +178,7 @@ function aiSpace(p){const ai=p.ai,o=p.i;if(!ai||ai.diff<1||(typeof trHold==='fun
  /* home: a fusion plant once Helium-3 arrives, then the station */if((p.res.he3||0)>=30&&!nb('fusion')&&a.n%4===1&&aiSpare(p,B.fusion.cost,1.3))aiBuild(p,'fusion',bcx(tc),bcy(tc),5,16);
  if(st.mod<3&&nb('fusion')&&(p.res.he3||0)>=spModHe(st.mod)+60&&aiSpare(p,spModCost(st.mod),1.5)&&a.n%6===3)spModule(pad);
  if(st.mod>=3&&(p.res.he3||0)>=200&&(st.strk||0)<=S.t&&!peaceO(o)&&a.n%12===5){const ts=blds.filter(b=>isEnemy(o,b.o)&&!b.dead&&!B[b.type].flat&&!B[b.type].wall);if(ts.length){const t=ts[Math.floor(Math.random()*ts.length)];spStrike(o,t.x+t.w/2,t.y+t.h/2)}}}
-function spaceTick(){spFlights();spHits();spFusion();if(S.tick%100===3){spColony();spGovern();for(const p of P)if(p.ai&&p.alive!==false)aiSpace(p)}
+function spaceTick(){if(!S.space.told&&P[0].phase>=9&&!P[0].ai&&!S.spectate){S.space.told=1;if(!(S.mission&&S.mission.train))toast('Space is within reach: build a Launch Pad (Economy tab) and send Worker Robots to the Moon. The Training Ground has a lesson.','good')}spFlights();spHits();spFusion();if(S.tick%100===3){spColony();spGovern();for(const p of P)if(p.ai&&p.alive!==false)aiSpace(p)}
  const el=document.getElementById('r-he3');if(el){const show=spSwitch()&&P[0].phase>=9;if(el.hidden===show)el.hidden=!show}}
 /* ---- drawing rockets, countdowns and strikes ---- */
 function spRocket(x,y,z,flame){const p=PJ(x,y,z);ctx.save();ctx.translate(p[0],p[1]);if(flame){ctx.fillStyle='rgba(255,170,60,.9)';ctx.beginPath();ctx.moveTo(-7,0);ctx.lineTo(0,22+Math.random()*16);ctx.lineTo(7,0);ctx.fill();ctx.fillStyle='rgba(255,240,180,.9)';ctx.beginPath();ctx.moveTo(-3.5,0);ctx.lineTo(0,10+Math.random()*8);ctx.lineTo(3.5,0);ctx.fill()}

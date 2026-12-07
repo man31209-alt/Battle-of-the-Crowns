@@ -95,5 +95,36 @@ const part = process.argv[2] || 'a';
     ok('nobody is on the wrong world', await X(`units.every(u=>u.gar||u.w0==null||wAt(u.x,u.y)===u.w0)`));
     await X(`spView(1);explored.fill(1);1`); await p.waitForTimeout(500); await p.screenshot({ path: 'v131b.png' });
   }
+  if (part === 'c') { /* power, breaches, governor, standing route, a raid on the player's colony */
+    await start();
+    await X(`P[0].res={food:9e4,wood:9e4,gold:9e4,stone:9e4,iron:9e3,oil:9e3,he3:0};(()=>{const r=S.space.r[1];for(let y=r[1];y<r[1]+r[2];y++)for(let x=r[0];x<r[0]+r[2];x++)explored[y*W+x]=1})();1`);
+    const put = (t, dx, dy) => X(`(()=>{const r=S.space.r[1],cx=r[0]+32,cy=r[1]+32;for(let rr=0;rr<8;rr++)for(let a=0;a<12;a++){const x=(cx+${dx}+Math.cos(a)*rr)|0,y=(cy+${dy}+Math.sin(a)*rr)|0;if(canPlace('${t}',x,y,0))return mkBld('${t}',0,x,y,true).id}return 0})()`);
+    const hab = await put('hab', 0, -4), sol = await put('solar', 5, -5), las = await put('laser', -4, 4), dome = await put('dome', 5, 1), pad = await put('spaceport', -9, 0);
+    ok('colony placed', hab && sol && las && dome && pad);
+    await X(`(()=>{const r=S.space.r[1];for(let i=0;i<3;i++){const s=spSpot(r[0]+32+i,r[1]+38,0);mkUnit('wbot',0,s.x,s.y).w0=1}})()`);
+    ok('cap counts habitat and dome', await X(`spCap(0,1)`) === 26, await X(`spCap(0,1)`));
+    await X(`ents.get(${dome}).hp=bMaxHp(ents.get(${dome}))*.3;1`); await run(120);
+    ok('a holed dome houses nobody', await X(`spCap(0,1)`) === 18 && await X(`ents.get(${dome}).brc`) === 1, await X(`spCap(0,1)`));
+    ok('power enough', await X(`spPower(0,1).ok`));
+    await X(`kill(ents.get(${sol}),null,true);1`); await run(120);
+    ok('no array: short of power, turret dark', await X(`!spPower(0,1).ok&&ents.get(${las}).cd>0`), await X(`[spPower(0,1),ents.get(${las}).cd]`));
+    await put('solar', 5, -5); await put('solar', 9, -2);
+    // governor
+    await X(`sel=[${hab}];panelDirty=true;lastSig='';renderPanel();1`);
+    ok('governor button', await p.evaluate(() => { const el = document.querySelector('[data-a="v120:spgov"]'); if (!el) return false; el.click(); return true }));
+    ok('governor on', await X(`!!spSt(0).gov[1]`));
+    await run(2400);
+    const g = await X(`[Math.floor(spSt(0).he3[1]),units.filter(u=>u.o===0&&u.type==='wbot'&&u.w0===1).length,P[0].res.he3|0,S.space.fl.length]`);
+    ok('governor mines, builds robots and ships home', (g[0] > 0 || g[2] > 0 || g[3] > 0) && g[1] > 3, g);
+    await run(3000);
+    ok('Helium-3 came home by itself', await X(`P[0].res.he3`) > 0, await X(`[P[0].res.he3|0,Math.floor(spSt(0).he3[1])]`));
+    // an enemy lands and attacks
+    await X(`(()=>{const r=S.space.r[1];for(let i=0;i<6;i++){const s=spSpot(r[0]+20+i,r[1]+44,1);const u=mkUnit(i<4?'trooper':'rover',1,s.x,s.y);u.w0=1;u.task={k:'amove',x:r[0]+32,y:r[1]+30}}S.sbx={ai:1,me:1}})()`);
+    const hp0 = await X(`blds.filter(b=>b.o===0&&wAt(b.x,b.y)===1).reduce((a,b)=>a+b.hp,0)`);
+    await X(`spView(0);1`); await run(900);
+    ok('the colony is attacked', await X(`blds.filter(b=>b.o===0&&wAt(b.x,b.y)===1).reduce((a,b)=>a+b.hp,0)`) < hp0);
+    ok('the world button flags it', await X(`!!S.space.alert&&S.space.alert.k===1`) , await X(`document.getElementById('worldBtn').className`));
+    ok('lasers shoot back', await X(`units.filter(u=>u.o===1&&u.w0===1).length<6||units.some(u=>u.o===1&&u.w0===1&&u.hp<uMaxHp(u)*.8)`), await X(`units.filter(u=>u.o===1&&u.w0===1).map(u=>Math.round(u.hp))`));
+  }
   console.log('errs', errs.length, errs.slice(0, 4)); console.log(fails ? 'FAILS ' + fails : 'ALL OK'); await b.close();
 })();
