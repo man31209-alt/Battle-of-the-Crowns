@@ -31,9 +31,10 @@ function V128DRAW(cull,showAll){if(!S||S.editor||!sel.length)return;const seen=n
 /* ---- kids' sandbox: the two ceasefire switches can be changed while playing (Settings) ---- */
 {const showSets0=showSets;showSets=function(){showSets0();if(!S||!S.sandbox||!running)return;const x=S.sbx||(S.sbx={me:0,ai:0}),row=(k,l)=>`<h3>${l}</h3><div class="seg">${[[0,'No'],[1,'Yes']].map(([v,t])=>`<button data-sbx="${k}:${v}" class="${(x[k]?1:0)===v?'on':''}">${t}</button>`).join('')}</div>`;
  $('#setList').insertAdjacentHTML('afterbegin','<h3 style="margin-top:0">Kids sandbox</h3>'+row('me','You can attack')+row('ai','The computer can attack')+'<p class="sub">'+sbxNote()+'</p>');
- $('#setList').querySelectorAll('[data-sbx]').forEach(b=>b.onclick=()=>{const [k,v]=b.dataset.sbx.split(':');sbxSet(k,+v);showSets()})}}
+ $('#setList').querySelectorAll('[data-sbx]').forEach(b=>b.onclick=()=>{const [k,v]=b.dataset.sbx.split(':');sbxSet(k,+v);showSets()})}
+ /* the Settings buttons were wired to the old function before this file loaded */for(const id of ['#setBtn','#setBtn2']){const b=$(id);if(b)b.onclick=()=>showSets()}}
 function sbxSet(k,v){if(!S||!S.sandbox)return;const x=S.sbx||(S.sbx={me:0,ai:0});x[k]=v?1:0;/* a side told to hold fire drops the fights it is in */for(const u of units)if(u.task&&(u.task.k==='atk'||u.task.k==='amove')&&peaceO(u.o)){const e=u.task.k==='atk'&&ents.get(u.task.id);if(u.task.k==='amove'||!e||e.k!=='a'){u.task=null;u.path=null}}
- /* bombing runs on their way and strikes called but not yet fired are called off too (shots already in the air still land) */for(const u of units)if(peaceO(u.o)&&u.x21&&u.x21.run){u.x21.run=null;if(u.task&&u.task.x21r){u.task=null;u.path=null}}
+ /* bombing runs on their way and strikes called but not yet fired are called off too (shots already in the air still land) */for(const u of units)if(peaceO(u.o)&&u.x21&&u.x21.run&&(u.x21.run.k==='napalm'||u.x21.run.k==='leaflet')){/* a supply drop is no attack: it flies on */u.x21.run=null;if(u.task&&u.task.x21r){u.task=null;u.path=null}}
  for(const u of units)if(peaceO(u.o)&&u.task&&u.task.k==='spy'){u.task=null;u.path=null}
  if(S.v120&&S.v120.calls)S.v120.calls=S.v120.calls.filter(c=>!peaceO(c.o));
  if(k==='ai'&&v)for(const p of P)if(p.ai){/* let off the leash: the first attack is a couple of minutes away, not at once */p.ai.nextWave=Math.min(p.ai.nextWave||0,Math.max(p.ai.t+120,sbxWave(p)))}}

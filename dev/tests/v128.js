@@ -122,6 +122,8 @@ const { chromium } = require('playwright');
     ck('with the computer let loose its first attack is minutes away, not hours', r[0].length && r[0].every(v => v < 1000), r[0]);
     ck('a side told to hold fire has its called strikes cancelled', r[1] === 1 && r[2][0] === 0, r);
     await X(`S.v120.calls.length=0;1`);
+    r = await p.evaluate(() => { document.querySelector('#setScr').hidden = true; document.querySelector('#setBtn').click(); const n = document.querySelectorAll('[data-sbx]').length; return n });
+    ck('the Settings button itself shows the sandbox switches', r === 4, r);
     r = await p.evaluate(() => { const n = document.querySelectorAll('[data-sbx]').length; const e = document.querySelector('[data-sbx="me:1"]'); e && e.click(); return [n, document.querySelector('[data-sbx="me:1"]').classList.contains('on')] });
     { const g = await X(`[S.sbx.me,S.sbx.ai,peaceO(0),peaceO(1)]`); ck('both switches are in Settings while you play, and work', r[0] === 4 && r[1] && g[0] === 1 && g[1] === 1 && !g[2] && !g[3], [r, g]) }
     await p.screenshot({ path: '/tmp/claude-0/sp/v128_sets.png' });
