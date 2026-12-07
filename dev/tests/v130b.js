@@ -250,6 +250,12 @@ const { chromium } = require('playwright');
     ck('template and battle records from storage cannot carry HTML', r.indexOf('<img') < 0 && r.indexOf('<i>') < 0 && r.indexOf('<u>') < 0 && r.indexOf('"marine":3') > 0 && r.indexOf('"marine":99') > 0, r);
     r = await X(`(()=>{const a=T9.mk('apc',1,0,O9.x-7,O9.y+5)[0];a.task={k:'move',x:O9.x-2,y:O9.y+5};shuttleSet([a],{x:O9.x+8,y:O9.y+5});window.C9=a.id;return 1})()`); await run(40);
     r = await X(`!!(ents.get(C9).x30&&ents.get(C9).x30.sh)`); ck('a carrier that was moving keeps the shuttle it is given', r === true, r);
+    r = await X(`(()=>{S.v130=Object.assign({},S.v130,{log:[null,{w:'a'},5,'x'],bat:{my:1},pend:'no'});const v=v30();let ok=true;try{casTick(v)}catch(e){ok=false}return {n:v.log.length,bat:v.bat,p:Array.isArray(v.pend),ok}})()`);
+    ck('a damaged battle record in a save is dropped, not crashed on', r.n === 0 && r.bat === null && r.p && r.ok, r);
+    r = await X(`(()=>{const us=T9.mk('infantry',4,0,O9.x-6,O9.y-6);window.PH9=P[0].phase;P[0].phase=3;S.form='shield';for(const u of us){u.task=null;u.fm={k:'shield',id:'zz9',fx:0,fy:-1,hx:u.x,hy:u.y}}window.F9=us.map(u=>u.id);return 1})()`); await run(40);
+    r = await X(`(()=>{const a=F9.filter(id=>ents.get(id).fm).length;P[0].phase=7;return a})()`); await run(40);
+    r = [r, await X(`(()=>{const a=F9.filter(id=>ents.get(id).fm).length,f=S.form;P[0].phase=PH9;return [a,f]})()`)];
+    ck('a formation ends when its age has passed, without waiting for the next order', r[0] === 4 && r[1][0] === 0 && r[1][1] === 'loose', r);
   }
   console.log('RESULT pass ' + pass + ' fail ' + fail + (errs.length ? ' ERRS ' + JSON.stringify(errs.slice(0, 4)) : '')); await b.close();
 })();

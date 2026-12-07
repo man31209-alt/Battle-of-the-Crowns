@@ -6053,7 +6053,7 @@ function woodTick(){if(!S||S.editor)return;const hide=!S.hb&&!peace();for(const 
   let seenBy=false;for(const e of units){if(e.gar||!isEnemy(u.o,e.o))continue;const dx=e.x-u.x,dy=e.y-u.y;if(dx>4||dx<-4||dy>4||dy<-4)continue;if(dx*dx+dy*dy<16){seenBy=true;break}}
   if(!seenBy)for(const b of blds){if(!isEnemy(u.o,b.o)||B[b.type].flat||b.built<1)continue;if(rectDist(u.x,u.y,b.x,b.y,b.w,b.h)<5){seenBy=true;break}}
   u.wh=seenBy?0:1}
- /* robot dogs find anyone hiding near them */for(const d of units){const sn=U[d.type]&&U[d.type].sniff;if(!sn||d.gar)continue;for(const e of units){if(!isEnemy(d.o,e.o)||e.gar)continue;const dx=e.x-d.x,dy=e.y-d.y;if(dx>sn||dx<-sn||dy>sn||dy<-sn||dx*dx+dy*dy>sn*sn)continue;if(e.wh){e.wh=0;e.wx=S.t+2}if(e.hid>S.t){e.hid=0;e.nose=S.t+2}/* v130: nor do nets or an ambush hide them from it */if(e.type==='sniper'||e.type==='spy'||U[e.type].sneak)e.exposed=Math.max(e.exposed||0,S.t+2)}}}
+ /* robot dogs find anyone hiding near them */for(const d of units){const sn=U[d.type]&&U[d.type].sniff;if(!sn||d.gar)continue;for(const e of units){if(!isEnemy(d.o,e.o)||e.gar)continue;const dx=e.x-d.x,dy=e.y-d.y;if(dx>sn||dx<-sn||dy>sn||dy<-sn||dx*dx+dy*dy>sn*sn)continue;if(e.wh){e.wh=0;e.wx=S.t+2}if(e.hid>S.t)e.hid=0;e.nose=S.t+2;/* v130: nor do nets or an ambush hide them from it */if(e.type==='sniper'||e.type==='spy'||U[e.type].sneak)e.exposed=Math.max(e.exposed||0,S.t+2)}}}
 function V126DRAW(cull,showAll){if(!S||S.editor)return;/* a great machine carries its name and a wide health bar */for(const u of units){const d=U[u.type];if(!d||!d.boss||u.gar)continue;if(u.o!==0&&!showAll&&!vis[(u.y|0)*W+(u.x|0)])continue;const p=PJ(u.x,u.y,0);if(!cull(p[0],p[1],60))continue;const w=46,f=Math.max(0,u.hp/uMaxHp(u)),y=p[1]-78;ctx.fillStyle='rgba(20,14,8,.85)';ctx.fillRect(p[0]-w/2-1,y-1,w+2,6);ctx.fillStyle=f>.5?'#6ad060':f>.25?'#e8c040':'#e05040';ctx.fillRect(p[0]-w/2,y,w*f,4);ctx.font='700 9px system-ui,sans-serif';ctx.textAlign='center';ctx.lineWidth=2.5;ctx.strokeStyle='rgba(20,14,8,.85)';ctx.strokeText(d.n,p[0],y-4);ctx.fillStyle=PCOL[u.o]||'#f6ecd5';ctx.fillText(d.n,p[0],y-4);ctx.textAlign='left'}for(const u of units){if(!u.wd||u.gar||(u.o!==0&&!S.spectate))continue;const p=PJ(u.x,u.y,0);if(!cull(p[0],p[1],30))continue;const x=p[0]+7,y=p[1]-34;ctx.fillStyle=u.wh?'#4c9a3c':'#8fb070';ctx.strokeStyle='rgba(20,30,10,.8)';ctx.lineWidth=.8;ctx.beginPath();ctx.ellipse(x,y,3.4,2,-.6,0,7);ctx.fill();ctx.stroke()}}
 /* ---------- propaganda: a transport plane drops leaflets and a few enemy foot soldiers change sides ---------- */
 const NOREAD={robot:1,robodog:1};
@@ -6312,6 +6312,7 @@ function boundStep(q,first){const mv=(q.ph?q.b:q.a).map(id=>ents.get(id)).filter
  for(const u of mv){u.fm.cover=0;const dx=u.fm.tx-u.x,dy=u.fm.ty-u.y,L=Math.hypot(dx,dy);if(L<.7)continue;const s=Math.min(L,first?4:8);u.task={k:u.fm.ord==='amove'?'amove':'move',x:L<=s?u.fm.tx:u.x+dx/L*s,y:L<=s?u.fm.ty:u.y+dy/L*s,fm:1};u.path=null;u.home={x:u.task.x,y:u.task.y}}q.t=S.t}
 function boundTick(v){v.bnd=v.bnd.filter(q=>{const all=q.a.concat(q.b).map(id=>ents.get(id)).filter(u=>u&&!u.dead&&u.fm&&u.fm.id===q.id);if(all.length<2){for(const u of all){u.fm.cover=0;u.fm.bnd=0}return false}
   if(all.every(u=>Math.hypot(u.fm.tx-u.x,u.fm.ty-u.y)<1.2)){for(const u of all){u.fm.cover=0;u.fm.bnd=0;u.fm.hx=u.fm.tx;u.fm.hy=u.fm.ty;u.home={x:u.fm.tx,y:u.fm.ty}}return false}
+  /* no ground gained for half a minute (the way is shut): the advance is over, so queued orders are not held for ever */{let d=0;for(const u of all)d+=Math.hypot(u.fm.tx-u.x,u.fm.ty-u.y);if(q.best==null||d<q.best-.5){q.best=d;q.bt=S.t}else if(S.t-q.bt>30){for(const u of all){u.fm.cover=0;u.fm.bnd=0}return false}}
   const mv=(q.ph?q.b:q.a).map(id=>ents.get(id)).filter(u=>u&&!u.dead&&u.fm&&u.fm.id===q.id);
   if(!mv.some(u=>u.task&&u.task.fm&&(u.task.k==='move'||u.task.k==='amove'))||S.t-q.t>14){q.ph=q.ph?0:1;boundStep(q)}return true})}
 /* ---- fleets and aircraft (called from groupTask for the water/air half of a selection); returns the units it did not handle ---- */
@@ -6328,7 +6329,8 @@ function form130nav(grp,w,k){if(k!=='move'&&k!=='amove'&&k!=='patrol')return grp
  return rest}
 /* ---- membership, bonuses ---- */
 function fmClear(u){if(u.fm)u.fm=null}
-function fmTick(v){/* who is still standing with their formation: two mates within reach */const by=new Map();for(const u of units){const f=u.fm;if(!f)continue;if(u.dead||u.gar){u.fm=null;continue}
+function fmTick(v){/* who is still standing with their formation: two mates within reach */const by=new Map();if(P[0]&&S.form&&FORM130[S.form]&&!formOk(S.form,P[0].phase)){S.form='loose';panelDirty=true}for(const u of units){const f=u.fm;if(!f)continue;if(u.dead||u.gar){u.fm=null;continue}
+   /* a formation whose age has passed ends with the age, not at the next order */if(!f.ai&&FORM130[f.k]&&P[u.o]&&!formOk(f.k,P[u.o].phase)){u.fm=null;continue}
    /* a new order that is not a formation order ends it, unless it is only a fight picked up on the way */if(u.task&&!u.task.fm&&!u.task.auto&&!u.task.wave&&!f.ai&&!f.core){u.fm=null;continue}let a=by.get(f.id);if(!a)by.set(f.id,a=[]);a.push(u)}
  for(const a of by.values()){const reach=a[0].nav||a[0].air?6.5:FORM130[a[0].fm.k]&&a[0].fm.k==='spread'?5.5:3.2;for(const u of a){let n=0;for(const m of a)if(m!==u&&Math.abs(m.x-u.x)<reach&&Math.abs(m.y-u.y)<reach&&++n>=2)break;u.fm.ok=n>=2?1:0}}
  /* skirmishers fall back behind the line when the enemy closes, and come forward again when he is gone */
@@ -6401,7 +6403,9 @@ function v130Tick(){if(!S||S.editor)return;const v=st130();fmTick(v);if(S.tick%1
    blackout; tank traps; barrage balloons; air-raid siren; counter-battery radar; Retreat; Reinforce; army templates; the Army
    screen; the casualty card. Per-unit state lives in u.x30 (saved), the rest in S.v130. v130bTick runs once a second from v130Tick. */
 const X30=u=>u.x30||(u.x30={});
-function v30(){const v=st130();for(const k of ['wrecks','cbs','pend','log'])if(!v[k])v[k]=[];for(const k of ['blk','gcomp','sir'])if(!v[k])v[k]={};return v}
+const seen30=new WeakSet(),obj30=x=>!!x&&typeof x==='object'&&!Array.isArray(x),bat30=b=>obj30(b)&&obj30(b.my)&&obj30(b.en)&&['t0','x','y','mc','ec','mv','ev','last'].every(k=>Number.isFinite(b[k]));
+function v30(){const v=st130();for(const k of ['wrecks','cbs','pend','log'])if(!Array.isArray(v[k]))v[k]=[];for(const k of ['blk','gcomp','sir'])if(!obj30(v[k]))v[k]={};
+ if(!seen30.has(v)){seen30.add(v);/* a damaged save must not break the Army screen or the casualty card */v.log=v.log.filter(bat30).slice(0,6);if(v.bat&&!bat30(v.bat))v.bat=null}return v}
 Object.assign(U,{
  pilot:{n:'Downed Pilot',hp:45,atk:0,at:'m',rng:0,arm:[0,0],spd:1.3,los:6,cost:{food:1},tm:1,ph:0,tag:'trd',rate:1,look:'villager',pilot:1,d:'He bailed out of an aircraft that was shot down. Walk him to one of your airfields or helipads, or fetch him with a helicopter, and he flies again in a new aircraft, free. If enemy soldiers reach him first he is taken prisoner.'},
  decoyt:{n:'Inflatable Tank',hp:40,atk:0,at:'p',rng:0,arm:[0,0],spd:.9,los:4,cost:{wood:50},tm:8,ph:8,tag:'sie',rate:1,look:'ram',decoy:1,d:'A rubber dummy. To the enemy it looks like a real tank until one of his soldiers comes within 3 tiles. It draws his fire and his bombers away from the real ones.'},
@@ -6495,7 +6499,7 @@ function netTick(){const nets=blds.filter(b=>B[b.type].cnet&&b.built>=1&&!b.dead
 /* ---------------- sappers ---------------- */
 const sapTarget=b=>{const d=B[b.type];return !!(d.wall||d.gate||(d.arr&&d.w===1&&d.h===1))&&!d.flat&&b.type!=='wire'&&!d.moat};
 function sapTick(){for(const u of units){if(!ud(u).sap||u.dead||u.gar)continue;const X=X30(u);
-  if(X.dig){const b=ents.get(X.dig.id);if(!b||b.dead||Math.hypot(u.x-X.dig.x,u.y-X.dig.y)>1.2||(u.task&&!u.task.auto&&u.task.k!=='atk')||peaceO(u.o)){u.stance=X.dig.st||'agg';X.dig=null;continue}u.task=null;u.path=null;u.mv=0;
+  if(X.dig){const b=ents.get(X.dig.id);if(!b||b.dead||Math.hypot(u.x-X.dig.x,u.y-X.dig.y)>1.2||(u.task&&!u.task.auto&&u.task.k!=='atk')||peaceO(u.o)||!isEnemy(u.o,b.o)){u.stance=X.dig.st||'agg';X.dig=null;continue}u.task=null;u.path=null;u.mv=0;
    let cm=null;for(const e of units){if(e.dead||e.gar||!isEnemy(u.o,e.o)||!(ud(e).sap||ud(e).eng)||Math.abs(e.x-u.x)>6||Math.abs(e.y-u.y)>6)continue;cm=e;break}
    if(cm){u.stance=X.dig.st||'agg';X.dig=null;X.cd=S.t+25;hit(u,uMaxHp(u)*.6,cm.o,cm.id);fx.push({k:'dust',x:u.x,y:u.y,t:0,life:1,s:1.4});if(cm.o===0&&!P[0].ai)toast('Our men broke into the enemy tunnel and stopped the digging.','good',{x:u.x,y:u.y});else if(u.o===0&&!P[0].ai)toast('The enemy broke into our tunnel! The digging is stopped.','bad',{x:u.x,y:u.y});continue}
    if(Math.random()<.5)fx.push({k:'dust',x:u.x,y:u.y,t:0,life:.8,s:.8});
@@ -6513,7 +6517,7 @@ function blackTick(v){if(!night30())return;for(const b of blds){if(!v.blk[b.o]||
 function balloonTick(){for(const b of blds){if(!B[b.type].bbal||b.built<1||b.dead||peaceO(b.o))continue;for(const u of units){if(!u.air||u.gnd||u.dead||u.gar||!isEnemy(b.o,u.o)||Math.abs(u.x-b.x-.5)>3.2||Math.abs(u.y-b.y-.5)>3.2)continue;hit(u,Math.max(8,uMaxHp(u)*.05),b.o,b.id);fx.push({k:'ring',x:u.x,y:u.y,t:0,life:.4,c:'#e8e8e8'});if(u.o===0&&!P[0].ai)toastOnce('bbal','Our aircraft are flying into barrage balloon cables! Keep clear of the balloons.',40)}}}
 let sirenBell=0;/* the player touching the bell himself takes it out of the siren's hands */{const r0=ringBell;ringBell=function(...a){if(!sirenBell&&a[0]===0&&S&&S.v130&&S.v130.sir&&S.v130.sir[0])S.v130.sir[0].bell=0;return r0.apply(this,a)}}
 function sirenTick(v){for(const p of P){if(p.alive===false||p.phase<7||peaceO(p.i))continue;const o=p.i,st=v.sir[o]||(v.sir[o]={on:0,t:0});let raid=null;
-  const tcs=blds.filter(b=>b.o===o&&(b.type==='tc'||b.type==='castle')&&b.built>=1);if(!tcs.length)continue;
+  const tcs=blds.filter(b=>b.o===o&&(b.type==='tc'||b.type==='castle')&&b.built>=1);if(!tcs.length&&!st.on)continue;/* with the last town centre gone the all clear must still sound */
   for(const u of units){if(!u.air||u.gnd||u.dead||u.gar||!isEnemy(o,u.o)||!(ud(u).atk>0||ud(u).bomb))continue;if(o===0&&!p.ai&&camoOn(u))continue;for(const b of tcs)if(Math.abs(u.x-bcx(b))<14&&Math.abs(u.y-bcy(b))<14){raid=u;break}if(raid)break}
   if(raid){st.t=S.t;if(!st.on){st.on=1;const human=o===0&&!p.ai;if(human&&st.off)continue;let n=0;for(const b of blds)if(b.o===o&&b.built>=1&&(isAirB(b)||B[b.type].hpad))n+=scrambleAll(b);
     if(human){st.bell=p.bell?0:1;if(st.bell){sirenBell=1;try{ringBell(0,true)}finally{sirenBell=0}}else sfx('siren');toast('Air raid! Enemy aircraft '+where(raid.x,raid.y)+'. Villagers take shelter'+(n?' and '+n+' of your aircraft take off':'')+'.','bad',{x:raid.x,y:raid.y});if(S.mission&&S.mission.did)S.mission.did.siren=1}}}

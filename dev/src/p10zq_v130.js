@@ -88,6 +88,7 @@ function boundStep(q,first){const mv=(q.ph?q.b:q.a).map(id=>ents.get(id)).filter
  for(const u of mv){u.fm.cover=0;const dx=u.fm.tx-u.x,dy=u.fm.ty-u.y,L=Math.hypot(dx,dy);if(L<.7)continue;const s=Math.min(L,first?4:8);u.task={k:u.fm.ord==='amove'?'amove':'move',x:L<=s?u.fm.tx:u.x+dx/L*s,y:L<=s?u.fm.ty:u.y+dy/L*s,fm:1};u.path=null;u.home={x:u.task.x,y:u.task.y}}q.t=S.t}
 function boundTick(v){v.bnd=v.bnd.filter(q=>{const all=q.a.concat(q.b).map(id=>ents.get(id)).filter(u=>u&&!u.dead&&u.fm&&u.fm.id===q.id);if(all.length<2){for(const u of all){u.fm.cover=0;u.fm.bnd=0}return false}
   if(all.every(u=>Math.hypot(u.fm.tx-u.x,u.fm.ty-u.y)<1.2)){for(const u of all){u.fm.cover=0;u.fm.bnd=0;u.fm.hx=u.fm.tx;u.fm.hy=u.fm.ty;u.home={x:u.fm.tx,y:u.fm.ty}}return false}
+  /* no ground gained for half a minute (the way is shut): the advance is over, so queued orders are not held for ever */{let d=0;for(const u of all)d+=Math.hypot(u.fm.tx-u.x,u.fm.ty-u.y);if(q.best==null||d<q.best-.5){q.best=d;q.bt=S.t}else if(S.t-q.bt>30){for(const u of all){u.fm.cover=0;u.fm.bnd=0}return false}}
   const mv=(q.ph?q.b:q.a).map(id=>ents.get(id)).filter(u=>u&&!u.dead&&u.fm&&u.fm.id===q.id);
   if(!mv.some(u=>u.task&&u.task.fm&&(u.task.k==='move'||u.task.k==='amove'))||S.t-q.t>14){q.ph=q.ph?0:1;boundStep(q)}return true})}
 /* ---- fleets and aircraft (called from groupTask for the water/air half of a selection); returns the units it did not handle ---- */
@@ -104,7 +105,8 @@ function form130nav(grp,w,k){if(k!=='move'&&k!=='amove'&&k!=='patrol')return grp
  return rest}
 /* ---- membership, bonuses ---- */
 function fmClear(u){if(u.fm)u.fm=null}
-function fmTick(v){/* who is still standing with their formation: two mates within reach */const by=new Map();for(const u of units){const f=u.fm;if(!f)continue;if(u.dead||u.gar){u.fm=null;continue}
+function fmTick(v){/* who is still standing with their formation: two mates within reach */const by=new Map();if(P[0]&&S.form&&FORM130[S.form]&&!formOk(S.form,P[0].phase)){S.form='loose';panelDirty=true}for(const u of units){const f=u.fm;if(!f)continue;if(u.dead||u.gar){u.fm=null;continue}
+   /* a formation whose age has passed ends with the age, not at the next order */if(!f.ai&&FORM130[f.k]&&P[u.o]&&!formOk(f.k,P[u.o].phase)){u.fm=null;continue}
    /* a new order that is not a formation order ends it, unless it is only a fight picked up on the way */if(u.task&&!u.task.fm&&!u.task.auto&&!u.task.wave&&!f.ai&&!f.core){u.fm=null;continue}let a=by.get(f.id);if(!a)by.set(f.id,a=[]);a.push(u)}
  for(const a of by.values()){const reach=a[0].nav||a[0].air?6.5:FORM130[a[0].fm.k]&&a[0].fm.k==='spread'?5.5:3.2;for(const u of a){let n=0;for(const m of a)if(m!==u&&Math.abs(m.x-u.x)<reach&&Math.abs(m.y-u.y)<reach&&++n>=2)break;u.fm.ok=n>=2?1:0}}
  /* skirmishers fall back behind the line when the enemy closes, and come forward again when he is gone */
