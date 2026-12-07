@@ -5410,7 +5410,7 @@ function burnTick(){const v=V1(),L=v.burn;for(let i=L.length-1;i>=0;i--){const q
 let moatM=null,dbM=null,moatN=0;
 function moatSync(){if(!moatM||moatM.length!==N){moatM=new Uint8Array(N);dbM=new Uint8Array(N)}else if(moatN){moatM.fill(0);dbM.fill(0)}moatN=0;for(const b of blds){const d=B[b.type];if(!d.moat||b.built<1||b.dead)continue;const i=b.y*W+b.x;moatM[i]=b.o+1;if(d.dbr)dbM[i]=b.dbm===2?2:1;moatN++;if(occ[i]===b.id)block[i]=d.dbr?3:2}}
 /* v128: the owner chooses: 0 automatic, 1 held up, 2 held down */
-function dbrSet(b,m){b.dbm=m||undefined;b.locked=m===1||undefined;if(dbM)dbM[b.y*W+b.x]=m===2?2:1;for(const u of units)if(!u.air&&!u.nav&&u.path){u.path=null;/* not the unit's fault: do not use up its tries */if(u.task&&u.task.n)u.task.n=0}}
+function dbrSet(b,m){b.dbm=m||undefined;b.locked=m===1||undefined;if(dbM)dbM[b.y*W+b.x]=m===2?2:1;for(const u of units)if(!u.air&&u.path){u.path=null;/* not the unit's fault: do not use up its tries */if(u.task&&u.task.n)u.task.n=0}}
 /* v124: an enemy moat or drawbridge in the way of a blocked attacker: it fills the ditch in (or breaks the bridge) to get across */
 function moatNear(u,r){let best=null,bd=r;for(const b of blds){if(!B[b.type].moat||b.dead||b.built<1||!isEnemy(u.o,b.o))continue;const d=rectDist(u.x,u.y,b.x,b.y,1,1)-(B[b.type].dbr?.6:0);if(d<bd){bd=d;best=b}}return best}
 function moatMul(u){if(!moatN||u.nav||u.air)return 1;const i=(u.y|0)*W+(u.x|0),m=moatM[i];if(!m)return 1;const fr=!isEnemy(m-1,u.o);if(dbM[i])return fr||dbM[i]===2?1:.3;return fr?.5:.3}
