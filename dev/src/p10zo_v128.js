@@ -11,7 +11,7 @@ function townLoops(o){const c=LOOPS.get(o);if(c&&c.s===S&&S.t-c.t<10&&S.t>=c.t)r
  let L=[...G.values()];const towns=L.filter(g=>g.tc||g.n>=4);if(towns.length)L=towns;else if(L.length)L=[L.reduce((a,b)=>b.n>a.n?b:a)];
  L=L.map(g=>{const x=(g.x0+g.x1)/2,y=(g.y0+g.y1)/2;let r=0;for(const b of g.bs)for(const [cx,cy] of [[b.x,b.y],[b.x+b.w,b.y],[b.x,b.y+b.h],[b.x+b.w,b.y+b.h]])r=Math.max(r,Math.hypot(cx-x,cy-y));return{x,y,r:Math.max(5,r+2.5),n:g.n}});
  LOOPS.set(o,{s:S,t:S.t,L});return L}
-/* every aircraft but the transport helicopter (it waits on the ground for its passengers) and a drone told to watch one spot */const loopPlane=u=>u.air&&u.type!=='theli'&&!u.orb;
+/* every aircraft but the transport helicopter (it waits on the ground for its passengers) and a drone told to watch one spot */const loopPlane=u=>u.air&&!ud(u).fland&&!ud(u).tether&&!u.orb;
 /* pick the loop with the fewest planes on it (nearest first when they are level) */
 function loopPick(u){const L=townLoops(u.o);if(!L.length)return null;const cnt=L.map(()=>0);for(const q of units){if(q===u||q.o!==u.o||!q.pl||q.dead||q.gnd||q.fl)continue;let bi=-1,bd=4;for(let i=0;i<L.length;i++){const d=Math.hypot(L[i].x-q.pl.x,L[i].y-q.pl.y);if(d<bd){bd=d;bi=i}}if(bi>=0)cnt[bi]++}
  let best=0,bs=1e9;for(let i=0;i<L.length;i++){const s=cnt[i]*1000+Math.hypot(L[i].x-u.x,L[i].y-u.y);if(s<bs){bs=s;best=i}}const l=L[best];return{x:l.x,y:l.y,r:l.r,a:Math.atan2(u.y-l.y,u.x-l.x),t:S.t}}
@@ -20,10 +20,12 @@ function loopFly(u,dt){let q=u.pl;if(!q||!(q.r>0)){q=u.pl=loopPick(u);if(!q)retu
  if(S.t-q.t>10||S.t<q.t){/* towns grow, fall and are founded: follow the loop this one has become */q.t=S.t;const L=townLoops(u.o);let b=null,bd=1e9;for(const l of L){const d=Math.hypot(l.x-q.x,l.y-q.y);if(d<bd){bd=d;b=l}}if(!b){u.pl=null;return false}if(bd>12){const a=q.a;q=u.pl=loopPick(u);if(!q)return false}else{q.x=b.x;q.y=b.y;q.r=b.r}}
  let tx=clamp(q.x+Math.cos(q.a)*q.r,1,W-1),ty=clamp(q.y+Math.sin(q.a)*q.r,1,H-1),g=0;while(Math.hypot(tx-u.x,ty-u.y)<1.2&&g++<8){q.a+=1.5/q.r;if(q.a>Math.PI)q.a-=Math.PI*2;tx=clamp(q.x+Math.cos(q.a)*q.r,1,W-1);ty=clamp(q.y+Math.sin(q.a)*q.r,1,H-1)}
  flyTo(u,tx,ty,uSpd(u)*.8,dt);return true}
+function fieldLand(u){const ok=j=>ter[j]!==1&&ter[j]!==2&&ter[j]!==4&&!block[j]&&!occ[j]&&!resT[j]&&!(stripM&&stripM[j]);let p=null;if(ok((u.y|0)*W+(u.x|0)))p={x:(u.x|0)+.5,y:(u.y|0)+.5};else for(const q of landSpots(u,40)){if(ok((q.y|0)*W+(q.x|0))){p=q;break}}if(!p)return false;u.path=null;u.idl=0;u.pl=null;u.fl={st:'appr',fld:1,px:p.x,py:p.y,v:1,slot:null};return true}
 /* called from flight() for an aircraft in the air with no order */
-function airIdle(u,dt){u.idl=(u.idl||0)+dt;const h=airHome(u),hd=h?Math.hypot((h.k==='u'?h.x:h.x+h.w/2)-u.x,(h.k==='u'?h.y:h.y+h.h/2)-u.y):99;
- /* sent to the airfield or the carrier: land, as before */if(h&&u.lk&&hd<7){if(u.idl>2.5){u.pl=null;landStart(u)}return}
- /* a plane whose nearest home is a carrier belongs to the ship: back to the deck, as before */if(h&&h.k==='u'&&!u.pl){if(u.idl>(hd<7?2.5:9))landStart(u);return}
+function airIdle(u,dt){u.idl=(u.idl||0)+dt;/* v129: a balloon stays where it was put */if(ud(u).tether||u.rt9)return;const h=airHome(u),hd=h?Math.hypot((h.k==='u'?h.x:h.x+h.w/2)-u.x,(h.k==='u'?h.y:h.y+h.h/2)-u.y):99;
+ /* sent to the airfield or the carrier: land, as before */if(h&&u.lk&&hd<(ud(u).fland?2.6:7)){if(u.idl>2.5){u.pl=null;landStart(u)}return}
+ /* a plane whose nearest home is a carrier belongs to the ship: back to the deck, as before */if(h&&h.k==='u'&&!u.pl&&!ud(u).fland){if(u.idl>(hd<7?2.5:9))landStart(u);return}
+ /* v129: transport helicopters (and gliders) set down where they are; they do not have to go back to the field */if(ud(u).fland&&u.idl>.5&&fieldLand(u))return;
  if(loopPlane(u)&&(u.pl||u.idl>1.2)&&loopFly(u,dt)){u.lk=0;return}
  /* the transport helicopter, and anybody with no town to circle, go home and land as they always did */if(h&&u.idl>(hd<7?2.5:9))landStart(u)}
 function V128DRAW(cull,showAll){if(!S||S.editor||!sel.length)return;const seen=new Set();for(const id of sel){const u=ents.get(id);if(!u||u.k!=='u'||u.o!==0||!u.pl||u.task||u.gnd||u.fl)continue;const q=u.pl,k=(q.x|0)+','+(q.y|0);if(seen.has(k))continue;seen.add(k);

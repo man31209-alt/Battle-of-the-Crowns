@@ -92,6 +92,19 @@ const TRAIN=[
   setup(){const tc=trBase();trUnits(['spear','spear','spear','spear'],tc.x+2,tc.y+7);toast('Four spearmen wait south of the town. Your ally is somewhere on the map.','good')},
   steps:[['Select one or more spearmen and press Give to ally. They join your ally\'s army.',m=>!!m.did.give],
    ['Open the 🤝 screen, choose Allies, press "Attack a spot I tap" (or Defend), then tap anywhere on the map.',m=>!!m.did.ping]]},
+ {id:'t10',n:'Airlift',o:TR_O(),
+  intro:'The personnel carrier, the C-17, the Helipad and its helicopters, and Scramble all.',goal:'Follow the steps at the top of the screen. The aircraft never run out of fuel here.',outro:'Build a Forward Airstrip near the front and the C-17 can land there to unload the vehicles it could not drop.',
+  setup(){const m=S.mission,tc=trBase();const s=trSpot(tc.x+3,tc.y+11,14,11,7);let af=null;if(s){af=mkBld('airfield',0,s.x+4,s.y,true);af.hp=bMaxHp(af);airfieldTick();m.af=af.id}
+   const hp=trBld('helipad',0,tc.x-7,tc.y+3,3);if(hp){const h=mkUnit('theli',0,hp.x+1,hp.y+1);h.hp=uMaxHp(h);m.h=h.id;m.hp=hp.id}
+   if(af){const c=mkUnit('c17',0,af.x+af.w/2,af.y+af.h+.5);c.hp=uMaxHp(c);m.c=c.id;for(let k=0;k<2;k++){const j=mkUnit('jet',0,af.x+af.w/2,af.y+af.h+.5);j.hp=uMaxHp(j)}}
+   const ax=af?af.x-3:tc.x+2,ay=af?af.y+2:tc.y+8;trUnits(['marine','marine','marine','marine','marine','marine','mbt','mbt'],ax,ay);const a=trUnits(['apc','infantry','infantry','infantry','infantry'],tc.x+2,tc.y+7)[0];m.apc=a&&a.id;calcPop(P[0]);
+   if(af)pings.push({x:bcx(af),y:bcy(af),t:S.t});toast('An airfield with a C-17 and two jets, a Helipad with a helicopter, and a personnel carrier with four riflemen by the town centre.','good')},
+  steps:[['Select the four riflemen and tap the Personnel Carrier: they climb in. Drive it somewhere and press Set down to let them out.',m=>!!m.did.setdown],
+   ['Select the six marines and the two tanks and tap the C-17 standing at the airfield. They go aboard: it holds 50 soldiers and 10 vehicles.',m=>{const c=ents.get(m.c);return !c||(c.cargo||[]).length>=8}],
+   ['Select the C-17, send it away from the town, and over open ground press Airdrop. The soldiers and two vehicles come down by parachute.',m=>!ents.get(m.c)||!!m.did.airdrop],
+   ['Select the Transport Helicopter on the Helipad and send it to any spot in the town. It sets down where you send it; it does not have to go back to the pad.',m=>{const h=ents.get(m.h);if(!h)return true;/* it has to take off first; then any landing counts, on open ground or on a pad or roof */if(!h.gnd)m.hup=1;return !!(m.hup&&h.gnd&&h.fl&&h.fl.st==='park')}],
+   ['Tap the airfield and press Scramble all. The jets take off and patrol round the town.',m=>!ents.get(m.af)||!!m.did.scramble],
+   ['Now press Land all on the airfield to bring them home.',m=>!ents.get(m.af)||!!m.did.landall]]},
  {id:'t9',n:'The Robotic age',o:TR_O({startAge:10}),
   intro:'Leaflet drops, woods as cover, and the Titan, a great war machine.',goal:'Follow the steps at the top of the screen.',outro:'You may only have one great machine at a time. Castles build the Juggernaut and factories the Landship and the Titan.',
   setup(){const m=S.mission,tc=trBase();const s=trSpot(tc.x+16,tc.y-8,3,3,0)||{x:tc.x+12,y:tc.y-6};m.fx=s.x+1;m.fy=s.y+1;

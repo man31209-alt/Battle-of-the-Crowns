@@ -16,6 +16,12 @@ const { chromium } = require('playwright');
     t5: ["put('shelter')", "put('abm')", "put('fueldepot')", "put('ammodump')", "(()=>{const tc=blds.find(b=>b.o===0&&b.type==='tc');const old=window.prompt;window.prompt=()=>'Ashford';sel=[tc.id];const r=v121Act('town',null,{es:[tc]});window.prompt=old;return 'named '+r+' '+tc.nm})()"],
     t6: ["(()=>{const u=mine('scout')[0]||units.find(u=>u.o===0&&SCOUTS[u.type]);return 'ab '+(u&&abils120(u))+' cast '+(u&&cast120(u,'explore'))})()", "(()=>{const c=V1().caves[m.cv];const u=mine('spear')[0]||units.find(u=>u.o===0&&isMil(u)&&!SCOUTS[u.type]);return 'cave cmd '+v121Command([u],{x:c.x+.5,y:c.y+.5},null,null,null,'cmd')+' '+(u.x21&&u.x21.cave)})()"],
     t7: ["(()=>{const a=animals.find(a=>a.id===m.pir);const us=mine('destroyer').concat(mine('torpboat'));if(!a)return 'no pirate';tap&&0;for(const u of us){u.task={k:'atk',id:a.id};u.path=null}return 'attack pirate d'+Math.round(Math.hypot(a.x-us[0].x,a.y-us[0].y))})()", "(()=>{const u=mine('destroyer')[0];return 'ab '+abils120(u)+' cast '+cast120(u,'cruise',u.x+8,u.y+3)})()", "(()=>{const u=mine('torpboat')[0];return 'ab '+abils120(u)+' cast '+cast120(u,'depth')})()"],
+    t10: ["(()=>{const a=mine('apc')[0],us=mine('infantry').filter(u=>!u.gar);if((a.cargo||[]).length<4){v120Command(us,{x:a.x,y:a.y},a,null,null,null);return 'boarding '+(a.cargo||[]).length}return 'setdown '+cast120(a,'setdown')})()",
+      "(()=>{const c=mine('c17')[0],us=mine('marine').concat(mine('mbt')).filter(u=>!u.gar&&!u.lift);if(us.length)v120Command(us,{x:c.x,y:c.y},c,null,null,null);return 'c17 '+liftText(c)+' gnd '+c.gnd})()",
+      "(()=>{const c=mine('c17')[0],q=m.dq||(m.dq=trSpot(m.hx,m.hy,5,5,11)),tx=q.x+2.5,ty=q.y+2.5,d=Math.hypot(c.x-tx,c.y-ty);if(!c.gnd&&!c.fl&&d<5)return 'airdrop '+cast120(c,'airdrop');if(!c.task||Math.hypot(c.task.x-tx,c.task.y-ty)>1){c.task={k:'move',x:tx,y:ty};c.path=null}return 'flying '+d.toFixed(1)})()",
+      "(()=>{const h=mine('theli')[0];if(!h.task&&!(h.fl&&h.fl.fld)){h.task={k:'move',x:m.hx+7,y:m.hy+9};h.path=null}return 'heli '+h.gnd+' '+JSON.stringify(h.fl||0).slice(0,60)})()",
+      "(()=>{const b=ents.get(m.af);sel=[b.id];panelDirty=true;lastSig='';renderPanel();const el=document.querySelector('[data-a=\"v120:scramble\"]');if(!el)return 'NO BUTTON';el.click();return 'scramble pressed'})()",
+      "(()=>{const b=ents.get(m.af);sel=[b.id];panelDirty=true;lastSig='';renderPanel();const el=document.querySelector('[data-a=\"v120:landall\"]');if(!el)return 'NO BUTTON';if(el.classList.contains('no'))return 'not yet';el.click();return 'land pressed'})()"],
     t9: ["(()=>{const u=mine('transport')[0];return 'ab '+abils120(u)+' cast '+cast120(u,'leaflet',m.fx,m.fy)})()", "(()=>{const us=mine('infantry');C(us,m.wx+.5,m.wy+.5);return 'to woods '+us.length+' at '+m.wx+','+m.wy})()", "(()=>{const us=mine('titan');const h=(m.huts||[]).map(id=>ents.get(id)).find(b=>b&&!b.dead);if(h)C(us,bcx(h),bcy(h),null,h);return 'titan '+us.length})()"],
     t8: ["(()=>{const u=mine('spear')[0]||units.find(u=>u.o===0&&isMil(u));return 'ab '+abils120(u)+' cast '+cast120(u,'give')})()", "(()=>{const al=P.find(p=>p.i&&p.ai&&myTeam(p.i));return 'rows '+/data-pg/.test(allyRows121(al))+' tap '+v121Tap({ping:'atk',who:al.i},{x:m.hx+20,y:m.hy})})()"],
   };
@@ -33,7 +39,7 @@ const { chromium } = require('playwright');
       let st = await X('S.mission?S.mission.step:-1'); if (st !== s) { notes.push('step ' + s + ' was already past (' + st + ')'); }
       let note = ''; let done = false;
       for (let tries = 0; tries < 40 && !done; tries++) {
-        if (tries === 0 || id + s === 't33' || ((id + s === 't10' || id + s === 't21' || id + s === 't70') && tries % 4 === 0)) { try { note = await X(cmd + ACT[id][s]) } catch (e) { note = 'ERR ' + String(e).slice(0, 200) } }
+        if (tries === 0 || (id === 't10' && (s === 2 || tries % 3 === 0)) || id + s === 't33' || ((id + s === 't10' || id + s === 't21' || id + s === 't70') && tries % 4 === 0)) { try { note = await X(cmd + ACT[id][s]) } catch (e) { note = 'ERR ' + String(e).slice(0, 200) } }
         await p.evaluate(() => { __boc.X('paused=false'); __boc.fast(60) });
         done = !(await X('running')) || (await X('S.mission.step')) > s;
       }

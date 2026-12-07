@@ -1,0 +1,32 @@
+// v129 save/load: loaded C-17 parked, field-landed helicopter with men, APC with men, looping route, balloon
+const { chromium } = require('playwright');
+(async () => {
+  const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1280, height: 720 } }); const errs = []; p.on('pageerror', e => errs.push(String(e.stack || e).slice(0, 300)));
+  await p.goto('http://localhost:8765/'); await p.waitForTimeout(3500);
+  const X = c => p.evaluate(c => __boc.X(c), c); const run = n => p.evaluate(n => { __boc.X('paused=false'); __boc.fast(n) }, n);
+  let pass = 0, fail = 0; const ck = (n, ok, d) => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 'FAIL ') + n + (ok ? '' : '  ' + JSON.stringify(d))) };
+  await X(`newGame({civ:'english',map:'mainland',size:'m',rivals:1,allies:0,diff:1,peace:99,vmode:'conquest',res:'std',pop:200,seasons:0,startAge:9},false);document.querySelectorAll('.screen').forEach(s=>s.hidden=true);if(!running)beginPlay();paused=false;1`);
+  const SPOT = `window.spot=(w,h,far,o)=>{o=o||0;const tc=blds.find(b=>b.o===o&&b.type==='tc');let best=null,bd=1e9;for(let y=4;y<H-h-4;y++)for(let x=4;x<W-w-4;x++){let ok=true;for(let yy=y-1;yy<=y+h&&ok;yy++)for(let xx=x-1;xx<=x+w&&ok;xx++){const i=yy*W+xx;if(ter[i]||block[i]||occ[i]||resT[i]||(stripM&&stripM[i]))ok=false}if(!ok)continue;const d=Math.hypot(x-tc.x,y-tc.y);if(d<(far||6))continue;if(d<bd){bd=d;best={x,y}}}return best};1`;
+  await X(SPOT); await run(20);
+  await X(`(()=>{const s=spot(6,4,8);const b=mkBld('airfield',0,s.x,s.y,true);b.hp=B.airfield.hp;return 1})()`); await run(40);
+  await X(`(()=>{const tc=blds.find(b=>b.o===0&&b.type==='tc');const stow=(h,t,n)=>{h.cargo=h.cargo||[];for(let k=0;k<n;k++){const u=mkUnit(t,0,h.x,h.y);u.gar=h.id;h.cargo.push(u.id)}};
+   const af=blds.find(b=>b.o===0&&b.type==='airfield');const c=mkUnit('c17',0,af.x+1,af.y+1);window.C=c.id;
+   const h=mkUnit('theli',0,tc.x+9,tc.y+7);h.gnd=0;h.fl=null;h.alt=1;h.born=1;h.task={k:'move',x:tc.x+10,y:tc.y+8};window.HL=h.id;
+   const a=mkUnit('apc',0,tc.x-5,tc.y+6);stow(a,'rifleman',5);window.AP=a.id;
+   const bl=mkUnit('balloon',0,tc.x+6,tc.y-7);window.BL=bl.id;
+   const m=mkUnit('apc',0,a.x+1,a.y+1);m.task={k:'move',x:a.x+3,y:a.y+1};m.oq=[{x:a.x+3,y:a.y+3},{x:a.x+1,y:a.y+3}];routeLoop([m]);window.RU9=m.id;return 1})()`);
+  await run(900);
+  await X(`(()=>{const stow=(h,t,n)=>{h.cargo=h.cargo||[];for(let k=0;k<n;k++){const u=mkUnit(t,0,h.x,h.y);u.gar=h.id;h.cargo.push(u.id)}};stow(ents.get(C),'rifleman',12);stow(ents.get(C),'tank',3);stow(ents.get(HL),'rifleman',4);return 1})()`);
+  const snap = `(()=>{const g=id=>{const u=ents.get(id);return u?{t:u.type,gnd:!!u.gnd,st:u.fl&&u.fl.st,fld:!!(u.fl&&u.fl.fld),n:(u.cargo||[]).length,rt:!!u.rt9,x:Math.round(u.x),y:Math.round(u.y)}:null};return {c:g(C),h:g(HL),a:g(AP),b:g(BL),r:g(RU9),nu:units.length}})()`;
+  const before = await X(snap);
+  ck('set-up: C-17 parked and loaded, helicopter landed in the field', before.c && before.c.gnd && before.c.n === 15 && before.h && before.h.gnd && before.h.fld && before.h.n === 4 && before.a.n === 5, before);
+  const sv = await X(`save('boc-t129')`); const ld = await X(`load('boc-t129')`); await p.waitForTimeout(800);
+  const after = await X(snap);
+  ck('save and load work', sv && ld !== false, [sv, ld]);
+  ck('everything comes back as it was', (before.r.x = after.r.x, before.r.y = after.r.y, JSON.stringify(before) === JSON.stringify(after)), { before, after });
+  await run(300);
+  let r = await X(`(()=>{const c=ents.get(C),h=ents.get(HL),a=ents.get(AP);const ok=x=>x&&(x.cargo||[]).every(id=>{const u=ents.get(id);return u&&u.gar===x.id});return {c:ok(c),h:ok(h),a:ok(a),cg:c.gnd,hg:h.gnd,rt:!!ents.get(RU9).rt9,nan:units.some(u=>isNaN(u.x)||isNaN(u.y))}})()`);
+  ck('after loading, passengers are still aboard and the game runs on', r.c && r.h && r.a && r.cg && r.hg && r.rt && !r.nan, r);
+  await X(`localStorage.removeItem('boc-t129')`);
+  console.log('RESULT pass', pass, 'fail', fail, 'errs', errs.length, errs.slice(0, 2)); await b.close();
+})();
