@@ -148,8 +148,9 @@ function shelterTick(){for(const p of P){if(p.alive===false)continue;const sh=bl
 
 /* ---- depots ---- */
 function depotTick(){const am=blds.filter(b=>B[b.type].depot==='ammo'&&b.built>=1&&!b.dead);if(!am.length)return;for(const u of units){if(u.dead||u.gar||!ud(u).atk)continue;for(const b of am){if(isEnemy(b.o,u.o)||P[b.o].team!==P[u.o].team&&b.o!==u.o)continue;if(Math.abs(u.x-bcx(b))<7&&Math.abs(u.y-bcy(b))<7){X21(u).amm=S.t+2;break}}}}
-function v121Kill(e,by,silent){if(e.k!=='b'||silent||by==null)return;const k=B[e.type].depot;if(!k||e.built<1)return;const x=bcx(e),y=bcy(e),R=k==='ammo'?4.6:3.4,du=k==='ammo'?320:180,db=k==='ammo'?900:420;
- for(const u of units.slice()){if(!groundU(u))continue;const d=Math.hypot(u.x-x,u.y-y);if(d<R)hit(u,du*(1-d/R*.6),-1,0)}for(const b of blds.slice()){if(b===e||b.dead)continue;const d=rectDist(x,y,b.x,b.y,b.w,b.h);if(d<R)hit(b,db*(1-d/R*.6)*(B[b.type].wall?.4:1),-1,0)}
+let blastBy=-1;/* v126: who set off the depot explosion now running (its damage is dealt as owner -1) */
+function v121Kill(e,by,silent){if(e.k!=='b'||silent||by==null)return;const k=B[e.type].depot;if(!k||e.built<1)return;const x=bcx(e),y=bcy(e),R=k==='ammo'?4.6:3.4,du=k==='ammo'?320:180,db=k==='ammo'?900:420;const pb=blastBy;if(by>=0)blastBy=by;
+ try{for(const u of units.slice()){if(!groundU(u))continue;const d=Math.hypot(u.x-x,u.y-y);if(d<R)hit(u,du*(1-d/R*.6),-1,0)}for(const b of blds.slice()){if(b===e||b.dead)continue;const d=rectDist(x,y,b.x,b.y,b.w,b.h);if(d<R)hit(b,db*(1-d/R*.6)*(B[b.type].wall?.4:1),-1,0)}}finally{blastBy=pb}
  for(let j=0;j<6;j++)fx.push({k:'boom',x:x+(j?Math.cos(j*1.1)*1.6:0),y:y+(j?Math.sin(j*1.1)*1.6:0),t:0,life:1+j*.08,s:j?1.4:2.4});fx.push({k:'smoke',x,y,t:0,life:3,s:2.4});sfx('boom',x,y);if(typeof impact==='function')impact(x,y,1.4);
  if(k==='fuel'){const v=V1();for(let j=0;j<4;j++)v.fire.push({x:clamp(x+Math.cos(j*1.57)*1.6,1,W-2),y:clamp(y+Math.sin(j*1.57)*1.6,1,H-2),r:1.6,until:S.t+14,o:-1})}
  if(e.o===0)toast('The '+B[e.type].n.toLowerCase()+' has blown up!','bad',{x,y})}
