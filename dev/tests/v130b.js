@@ -7,7 +7,7 @@ const { chromium } = require('playwright');
   const X = c => p.evaluate(c => __boc.X(c), c); const run = n => p.evaluate(n => { __boc.X('paused=false'); __boc.fast(n) }, n);
   let pass = 0, fail = 0; const ck = (n, ok, d) => { ok ? pass++ : fail++; console.log((ok ? 'PASS ' : 'FAIL ') + n + (ok ? '' : '  ' + JSON.stringify(d))) };
   const game = (o) => X(`newGame(Object.assign({civ:'english',map:'mainland',size:'m',rivals:1,allies:0,diff:1,peace:0,vmode:'conquest',res:'std',pop:200,seasons:0,startAge:9},${JSON.stringify(o || {})}),false);document.querySelectorAll('.screen').forEach(s=>s.hidden=true);if(!running)beginPlay();paused=false;1`);
-  const H0 = `window.T9={ids:[],open(R,dm,o){R=R||9;for(;R>=4;R--){const q=this.open1(R,dm,o);if(q)return q}return null},open1(R,dm,o){dm=dm||14;const tc=blds.find(b=>b.o===(o||0)&&b.type==='tc');let best=null,bd=1e9;for(let y=14;y<H-14;y+=2)for(let x=14;x<W-14;x+=2){let ok=true;for(let yy=y-R;yy<=y+R&&ok;yy++)for(let xx=x-R;xx<=x+R&&ok;xx++){const i=yy*W+xx;if(ter[i]!==0||block[i]||occ[i]||resT[i])ok=false}if(!ok)continue;const d=Math.hypot(x-tc.x,y-tc.y);if(d>dm&&d<bd){bd=d;best={x,y}}}return best},
+  const H0 = `window.T9={ids:[],open(R,dm,o){R=R||9;dm=dm||14;for(let d=dm;d>=6;d-=8)for(let r=R;r>=3;r--){const q=this.open1(r,d,o);if(q)return q}return null},open1(R,dm,o){dm=dm||14;const tc=blds.find(b=>b.o===(o||0)&&b.type==='tc');let best=null,bd=1e9;for(let y=14;y<H-14;y+=2)for(let x=14;x<W-14;x+=2){let ok=true;for(let yy=y-R;yy<=y+R&&ok;yy++)for(let xx=x-R;xx<=x+R&&ok;xx++){const i=yy*W+xx;if(ter[i]!==0||block[i]||occ[i]||resT[i])ok=false}if(!ok)continue;const d=Math.hypot(x-tc.x,y-tc.y);if(d>dm&&d<bd){bd=d;best={x,y}}}return best},
    mk(t,n,o,x,y){const out=[];for(let i=0;i<n;i++){const u=mkUnit(t,o,x+(i%5)*.9,y+Math.floor(i/5)*.9);u.hp=uMaxHp(u);out.push(u);this.ids.push(u.id)}return out},
    fly(t,o,x,y){const j=mkUnit(t,o,x,y);j.hp=uMaxHp(j);j.gnd=0;j.fl=null;j.alt=1;j.born=1;this.ids.push(j.id);return j},
    bld(t,o,x,y){const b=mkBld(t,o,x,y,true);b.hp=bMaxHp(b);return b},
@@ -95,7 +95,7 @@ const { chromium } = require('playwright');
     r = await X(`(()=>{const e=ents.get(E9),m=M9.map(id=>ents.get(id));const a=m[0];const t=T9.mk('marine',1,1,O9.x+20,O9.y+8)[0];const base=(()=>{const f=a.x30.fs;a.x30.fs=0;const d=v120Hit(t,10,0,a.id);a.x30.fs=f;return d})();const d=v120Hit(t,10,0,a.id);kill(t,null,true);return {dead:!e||e.dead||e.hp<uMaxHp(e),amb:m.some(u=>u.x30.amb),st:m.map(u=>u.stance).join(),mul:d/base}})()`);
     ck('within 4 tiles the ambush is sprung, with half as much damage again', r.dead && !r.amb && r.st === 'agg,agg,agg,agg' && Math.abs(r.mul - 1.5) < .01, r);
     await X(`T9.wipe();1`);
-    r = await X(`(()=>{let q=null;for(let y=10;y<H-10&&!q;y++)for(let x=10;x<W-10&&!q;x++){const i=y*W+x;if(ter[i]===0&&!block[i]&&!resT[i]&&resT[i+1]===1&&!units.some(e=>e.o!==0&&Math.hypot(e.x-x,e.y-y)<8))q={x:x+.5,y:y+.5}}const m=T9.mk('marine',1,0,q.x,q.y);ambushSet(m);window.M9=m[0].id;return q})()`); await run(40);
+    r = await X(`(()=>{let q=null;for(let y=10;y<H-10&&!q;y++)for(let x=10;x<W-10&&!q;x++){const i=y*W+x;if(ter[i]===0&&!block[i]&&!resT[i]&&resT[i+1]===1&&!units.some(e=>e.o!==0&&Math.hypot(e.x-x,e.y-y)<8))q={x:x+.5,y:y+.5}}if(!q)return null;const m=T9.mk('marine',1,0,q.x,q.y);ambushSet(m);window.M9=m[0].id;return q})()`); await run(40);
     r = await X(`(()=>{const u=ents.get(M9);return {hid:u.hid>S.t,camo:camoOn(u)}})()`);
     ck('beside trees, men in ambush cannot be seen', r.hid && r.camo, r);
     await X(`T9.wipe();1`);
