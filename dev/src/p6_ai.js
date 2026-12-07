@@ -57,7 +57,7 @@ function aiTick(p){const ai=p.ai,o=p.i;ai.t+=1;if(ai.vilT0==null)ai.vilT0=ai.vil
  const mb=blds.filter(b=>b.o===o);const has=(t,done)=>mb.filter(b=>b.type===t&&(!done||b.built>=1));const pending=t=>mb.some(b=>b.type===t&&b.built<1);
  const tcs=has('tc',1);const anchor=tcs[0]||has('castle',1)[0]||mb.find(b=>!B[b.type].wall);
  const home=anchor?{x:anchor.x+anchor.w/2,y:anchor.y+anchor.h/2}:vils[0]?{x:vils[0].x,y:vils[0].y}:null;if(!home)return;
- const R=p.res;const nextPh=PHASE_UP[p.phase];const gatherers=vils.length+cits.length;let phT=p.phase>=3?Math.min([46,50,52,54,56,58][p.phase-3]||999,ai.vilT-1):Math.min([16,26,40][p.phase],ai.vilT-1);/* a full population of soldiers must not block the next age */if(p.pop>=(S.popMax||200)-8&&gatherers>=26)phT=Math.min(phT,gatherers);
+ const R=p.res;const nextPh=PHASE_UP[p.phase];const gatherers=vils.length+cits.length;let phT=p.phase>=3?Math.min([46,50,52,54,56,58,60][p.phase-3]||999,ai.vilT-1):Math.min([16,26,40][p.phase],ai.vilT-1);/* a full population of soldiers must not block the next age */if(p.pop>=(S.popMax||200)-8&&gatherers>=26)phT=Math.min(phT,gatherers);
  const phQ=nextPh&&inQueue(o,nextPh);const hold=!!nextPh&&!phQ&&aiPaceHold(p);ai.saving=!!nextPh&&!phQ&&!hold&&gatherers>=phT-3;
  /* v124: towers of every kind count together (a Sentry Tower becomes a Watch Tower in the Kingdom age, and the old count started again from nothing); buildings go up around every town, not just the first */
  const nTow=mb.filter(b=>b.type==='tower'||b.type==='sentry'||b.type==='btower'||b.type==='bunker').length,towCap=aiTowCap(ai);const bh=tcs.length>1?(t=>({x:t.x+t.w/2,y:t.y+t.h/2}))(tcs[ai.t%tcs.length]):home;

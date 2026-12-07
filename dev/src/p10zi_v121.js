@@ -33,6 +33,7 @@ Object.assign(AB120,{
  laybridge:{n:'Lay bridge',ic:'unload',cd:60,aim:1,d:'Tap the water you want to cross. The bridge-layer drives to the bank and lays up to five tiles of bridge.'},
  cruise:{n:'Cruise missile',ic:'amove',cd:80,rng:34,aim:1,cost:{gold:200},d:'Tap an enemy building you have seen within 34 tiles. A small missile, good for one building. 200 gold.'},
  napalm:{n:'Napalm run',ic:'st_agg',cd:70,aim:1,d:'Tap the ground. The bomber flies over and lays a strip of fire that burns for 18 seconds. It burns your own soldiers too.'},
+ leaflet:{n:'Leaflet drop',ic:'hero',cd:90,aim:1,cost:{gold:150},d:'Tap enemy soldiers. The plane showers them with leaflets, and up to three foot soldiers there change sides: the most badly hurt first. Heroes and anyone near a hero or banner stay loyal, and machines cannot read. 150 gold.'},
  supply:{n:'Supply drop',ic:'unload',cd:60,aim:1,cost:{food:100,gold:60},d:'Tap a spot. The plane parachutes a crate there: your units within 4 tiles heal for 45 seconds. 100 food, 60 gold.'},
  give:{n:'Give to ally',ic:'hero',cd:1,d:'Hands the selected units to your ally.'}});
 const SCOUTS={scout:1,lightcav:1,motorbike:1,armcar:1,drone:1,chariot:1,horsearcher:1};
@@ -50,19 +51,19 @@ function abils121(u,out){const d=ud(u),t=u.type;
  if(d.blay)out.push('laybridge');
  if(CRUISERS[t]&&P[u.o].phase>=9)out.push('cruise');
  if(t==='bomber')out.push('napalm');
- if(t==='transport')out.push('supply');
+ if(t==='transport'){out.push('supply');if(P[u.o].phase>=7)out.push('leaflet')}
  if(u.o===0&&!d.hero&&u.type!=='king'&&P[0].king!==u.id&&aiAllies().length&&(!S.mission||S.mission.train))out.push('give')}
 function payAb(u,A){if(!A.cost)return true;const p=P[u.o];if(!afford(p,A.cost)){if(u.o===0)toast('Need '+need(p,A.cost),'bad');return false}pay(p,A.cost);return true}
 /* called from cast120 for the abilities above. Returns true if it happened. */
 function cast121(u,k,x,y){const A=AB120[k],me=u.o===0,v=V1();
  if(k==='explore'){const q=X21(u);q.auto=q.auto?0:1;q.bad=null;if(q.auto&&u.task&&!u.task.x21a){u.task=null;u.path=null}if(me)toast(q.auto?'Exploring. Give it any order to stop.':'Exploring stopped.');return true}
  if(k==='give'){const al=aiAllies();if(!al.length)return false;const tc=a=>blds.find(b=>b.o===a.i&&b.type==='tc');al.sort((a,b)=>{const ta=tc(a),tb=tc(b);return (ta?Math.hypot(ta.x-u.x,ta.y-u.y):1e9)-(tb?Math.hypot(tb.x-u.x,tb.y-u.y):1e9)});const to=al[0];if(u.gar||(u.cargo&&u.cargo.length))return false;giveUnit(u,to.i);return true}
- if(peace()&&(k==='cruise'||k==='napalm')){if(me)toast('Ceasefire! No fighting until it ends.','bad');return false}
+ if(peace()&&(k==='cruise'||k==='napalm'||k==='leaflet')){if(me)toast('Ceasefire! No fighting until it ends.','bad');return false}
  if(k==='laybridge'){const i=(y|0)*W+(x|0);if(ter[i]!==1&&ter[i]!==2){if(me)toast('Tap the water you want to bridge.','bad');return false}X21(u).bl={x:(x|0)+.5,y:(y|0)+.5,t:S.t+40};u.task={k:'move',x,y,x21b:1};u.path=null;return true}
  if(k==='cruise'){const d=Math.hypot(x-u.x,y-u.y);if(d>A.rng){if(me)toast('Too far: a cruise missile reaches '+A.rng+' tiles.','bad');return false}if(me&&!explored[(y|0)*W+(x|0)]){toast('Pick a spot you have seen.','bad');return false}
   if(jammed(x,y,u.o)){if(me)toast('Jammed! An enemy radio jammer is covering that ground.','bad',{x,y});return false}if(!payAb(u,A))return false;
   (S.msl=S.msl||[]).push({o:u.o,x0:u.x,y0:u.y,x,y,t0:S.t,dur:3+d*.09,small:1});sfx('rocket',u.x,u.y);fx.push({k:'smoke',x:u.x,y:u.y,t:0,life:1.6,s:1.2});if(u.type==='submarine')u.exposed=S.t+6;setCd(u,k);return true}
- if(k==='napalm'||k==='supply'){if(u.gnd||(u.alt!=null&&u.alt<1)){if(me)toast('The plane has to be in the air first. Send it somewhere, then use this.','bad');return false}if(!payAb(u,A))return false;
+ if(k==='napalm'||k==='supply'||k==='leaflet'){if(u.gnd||(u.alt!=null&&u.alt<1)){if(me)toast('The plane has to be in the air first. Send it somewhere, then use this.','bad');return false}if(!payAb(u,A))return false;
   X21(u).run={k,x,y,ang:Math.atan2(y-u.y,x-u.x)};u.task={k:'move',x,y,x21r:1};u.path=null;setCd(u,k);return true}
  return false}
 function giveUnit(u,to){const from=u.o;u.o=to;u.hp=Math.min(u.hp,uMaxHp(u));u._sp=null;u.task=null;u.path=null;u.oq=null;if(u.x21)u.x21.auto=0;const k=sel.indexOf(u.id);if(k>=0)sel.splice(k,1);calcPop(P[from]);calcPop(P[to]);if(P[to].ai){chatAdd(P[to],2);if(P[to].ai.waves&&isMil(u))P[to].ai.waves.add(u.id)}fx.push({k:'ring',x:u.x,y:u.y,t:0,life:.8,c:PCOL[to]});panelDirty=true;lastSig='';
@@ -125,6 +126,7 @@ function abmTick(){const L=S.msl;if(!L||!L.length)return;for(let i=L.length-1;i>
 function runTick(){const v=V1();for(const u of units){const q=u.x21;if(!q)continue;
   if(q.run){const r=q.run;if(u.dead||!u.task||!u.task.x21r){q.run=null;continue}if(Math.hypot(r.x-u.x,r.y-u.y)<2.4){q.run=null;u.task=null;u.path=null;
     if(r.k==='napalm'){for(let j=-2;j<=2;j++){const x=clamp(r.x+Math.cos(r.ang)*j*1.7,1,W-2),y=clamp(r.y+Math.sin(r.ang)*j*1.7,1,H-2);v.fire.push({x,y,r:1.6,until:S.t+18,o:u.o});fx.push({k:'boom',x,y,t:0,life:.9+Math.random()*.3,s:1.4})}sfx('boom',r.x,r.y);const ai=P[u.o].ai;if(ai)ai.naps=(ai.naps||0)+1}
+    else if(r.k==='leaflet')leafletHit(r,u);
     else{v.crates.push({x:r.x,y:r.y,o:u.o,until:S.t+45,t0:S.t});fx.push({k:'ring',x:r.x,y:r.y,t:0,life:1,c:'#7ae87a'});if(u.o===0)toast('Supplies are down.','good',{x:r.x,y:r.y})}}}
   if(q.bl){const b=q.bl;if(u.dead||S.t>b.t||!u.task&&Math.hypot(b.x-u.x,b.y-u.y)>4.5){q.bl=null;if(u.o===0&&!u.dead)toast('The bridge-layer could not reach the bank.','bad',{x:u.x,y:u.y});continue}
    if(u.task&&!u.task.x21b){q.bl=null;continue}if(Math.hypot(b.x-u.x,b.y-u.y)<3.2||!u.task){q.bl=null;u.task=null;u.path=null;const n=layBridge(u,b.x,b.y);if(u.o===0)toast(n?'Bridge laid: '+n+' tiles.':'Too wide here: the bridge reaches five tiles.',n?'good':'bad',{x:b.x,y:b.y});if(!n&&u.c120)u.c120.laybridge=S.t+3}}}
