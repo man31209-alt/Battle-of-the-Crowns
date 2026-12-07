@@ -47,3 +47,6 @@ b b_shield "an ENERGY SHIELD GENERATOR building: a squat round white and grey ar
 wait
 [ -f raw/e_ice.png ] || python3 -I gen.py e_ice "Object sprite for a realistic real-time strategy game: a small outcrop of WATER ICE on the Moon: a cluster of jagged white and very pale blue frosty ice blocks, opaque like packed snow, sitting on a low mound of grey moon rock and dust.$T$E Centered, filling about 70% of the image. Solid flat pure green (#00FF00) background filling the whole image, no ground plane, no cast shadow, no text, no border." >/dev/null 2>&1
 python3 -I proc.py raw/e_ice.png e_ice u >/dev/null 2>&1; echo "ok e_ice"
+# v131 launch paintings: made with genx.py NAME SIZE PROMPT (any size; writes raw/NAME.png).
+# e_sprocket (1024x1536, green background, then proc.py ... u), fx_flame and fx_smoke (painted on pure black; alpha is taken
+# from brightness, see HANDOFF v131), i_lift0/1/2 (1024x1536 backdrops, ground at the bottom and space at the top, shrunk to 360x540).
