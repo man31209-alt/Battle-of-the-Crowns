@@ -139,5 +139,5 @@ const TRAIN=[
    ['The Recovery Vehicle by the factory works by itself: left alone it drives to the wreck, tows it to the factory, and the tank is rebuilt for half price. Wait for it.',m=>!!m.did.recover||!units.some(u=>u.o===0&&ud(u).arv)||!v30().wrecks.some(w=>w.o===0)],
    ['Press Army (on the orders panel, or the Y key). It lists your army by kind, your groups, your templates and your last battles.',m=>!!m.did.army]]}];
 TRAIN.forEach(L=>{L.tick=m=>trTick(m,L);MISS.push({id:L.id,camp:1,n:L.n,d:L.goal,start(){startChapter(L)},tick(){const m=S.mission,r=L.tick(m);if(r==='win'){missionWin(L.outro);return true}objBar(r[0],r[1]);return false}})});
-CAMPS.push({n:'Training Ground',sub:'Eleven short practice lessons for the newest units, buildings and orders. Play them in any order; nothing can be lost.',c:TRAIN,free:1});
+CAMPS.push({n:'Training Ground',sub:'Short practice lessons for the newest units, buildings and orders. Play them in any order; nothing can be lost.',c:TRAIN,free:1});
 {const b=document.getElementById('trainBtn');if(b)b.onclick=()=>showCampaign(CAMPS.length-1)}
