@@ -120,7 +120,7 @@ const part = process.argv[2] || 'a';
     await run(3000);
     ok('Helium-3 came home by itself', await X(`P[0].res.he3`) > 0, await X(`[P[0].res.he3|0,Math.floor(spSt(0).he3[1])]`));
     // an enemy lands and attacks
-    await X(`(()=>{const r=S.space.r[1];for(let i=0;i<6;i++){const s=spSpot(r[0]+20+i,r[1]+44,1);const u=mkUnit(i<4?'trooper':'rover',1,s.x,s.y);u.w0=1;u.task={k:'amove',x:r[0]+32,y:r[1]+30}}S.sbx={ai:1,me:1}})()`);
+    await X(`(()=>{const r=S.space.r[1];for(let i=0;i<6;i++){const s=spSpot(r[0]+20+i,r[1]+44,1);const u=mkUnit(i<4?'trooper':'rover',1,s.x,s.y);u.w0=1;u.task={k:'amove',x:r[0]+32,y:r[1]+30}}S.sbx={ai:1,me:1};S.space.t0=S.t/* daylight: the lasers have power */})()`);
     const hp0 = await X(`blds.filter(b=>b.o===0&&wAt(b.x,b.y)===1).reduce((a,b)=>a+b.hp,0)`);
     await X(`spView(0);1`); await run(900);
     ok('the colony is attacked', await X(`blds.filter(b=>b.o===0&&wAt(b.x,b.y)===1).reduce((a,b)=>a+b.hp,0)`) < hp0);
@@ -168,6 +168,23 @@ const part = process.argv[2] || 'a';
     ok('unpowered laser holds its fire', await X(`(()=>{const u=ents.get(window.__r);return !!u&&u.hp>=uMaxHp(u)})()`), await X(`(()=>{const u=ents.get(window.__r);return u&&[u.hp,uMaxHp(u)]})()`));
     await put('solar', 5, -5); await run(300);
     ok('powered again, it fires', await X(`(()=>{const u=ents.get(window.__r);return !u||u.hp<uMaxHp(u)})()`));
+    // review fixes: single orders, save version, colony-born units, a pad captured before the first flight tick
+    ok('a single order fits with Batch x5 on', await X(`batch5=true;const r=unitOk(P[0],'trooper',ents.get(${hab}),1);batch5=false;r`) === true, await X(`[spPop(0,1),spCap(0,1)]`));
+    ok('a space save is version 3 and keeps each unit\'s world', await X(`(()=>{const d=saveData();return d.v===3&&d.U.some(u=>u.w0===1)})()`));
+    ok('born in a colony: counted there at once', await X(`(()=>{const p0=P[0].pop;const u=spawn(ents.get(${hab}),'trooper');const r=u.w0===1&&P[0].pop===p0;kill(u,null,true);return r})()`));
+    await X(`(()=>{const b=ents.get(${pad});b.o=0;b.spCd=0;b.spGo=null;spSt(0).he3[1]=60;for(const id of b.gar.slice()){const u=ents.get(id);if(u)kill(u,null,true)}b.gar=[];for(let i=0;i<2;i++){const u=mkUnit('trooper',0,b.x+1.5,b.y+1.5);u.w0=1;u.gar=b.id;b.gar.push(u.id)}calcPop(P[0])})()`);
+    const ab = await X(`ents.get(${pad}).gar.length`);
+    const he1 = await X(`spSt(0).he3[1]`);
+    const cap = await X(`(()=>{const b=ents.get(${pad});const m=spLaunch(b,0,null,null,0);if(m)return m;b.o=1;return ''})()`);
+    ok('launch, captured at once', cap === '', cap); await run(60);
+    ok('captured before the first tick: Helium-3 back with its owner', await X(`spSt(0).he3[1]||0`) >= he1 && await X(`!ents.get(${pad}).spGo`), [he1, await X(`spSt(0).he3[1]`)]);
+    // a pad destroyed in the countdown takes those aboard with it; a tap cannot launch from a pad that is no longer ours
+    await X(`(()=>{const b=ents.get(${pad});b.o=0;b.spCd=0;spSt(0).he3[1]=60})()`);
+    ok('launch once more', await X(`spLaunch(ents.get(${pad}),0,null,null,0)`) === '');
+    const un0 = await X(`units.length`);
+    await X(`kill(ents.get(${pad}),1)`);
+    ok('pad destroyed in the countdown: those aboard are lost', await X(`units.length`) === un0 - ab && ab > 0, [un0, ab, await X(`units.length`)]);
+    ok('and no flight is left behind', await X(`S.space.fl.filter(f=>S.t<f.t0+f.dur).length`) === 0 && await X(`(S.space.go||[]).length`) === 0);
   }
   if (part === 'e') { /* colony life and war in space: the player's side */
     await start();
