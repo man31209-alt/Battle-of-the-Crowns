@@ -13,7 +13,7 @@ ERA_CONV.push([7,['juggernaut'],'landship'],[10,['landship'],'titan']);
 ERA_NAME.u.bomber=[[10,'Stealth Bomber']];eraNames();
 Object.assign(TECH,{
  aitarget:{n:'AI Targeting',ph:10,cost:{food:900,gold:1100},tm:80,ic:'arrow',req:'guided',d:'Gunpowder units +8 attack and +1 range.',fx:m=>{m.gunAtk+=8;m.gunRng=(m.gunRng||0)+1}},
- reactive:{n:'Reactive Armour',ph:10,cost:{food:900,gold:900},tm:80,ic:'brick',req:'composite',d:'Soldiers and machines +3 armour, and +4 against bullets.',fx:m=>{m.arm[0]+=3;m.arm[1]+=4}},
+ reactive:{n:'Reactive Armour',ph:10,cost:{food:900,gold:900},tm:80,ic:'brick',req:'composite',d:'Soldiers and machines +3 armour, and +4 against bullets.',fx:m=>{m.arm[0]+=3;m.arm[1]+=4;m.marm=[3,4]}},
  automation:{n:'Automation',ph:10,cost:{wood:800,gold:1100},tm:80,ic:'wheel',req:'computers',d:'Machines do the work: units are built 25% faster and factories earn 30% more.',fx:m=>{m.train+=.25;m.factory=(m.factory||1)*1.3}}});
 B.smith.tech.push('aitarget','reactive');B.factory.tech.push('automation');
 AIRFUEL.ucav=500;
@@ -25,9 +25,10 @@ function bossTick(){for(const u of units){const d=U[u.type];if(!d||!d.boss||u.bo
 function freeEnd(){if(!S||!S.free)return;S.free=0;if(S.hill)S.hill.t=0;for(const b of blds)if(b.type==='wonder'&&b.wonderT!=null)b.wonderT=S.t}
 function freeOk(){return !!S&&!S.mission&&!S.conq&&!S.hot&&!S.hb&&!S.daily&&!S.tut&&!S.spectate&&!S.demo&&!S.editor}
 function freeHook(win){const b=$('#freeBtn');if(!b)return;const ok=!!(win&&S&&S.canFree);if(S)S.canFree=0;b.hidden=!ok;b.onclick=freeStart}
-function freeStart(){if(!S||running)return;S.free=1;S.freeT=S.t;S.invAt=S.t+360+Math.floor(Math.random()*240);for(const p of P)if(p.ai&&p.alive&&myTeam(p.i)){p.ai.fbAt=S.t+300+Math.floor(Math.random()*600);p.ai.fbW=0}
+function freeStart(){if(!S||running)return;S.free=1;S.freeT=S.t;S.invAt=S.invN?0:S.t+360+Math.floor(Math.random()*240);/* one invader a game */for(const p of P)if(p.ai&&p.alive&&myTeam(p.i)){p.ai.fbAt=S.t+300+Math.floor(Math.random()*600);p.ai.fbW=0}
  $('#end').hidden=true;$('#hud').hidden=false;running=true;paused=false;lastSig='';panelDirty=true;
  toast(allyList().length?'The war is won, but the realm goes on. Allies do not always stay friends, and you can break an alliance yourself on the Allies screen.':'The realm is yours. Play on for as long as you like.','good');try{save()}catch(e){}}
+{for(const id of ['#againBtn','#endTitleBtn']){const b=$(id);if(b)b.addEventListener('click',()=>{const f=$('#freeBtn');if(f&&!f.hidden&&S&&S.wonId)try{const d=JSON.parse(localStorage.getItem('boc-save2')||'null');if(d&&d.S&&d.S.wonId===S.wonId)localStorage.removeItem('boc-save2')/* only the checkpoint this victory wrote */}catch(e){}})}}/* v127: leaving a victory you could have played on from ends the match */
 /* --- an ally may turn on you once the common enemy is gone; you get a warning and a chance to mend things first --- */
 function freeAllyTick(){const ma=armyOf(0);for(const p of P){const ai=p.ai;if(!ai||!p.i||!p.alive||!myTeam(p.i))continue;if(ai.fbAt==null){ai.fbAt=S.t+300+Math.floor(Math.random()*600);ai.fbW=0}
   const ta=armyOf(p.i),loyal=chatOp(p)>=(ai.vassal?35:60)&&ma>=ta*.8;
@@ -51,8 +52,10 @@ function invSpot(){let best=null,bs=-1;const mine=blds.filter(b=>!B[b.type].flat
 function invade(){const slot=P.find(p=>p.i&&!p.alive&&!myTeam(p.i)&&p.ai);if(!slot)return false;const sp=invSpot();if(!sp)return false;const i=slot.i,used=P.filter(p=>p.alive).map(p=>p.civ),pool=CKEYS.filter(k=>used.indexOf(k)<0&&k!==slot.civ),civ=pool.length?pool[Math.floor(Math.random()*pool.length)]:slot.civ;
  const p=newPlayer(i,civ,'std');P[i]=p;p.team=40+i+Math.floor(S.t);aiInit(p,S.diff);const k=p.phase=Math.max(0,Math.min(PHASE.length-1,P[0].phase));recomputeMods(p);p.res.food+=k*400+600;p.res.wood+=k*400+600;p.res.gold+=k*400+600;p.res.stone+=k*200+300;if(k>=7)p.res.oil=400;eraShift(p);
  const tc=mkBld('tc',i,sp.x,sp.y,true);for(let n=0;n<8;n++){const f=freeAround(tc);if(f)mkUnit('villager',i,f.x,f.y)}if(typeof quickTown==='function')quickTown(p,S.diff<1);/* no great machine for an invader on Easy */
+ /* v127: the invader plays by the game's rules: a castle in Last Castle, a king in Regicide */{const vm=vmode();if(vm==='castle'&&!blds.some(b=>b.o===i&&b.type==='castle')){let done=false;for(let r=5;r<30&&!done;r++)for(let q=0;q<24&&!done;q++){const a=q/24*6.283,x=Math.round(tc.x+2+Math.cos(a)*r-2),y=Math.round(tc.y+2+Math.sin(a)*r-2);if(freeRect(x-1,y-1,6,6)){mkBld('castle',i,x,y,true);done=true}}if(!done){clearRect(tc.x+8,tc.y+2,4);if(freeRect(tc.x+6,tc.y,4,4))mkBld('castle',i,tc.x+6,tc.y,true)}}
+  if(vm==='regicide'){const f=freeAround(tc);if(f){const kg=mkUnit('king',i,f.x,f.y);if(kg){kg.hp=uMaxHp(kg);p.king=kg.id}}}}
  const n=Math.max(8,Math.min(26,Math.round(armyOf(0)*.6))),kinds=['spear','archer','knight','spear','archer','manatarms'];for(let q=0;q<n;q++){const f=freeAround(tc);if(!f)break;const t=eraType(p,kinds[q%kinds.length]);if(U[t])mkUnit(t,i,f.x,f.y)}
- for(const b of blds)if(b.o===i)b.hp=bMaxHp(b);for(const u of units)if(u.o===i)u.hp=uMaxHp(u);calcPop(p);freeEnd();terrDirty=true;if(typeof computeFog==='function')computeFog();S.invN=(S.invN||0)+1;
+ for(const b of blds)if(b.o===i)b.hp=bMaxHp(b);for(const u of units)if(u.o===i)u.hp=uMaxHp(u);calcPop(p);freeEnd();terrDirty=true;if(typeof computeFog==='function')computeFog();if(vmode()!=='castle'||blds.some(b=>b.o===i&&b.type==='castle'))S.invN=(S.invN||0)+1;/* an invader that could not found its castle does not use up the one invasion */
  toast('A new power has arrived: the '+p.civN+' have settled at the edge of the map and mean to take your crown.','bad',{x:sp.x+2,y:sp.y+2});pings.push({x:sp.x+2,y:sp.y+2,t:S.t});sfx('horn');chron(`A new people, the ${p.civN}, came to our lands in arms.`,true);$('#chatBtn').hidden=!chatLeaders().length;return true}
 /* --- runs from the tick%20===3 block: every test in here must be 3 mod 20 --- */
 function v126Tick(){if(!S||!running)return;bossTick();if(!S.free)return;
@@ -62,11 +65,12 @@ function v126Tick(){if(!S||!running)return;bossTick();if(!S.free)return;
 function noteFoe(t,ao,key){if(ao>=0&&t.o>=0&&t.o!==ao&&S&&isEnemy(ao,t.o)){(S.lh||(S.lh={}))[t.o]=ao;if(key)(S.lk||(S.lk={}))[t.o]=ao}}
 /* the decisive blow: whoever destroys or captures a town centre, castle or wonder, or kills a builder or the king, is remembered ahead of the last one to land any hit */
 function noteKey(e,by){if(!(by>=0)&&blastBy>=0)by=blastBy;/* killed by a depot blast: credit whoever blew the depot up */if(by==null||!(by>=0)||!S||!(e.o>=0)||e.o===by||!isEnemy(by,e.o))return;/* only an enemy's blow counts */const p=P[e.o];if(e.k==='b'?(e.type==='tc'||e.type==='castle'||e.type==='wonder'):e.k==='u'&&(canBuild(e)||(p&&p.king===e.id)))(S.lk||(S.lk={}))[e.o]=by}
-function takeTown(p){const ok=v=>v!=null&&P[v]&&P[v].alive&&v!==p.i&&isEnemy(v,p.i);let v=S&&S.lk?S.lk[p.i]:null;if(!ok(v))v=S&&S.lh?S.lh[p.i]:null;if(!ok(v))return 0;let n=0;for(const b of blds.slice()){if(b.o!==p.i||b.dead||!capturable(b))continue;convert(b,v);b.cp=cpMax(b);n++}
+function takeTown(p){const ok=v=>v!=null&&P[v]&&P[v].alive&&v!==p.i&&isEnemy(v,p.i);let v=S&&S.lk?S.lk[p.i]:null;if(!ok(v))v=S&&S.lh?S.lh[p.i]:null;if(!ok(v))return 0;let n=0;for(const b of blds.slice()){if(b.o!==p.i||b.dead||!(b.built>=1))continue;/* v127: walls, gates, roads and rails pass over too */convert(b,v);b.cp=cpMax(b);if(!B[b.type].nocap)n++}
  if(n&&v===0)toast('The '+p.civN+' are beaten: their '+n+' remaining building'+(n>1?'s are':' is')+' now yours.','good');else if(n&&myTeam(v))toast('Your ally the '+P[v].civN+' takes over what is left of the '+p.civN+'.','good');return n}
 /* ---------- woods as cover: foot soldiers beside trees are harder to shoot, and when they stand still nobody sees them until close ---------- */
 const woodU=u=>!u.air&&!u.nav&&!u.gar&&isMil(u)&&(ud(u).tag==='inf'||ud(u).tag==='arc');
 function woodAt(x,y){let n=0;for(let yy=y-1;yy<=y+1;yy++)for(let xx=x-1;xx<=x+1;xx++){if(xx<0||yy<0||xx>=W||yy>=H)continue;if(resT[yy*W+xx]===1)n++}return n}
+const inWood=u=>u.k==='u'&&woodU(u)&&woodAt(u.x|0,u.y|0)>=2;/* v127: where the unit stands now, for a shot that is just landing */
 function woodTick(){if(!S||S.editor)return;const hide=!S.hb&&!peace();for(const u of units){if(!woodU(u)){if(u.wd||u.wh){u.wd=0;u.wh=0}continue}u.wd=woodAt(u.x|0,u.y|0)>=2?1:0;
   if(!u.wd||!hide||u.mv||u.wx>S.t||u.task){u.wh=0;continue}
   let seenBy=false;for(const e of units){if(e.gar||!isEnemy(u.o,e.o))continue;const dx=e.x-u.x,dy=e.y-u.y;if(dx>4||dx<-4||dy>4||dy<-4)continue;if(dx*dx+dy*dy<16){seenBy=true;break}}

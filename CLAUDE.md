@@ -18,7 +18,7 @@ Live at https://man31209-alt.github.io/Battle-of-the-Crowns/ (GitHub Pages serve
 bash dev/build.sh                      # rebuilds game.js and checks syntax
 python3 -m http.server 8765            # from the repo root, then open http://localhost:8765
 ```
-Release: edit `dev/src/*`, build, bump `sw.js` cache name and `VER`/`NEWS` in `dev/src/p10t_news.js`, commit, push. Releases go to `main` through a pull request so CodeRabbit reviews them (see the end of HANDOFF.md); fix its valid findings before merging. Matthew likes a phone notification when an update is live.
+Release: edit `dev/src/*`, build, bump `sw.js` cache name and `VER`/`NEWS` in `dev/src/p10t_news.js`, commit, push. Releases go to `main` through a pull request so CodeRabbit reviews them (see the end of HANDOFF.md); fix its valid findings before merging. Read the review **bodies** too (`gh api …/pulls/N/reviews`), not only the inline comments: minor and outside-diff findings are listed only there. Matthew likes a phone notification when an update is live.
 
 ## Key source files
 - `p1_data.js` civs (`CIVS`), units (`U`), buildings (`B`), techs. Ages are `PHASE` (names) and `PHASE_UP` (the tech that advances each one): Village, Town, City, Kingdom, Renaissance, Imperial, Industrial, Great War, World War, Modern, Robotic — the ladder from medieval to modern is complete (see HANDOFF.md).
