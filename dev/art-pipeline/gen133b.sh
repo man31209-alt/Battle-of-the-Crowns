@@ -1,0 +1,37 @@
+#!/bin/bash
+# v133 part 2 paintings: School, Bakery, Treasury Vault, Palace (four ages), Siege Camp, Watchman, Spy Plane, ruined wall blocks
+cd /tmp/claude-0/aiart
+U="Unit sprite for a realistic historical real-time strategy game: "
+T=" seen from an isometric three-quarter view from above (camera about 30 degrees down),"
+F=" facing toward the lower right."
+Bk=" facing away from the camera toward the upper right, so we see the back three-quarter view."
+E=" Realistic proportions and realistic painterly detail, warm sunlight from the upper left."
+G=" Centered, filling about 80% of the image height. Solid flat pure green (#00FF00) background filling the whole image, no ground, no grass, no water, no cast shadow, no text, no border."
+H="Isometric building sprite for a realistic historical real-time strategy game: "
+BP=" Detailed realistic painterly 3D-rendered look with rich textures, 2:1 isometric view from the south (camera about 30 degrees down; the square footprint appears as a diamond), warm sunlight from the upper left. No people, no vehicles, no aircraft. The whole structure is visible and centered with a small margin. Solid flat pure green (#00FF00) background filling the whole image, no ground plane beyond the base, no cast shadow, no text, no border."
+u(){ n=$1; d=$2; k=$3
+ [ -f raw/$n.png ] || python3 -I gen.py $n "$U$d$T$F$E$k$G" >/dev/null 2>&1
+ [ -f raw/${n}_b.png ] || python3 -I gen.py ${n}_b "$U$d$T$Bk$E$k$G" >/dev/null 2>&1
+ python3 -I proc.py raw/$n.png $n u >/dev/null 2>&1; python3 -I proc.py raw/${n}_b.png ${n}_b u >/dev/null 2>&1; echo "ok $n"; }
+b(){ n=$1; d=$2
+ [ -f raw/$n.png ] || python3 -I gen.py $n "$H$d$BP" >/dev/null 2>&1
+ python3 -I proc.py raw/$n.png $n b >/dev/null 2>&1; echo "ok $n"; }
+t(){ n=$1; d=$2
+ [ -f raw/$n.png ] || python3 -I gen.py $n "Isometric game sprite for a realistic medieval real-time strategy game: $d Realistic painterly look, 2:1 isometric view from the south (camera about 30 degrees down), warm sunlight from the upper left. The whole object is visible and centered, filling about 85% of the image. Solid flat pure green (#00FF00) background filling the whole image, no ground plane, no cast shadow, no text, no border." >/dev/null 2>&1
+ python3 -I proc.py raw/$n.png $n u >/dev/null 2>&1; echo "ok $n"; }
+b b_school "a small medieval village SCHOOL house: a neat one-room building of pale stone and dark timber with a steep slate roof, tall arched windows, a little bell turret on the ridge with a brass bell, a porch with a bench and a slate board by the door, a low stone wall round a tiny yard, on a square paved stone base. A bright royal blue pennant on the bell turret and royal blue shutters." &
+b b_bakery "a medieval village BAKERY: a snug timber-framed building with a thatched roof and a big round brick bread oven built onto one side with a tall smoking brick chimney, an open serving hatch with a wooden counter stacked with round golden loaves, sacks of flour and a stack of firewood by the wall, a hanging wooden sign shaped like a pretzel, on a square paved stone base. A bright royal blue striped awning over the hatch." &
+b b_vault "a medieval TREASURY VAULT: a squat, windowless strongroom of massive grey stone blocks with thick buttressed corners, a low lead roof, one heavy iron-bound door studded with rivets with a huge padlock and iron bars, narrow barred slits, and two iron-banded treasure chests and a stack of gold bars standing by the door, on a square paved stone base. A bright royal blue banner with a gold coin emblem hanging over the door." &
+b b_palace "a medieval royal PALACE: a grand pale stone great hall with tall traceried windows and a steep blue-grey slate roof, two slim round towers with conical roofs, a wide stone stair up to a carved double door under a balcony, a walled forecourt with a small fountain and clipped hedges, gilded finials on the roof, on a large square paved stone base. Long bright royal blue banners hanging either side of the door and royal blue flags on the towers." &
+b b_palace_e1 "a Renaissance royal PALACE: an elegant symmetrical three-storey palace of pale golden stone with rows of tall arched windows, pilasters and a balustraded roofline with statues, a central pediment over a grand double door, a small copper-green dome, a formal forecourt with a round fountain and clipped box hedges, on a large square paved stone base. Long bright royal blue banners hanging either side of the door and a royal blue flag on the dome." &
+b b_palace_e2 "a nineteenth-century royal PALACE: a stately neoclassical palace of white stone with a columned portico and wide steps, long wings of tall sash windows, a mansard roof of grey slate with dormers and a central clock pavilion, wrought-iron gates with gilded tips and gas lamps along a gravel forecourt, on a large square paved stone base. Long bright royal blue banners between the columns and a royal blue flag on the roof." &
+b b_palace_e3 "a twentieth-century PRESIDENTIAL PALACE: a broad modern official residence of pale stone and glass with a tall columned entrance front, a flat roof with a low green copper dome and aerials, long rows of tall windows, a wide flight of steps, flagpoles along a paved forecourt with a reflecting pool and neat lawns, on a large square paved base. Bright royal blue flags on the poles and long royal blue banners on the entrance front." &
+b b_siegecamp "a medieval army SIEGE CAMP: a cluster of canvas tents round a trampled yard: one large striped commander's pavilion, three small white soldiers' ridge tents, a cooking fire with an iron pot on a tripod, a rack of spears and shields, barrels and crates of supplies, a field surgeon's table under an awning, and a rough fence of sharpened stakes along two sides, on a square patch of bare trampled earth. The pavilion is striped bright royal blue and white with a royal blue pennant on its pole." &
+wait
+u u_watchman "a medieval town WATCHMAN on foot: one sturdy night-watchman in a long dark wool cloak and a wide-brimmed hat over a simple iron cap, holding up a glowing lantern in one hand and a halberd in the other, a ring of keys and a small horn at his belt. The whole figure, head to boots," " Team colour: a bright royal blue tabard under the cloak and a royal blue hat band." &
+u u_spyplane "a First World War era PHOTO-RECONNAISSANCE AIRCRAFT in flight: a slender two-seat biplane with long narrow wings, an uncovered engine and a wooden propeller, pale linen-coloured wings and fuselage, a large box camera mounted on the side of the rear cockpit pointing down, and no guns or bombs. The whole aircraft," " Team colour: a wide bright royal blue band round the rear fuselage and royal blue wing tips." &
+t e_ruin_0 "a single ruined block of ancient stone wall: a short thick section of weathered pale grey masonry about as tall as a man, built of large squared blocks, its top broken and uneven, with moss and a little ivy growing on it and a few fallen stones at its foot." &
+t e_ruin_1 "a single ruined block of ancient stone wall with a broken arched window opening in it: weathered pale grey masonry of large squared blocks, the top crumbled into steps, moss in the joints and a tuft of grass on top, a few fallen stones at its foot." &
+t e_ruin_2 "a single ruined corner of an ancient stone building: two short thick walls of weathered pale grey masonry meeting at a right angle, one taller than the other, both broken off unevenly at the top, with ivy climbing one side and rubble at the foot." &
+wait
+echo ALLDONE
