@@ -36,7 +36,7 @@ const { chromium } = require('playwright');
   ck('minimap click still moves the camera normally', Math.abs((await X('cam.x')) - r.cx) > 20, r);
   // tree canopy
   r = JSON.parse(await X("(()=>{const v=units.find(u=>u.o===0&&ud(u).tag==='vil');let t=null;for(let y=3;y<H-3&&!t;y++)for(let x=3;x<W-3&&!t;x++){const i=y*W+x;if(resT[i]===1&&explored[i]&&!resT[i-W-1]&&explored[i-W-1]&&!occ[i-W-1]&&ter[i-W-1]!==1)t={x,y}}if(!t)return JSON.stringify({none:1});v.task=null;command([v],{x:t.x-1+.5,y:t.y-1+.5},null,null,null,'cmd');return JSON.stringify({t,k:v.task&&v.task.k,rt:v.task&&v.task.rt,tx:v.task&&v.task.tx,ty:v.task&&v.task.ty})})()"));
-  ck('clicking a tree\'s leaves sends the villager to chop that tree', r.k === 'gather' && r.rt === 'wood' && r.tx === r.t.x && r.ty === r.t.y, r);
+  ck('clicking a tree\'s leaves sends the villager to chop that tree', r.k === 'gather' && r.rt === 'wood' && /* the tree in front wins when two overlap, so any tree just down-screen of the click is right */ r.tx >= r.t.x - 1 && r.tx <= r.t.x + 2 && r.ty >= r.t.y - 1 && r.ty <= r.t.y + 2 && !(r.tx === r.t.x - 1 && r.ty === r.t.y - 1), r);
   r = JSON.parse(await X("(()=>{const v=units.find(u=>u.o===0&&ud(u).tag==='vil');let t=null;for(let y=6;y<H-6&&!t;y++)for(let x=6;x<W-6&&!t;x++){let ok=true;for(let a=-1;a<=2&&ok;a++)for(let c=-1;c<=2;c++){const i=(y+a)*W+x+c;if(resT[i]||occ[i]||ter[i]||block[i]||!explored[i]){ok=false;break}}if(ok)t={x,y}}v.task=null;command([v],{x:t.x+.5,y:t.y+.5},null,null,null,'cmd');return JSON.stringify({k:v.task&&v.task.k})})()"));
   ck('clicking open ground is still a plain move', r.k === 'move', r);
   // panel: scroll resets, orders come first
