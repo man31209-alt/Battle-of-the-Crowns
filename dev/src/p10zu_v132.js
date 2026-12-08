@@ -83,7 +83,7 @@ function ai132(p){const o=p.i,ai=p.ai;if(!ai||!spOn())return;const a=ai.sp;if(!a
 /* ---- Training Ground lesson: a colony at work ---- */
 {const L={id:'t15',n:'A colony at work',o:TR_O({startAge:9,space:1}),
  intro:'The Moon is as large as Earth now, and a colony can be a town: a Reactor, mines that dig by themselves, Astronauts, paved tracks, walls and a Missile Battery.',goal:'Follow the steps at the top of the screen.',outro:'There is more in the three tabs: an Ice Drill fuels your rockets, a Colony Storehouse lets each rocket carry more Helium-3 home, a Research Lab speeds your research, a Med Bay heals troopers and astronauts, a Robot Works builds machines faster, a Landing Beacon brings rockets down where you have no pad, an Airlock Gate lets your own side through a Colony Wall, and a Radar Dish warns of enemy rockets.',
- setup(){P[0].res.oil=Math.max(P[0].res.oil||0,400);toast('Your Moon colony is being set down: wait a moment.','good')},
+ setup(){trBase();P[0].res.oil=Math.max(P[0].res.oil||0,400);toast('Your Moon colony is being set down: wait a moment.','good')},
  steps:[['Press the round world button beside the minimap to look at your colony on the Moon.',m=>spOn()&&!!m.col&&(S.space.view|0)===1],
   ['Select a Worker Robot. The build menu opens straight away, in three tabs: Colony, Industry and Military. Build a Reactor (Colony tab): it powers twelve buildings, night and day.',()=>spOn()&&blds.some(b=>b.o===0&&b.type==='reactor'&&b.built>=1)],
   ['Build a Regolith Mine (Industry tab). It digs stone, gold and iron by itself.',()=>spOn()&&blds.some(b=>b.o===0&&b.type==='regmine'&&b.built>=1)],
