@@ -26,7 +26,7 @@ function spGenWorld(k,q,seed){/* returns per-tile arrays for a q x q world */con
  if(q>90){const near=(rt,a0)=>{for(let j=0;j<12;j++){const a=a0+j*.5,d=10+r()*5,cx=Math.round(q/2+Math.cos(a)*d),cy=Math.round(q/2+Math.sin(a)*d);let ok=true;blob(cx,cy,2,i=>{if(R[i])ok=false});if(!ok)continue;blob(cx,cy,1,i=>{if(T[i]!==0)T[i]=0;R[i]=rt;A[i]=RAMT[rt]});return}};near(RT.he3,r()*6.28);near(RT.he3,r()*6.28);near(RT.ice,r()*6.28);if(k===2){near(RT.stone,r()*6.28);near(RT.gold,r()*6.28);near(RT.iron,r()*6.28)}}
  return {T,R,A}}
 /* Lay the match out again on a larger map with the other worlds on it. Done through the save data, so every cache is rebuilt the way a loaded game rebuilds it. */
-function spaceEmbed(){if(!S||S.space||S.editor||!running)return false;const E=W,W2=E+SP_GAP+E+4;/* v132: the Moon and Mars are each as large as the Earth map */let d;try{d=JSON.parse(JSON.stringify(saveData()))}catch(e){return false}
+function spaceEmbed(){if(!S||S.space||S.editor||!running)return false;const E=W,W2=E+SP_GAP+E+4;if(W2>2048)return false;/* a save may be no wider than 2048: an oversized old map stays Earth-only *//* v132: the Moon and Mars are each as large as the Earth map */let d;try{d=JSON.parse(JSON.stringify(saveData()))}catch(e){return false}
  const lay=[[0,0,E],[E+SP_GAP,2,E],[2,E+SP_GAP,E]],n2=W2*W2;
  const grow=(str,fillc)=>{const a=new Array(n2).fill(fillc);for(let y=0;y<E;y++)for(let x=0;x<E;x++)a[y*W2+x]=str[y*E+x];return a};
  const ter2=grow(d.ter,'4'),el2=grow(d.el||'0'.repeat(E*E),'0'),cl2=grow(d.cl||'0'.repeat(E*E),'0'),rt2=grow(d.rt,'0'),tk2=grow(d.tk,'0'),ex2=grow(d.ex,'0'),ra2=new Array(n2).fill(0);for(let y=0;y<E;y++)for(let x=0;x<E;x++)ra2[y*W2+x]=d.ra[y*E+x];
