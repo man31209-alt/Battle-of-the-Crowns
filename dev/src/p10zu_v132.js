@@ -7,7 +7,7 @@ U.wbot.spw=1;U.trooper.hum=1;
 Object.assign(B,{
  regmine:{n:'Regolith Mine',w:2,h:2,hp:1100,cost:{wood:180,gold:160},tm:40,ph:9,los:4,sp:2,any:1,rmine:1,d:'Digs stone, gold and iron out of the ground by itself, slowly, and sends them straight to your treasury. Needs power. Four to a world.'},
  icedrill:{n:'Ice Drill',w:2,h:2,hp:900,cost:{wood:140,gold:140},tm:35,ph:9,los:4,sp:2,any:1,idrill:1,d:'Brings up ice by itself: rocket fuel for launches from this world, with nobody sent to dig. Needs power. Stops when 300 is in store.'},
- cstore:{n:'Colony Storehouse',w:2,h:2,hp:1200,cost:{wood:160,stone:80},tm:30,ph:9,los:4,sp:2,any:1,drop:['he3','stone','gold','iron'],cst:1,d:'Another place to bring in everything that is mined. Each one lets a rocket home carry 150 more Helium-3: 300 without, 750 with three.'},
+ cstore:{n:'Colony Storehouse',w:2,h:2,hp:1200,cost:{wood:160,stone:80},tm:30,ph:9,los:4,sp:2,any:1,drop:['he3','stone','gold','iron','ice'],cst:1,d:'Another place to bring in everything that is mined. Each one lets a rocket home carry 150 more Helium-3: 300 without, 750 with three.'},
  splab:{n:'Research Lab',w:3,h:3,hp:1300,cost:{wood:250,gold:350},tm:55,ph:9,los:5,sp:2,any:1,lab:1,d:'While it has power, everything you research, on any world, is 10% quicker. Up to three labs count.'},
  reactor:{n:'Reactor',w:3,h:3,hp:1600,cost:{wood:300,stone:300,gold:500},tm:70,ph:9,los:5,sp:2,any:1,react:12,nopw:1,d:'Powers twelve colony buildings, as much as three Solar Arrays, and keeps going through the night on the Moon and the dust storms of Mars.'},
  medbay:{n:'Med Bay',w:2,h:2,hp:900,cost:{wood:150,gold:150},tm:35,ph:9,los:5,sp:2,any:1,med:1,d:'Heals Space Troopers and Astronauts close by, as the Rover Garage mends machines. Needs power.'},
@@ -47,7 +47,7 @@ function sp132(){const sp=S.space,labs={};
   else if(d.mbat){if(on&&!peaceO(b.o)&&(b.mT||0)<=S.t){const t=spMslTarget(b);if(t){const cx=b.x+b.w/2,cy=b.y+b.h/2,dur=1+Math.hypot(t.x-cx,t.y-cy)*.1;(sp.ms||(sp.ms=[])).push({o:b.o,x0:cx,y0:cy,x:t.x,y:t.y,t0:S.t,t:S.t+dur});b.mT=S.t+SP_MCD;b.mF=S.t;sfx('boom',cx,cy)}}}}
  for(const o in labs){const n=Math.min(3,labs[o]);for(const b of blds)if(b.o===+o&&!b.dead&&b.queue&&b.queue.length&&b.queue[0].t&&b.queue[0].p>0)b.queue[0].p+=.1*n}
  /* radar: enemy rockets bound for a world where it stands */
- for(const f of sp.fl){if(f.dn||f.rd||f.pod||f.k1<1)continue;f.rd=1;const seen={};for(const b of blds){if(!B[b.type].rdr||b.dead||b.built<1||b.npw||seen[b.o]||!isEnemy(b.o,f.o)||wAt(b.x,b.y)!==f.k1)continue;seen[b.o]=1;
+ for(const f of sp.fl){if(f.dn||f.pod||f.k1<1)continue;/* f.rd holds one bit per owner already warned, so a dish that gets its power back still sees a rocket on its way */const seen={};for(const b of blds){if(!B[b.type].rdr||b.dead||b.built<1||b.npw||seen[b.o]||((f.rd|0)>>b.o&1)||!isEnemy(b.o,f.o)||wAt(b.x,b.y)!==f.k1)continue;seen[b.o]=1;f.rd=(f.rd|0)|(1<<b.o);
    if(b.o===0&&!P[0].ai&&!S.spectate){for(let y=(f.y1|0)-5;y<=(f.y1|0)+5;y++)for(let x=(f.x1|0)-5;x<=(f.x1|0)+5;x++)if(x>=0&&y>=0&&x<W&&y<H&&wAt(x,y)===f.k1)explored[y*W+x]=1;f.spy=1;toast('Radar on '+wName(f.k1)+': a rocket of the '+P[f.o].civN+' is coming in, '+Math.max(1,Math.ceil(f.t0+f.dur-S.t))+' seconds out. Tap to see where it will land.','bad',{x:f.x1,y:f.y1})}
    else if(P[b.o].ai&&!peaceO(b.o)){/* the computer sends its guard to meet the landing */for(const u of units)if(u.o===b.o&&!u.dead&&!u.gar&&u.w0===f.k1&&isMil(u)&&(!u.task||u.task.k==='amove')){u.task={k:'amove',x:f.x1,y:f.y1};u.path=null}}}}
  /* missiles in flight */
