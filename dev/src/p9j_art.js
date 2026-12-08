@@ -144,7 +144,7 @@ function stickArrow(x,y,a){if(STUCK.length>140)STUCK.shift();STUCK.push({x,y,a,t
 function STUCKDRAW(cull){const now=performance.now()/1000;for(let i=STUCK.length-1;i>=0;i--){const s=STUCK[i],age=now-s.t;if(age>9){STUCK.splice(i,1);continue}if(!cull(s.x,s.y,20))continue;ctx.globalAlpha=Math.min(1,(9-age)/2);
  const dx=Math.cos(s.a)*6,dy=Math.sin(s.a)*6;ctx.strokeStyle='#5a3e22';ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(s.x,s.y);ctx.lineTo(s.x-dx,s.y-dy-2);ctx.stroke();ctx.fillStyle='#e8e0cc';ctx.fillRect(s.x-dx-1,s.y-dy-3,2,1.6)}ctx.globalAlpha=1}
 // Painted nature: trees, gold, stone, iron and berry bushes swap in for the drawn versions once their paintings load.
-const ENVSWAP={tree:[0,1,2,3,4,5].map(v=>['e_tree_'+v,v]),palm:[[ 'e_palm_0',6],['e_palm_1',7],['e_palm_0',8]],snow:[['e_snowtree_0',9],['e_snowtree_1',10],['e_snowtree_0',11]]};
+const ENVSWAP={tree:[0,1,2,3,4,5].map(v=>['e_tree_'+v,v]),palm:[[ 'e_palm_0',6],['e_palm_1',7],['e_palm_0',8]],snow:[['e_snowtree_0',9],['e_snowtree_1',10],['e_snowtree_0',11]],jungle:[['e_jungle_0',12],['e_jungle_1',13],['e_jungle_2',14]]};
 function envFit(im,w,h,baseY,cx,maxH,maxW){const c=document.createElement('canvas');c.width=w*3;c.height=h*3;const g=c.getContext('2d');const sc=Math.min(maxH*3/im.height,maxW*3/im.width);const dw=im.width*sc,dh=im.height*sc;
  g.fillStyle='rgba(8,18,0,.28)';g.beginPath();g.ellipse(cx*3,baseY*3,dw*.32,dw*.09,0,0,7);g.fill();g.drawImage(im,cx*3-dw/2,baseY*3-dh*.97,dw,dh);c.w=w;c.h=h;c.envArt=1;return c}
 let envDone=0;

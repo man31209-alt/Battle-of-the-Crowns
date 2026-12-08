@@ -36,6 +36,8 @@ window.__SC = {
  islands: "newGame({civ:'koreans',map:'lakes',size:'s',rivals:1,diff:3,peace:0,vmode:'conquest',res:'low',pop:200,seasons:1},false);beginPlay()",
  allies: "newGame({civ:'persians',map:'goldrush',size:'m',rivals:2,allies:1,diff:2,peace:5,vmode:'conquest',res:'std',pop:200,seasons:0},false);beginPlay()",
  volcano: "newGame({civ:'english',map:'volcano',size:'s',rivals:2,allies:1,diff:2,peace:0,vmode:'conquest',res:'std',pop:200,seasons:1},false);if(S.v133)S.v133.vol&&(S.v133.vol.next=120);beginPlay()",
+ jungle: "newGame({civ:'malians',map:'jungle',size:'s',rivals:2,diff:2,peace:0,vmode:'conquest',res:'std',pop:200,seasons:1},false);beginPlay()",
+ frozen: "newGame({civ:'vikings',map:'frozen',size:'s',rivals:2,diff:2,peace:0,vmode:'conquest',res:'std',pop:200,seasons:1},false);beginPlay()",
  spectate: "startSpectate()", sandbox: "startSandbox()", daily: "startDaily()",
  camp1: "startChapter(CAMP[0])", camp2: "startChapter(CAMP[1])", camp3: "startChapter(CAMP[2])", camp4: "startChapter(CAMP[3]);document.getElementById('storyGo').click()", camp5: "startChapter(CAMP[4])",
  m_hold: "MISS.find(m=>m.id==='hold').start()", m_rebuild: "MISS.find(m=>m.id==='rebuild').start()", m_canyon: "MISS.find(m=>m.id==='canyon').start()",

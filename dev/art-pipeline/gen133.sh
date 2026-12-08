@@ -13,3 +13,14 @@ n=e_volcano
 wait
 python3 -I proc.py raw/$n.png $n b >/dev/null 2>&1; echo "ok $n"
 echo ALLDONE
+# jungle trees for the Jungle map
+P1="Isometric game sprite for a realistic medieval real-time strategy game: "
+P2=" Realistic painterly look, 2:1 isometric view from the south (camera about 30 degrees down), warm sunlight from the upper left. The whole object is visible and centered, filling about 85% of the image. Solid flat pure green (#00FF00) background filling the whole image, no ground plane, no cast shadow, no text, no border."
+t(){ n=$1; d=$2
+ [ -f raw/$n.png ] || python3 -I gen.py $n "$P1$d$P2" >/dev/null 2>&1
+ python3 -I proc.py raw/$n.png $n u >/dev/null 2>&1; echo "ok $n"; }
+t e_jungle_0 "a single tall tropical rainforest tree with a pale buttressed trunk, a wide flat-topped umbrella crown of very dark emerald and teal-green leaves, and brown hanging lianas and vines trailing from its branches." &
+t e_jungle_1 "a single tropical jungle tree with a thick mossy brown trunk wrapped in climbing vines, a dense layered crown of deep dark blue-green glossy leaves with a few red and orange flowers, and aerial roots hanging down." &
+t e_jungle_2 "a single clump of tropical jungle plants: a wild banana tree with huge broad dark olive-green leaves, tall giant ferns and a short twisted tree with brown trunk behind, with a few bright red flowers." &
+wait
+echo ALLDONE2
