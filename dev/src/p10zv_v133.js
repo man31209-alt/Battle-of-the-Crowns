@@ -78,11 +78,11 @@ function ai133p(p){const ai=p.ai,o=p.i,v=ai.v133||(ai.v133={n:o,et:{}});v.n++;if
 
 /* ---- Wetland in Flood: from the second year on, the shallows are too deep to wade all spring ---- */
 function wetTick(){if(S.mapType!=='wetland'||!seasonsOn()||seasonIx()!==0||S.t<SEAS_LEN)return;if(!(S.flood>S.t)){let n=0;for(const u of units){if(u.gar||u.nav||u.air)continue;const i=(u.y|0)*W+(u.x|0);if(ter[i]===2&&!S.frozen){const sp=spotsNear({x:u.x,y:u.y},1,false)[0];if(sp){u.x=sp.x;u.y=sp.y;u.path=null;n++}}}toast('Spring floods! The shallows are too deep to wade until summer.','bad')}S.flood=S.t+3;S.floodNext=S.t+90}
-function v133Tick(){if(!S||S.editor)return;const v=v33();if(v.vol===undefined)volInit(v);volTick(v);embTick(v);migTick(v);wetTick();
- if(S.tick%100===63)for(const p of P){if(!p.ai||p.alive===false||trHold(p.i))continue;try{ai133p(p)}catch(e){}}}
+function v133Tick(){if(!S||S.editor)return;const v=v33();if(v.vol===undefined)volInit(v);volTick(v);embTick(v);migTick(v);wetTick();v133bTick(v);
+ if(S.tick%100===63)for(const p of P){if(!p.ai||p.alive===false||trHold(p.i))continue;try{ai133p(p)}catch(e){}try{ai133b(p)}catch(e){if(typeof console!=='undefined')console.error('ai133b',e)}}}
 
 /* ---- drawing: the mountain, its smoke and the falling rock ---- */
-function V133DRAW(cull,showAll){if(!S||S.editor||!S.v133)return;const o=S.v133.vol;if(!o)return;const p=PJ(o.x,o.y,0);if(!cull(p[0],p[1],o.r*HW*2+260))return;
+function V133DRAW(cull,showAll){if(!S||S.editor)return;V133BDRAW(cull,showAll);if(!S.v133)return;const o=S.v133.vol;if(!o)return;const p=PJ(o.x,o.y,0);if(!cull(p[0],p[1],o.r*HW*2+260))return;
  if(!showAll&&!explored[((o.y+o.r)|0)*W+(o.x|0)]&&!explored[(o.y|0)*W+((o.x+o.r)|0)]&&!explored[((o.y-o.r)|0)*W+(o.x|0)]&&!explored[(o.y|0)*W+((o.x-o.r)|0)])return;
  const now=performance.now()/1000,hot=o.until?1:o.warn?.55:0;const w=o.r*3.05*HW,im=artImg('e_volcano');let h=w*.78,top;
  const base=p[1]+o.r*1.5*HH;
