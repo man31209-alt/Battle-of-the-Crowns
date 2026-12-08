@@ -7220,7 +7220,7 @@ function ai133p(p){const ai=p.ai,o=p.i,v=ai.v133||(ai.v133={n:o,et:{}});v.n++;if
  if(v.n%3===0&&p.phase>=(ai.diff>=1?2:3)&&!nb('univ')&&aiSpare(p,B.univ.cost,1.6)){aiBuild(p,'univ',bcx(tc),bcy(tc),5,16);return}
  if(v.n%3===1&&p.phase>=1){
   /* a foundation in an ally's town that nobody has reached is given up */
-  for(const b of blds.slice()){if(b.o!==o||b.type!=='embassy'||b.dead||b.built>0)continue;const h=embHostAt(b.x+1,b.y+1,o);const t0=v.et[h];if(t0&&S.t-t0>300){refund(p,B.embassy.cost);kill(b,null,true);v.et[h]=S.t+900}}
+  for(const b of blds.slice()){if(b.o!==o||b.type!=='embassy'||b.dead||b.built>0)continue;const h=embHostAt(b.x+1,b.y+1,o);const t0=v.et[h];if(h<0||!allied33(o,h)||(t0&&S.t-t0>300)){refund(p,B.embassy.cost);kill(b,null,true);if(h>=0)v.et[h]=S.t+900}}
   for(const q of P){if(!allied33(o,q.i))continue;const t0=v.et[q.i]||0;if(t0>S.t)continue;if(blds.some(b=>b.o===o&&b.type==='embassy'&&!b.dead&&embHostAt(b.x+1,b.y+1,o)===q.i))continue;const t2=blds.find(b=>b.o===q.i&&(b.type==='tc'||b.type==='castle')&&b.built>=1&&!(S.space&&wAt(b.x,b.y)!==0));if(!t2||!aiSpare(p,B.embassy.cost,1.5))continue;const was=aiFreeLand;aiFreeLand=true;let ok=false;try{ok=aiBuild(p,'embassy',Math.round(bcx(t2)),Math.round(bcy(t2)),3,10)}finally{aiFreeLand=was}if(ok)v.et[q.i]=S.t;return}}}
 
 function v133Tick(){if(!S||S.editor)return;const v=v33();if(v.vol===undefined)volInit(v);volTick(v);embTick(v);migTick(v);
