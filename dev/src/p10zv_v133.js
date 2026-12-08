@@ -76,7 +76,9 @@ function ai133p(p){const ai=p.ai,o=p.i,v=ai.v133||(ai.v133={n:o,et:{}});v.n++;if
   for(const b of blds.slice()){if(b.o!==o||b.type!=='embassy'||b.dead||b.built>0)continue;const h=embHostAt(b.x+1,b.y+1,o);const t0=v.et[h];if(h<0||!allied33(o,h)||(t0&&S.t-t0>300)){refund(p,B.embassy.cost);kill(b,null,true);if(h>=0)v.et[h]=S.t+900}}
   for(const q of P){if(!allied33(o,q.i))continue;const t0=v.et[q.i]||0;if(t0>S.t)continue;if(blds.some(b=>b.o===o&&b.type==='embassy'&&!b.dead&&embHostAt(b.x+1,b.y+1,o)===q.i))continue;const t2=blds.find(b=>b.o===q.i&&(b.type==='tc'||b.type==='castle')&&b.built>=1&&!(S.space&&wAt(b.x,b.y)!==0));if(!t2||!aiSpare(p,B.embassy.cost,1.5))continue;const was=aiFreeLand;aiFreeLand=true;let ok=false;try{ok=aiBuild(p,'embassy',Math.round(bcx(t2)),Math.round(bcy(t2)),3,10)}finally{aiFreeLand=was}if(ok)v.et[q.i]=S.t;return}}}
 
-function v133Tick(){if(!S||S.editor)return;const v=v33();if(v.vol===undefined)volInit(v);volTick(v);embTick(v);migTick(v);
+/* ---- Wetland in Flood: from the second year on, the shallows are too deep to wade all spring ---- */
+function wetTick(){if(S.mapType!=='wetland'||!seasonsOn()||seasonIx()!==0||S.t<SEAS_LEN)return;if(!(S.flood>S.t)){let n=0;for(const u of units){if(u.gar||u.nav||u.air)continue;const i=(u.y|0)*W+(u.x|0);if(ter[i]===2&&!S.frozen){const sp=spotsNear({x:u.x,y:u.y},1,false)[0];if(sp){u.x=sp.x;u.y=sp.y;u.path=null;n++}}}toast('Spring floods! The shallows are too deep to wade until summer.','bad')}S.flood=S.t+3;S.floodNext=S.t+90}
+function v133Tick(){if(!S||S.editor)return;const v=v33();if(v.vol===undefined)volInit(v);volTick(v);embTick(v);migTick(v);wetTick();
  if(S.tick%100===63)for(const p of P){if(!p.ai||p.alive===false||trHold(p.i))continue;try{ai133p(p)}catch(e){}}}
 
 /* ---- drawing: the mountain, its smoke and the falling rock ---- */

@@ -101,7 +101,7 @@ let pathBudget=0;const PB_MAX=14000;function pathBusy(u){if(pathBudget>PB_MAX){u
 function findPath(o,nav,sx,sy,gx0,gy0,gx1,gy1,adj){
  stampN++;hp_.length=0;hf_.length=0;sx=clamp(sx|0,0,W-1);sy=clamp(sy|0,0,H-1);const s=sy*W+sx;
  const hh=(x,y)=>{const dx=Math.max(gx0-x,0,x-gx1),dy=Math.max(gy0-y,0,y-gy1);return Math.max(dx,dy)+.414*Math.min(dx,dy)};
- gS[s]=0;seen[s]=stampN;par[s]=-1;hpush(s,hh(sx,sy)*1.05);let best=s,bestH=hh(sx,sy),found=-1,it=0;const cap=Math.min(N,26000,1500+hh(sx,sy)*140);
+ gS[s]=0;seen[s]=stampN;par[s]=-1;hpush(s,hh(sx,sy)*1.05);let best=s,bestH=hh(sx,sy),found=-1,it=0;/* v133: on maps of walls and rings the way round is long, so the search may look further */const pf=(typeof MAP2!=='undefined'&&S&&MAP2[S.mapType]&&MAP2[S.mapType].far)||1,cap=Math.min(N,pf>1?70000:26000,(1500+hh(sx,sy)*140)*pf);
  while(hp_.length&&it++<cap){const c=hpop();if(closed[c]===stampN)continue;closed[c]=stampN;const cx=c%W,cy=(c/W)|0;
   const inG=adj?(cx>=gx0-1&&cx<=gx1+1&&cy>=gy0-1&&cy<=gy1+1):(cx>=gx0&&cx<=gx1&&cy>=gy0&&cy<=gy1);
   if(inG&&(pass(c,o,nav)||(c===s&&adj))){found=c;break}
