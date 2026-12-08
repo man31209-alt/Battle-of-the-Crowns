@@ -19,7 +19,7 @@ function m2ring(X,R0,ramps,wid){const C=X.C;for(let y=0;y<H;y++)for(let x=0;x<W;
 
 /* every town on these maps is topped up to a fair start: wood, food, gold and stone within reach */
 function m2topup(X){for(const s of X.starts){const cx=s[0]+2,cy=s[1]+2,n=[0,0,0,0,0,0,0];for(let y=cy-16;y<=cy+16;y++)for(let x=cx-16;x<=cx+16;x++){if(x<2||y<2||x>=W-2||y>=H-2||Math.hypot(x-cx,y-cy)>16)continue;const t=resT[y*W+x];if(t>0&&t<7)n[t]++}
-  for(const [t,min,c] of [[2,7,9],[3,6,8],[4,7,8],[1,48,40]]){if(n[t]>=min)continue;let done=false;for(let tr=0;tr<60&&!done;tr++){const a=X.rnd()*6.283,r=8+X.rnd()*6,x=Math.round(cx+Math.cos(a)*r),y=Math.round(cy+Math.sin(a)*r);if(x<3||y<3||x>=W-3||y>=H-3)continue;let ok=true;for(let dy=-1;dy<=1&&ok;dy++)for(let dx=-1;dx<=1;dx++){const i=(y+dy)*W+x+dx;if(ter[i]!==0||(resT[i]&&resT[i]!==1)){ok=false;break}}if(ok){const got=X.blob(t,x,y,c,5);n[t]+=got;if(got>=3&&n[t]>=min)done=true}}}}}
+  for(const [t,min,c] of [[2,7,9],[3,6,8],[4,7,8],[1,48,40]]){if(n[t]>=min)continue;let done=false;for(let tr=0;tr<60&&!done;tr++){const a=X.rnd()*6.283,r=8+X.rnd()*6,x=Math.round(cx+Math.cos(a)*r),y=Math.round(cy+Math.sin(a)*r);if(x<3||y<3||x>=W-3||y>=H-3)continue;let ok=true;for(let dy=-1;dy<=1&&ok;dy++)for(let dx=-1;dx<=1;dx++){const i=(y+dy)*W+x+dx;if(ter[i]!==0||(resT[i]&&resT[i]!==1)){ok=false;break}}if(ok){const got=X.blob(t,x,y,c,5);/* count again: a blob can replant trees that were already there */let m=0;for(let yy=cy-16;yy<=cy+16;yy++)for(let xx=cx-16;xx<=cx+16;xx++)if(xx>=2&&yy>=2&&xx<W-2&&yy<H-2&&Math.hypot(xx-cx,yy-cy)<=16&&resT[yy*W+xx]===t)m++;n[t]=m;if(got>=3&&n[t]>=min)done=true}}}}}
 /* open ground round the ramps of a cliff ring, so trees never plug them */
 function m2rampClear(X){const C=X.C;m2clearTrees((x,y)=>{const dx=x+.5-C,dy=y+.5-C,r=Math.hypot(dx,dy);if(Math.abs(r-X.R0-1)>7)return false;const a=Math.atan2(dy,dx);for(const ra of X.ramps){let d=Math.abs(a-ra)%6.2832;if(d>3.1416)d=6.2832-d;if(d*X.R0<3.4)return true}return false})}
 
@@ -135,7 +135,7 @@ MAP2.maze={far:3,rad:.36,thr:.72,amp:0,
  res(X){const{rnd,C}=X,{cell,n,o,R,D}=X.mz;m2clearTrees((x,y)=>{const a=(x-o+cell*9)%cell,b=(y-o+cell*9)%cell;return a>=cell-4||a<=2||b>=cell-4||b<=2});X.blob(2,C|0,C|0,30,0);for(let cy=0;cy<n;cy++)for(let cx=0;cx<n;cx++){const c=cy*n+cx;const open=(cx<n-1&&R[c]?1:0)+(cx>0&&R[c-1]?1:0)+(cy<n-1&&D[c]?1:0)+(cy>0&&D[c-n]?1:0);if(open!==1)continue;const x=o+cx*cell+(cell>>1),y=o+cy*cell+(cell>>1);if(X.nearStart(x,y,16)||Math.hypot(x-C,y-C)<W*.12)continue;X.blob(rnd()<.6?2:3,x,y,9,0)}}};
 
 /* after the towns are placed (called from newGame) */
-function map2Start(mt,starts){const M=MAP2[mt];if(M&&M.start)M.start(starts);if(mt==='plateau'&&typeof v33==='function'){let r=0;const c=W>>1;while(r<60&&ter[c*W+c+r]!==4)r++;v33().hi={x:c+.5,y:c+.5,r}}}
+function map2Start(mt,starts){const M=MAP2[mt];if(M&&M.start)M.start(starts);if(mt==='plateau'&&typeof v33==='function'){/* the cliff ring is drawn at W*.19 (m2ring in MAP2.plateau.post) */const c=W>>1;v33().hi={x:c+.5,y:c+.5,r:W*.19}}}
 /* on the Plateau map, ranged units standing on top shoot one tile further */
 {const r0=uRng;uRng=function(u){const r=r0(u);if(r<2||!S||!S.v133||!S.v133.hi)return r;const h=S.v133.hi;return Math.hypot(u.x-h.x,u.y-h.y)<h.r?r+1:r}}
 

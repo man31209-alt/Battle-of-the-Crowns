@@ -38,7 +38,7 @@ function genMap(seed,type,size,np){if(type&&type.startsWith('custom:'))return cu
  else if(type==='steppe'){for(let k=0;k<2;k++)blobW(W*(.2+rnd()*.6),H*(.2+rnd()*.6),2.5+rnd()*2,3)}
  else if(type==='desert'){for(let k=0;k<Math.round(W*W/2600);k++)blobW(W*(.12+rnd()*.76),H*(.12+rnd()*.76),2.2+rnd()*2.8,3)}
  else{const n=type==='highlands'?2:Math.round(W*W/3000);for(let k=0;k<n;k++)blobW(W*(.12+rnd()*.76),H*(.12+rnd()*.76),2.5+rnd()*2.5,3)}
- if(WS>1&&!(M2&&M2.sea)&&type!=='islands'&&type!=='fourcorners')for(let k=0;k<Math.round(W*W/3500);k++)blobW(W*(.1+rnd()*.8),H*(.1+rnd()*.8),1.6+rnd()*1.8,3);
+ if(WS>1&&!(M2&&M2.sea)&&type!=='islands'&&type!=='fourcorners')for(let k=0;k<Math.round(W*W/3500);k++){const px=W*(.1+rnd()*.8),py=H*(.1+rnd()*.8);/* never over the volcano */if(type==='volcano'&&Math.hypot(px-C,py-C)<W*.055+7)continue;blobW(px,py,1.6+rnd()*1.8,3)}
  // start positions spread around the map, nudged onto dry land
  const starts=[];const off=rnd()*6.28;const rad=W*(M2&&M2.rad||(type==='alpine'?.28:type==='mediterranean'?.36:np<=2?.34:.33));
  if(type==='fourcorners'){const ord=np===2?[0,1]:[0,2,1,3];for(let k=0;k<np;k++){const c=FC[ord[k]];starts.push([Math.round(W*c[0]-2),Math.round(H*c[1]-2)])}}
