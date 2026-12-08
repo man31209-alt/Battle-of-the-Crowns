@@ -46,7 +46,7 @@ What is still rough:
 
 3. **The mayor is only yours.** He trains villagers, sends idle ones to whatever you are shortest of, and sends someone to repair. Computer towns do not get one. They have their own economy, so this is not a hole, but a mayor you switch on and a rival who never has one will feel uneven once you lean on him.
 
-4. **Drop pods still only fall on Earth.** The Landing Beacon is described as the place rockets come down beside. Pods from the orbital station ignore it, because a pod is hard-coded as an Earth-to-Earth flight. `dev/src/p10zt_space2.js`, and the v132 notes.
+4. **Drop pods still only fall on Earth, and a Landing Beacon cannot help them.** You tap the spot, and the pods come down there. A beacon does not choose that spot the way it does for a rocket. The anti-air roll would be halved if a friendly beacon stood within five tiles, but a beacon can only be built on the Moon or Mars, pods only land on Earth, and those worlds are 24 tiles apart. So the protection never reaches a pod. `spDrop` and `spFlakHit` in `dev/src/p10zt_space2.js`, `spLand` in `dev/src/p10zs_space.js`.
 
 5. **Aircraft hardly ever need fuel.** Every plane now carries 4,050 seconds of fuel, drones and the tanker 8,100. At the normal 1.5× speed that is about 45 minutes in the air, 90 for a drone. They also patrol on their own when idle. So the tanker, the “land all” button, and the flight home to refuel almost never come up in a sitting. The system works. It just rarely matters.
 
@@ -76,4 +76,4 @@ I would rather play this than most phone strategy games. I would also not add an
 
 5. **Stop adding systems for a version or two.** The game already goes from a burned hall to a colony on Mars, with treaties, coups, formations and a volcano in between. The next visible win is a first evening that a new player finishes: one map, one rival, a clear goal, and a victory that arrives before the phone gets hot. The computer already plays. The campaigns already have endings. What is missing is a path that uses a tenth of the toys and still feels complete.
 
-6. **Small debts worth paying when you next touch those files.** Computer kingdoms should be able to sign the same treaties with each other that they sign with you. Drop pods should be able to come down on a Landing Beacon. A save written in two tabs at once can still lose one of them.
+6. **Small debts worth paying when you next touch those files.** Computer kingdoms should be able to sign the same treaties with each other that they sign with you. Drop pods should be able to come down on the Moon and Mars, beside a Landing Beacon, the way rockets already do. A save written in two tabs at once can still lose one of them.
