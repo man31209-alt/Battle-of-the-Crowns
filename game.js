@@ -7175,7 +7175,7 @@ function saveData(){{const data={v:S.space?3:2,/* v131: a match with the Moon an
  return data}}
 function hasSave(){try{return !!localStorage.getItem('boc-save2')}catch(e){return false}}
 function load(key='boc-save2'){let d;try{d=saveUnpack(JSON.parse(localStorage.getItem(key)))}catch(e){return false}return loadData(d)}
-function loadData(d){if(!d||(d.v!==2&&d.v!==3))return false;if(typeof objBar==='function')objBar(null);
+function loadData(d){if(!d||(d.v!==2&&d.v!==3))return false;/* a save of any age must be a believable size, or it is refused and left untouched */if(!Number.isInteger(d.W)||!Number.isInteger(d.H)||d.W<8||d.H<8||d.W>2048||d.H>2048)return false;if(typeof objBar==='function')objBar(null);
  applyColors(d.S.opts);alloc(d.W,d.H);units=[];blds=[];animals=[];ents=new Map();projs=[];fx=[];rubble=[];sel=[];placing=null;cmdMode=null;pings=[];uC.clear();lastSig='';S=Object.assign({},d.S);
  P=d.P.map(q=>{const p=newPlayer(q.i,q.civ,'std');Object.assign(p,{res:Object.assign({iron:0,horse:0,oil:0},q.res),phase:q.phase,techs:q.techs,bell:q.bell,autoRep:q.autoRep,king:q.king,team:q.team,upg:q.upg,st:q.st,barter:q.barter,hero:q.hero,alive:q.alive,prisoners:q.prisoners,faith:q.faith||0,unrest:q.unrest||0,wed:q.wed});if(q.ai)p.ai=Object.assign({},q.ai,{waves:new Set(q.ai.waves)});recomputeMods(p);civEra(p);return p});
  for(let i=0;i<N;i++){if(d.el){elevL[i]=+d.el[i];cliffM[i]=+d.cl[i]}ter[i]=parseInt(d.ter[i],36);resT[i]=parseInt(d.rt[i],36);treeK[i]=parseInt(d.tk[i],36);explored[i]=+d.ex[i];resA[i]=d.ra[i];if(resT[i]===7){resT[i]=0;resA[i]=0}block[i]=resT[i]?1:0}
