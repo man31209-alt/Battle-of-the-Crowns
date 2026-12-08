@@ -176,7 +176,7 @@ function doBuild(u,t,dt){const b=ents.get(t.id);
  if(!b||b.dead||b.o!==u.o||(b.built>=1&&b.hp>=bMaxHp(b)))return nextBuild(u,t,b);
  let d=rectDist(u.x,u.y,b.x,b.y,b.w,b.h);const sea=d>.85&&seaWallT(b.type)&&seaB(b);
  if(sea){if(t.spId!==b.id){t.spId=b.id;t.sp=seaStand(b,u);u.path=null}if(!t.sp)return nextBuild(u,t,null);if(Math.hypot(u.x-t.sp.x,u.y-t.sp.y)<.9)d=0}
- if(d<=.85){u.path=null;u.work=1;u.an+=dt*7;const c=ec(b);faceTo(u,c.x,c.y);const mx=bMaxHp(b),tm=B[b.type].tm;const k=P[u.o].m.build*(ud(u).tag==='vil'?1:.7)*(S.sandbox&&u.o===0?4:1);
+ if(d<=.85){u.path=null;u.work=1;u.an+=dt*7;const c=ec(b);faceTo(u,c.x,c.y);const mx=bMaxHp(b),tm=B[b.type].tm;const k=P[u.o].m.build*(ud(u).tag==='vil'?1:(ud(u).bk&&u.w0>0?ud(u).bk:.7)/* v132: an Astronaut is quick only where he is at home, off Earth */)*(S.sandbox&&u.o===0?4:1);
   if(b.built<1){if(!b.started){b.started=1;evict(b)}b.built=Math.min(1,b.built+k*dt/tm);b.hp=Math.min(mx,b.hp+mx*k*dt/tm);if(b.built>=1)onBuilt(b)}
   else{const add=Math.min(mx-b.hp,mx*k*dt/(tm*2)),f=add/mx*.5,pp=P[u.o],c=B[b.type].cost;if(R4.some(r=>c[r]&&pp.res[r]<c[r]*f)){if(u.o===0)toastOnce('rep','Not enough resources to keep repairing',15);return nextBuild(u,t,null)}for(const r in c)pp.res[r]-=c[r]*f;b.hp+=add}return}
  // can't get to the foundation (walled in, crowded, across water)? stop waiting; a computer player gives up a site no one can reach

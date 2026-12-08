@@ -17,7 +17,13 @@ function setupHudIcons(){for(const r of R4)$('#r-'+r+' img').src=ICON[r];for(con
 const enc=a=>{let s='';for(let i=0;i<a.length;i++)s+=a[i].toString(36);return s};
 // positions are saved to 2 decimals, but never rounded up into the next tile (27.996 -> 27.99, not 28.00, which may be a wall or building)
 function sv2(v){const r=+v.toFixed(2);return Math.floor(r)===Math.floor(v)?r:Math.floor(v)+.99}
-function save(key='boc-save2'){if(typeof key!=='string')key='boc-save2';if(!running||!S||S.editor)return false;if(key==='boc-save2'&&(S.spectate||S.demo||S.mission&&S.mission.train))return false;try{localStorage.setItem(key,JSON.stringify(saveData()));return true}catch(e){if(key!=='boc-save2')toast('Not enough space on this phone to save there.','bad');return false}}
+/* v132: the map layers of a save are written as runs ("4~1k." = the letter 4, 56 times over), so a match with the Moon and Mars at full size still fits in the phone's storage. A packed save is version 4, which older builds refuse rather than misread. */
+const SV_STR=['ter','el','cl','rt','tk','ex'];
+function rlePack(s){let o='';const n=s.length;for(let i=0;i<n;){const c=s[i];let j=i+1;while(j<n&&s[j]===c)j++;const k=j-i;o+=k>4?c+'~'+k.toString(36)+'.':s.slice(i,j);i=j}return o}
+function rleUnpack(s){if(s.indexOf('~')<0)return s;const out=[];for(let i=0;i<s.length;){const c=s[i];if(s[i+1]==='~'){const e=s.indexOf('.',i+2);out.push(c.repeat(parseInt(s.slice(i+2,e),36)));i=e+1}else{out.push(c);i++}}return out.join('')}
+function savePack(d){const q=Object.assign({},d);for(const k of SV_STR)if(typeof q[k]==='string')q[k]=rlePack(q[k]);if(Array.isArray(q.ra)){const o=[];for(let i=0;i<q.ra.length;){const v=q.ra[i]||0;let j=i+1;while(j<q.ra.length&&(q.ra[j]||0)===v)j++;o.push(j-i>1?v+'x'+(j-i):''+v);i=j}q.ra=o.join(',')}q.pv=d.v;q.v=4;return q}
+function saveUnpack(d){if(!d||d.v!==4)return d;for(const k of SV_STR)if(typeof d[k]==='string')d[k]=rleUnpack(d[k]);if(typeof d.ra==='string'){const o=[];for(const t of d.ra.split(',')){const x=t.indexOf('x');if(x<0)o.push(+t);else{const v=+t.slice(0,x),n=+t.slice(x+1);for(let i=0;i<n;i++)o.push(v)}}d.ra=o}d.v=d.pv||2;delete d.pv;return d}
+function save(key='boc-save2'){if(typeof key!=='string')key='boc-save2';if(!running||!S||S.editor)return false;if(key==='boc-save2'&&(S.spectate||S.demo||S.mission&&S.mission.train))return false;try{localStorage.setItem(key,JSON.stringify(savePack(saveData())));return true}catch(e){if(key!=='boc-save2')toast('Not enough space on this phone to save there.','bad');return false}}
 /* v131: the whole match as one object (save writes it; the space module re-lays the map with it) */
 function saveData(){{const data={v:S.space?3:2,/* v131: a match with the Moon and Mars is version 3, so a page still running an older build refuses it instead of loading it without its colonies and saving over it */meta:{civ:P[0].civN,map:(MAPS[S.mapType]||{}).n||S.mapType||'',t:Math.floor(S.t),when:Date.now(),phase:PHASE[P[0].phase]},S:Object.assign({},S),W,H,
  P:P.map(p=>({i:p.i,civ:p.civ,res:p.res,phase:p.phase,techs:p.techs,bell:p.bell,autoRep:p.autoRep,king:p.king,prisoners:p.prisoners,faith:p.faith,unrest:p.unrest,wed:p.wed,team:p.team,upg:p.upg,st:p.st,barter:p.barter,hero:p.hero,alive:p.alive,ai:p.ai?Object.assign({},p.ai,{waves:[...p.ai.waves]}):null})),
@@ -27,7 +33,7 @@ function saveData(){{const data={v:S.space?3:2,/* v131: a match with the Moon an
  ter:enc(ter),el:enc(elevL),cl:enc(cliffM),rt:enc(resT),tk:enc(treeK),ex:enc(explored),ra:Array.from(resA,v=>Math.round(v)),cam:{x:cam.x,y:cam.y,z:cam.z}};
  return data}}
 function hasSave(){try{return !!localStorage.getItem('boc-save2')}catch(e){return false}}
-function load(key='boc-save2'){let d;try{d=JSON.parse(localStorage.getItem(key))}catch(e){return false}return loadData(d)}
+function load(key='boc-save2'){let d;try{d=saveUnpack(JSON.parse(localStorage.getItem(key)))}catch(e){return false}return loadData(d)}
 function loadData(d){if(!d||(d.v!==2&&d.v!==3))return false;if(typeof objBar==='function')objBar(null);
  applyColors(d.S.opts);alloc(d.W,d.H);units=[];blds=[];animals=[];ents=new Map();projs=[];fx=[];rubble=[];sel=[];placing=null;cmdMode=null;pings=[];uC.clear();lastSig='';S=Object.assign({},d.S);
  P=d.P.map(q=>{const p=newPlayer(q.i,q.civ,'std');Object.assign(p,{res:Object.assign({iron:0,horse:0,oil:0},q.res),phase:q.phase,techs:q.techs,bell:q.bell,autoRep:q.autoRep,king:q.king,team:q.team,upg:q.upg,st:q.st,barter:q.barter,hero:q.hero,alive:q.alive,prisoners:q.prisoners,faith:q.faith||0,unrest:q.unrest||0,wed:q.wed});if(q.ai)p.ai=Object.assign({},q.ai,{waves:new Set(q.ai.waves)});recomputeMods(p);civEra(p);return p});

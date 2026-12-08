@@ -1641,3 +1641,4 @@ v130  10 paintings (pilot, recovery vehicle, sapper front+back; tank trap, barra
 v131  17 paintings (worker robot, space trooper, armed rover front+back; launch pad, habitat, living dome, solar array, greenhouse, helium depot, laser turret, fusion plant; Helium-3 deposit; Moon and Mars ground)  ~$0.90
 v131b 5 paintings (battery bank, rover garage, jamming mast, shield dome; ice deposit)  ~$0.25
 v131c 6 paintings (space rocket, exhaust flame, launch smoke, lift-off backdrops for Earth, Moon and Mars)  ~$0.35
+v132  15 paintings (astronaut front+back; regolith mine, ice drill, colony storehouse, research lab, reactor, med bay, landing beacon, trooper barracks, robot works, missile battery, radar dish, airlock gate closed+open)  ~$0.80

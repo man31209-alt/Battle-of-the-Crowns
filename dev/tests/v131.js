@@ -12,8 +12,8 @@ const part = process.argv[2] || 'a';
     ok('worlds made', await X(`!!S.space&&S.space.r.length===3`), await X(`[W,H]`));
     await X(`P[0].res={food:9e4,wood:9e4,gold:9e4,stone:9e4,iron:9e3,oil:9e3,he3:0};1`);
     ok('colony building refused on Earth', await X(`(()=>{const t=blds.find(b=>b.o===0&&b.type==='tc');return !!spWhy('hab',t.x+8,t.y+8)})()`));
-    ok('ordinary building refused on the Moon', await X(`(()=>{const r=S.space.r[1];return !!spWhy('barracks',r[0]+30,r[1]+30)&&!v120Place('barracks',r[0]+30,r[1]+30,0)})()`));
-    ok('greenhouse is Mars only', await X(`(()=>{const r=S.space.r[1],m=S.space.r[2];return !!spWhy('greenhouse',r[0]+30,r[1]+30)&&!spWhy('greenhouse',m[0]+40,m[1]+40)})()`));
+    ok('ordinary building refused on the Moon', await X(`(()=>{const r=S.space.r[1];return !!spWhy('barracks',r[0]+(r[2]>>1)-32+30,r[1]+(r[2]>>1)-32+30)&&!v120Place('barracks',r[0]+(r[2]>>1)-32+30,r[1]+(r[2]>>1)-32+30,0)})()`));
+    ok('greenhouse is Mars only', await X(`(()=>{const r=S.space.r[1],m=S.space.r[2];return !!spWhy('greenhouse',r[0]+(r[2]>>1)-32+30,r[1]+(r[2]>>1)-32+30)&&!spWhy('greenhouse',m[0]+(m[2]>>1)-40+40,m[1]+(m[2]>>1)-40+40)})()`));
     ok('train lists', await X(`trainList(blds.find(b=>b.o===0&&b.type==='tc')).indexOf('wbot')>=0`), await X(`trainList(blds.find(b=>b.o===0&&b.type==='tc'))`));
     // pad and crew
     const pad = await X(`(()=>{const t=blds.find(b=>b.o===0&&b.type==='tc');for(let r=5;r<30;r++)for(let a=0;a<16;a++){const x=(t.x+Math.cos(a)*r)|0,y=(t.y+Math.sin(a)*r)|0;if(canPlace('spaceport',x,y,0)){const b=mkBld('spaceport',0,x,y,true);for(let i=0;i<3;i++)mkUnit('wbot',0,x+i,y+5);for(let i=0;i<2;i++)mkUnit('trooper',0,x+i,y+6);mkUnit('rover',0,x+3,y+6);return b.id}}return 0})()`);
@@ -24,7 +24,7 @@ const part = process.argv[2] || 'a';
     ok('crew aboard', await X(`ents.get(${pad}).gar.length`) === 6, await X(`ents.get(${pad}).gar.length`));
     ok('no pad on the Moon: needs a spot', await X(`spDest(0,1)`) === null);
     ok('Mars shut until Robotic', /Robotic/.test(await X(`P[0].phase=9,spLaunch(ents.get(${pad}),2,0,0,0)`)));
-    const m = await X(`(()=>{const r=S.space.r[1];return spLaunch(ents.get(${pad}),1,r[0]+32,r[1]+32,0)})()`);
+    const m = await X(`(()=>{const r=S.space.r[1];return spLaunch(ents.get(${pad}),1,r[0]+(r[2]>>1)-32+32,r[1]+(r[2]>>1)-32+32,0)})()`);
     ok('launch accepted', m === '', m);
     await run(60); ok('still on the pad in the countdown', await X(`!!ents.get(${pad}).spGo&&S.space.fl.length===0`));
     await run(80); ok('in flight, units gone from the map', await X(`S.space.fl.length===1&&units.filter(u=>u.o===0&&U[u.type].sp).length===0`), await X(`S.space.fl[0].dur`));
@@ -33,7 +33,7 @@ const part = process.argv[2] || 'a';
     ok('Earth population does not count them', await X(`calcPop(P[0]),P[0].pop`) === pop0 - 6, [pop0, await X(`P[0].pop`)]);
     ok('world button shown', await X(`!document.getElementById('worldBtn').hidden`));
     // colony
-    await X(`(()=>{const r=S.space.r[1],x=r[0]+30,y=r[1]+26;for(let yy=r[1];yy<r[1]+r[2];yy++)for(let xx=r[0];xx<r[0]+r[2];xx++)explored[yy*W+xx]=1;mkBld('hab',0,x,y,true);mkBld('solar',0,x+4,y,true);const ts=spHeTiles(1);let best=ts[0],bd=1e9;for(const t of ts){const d=Math.hypot(t[0]-x,t[1]-y);if(d<bd){bd=d;best=t}}for(let rr=2;rr<8;rr++)for(let a=0;a<12;a++){const X=(best[0]+Math.cos(a)*rr)|0,Y=(best[1]+Math.sin(a)*rr)|0;if(canPlace('he3depot',X,Y,0)){mkBld('he3depot',0,X,Y,true);for(const u of units)if(u.o===0&&u.type==='wbot'){u.task={k:'gather',rt:'he3',tx:best[0],ty:best[1]};u.path=null}return 1}}return 0})()`);
+    await X(`(()=>{const r=S.space.r[1],x=r[0]+(r[2]>>1)-32+30,y=r[1]+(r[2]>>1)-32+26;for(let yy=r[1];yy<r[1]+r[2];yy++)for(let xx=r[0];xx<r[0]+r[2];xx++)explored[yy*W+xx]=1;mkBld('hab',0,x,y,true);mkBld('solar',0,x+4,y,true);const ts=spHeTiles(1);let best=ts[0],bd=1e9;for(const t of ts){const d=Math.hypot(t[0]-x,t[1]-y);if(d<bd){bd=d;best=t}}for(let rr=2;rr<8;rr++)for(let a=0;a<12;a++){const X=(best[0]+Math.cos(a)*rr)|0,Y=(best[1]+Math.sin(a)*rr)|0;if(canPlace('he3depot',X,Y,0)){mkBld('he3depot',0,X,Y,true);for(const u of units)if(u.o===0&&u.type==='wbot'){u.task={k:'gather',rt:'he3',tx:best[0],ty:best[1]};u.path=null}return 1}}return 0})()`);
     await run(1600);
     const he = await X(`spSt(0).he3[1]`);
     ok('Helium-3 mined into the colony stock, not the treasury', he > 5 && await X(`P[0].res.he3`) === 0, he);
@@ -42,7 +42,7 @@ const part = process.argv[2] || 'a';
     ok('habitat trains a trooper but not a villager', await X(`(()=>{const h=blds.find(b=>b.type==='hab');return unitOk(P[0],'trooper',h)&&!unitOk(P[0],'villager',h)&&!unitOk(P[0],'smg',h)})()`));
     ok('power ok with one array', await X(`spPower(0,1)`).then(v => v.ok), await X(`spPower(0,1)`));
     // home leg
-    const pad2 = await X(`(()=>{const r=S.space.r[1];for(let rr=3;rr<20;rr++)for(let a=0;a<16;a++){const x=(r[0]+32+Math.cos(a)*rr)|0,y=(r[1]+36+Math.sin(a)*rr)|0;if(canPlace('spaceport',x,y,0))return mkBld('spaceport',0,x,y,true).id}return 0})()`);
+    const pad2 = await X(`(()=>{const r=S.space.r[1];for(let rr=3;rr<20;rr++)for(let a=0;a<16;a++){const x=(r[0]+(r[2]>>1)-32+32+Math.cos(a)*rr)|0,y=(r[1]+(r[2]>>1)-32+36+Math.sin(a)*rr)|0;if(canPlace('spaceport',x,y,0))return mkBld('spaceport',0,x,y,true).id}return 0})()`);
     ok('pad on the Moon', pad2 > 0);
     await X(`spSt(0).he3[1]=200;1`);
     ok('launch home with only Helium-3', await X(`spLaunch(ents.get(${pad2}),0,null,null,0)`) === '');
@@ -99,10 +99,10 @@ const part = process.argv[2] || 'a';
   if (part === 'c') { /* power, breaches, governor, standing route, a raid on the player's colony */
     await start();
     await X(`P[0].res={food:9e4,wood:9e4,gold:9e4,stone:9e4,iron:9e3,oil:9e3,he3:0};(()=>{const r=S.space.r[1];for(let y=r[1];y<r[1]+r[2];y++)for(let x=r[0];x<r[0]+r[2];x++)explored[y*W+x]=1})();1`);
-    const put = (t, dx, dy) => X(`(()=>{const r=S.space.r[1],cx=r[0]+32,cy=r[1]+32;for(let rr=0;rr<8;rr++)for(let a=0;a<12;a++){const x=(cx+${dx}+Math.cos(a)*rr)|0,y=(cy+${dy}+Math.sin(a)*rr)|0;if(canPlace('${t}',x,y,0))return mkBld('${t}',0,x,y,true).id}return 0})()`);
+    const put = (t, dx, dy) => X(`(()=>{const r=S.space.r[1],cx=r[0]+(r[2]>>1)-32+32,cy=r[1]+(r[2]>>1)-32+32;for(let rr=0;rr<8;rr++)for(let a=0;a<12;a++){const x=(cx+${dx}+Math.cos(a)*rr)|0,y=(cy+${dy}+Math.sin(a)*rr)|0;if(canPlace('${t}',x,y,0))return mkBld('${t}',0,x,y,true).id}return 0})()`);
     const hab = await put('hab', 0, -4), sol = await put('solar', 5, -5), las = await put('laser', -4, 4), dome = await put('dome', 5, 1), pad = await put('spaceport', -9, 0);
     ok('colony placed', hab && sol && las && dome && pad);
-    await X(`(()=>{const r=S.space.r[1];for(let i=0;i<3;i++){const s=spSpot(r[0]+32+i,r[1]+38,0);mkUnit('wbot',0,s.x,s.y).w0=1}})()`);
+    await X(`(()=>{const r=S.space.r[1];for(let i=0;i<3;i++){const s=spSpot(r[0]+(r[2]>>1)-32+32+i,r[1]+(r[2]>>1)-32+38,0);mkUnit('wbot',0,s.x,s.y).w0=1}})()`);
     ok('cap counts habitat and dome', await X(`spCap(0,1)`) === 26, await X(`spCap(0,1)`));
     await X(`ents.get(${dome}).hp=bMaxHp(ents.get(${dome}))*.3;1`); await run(120);
     ok('a holed dome houses nobody', await X(`spCap(0,1)`) === 18 && await X(`ents.get(${dome}).brc`) === 1, await X(`spCap(0,1)`));
@@ -120,7 +120,7 @@ const part = process.argv[2] || 'a';
     await run(3000);
     ok('Helium-3 came home by itself', await X(`P[0].res.he3`) > 0, await X(`[P[0].res.he3|0,Math.floor(spSt(0).he3[1])]`));
     // an enemy lands and attacks
-    await X(`(()=>{const r=S.space.r[1];for(let i=0;i<6;i++){const s=spSpot(r[0]+20+i,r[1]+44,1);const u=mkUnit(i<4?'trooper':'rover',1,s.x,s.y);u.w0=1;u.task={k:'amove',x:r[0]+32,y:r[1]+30}}S.sbx={ai:1,me:1};S.space.t0=S.t/* daylight: the lasers have power */})()`);
+    await X(`(()=>{const r=S.space.r[1];for(let i=0;i<6;i++){const s=spSpot(r[0]+(r[2]>>1)-32+20+i,r[1]+(r[2]>>1)-32+44,1);const u=mkUnit(i<4?'trooper':'rover',1,s.x,s.y);u.w0=1;u.task={k:'amove',x:r[0]+(r[2]>>1)-32+32,y:r[1]+(r[2]>>1)-32+30}}S.sbx={ai:1,me:1};S.space.t0=S.t/* daylight: the lasers have power */})()`);
     const hp0 = await X(`blds.filter(b=>b.o===0&&wAt(b.x,b.y)===1).reduce((a,b)=>a+b.hp,0)`);
     await X(`spView(0);1`); await run(900);
     ok('the colony is attacked', await X(`blds.filter(b=>b.o===0&&wAt(b.x,b.y)===1).reduce((a,b)=>a+b.hp,0)`) < hp0);
@@ -130,7 +130,7 @@ const part = process.argv[2] || 'a';
   if (part === 'd') { /* review fixes: colony training with Earth full, saving in a countdown, lasers without power */
     await start();
     await X(`P[0].res={food:9e4,wood:9e4,gold:9e4,stone:9e4,iron:9e3,oil:9e3,he3:0};(()=>{const r=S.space.r[1];for(let y=r[1];y<r[1]+r[2];y++)for(let x=r[0];x<r[0]+r[2];x++)explored[y*W+x]=1})();1`);
-    const put = (t, dx, dy) => X(`(()=>{const r=S.space.r[1],cx=r[0]+32,cy=r[1]+32;for(let rr=0;rr<8;rr++)for(let a=0;a<12;a++){const x=(cx+${dx}+Math.cos(a)*rr)|0,y=(cy+${dy}+Math.sin(a)*rr)|0;if(canPlace('${t}',x,y,0))return mkBld('${t}',0,x,y,true).id}return 0})()`);
+    const put = (t, dx, dy) => X(`(()=>{const r=S.space.r[1],cx=r[0]+(r[2]>>1)-32+32,cy=r[1]+(r[2]>>1)-32+32;for(let rr=0;rr<8;rr++)for(let a=0;a<12;a++){const x=(cx+${dx}+Math.cos(a)*rr)|0,y=(cy+${dy}+Math.sin(a)*rr)|0;if(canPlace('${t}',x,y,0))return mkBld('${t}',0,x,y,true).id}return 0})()`);
     const hab = await put('hab', 0, -4), sol = await put('solar', 5, -5), las = await put('laser', -4, 4), pad = await put('spaceport', -9, 0);
     await X(`(()=>{const t=blds.find(b=>b.o===0&&b.type==='tc');calcPop(P[0]);for(let i=0;i<260&&P[0].pop<P[0].popCap;i++){const s=spotsNear({x:t.x+2,y:t.y+6},1,0)[0];if(!s)break;mkUnit('smg',0,s.x,s.y);calcPop(P[0])}return [P[0].pop,P[0].popCap]})()`);
     ok('Earth is full', await X(`P[0].pop>=P[0].popCap`), await X(`[P[0].pop,P[0].popCap]`));
@@ -191,9 +191,9 @@ const part = process.argv[2] || 'a';
     await X(`P[0].res={food:9e4,wood:9e4,gold:9e4,stone:9e4,iron:9e3,oil:9e3,he3:0};for(let k=1;k<3;k++){const r=S.space.r[k];for(let y=r[1];y<r[1]+r[2];y++)for(let x=r[0];x<r[0]+r[2];x++)explored[y*W+x]=1}1`);
     const put = (t, dx, dy, o, k) => X(`(()=>{const r=S.space.r[${k || 1}],cx=r[0]+(r[2]>>1),cy=r[1]+(r[2]>>1);for(let rr=0;rr<9;rr++)for(let a=0;a<12;a++){const x=(cx+${dx}+Math.cos(a)*rr)|0,y=(cy+${dy}+Math.sin(a)*rr)|0;if(canPlace('${t}',x,y,${o || 0})){const b=mkBld('${t}',${o || 0},x,y,true);b.hp=bMaxHp(b);return b.id}}return 0})()`);
     ok('ice on the Moon and Mars', await X(`spResTiles(1,RT.ice).length>3&&spResTiles(2,RT.ice).length>3`), await X(`[spResTiles(1,RT.ice).length,spResTiles(2,RT.ice).length]`));
-    ok('colony menu has the new buildings', await X(`(()=>{const r=S.space.r[1];const u=mkUnit('wbot',0,r[0]+33.5,r[1]+33.5);u.w0=1;sel=[u.id];renderPanel();const l=BUILD_TABS.eco.concat(BUILD_TABS.def);return ['battery','tube','garage','spjam','shield'].every(t=>l.indexOf(t)>=0)})()`));
+    ok('colony menu has the new buildings', await X(`(()=>{const r=S.space.r[1];const u=mkUnit('wbot',0,r[0]+(r[2]>>1)-32+33.5,r[1]+(r[2]>>1)-32+33.5);u.w0=1;sel=[u.id];renderPanel();const l=BUILD_TABS.eco.concat(BUILD_TABS.def);return ['battery','tube','garage','spjam','shield'].every(t=>l.indexOf(t)>=0)})()`));
     // low gravity
-    const g = await X(`(()=>{const r=S.space.r[1],t=blds.find(b=>b.o===0&&b.type==='tc');const a=mkUnit('trooper',0,r[0]+34.5,r[1]+34.5);a.w0=1;const b=mkUnit('trooper',0,t.x+2,t.y+6);b.w0=0;return [uSpd(a)/uSpd(b),uRng(a)-uRng(b)]})()`);
+    const g = await X(`(()=>{const r=S.space.r[1],t=blds.find(b=>b.o===0&&b.type==='tc');const a=mkUnit('trooper',0,r[0]+(r[2]>>1)-32+34.5,r[1]+(r[2]>>1)-32+34.5);a.w0=1;const b=mkUnit('trooper',0,t.x+2,t.y+6);b.w0=0;return [uSpd(a)/uSpd(b),uRng(a)-uRng(b)]})()`);
     ok('low gravity: quicker and longer shots on the Moon', Math.abs(g[0] - 1.15) < .02 && g[1] === 1, g);
     // night, batteries, tubes
     const hab = await put('hab', 0, 0), sol = await put('solar', 6, 0), dome = await put('dome', -1, 6);
@@ -266,9 +266,9 @@ const part = process.argv[2] || 'a';
     ok('enemy laser covers the ground round it', fk[0] === 1 && fk[1] === 1 && fk[2] === 0, fk);
     const fh = await X(`(()=>{const l=ents.get(${las}),r0=Math.random;Math.random=()=>.1;const n0=units.length;const f={o:0,k0:0,x0:10,y0:10,pad0:0,k1:1,x1:l.x+3.5,y1:l.y+3.5,pad1:0,cargo:[{t:'trooper'},{t:'trooper'},{t:'wbot'}],he:0,t0:S.t-60,dur:60};S.space.flag=null;spLand(f);Math.random=r0;const us=units.slice(n0);return [f.shot,us.length,us.map(u=>Math.round(u.hp/uMaxHp(u)*100)),S.space.flag]})()`);
     ok('rocket shot down, crew out in the capsule, no flag', fh[0] === 1 && fh[1] === 3 && fh[2].every(v => v === 40) && !fh[3], fh);
-    const fg = await X(`(()=>{const r=S.space.r[2];const f={o:1,k0:0,x0:10,y0:10,pad0:0,k1:2,x1:r[0]+40.5,y1:r[1]+40.5,pad1:0,cargo:[{t:'trooper'}],he:0,t0:S.t-60,dur:60};spLand(f);const f2=Object.assign({},f,{o:0,x1:r[0]+30.5});spLand(f2);return S.space.flag})()`);
+    const fg = await X(`(()=>{const r=S.space.r[2];const f={o:1,k0:0,x0:10,y0:10,pad0:0,k1:2,x1:r[0]+(r[2]>>1)-32+40.5,y1:r[1]+(r[2]>>1)-32+40.5,pad1:0,cargo:[{t:'trooper'}],he:0,t0:S.t-60,dur:60};spLand(f);const f2=Object.assign({},f,{o:0,x1:r[0]+(r[2]>>1)-32+30.5});spLand(f2);return S.space.flag})()`);
     ok('first flag on Mars goes to the first to land', fg && fg[2] && fg[2].o === 1, fg);
-    ok('missiles and call-ins cannot cross worlds', await X(`(()=>{const r=S.space.r[1];ents.get(${silo}).mT=0;return mslFire(ents.get(${silo}),r[0]+30,r[1]+30)})()`) === false);
+    ok('missiles and call-ins cannot cross worlds', await X(`(()=>{const r=S.space.r[1];ents.get(${silo}).mT=0;return mslFire(ents.get(${silo}),r[0]+(r[2]>>1)-32+30,r[1]+(r[2]>>1)-32+30)})()`) === false);
     // selling
     await X(`(()=>{const t=blds.find(b=>b.o===0&&b.type==='tc');let m=blds.find(b=>b.o===0&&b.type==='market');if(!m)for(let r=5;r<30&&!m;r++)for(let a=0;a<16&&!m;a++){const x=(t.x+Math.cos(a)*r)|0,y=(t.y+Math.sin(a)*r)|0;if(canPlace('market',x,y,0))m=mkBld('market',0,x,y,true)}window.__mk=m.id;P[0].res.he3=50;P[0].res.gold=1000})()`);
     ok('market offers to sell Helium-3', await X(`(()=>{spView(0);sel=[window.__mk];panelDirty=true;lastSig='';renderPanel();const el=document.querySelector('[data-a="v120:spsell"]');if(!el)return false;el.click();return true})()`));
