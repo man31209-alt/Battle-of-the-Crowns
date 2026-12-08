@@ -1642,3 +1642,4 @@ v131  17 paintings (worker robot, space trooper, armed rover front+back; launch 
 v131b 5 paintings (battery bank, rover garage, jamming mast, shield dome; ice deposit)  ~$0.25
 v131c 6 paintings (space rocket, exhaust flame, launch smoke, lift-off backdrops for Earth, Moon and Mars)  ~$0.35
 v132  15 paintings (astronaut front+back; regolith mine, ice drill, colony storehouse, research lab, reactor, med bay, landing beacon, trooper barracks, robot works, missile battery, radar dish, airlock gate closed+open)  ~$0.80
+v133  3 paintings (university, embassy, volcano)  ~$0.16
