@@ -27,10 +27,11 @@ function hitAnimal(a,d,aid){if(a.carc||a.dead)return;a.hp-=d;const at=aid&&ents.
  if((a.type==='boar'||a.type==='wolf'||a.type==='bandit')&&at)a.tgt=at.id;
  if(a.hp<=0){a.carc=true;a.path=null;a.tgt=0}}
 function updAnimal(a,dt){if(a.type==='pirate')return pirateUpd(a,dt);if(a.carc||a.dead)return;a.mv=0;if(a.cd>0)a.cd-=dt;
- const spd=a.type==='deer'?(a.fl>0?2.6:.6):a.type==='boar'?(a.tgt?1.8:.5):a.type==='wolf'?(a.tgt?2.2:.55):a.type==='bandit'?(a.tgt?1.2:.6):.5;
+ const spd=a.type==='deer'?(a.fl>0?2.6:a.mg?1.25:.6):a.type==='boar'?(a.tgt?1.8:a.mg?1.15:.5):a.type==='wolf'?(a.tgt?2.2:.55):a.type==='bandit'?(a.tgt?1.2:.6):.5;
  if((a.type==='wolf'||a.type==='bandit')&&!a.tgt&&a.cd<=0&&!peaceWolf()){a.cd=.5;let best=null,bd=a.type==='bandit'?6:4.5;for(const u of units){if(u.gar||ud(u).tag==='shp'||ud(u).tag==='sie')continue;const dx=u.x-a.x,dy=u.y-a.y;if(dx>bd||dx<-bd||dy>bd||dy<-bd)continue;const d=Math.hypot(dx,dy)-(ud(u).tag==='vil'?1:0);if(d<bd){bd=d;best=u}}if(best)a.tgt=best.id}
  if((a.type==='boar'||a.type==='wolf'||a.type==='bandit')&&a.tgt){const t=ents.get(a.tgt);if(!t||t.dead||t.gar||Math.hypot(t.x-a.x,t.y-a.y)>9){a.tgt=0}else{const d=Math.hypot(t.x-a.x,t.y-a.y);if(d<.75){if(a.cd<=0){a.cd=a.type==='wolf'?1.2:a.type==='bandit'?1.3:1.5;hit(t,Math.max(1,(a.type==='wolf'?5:a.type==='bandit'?7:6)-uArm(t,'m')),-1,0)}a.face=t.x<a.x?-1:1;return}a.dx=(t.x-a.x)/d;a.dy=(t.y-a.y)/d}}
  else if(a.fl>0){a.fl-=dt;a.dx=a.fx||1;a.dy=a.fy||0}
+ else if(a.mg&&migStep(a)){/* v133: on the move to new grazing */}
  else{a.th-=dt;if(a.th<=0){a.th=2+Math.random()*4;if(Math.random()<.55){a.dx=0;a.dy=0}else{let ang=Math.random()*Math.PI*2;if(Math.hypot(a.x-a.hx,a.y-a.hy)>4)ang=Math.atan2(a.hy-a.y,a.hx-a.x);a.dx=Math.cos(ang);a.dy=Math.sin(ang)}}}
  if(!a.dx&&!a.dy)return;const nx=a.x+a.dx*spd*dt,ny=a.y+a.dy*spd*dt;
  if(passXY(Math.floor(nx),Math.floor(ny),-1,false)){a.x=nx;a.y=ny;a.mv=1;a.an+=dt*spd*5;if(Math.abs(a.dx)>.1)a.face=a.dx<0?-1:1}else{a.dx=-a.dx+(Math.random()-.5);a.dy=-a.dy+(Math.random()-.5);const l=Math.hypot(a.dx,a.dy)||1;a.dx/=l;a.dy/=l;a.fx=a.dx;a.fy=a.dy}}
@@ -196,7 +197,7 @@ function nextBuild(u,t,b){u.path=null;let nb=null;
  if(t.prev){u.task=t.prev;return}
  u.task=null}
 function doTrade(u,t,dt){let a=ents.get(t.a),b=ents.get(t.b);if(!a||!b||a.dead||b.dead||a.o!==u.o||(b.o!==u.o&&!(t.sea&&!isEnemy(u.o,b.o)))){u.task=null;return}
- const dest=t.leg?a:b;if(rectDist(u.x,u.y,dest.x,dest.y,dest.w,dest.h)<=.9){const d=Math.hypot(a.x-b.x,a.y-b.y);const g=Math.max(5,Math.round(.03*d*d*embMul(u.o)*P[u.o].m.trade*(t.sea?(b.o!==u.o?1.4:1.1):1)));P[u.o].res.gold+=g;P[u.o].st.gath+=g;if(u.o===0&&isVisibleTo0(u))fx.push({k:'gold',x:u.x,y:u.y,t:0,life:1.2,v:g});t.leg=t.leg?0:1;u.path=null;return}
+ const dest=t.leg?a:b;if(rectDist(u.x,u.y,dest.x,dest.y,dest.w,dest.h)<=.9){const d=Math.hypot(a.x-b.x,a.y-b.y);const g=Math.max(5,Math.round(.03*d*d*embMul(u.o)*embTrade(u.o)*P[u.o].m.trade*(t.sea?(b.o!==u.o?1.4:1.1):1)));P[u.o].res.gold+=g;P[u.o].st.gath+=g;if(u.o===0&&isVisibleTo0(u))fx.push({k:'gold',x:u.x,y:u.y,t:0,life:1.2,v:g});t.leg=t.leg?0:1;u.path=null;return}
  if(!u.path||!u.path.length){if(u.rp>0||pathBusy(u))return;u.rp=.5;pathRect(u,dest.x,dest.y,dest.x+dest.w-1,dest.y+dest.h-1,true)}/* a cart that cannot get through gives up instead of pushing forever */if(stalled(u,'tr',dt,12)){u.task=null;u.path=null;u.noTr=S.t+90;if(u.o===0&&!P[0].ai)toastOnce('cartstuck','A trade cart cannot reach its market.');return}step(u,dt)}
 const isVisibleTo0=u=>vis[(u.y|0)*W+(u.x|0)];
 function separate(){const n=units.length;const cell=new Map();for(let i=0;i<n;i++){const a=units[i];if(a.gar)continue;const k=((a.x|0)>>1)*4096+((a.y|0)>>1);let l=cell.get(k);if(!l){l=[];cell.set(k,l)}l.push(a)}
