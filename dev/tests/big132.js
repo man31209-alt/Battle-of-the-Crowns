@@ -3,6 +3,7 @@ const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage(); const errs = [];
   p.on('pageerror', e => errs.push(e.message));
+  const said = []; p.on('dialog', d => { said.push(d.message()); d.accept() });
   await p.goto('http://localhost:8765/'); await p.waitForTimeout(2500);
   const X = c => p.evaluate(c => __boc.X(c), c);
   let fails = 0; const ok = (n, v, x) => { if (!v) fails++; console.log((v ? 'ok   ' : 'FAIL ') + n + (x !== undefined ? '  ' + JSON.stringify(x) : '')) };
@@ -22,6 +23,7 @@ const { chromium } = require('playwright');
   ok('a stored map under 48 wide (no editor makes one) also falls back', small >= 96, small);
   const dep = JSON.parse(await X(`JSON.stringify([48,64,96].map(q=>[1,2].map(k=>{let he=0,ic=0;for(let s=1;s<6;s++){const g=spGenWorld(k,q,s);for(const v of g.R){if(v===RT.he3)he++;if(v===RT.ice)ic++}}return [he,ic]})))`));
   ok('worlds 48 tiles and up have Helium-3 and ice', dep.every(w => w.every(c => c[0] > 0 && c[1] > 0)), dep);
+  ok('the player is told, in a box, each time a map is refused', said.length === 2 && /wrong size/.test(said[0]), said);
   ok('no page errors', !errs.length, errs[0]);
   console.log(fails ? 'FAILS ' + fails : 'ALL OK'); await b.close();
 })();
