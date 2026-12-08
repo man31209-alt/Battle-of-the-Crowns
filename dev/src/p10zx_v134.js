@@ -31,7 +31,7 @@ function trade34(u,k){if(ud(u).tag!=='vil')return 1;if(u.g34k!==k){u.g34k=k;u.g3
 {const g0=gRate;gRate=function(u,k){return g0(u,k)*trade34(u,k)};
  const d0=doBuild;doBuild=function(u,t,dt){const b=ents.get(t.id);if(b&&!b.dead&&b.o===u.o&&rectDist(u.x,u.y,b.x,b.y,b.w,b.h)<=.85){let m=trade34(u,'build');if(b.built>=1&&has34(u.o,'brickworks'))m*=1.5;dt*=m}return d0(u,t,dt)};
  const o0=onBuilt;onBuilt=function(b,silent){o0(b,silent);if(!silent&&b.o>=0&&P[b.o]&&has34(b.o,'brickworks')){const st=B[b.type].cost&&B[b.type].cost.stone;if(st>0)P[b.o].res.stone+=st*.2}};
- const t0=unitTitle;unitTitle=function(u){const s=t0(u);return u.o===0&&u.task&&isMaster34(u)&&ud(u).tag==='vil'&&!u.nm&&(u.task.k==='gather'||u.task.k==='field'||u.task.k==='hunt'||u.task.k==='build')?'Master '+s:s}}
+ const t0=unitTitle;unitTitle=function(u){const s=t0(u);const k=u.task&&u.task.k;return u.o===0&&k&&isMaster34(u)&&ud(u).tag==='vil'&&!u.nm&&(k==='build'?u.g34k==='build':(k==='gather'||k==='field'||k==='hunt')&&u.g34k!=='build')?'Master '+s:s}}
 
 /* ---- once a second: who owns what; ponds, gardens and the scrap drive ---- */
 function has34Tick(v){const h={};for(const b of blds){if(b.dead||b.built<1||b.o<0)continue;const t=b.type;if(t==='brickworks'||t==='guildhall'||t==='scrapyard'||t==='fishpond'||t==='house'||t==='tc'){if((t==='house'||t==='fishpond')&&!earth34(b.x,b.y))continue;const q=h[b.o]||(h[b.o]={});q[t]=(q[t]||0)+1}}v.has=h}
@@ -55,7 +55,7 @@ function sound34Tick(v){const E=V();for(const b of blds){if(!B[b.type].snd||b.de
   else if(p.ai&&!peaceO(b.o)){let k=0;for(const u of units){if(k>=4)break;if(u.o!==b.o||!u.air||u.dead||u.task||!(ud(u).atk>0)||!canHitTarget(u,heard)||Math.hypot(u.x-cx,u.y-cy)>46)continue;u.task={k:'atk',id:heard.id,auto:1,def:1};u.path=null;k++}}}}
 
 /* ---- sacred sites ---- */
-function siteGen(v){v.siteDone=1;if(S.mission||S.tut||S.editor||S.hb)return;const tcs=blds.filter(b=>b.type==='tc'||b.type==='castle');if(!tcs.length)return;const lc=landComp(),home=new Set(tcs.map(t=>lc[(t.y+t.h)*W+t.x+1]||lc[(t.y-1)*W+t.x+1]));
+function siteGen(v){if(S.mission||S.tut||S.editor||S.hb){v.siteDone=1;return}const tcs=blds.filter(b=>b.type==='tc'||b.type==='castle');/* a nomad start has no town yet: wait for the first one */if(!tcs.length){if(S.t>600)v.siteDone=1;return}v.siteDone=1;const lc=landComp(),home=new Set(tcs.map(t=>lc[(t.y+t.h)*W+t.x+1]||lc[(t.y-1)*W+t.x+1]));
  const want={s:2,m:3,l:4}[String(S.size||'m')[0]]||3,kinds=['heal','gold','lore'],k0=(Math.random()*3)|0;
  const ok=(x,y)=>{for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const i=(y+dy)*W+x+dx;if(ter[i]!==0&&ter[i]!==3||block[i]||occ[i]||resT[i])return false}return earth34(x,y)&&home.has(lc[y*W+x])};
  for(let far=18;far>=12&&v.sites.length<want;far-=3)for(let k=0;k<500&&v.sites.length<want;k++){const x=6+((Math.random()*(W-12))|0),y=6+((Math.random()*(H-12))|0);if(!ok(x,y))continue;if(tcs.some(t=>Math.hypot(t.x+2-x,t.y+2-y)<far)||v.sites.some(s=>Math.hypot(s.x-x,s.y-y)<far))continue;v.sites.push({x,y,k:kinds[(k0+v.sites.length)%3],o:-1,c:0})}}
