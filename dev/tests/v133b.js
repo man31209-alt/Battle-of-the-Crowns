@@ -28,14 +28,16 @@ const part = process.argv[2] || 'a';
     ok('Palace: only one to a kingdom, and the reason is given', pal > 0 && pal2 === 0 && /only one/.test(await X(`v120Why('palace',5,5)`)));
     await X(`for(const u of units.slice())if(u.o===0)kill(u,null,true);P[0].res.gold=1000;1`); const pc0 = await X(`P[0].popCap`); await run(400);
     const g1 = await X(`P[0].res.gold`); ok('Palace: pays gold steadily', g1 > 1008 && g1 < 1040, g1);
-    /* plunder, vault, palace falling */
-    await X(`P[1].res.gold=1000;P[0].res.gold=0;1`); const t2 = await near('tc', 1, true, 16, 0); await run(40);
-    await X(`hit(ents.get(${t2}),1e9,0,0);1`); await run(40);
-    const pl = JSON.parse(await X(`JSON.stringify([Math.round(P[0].res.gold),Math.round(P[1].res.gold),P[1].alive!==false])`)); ok('a fallen town is plundered of 15% of its owner\'s gold', pl[0] >= 150 && pl[0] <= 153 && pl[1] === 850 && pl[2], pl);
-    await near('vault', 1); const t3 = await near('tc', 1, true, 16, 0); await run(40); await X(`P[1].res.gold=1000;P[0].res.gold=0;hit(ents.get(${t3}),1e9,0,0);1`); await run(40);
-    const pv = await X(`Math.round(P[1].res.gold)`); ok('with a Treasury Vault only 5% is lost', pv === 950, pv);
-    const ep = await near('palace', 1); await run(40); await X(`P[1].res.gold=1000;P[0].res.gold=0;hit(ents.get(${ep}),1e9,0,0);1`); await run(40);
-    const pp = await X(`Math.round(P[1].res.gold)`); ok('a palace that falls takes a quarter of the gold with it', pp >= 750 && pp <= 752, pp);
+    /* plunder, vault, palace falling: done in one step so the computer cannot spend the gold in between */
+    const fall = async (id, how) => JSON.parse(await X(`(()=>{const v=S.v133;plunder33(v);P[1].res.gold=1000;P[0].res.gold=0;const e=ents.get(${id});${how};plunder33(v);return JSON.stringify([Math.round(P[0].res.gold),Math.round(P[1].res.gold),P[1].alive!==false])})()`));
+    const t2 = await near('tc', 1, true, 16, 0); await run(40);
+    const pl = await fall(t2, 'hit(e,1e9,0,0)'); ok('a fallen town is plundered of 15% of its owner\'s gold', pl[0] >= 150 && pl[0] <= 152 && pl[1] === 850 && pl[2], pl);
+    await near('vault', 1); const t3 = await near('tc', 1, true, 16, 0); await run(40);
+    const pv = await fall(t3, 'hit(e,1e9,0,0)'); ok('with a Treasury Vault only 5% is lost', pv[0] >= 50 && pv[0] <= 52 && pv[1] === 950, pv);
+    const ep = await near('palace', 1); await run(40);
+    const pp = await fall(ep, 'hit(e,1e9,0,0)'); ok('a palace that falls takes a quarter of the gold with it', pp[0] >= 250 && pp[0] <= 252 && pp[1] === 750, pp);
+    const t4 = await near('tc', 1, true, 16, 0); await run(40);
+    const ps = await fall(t4, 'kill(e,null,true)'); ok('a town its owner pulls down himself is not plundered', ps[0] <= 2 && ps[1] === 1000, ps);
     /* Sally port */
     const sp = await near('sally', 0, true, -7, 5); await run(40);
     const sg = JSON.parse(await X(`(()=>{const b=ents.get(${sp}),i=b.y*W+b.x;return JSON.stringify([block[i],pass(i,0,false),pass(i,1,false),!!B.sally.wall])})()`)); ok('Sally Port: your side walks through, the enemy does not', sg[0] === 3 && sg[1] === true && sg[2] === false && sg[3], sg);
@@ -58,6 +60,7 @@ const part = process.argv[2] || 'a';
     ok('Watchman: unmasks an enemy spy within 7 tiles and goes for him', await X(`(()=>{const s=ents.get(${es}),w=ents.get(${w});return (!s||s.dead||s.exposed>S.t)&&true})()`));
     await X(`const s=ents.get(${es});if(s)kill(s,null,true);1`); await X(`ents.get(${w}).task=null;ents.get(${w}).path=null;1`); let walked = false; for (let k = 0; k < 12 && !walked; k++) { await run(40); walked = await X(`(()=>{const w=ents.get(${w});return !!(w.task&&w.task.x33)})()`) }
     ok('Watchman: left alone he walks the rounds of the town', walked);
+    ok('a watchman is town staff: not counted or selected as army', await X(`!isMil(ents.get(${w}))&&isMil(units.find(u=>u.type==='spear'))`));
     ok('Watchman is trained at the Market, Spy Plane at the Airfield', await X(`B.market.train.includes('watchman')&&B.airfield.train.includes('spyplane')`));
     /* Spy plane */
     const pl2 = await X(`(()=>{const u=mkUnit('spyplane',0,30,30);u.hp=uMaxHp(u);return u.id})()`); await run(40);
@@ -174,7 +177,7 @@ const part = process.argv[2] || 'a';
     await start(); await rich(1); await calm(); await X(`(()=>{const t=blds.find(b=>b.o===1&&b.type==='tc');let n=0;for(const y of [t.y+12,t.y-9,t.y+15])for(let x=t.x-12;x<t.x+16&&n<16;x++){if(canPlace('wall',x,y,1,true)){const b=mkBld('wall',1,x,y,true);b.hp=bMaxHp(b);n++}}P[1].ai.v133={n:5,et:{}};P[1].ai.saving=0;ai133b(P[1]);return n})()`);
     ok('the computer turns a piece of a long wall into a sally port', await X(`(()=>{const b=blds.find(b=>b.o===1&&b.type==='sally');return !!b&&block[b.y*W+b.x]===3&&pass(b.y*W+b.x,1,false)&&!pass(b.y*W+b.x,0,false)})()`));
     /* spy plane */
-    await start({ startAge: 7 }); await rich(1); await calm(); const af = await X(`(()=>{const a=blds.find(b=>b.o===1&&b.type==='airfield');if(a){a.built=1;a.queue=[];return a.id}const t=blds.find(b=>b.o===1&&b.type==='tc');const was=aiFreeLand;aiFreeLand=true;try{for(let r=8;r<30;r++)for(let k=0;k<24;k++){const x=(t.x+Math.cos(k)*r)|0,y=(t.y+Math.sin(k)*r)|0;if(canPlace('airfield',x,y,1,true)){const b=mkBld('airfield',1,x,y,true);b.hp=bMaxHp(b);onBuilt(b,true);return b.id}}}finally{aiFreeLand=was}return 0})()`); await run(40); await X(`P[1].ai.v133={n:3,et:{}};P[1].ai.saving=0;ai133b(P[1]);1`);
+    await start({ startAge: 7 }); await rich(1); await calm(); const af = await X(`(()=>{const a=blds.find(b=>b.o===1&&b.type==='airfield');if(a){a.built=1;a.queue=[];return a.id}const t=blds.find(b=>b.o===1&&b.type==='tc');const was=aiFreeLand;aiFreeLand=true;try{for(let r=8;r<30;r++)for(let k=0;k<24;k++){const x=(t.x+Math.cos(k)*r)|0,y=(t.y+Math.sin(k)*r)|0;if(canPlace('airfield',x,y,1,true)){const b=mkBld('airfield',1,x,y,true);b.hp=bMaxHp(b);onBuilt(b,true);return b.id}}}finally{aiFreeLand=was}return 0})()`); await run(40); await X(`P[1].ai.v133={n:3,et:{}};P[1].ai.saving=0;ents.get(${af}).queue=[];P[1].popCap=Math.max(P[1].popCap,P[1].pop+5);ai133b(P[1]);1`);
     ok('the computer orders a spy plane at its airfield', af > 0 && await X(`P[1].pop<P[1].popCap`) && await X(`ents.get(${af}).queue.some(q=>q.u==='spyplane')`));
     const pl = await X(`(()=>{const u=mkUnit('spyplane',1,40,40);u.hp=uMaxHp(u);P[1].ai.v133.n=4;ai133b(P[1]);return u.task&&u.task.k})()`); ok('...and sends it over an enemy town', pl === 'move', pl);
   }
