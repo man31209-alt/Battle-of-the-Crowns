@@ -18,6 +18,8 @@ const { chromium } = require('playwright');
   ok('space is not added when the map would pass the save limit', e[0] === false && !e[1], e);
   const rt = JSON.parse(await X(`(()=>{const a=spaceEmbed();const ok1=save('boc-big');const w1=W,n1=units.length;const ok2=load('boc-big');localStorage.removeItem('boc-big');return JSON.stringify([a,ok1,ok2,w1===W,n1===units.length,!!S.space,W])})()`));
   ok('a normal game still gains the Moon and Mars, saves and loads', rt.slice(0, 6).every(x => x === true), rt);
+  const dep = JSON.parse(await X(`JSON.stringify([16,24,40].map(q=>[1,2].map(k=>{let he=0,ic=0;for(let s=1;s<6;s++){const g=spGenWorld(k,q,s);for(const v of g.R){if(v===RT.he3)he++;if(v===RT.ice)ic++}}return [he,ic]})))`));
+  ok('worlds 16 tiles and up have Helium-3 and ice', dep.every(w => w.every(c => c[0] > 0 && c[1] > 0)), dep);
   ok('no page errors', !errs.length, errs[0]);
   console.log(fails ? 'FAILS ' + fails : 'ALL OK'); await b.close();
 })();
