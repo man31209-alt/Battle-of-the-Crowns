@@ -603,6 +603,18 @@ All in `dev/src/p10zy_v135.js`; state in `S.v135` (see the comment at its top). 
 - Lesson `t19`; tests `dev/tests/v135.js a|b|c|d|e` (Earth player, Mars player, computer on Earth, computer on Mars, computer salvage on an islands map).
 - Paintings: `gen135.sh` (14 images, about $0.75).
 
+
+### v135 fixes from the round-5 playtest report
+- Self-delete (`del2` in `p10_ui.js`) calls `kill(e,null,true)`, so it no longer adds to `st.kills`.
+- End card: game time is `M min S s`; `#end .card` is height-limited and scrolls (`index.html`).
+- Lesson `t17`: a pact signed before step 5 is recorded in `S.mission.nap` and set aside in `L.tick` (otherwise the soldiers are not enemies and Forged orders can never work).
+- `dipAsk(p,…)` takes `p.who` for a speaker who is not a leader (the wandering hero); clicks within 450 ms of the popup opening are ignored (`dipAt`). The popup still pauses the game: that is deliberate.
+- Embargo chat button shows its state (`chatDraw`). Mayor toasts what he did at most once a minute (`MAY35`). `hbTick` reveals and pings `S.mission.obj`. `adviseTick2` has a food warning and skips housing advice with no town (`town35`). `newGame` clears `lastAtk`.
+- Age-up refusal toast says how many buildings count and that houses, farmsteads, walls and roads do not.
+- Lessons 10–12 say "infantrymen" (the unit's panel name), not "riflemen".
+- Not changed, on purpose: aircraft fuel without an airfield (Matthew's rule), Play again picking a new random rival, one-click placement with a mouse, Easy difficulty strength (Matthew's call), the editor's dark border.
+- Not reproduced: "Black Gold can roll a map with no rig spot". 14 starts each had about 5,000 valid rig tiles (`dev/tests/rig135.js`). A rig needs explored water, so the sea must be scouted first.
+
 ## v134 (sacred sites, pond, brickworks, guildhall, border posts, gardens, scrap, sound mirror, new theme)
 All in `dev/src/p10zx_v134.js`; state in `S.v134` (`has`, `sites`, `siteDone`, `vg`, `sh`, `scT`), saved with the match. `v134Tick` runs once a second from the `S.tick%20===3` block; `ai134` every five seconds from inside it (`S.tick%100===83`). `V134GROUND` (hooked on `V120GROUND`, so it is under units and buildings) paints sites and gardens; `V134DRAW` (after `V133DRAW`) writes the site names and holder flags.
 - **Sacred sites.** `siteGen` runs once per match (not in missions, lessons, fixed battles or the editor): 2/3/4 sites by map size on clear land on a starting landmass, 18 tiles (falling to 12) from every town and from each other. A site is `{x,y,k,o,c}`: kind `heal|gold|lore` (`SITE34`), holder (-1 none), contested. `site34Tick`: soldiers (`isSold33`) within 3.2 tiles decide the holder; enemies together set `c` and pause the blessing; nobody there clears the holder. Blessings: gold +0.4/s; heal 0.4% of full health a second for every soldier of the holder; lore +0.15 s/s on the first research in each of the holder's buildings. `why34` (on `v120Place`/`v120Why`) stops building within 2.2 tiles. Paintings `e_shrine_0|1`.

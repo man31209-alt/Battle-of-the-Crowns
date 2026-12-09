@@ -135,6 +135,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .screen{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:calc(var(--sat) + 16px) 16px calc(var(--sab) + 16px);
  background:radial-gradient(ellipse at 50% 40%,#0c090566,#0c0905d9);overflow-y:auto}
 .card{width:min(100%,560px);background:linear-gradient(#2e1f13f4,#1c130cf7);border:2px solid var(--edge);border-radius:14px;padding:22px 20px;box-shadow:0 10px 40px #000c}
+#end .card{max-height:calc(100vh - 24px);overflow:auto}/* v135: the end card scrolls instead of running off the screen */
 .card h1{font:900 clamp(30px,8vw,46px)/1.02 Cinzel,serif;margin:0;color:var(--gold);text-align:center;text-wrap:balance;text-shadow:0 2px 0 #000}
 .card h2{font:900 30px Cinzel,serif;margin:0 0 8px;color:var(--gold);text-align:center}
 .card .sub{text-align:center;color:var(--dim);margin:6px 0 16px;font-size:16px}

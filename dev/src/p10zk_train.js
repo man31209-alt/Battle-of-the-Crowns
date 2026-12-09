@@ -98,8 +98,8 @@ const TRAIN=[
    const hp=trBld('helipad',0,tc.x-7,tc.y+3,3);if(hp){const h=mkUnit('theli',0,hp.x+1,hp.y+1);h.hp=uMaxHp(h);m.h=h.id;m.hp=hp.id}
    if(af){const c=mkUnit('c17',0,af.x+af.w/2,af.y+af.h+.5);c.hp=uMaxHp(c);m.c=c.id;for(let k=0;k<2;k++){const j=mkUnit('jet',0,af.x+af.w/2,af.y+af.h+.5);j.hp=uMaxHp(j)}}
    const ax=af?af.x-3:tc.x+2,ay=af?af.y+2:tc.y+8;trUnits(['marine','marine','marine','marine','marine','marine','mbt','mbt'],ax,ay);const a=trUnits(['apc','infantry','infantry','infantry','infantry'],tc.x+2,tc.y+7)[0];m.apc=a&&a.id;calcPop(P[0]);
-   if(af)pings.push({x:bcx(af),y:bcy(af),t:S.t});toast('An airfield with a C-17 and two jets, a Helipad with a helicopter, and a personnel carrier with four riflemen by the town centre.','good')},
-  steps:[['Select the four riflemen and tap the Personnel Carrier: they climb in. Drive it somewhere and press Set down to let them out.',m=>!!m.did.setdown],
+   if(af)pings.push({x:bcx(af),y:bcy(af),t:S.t});toast('An airfield with a C-17 and two jets, a Helipad with a helicopter, and a personnel carrier with four infantrymen by the town centre.','good')},
+  steps:[['Select the four infantrymen and tap the Personnel Carrier: they climb in. Drive it somewhere and press Set down to let them out.',m=>!!m.did.setdown],
    ['Select the six marines and the two tanks and tap the C-17 standing at the airfield. They go aboard: it holds 50 soldiers and 10 vehicles.',m=>{const c=ents.get(m.c);return !c||(c.cargo||[]).length>=8}],
    ['Select the C-17, send it away from the town, and over open ground press Airdrop. The soldiers and two vehicles come down by parachute.',m=>!ents.get(m.c)||!!m.did.airdrop],
    ['Select the Transport Helicopter on the Helipad and send it to any spot in the town. It sets down where you send it; it does not have to go back to the pad.',m=>{const h=ents.get(m.h);if(!h)return true;/* it has to take off first; then any landing counts, on open ground or on a pad or roof */if(!h.gnd)m.hup=1;return !!(m.hup&&h.gnd&&h.fl&&h.fl.st==='park')}],
@@ -113,9 +113,9 @@ const TRAIN=[
    trUnits(['infantry','infantry','robodog'],tc.x+2,tc.y+7);{const q=trSpot(tc.x+7,tc.y+3,2,2,0)||{x:tc.x+7,y:tc.y+3};const u=mkUnit('titan',0,q.x+.5,q.y+.5);u.hp=uMaxHp(u);u.stance='pas';calcPop(P[0])}trHuts(m,tc.x-2,tc.y+17,1);
    /* the nearest clump of trees */let bd=1e9;for(let y=3;y<H-3;y++)for(let x=3;x<W-3;x++){if(resT[y*W+x]===1||occ[y*W+x]||block[y*W+x]||ter[y*W+x]===1||ter[y*W+x]===2)continue;const n=woodAt(x,y);if(n<3)continue;const d=Math.hypot(x-m.hx,y-m.hy)+(n<5?12:0);if(d<bd){bd=d;m.wx=x;m.wy=y}}
    if(m.wx!=null)pings.push({x:m.wx,y:m.wy,t:S.t});pings.push({x:m.fx,y:m.fy,t:S.t});
-   toast('A transport plane circles your town. Three enemy riflemen stand to the north-east.','good',{x:m.fx,y:m.fy})},
+   toast('A transport plane circles your town. Three enemy infantrymen stand to the north-east.','good',{x:m.fx,y:m.fy})},
   keep(m){for(const u of units)if(u.o===1&&isMil(u)&&u.task&&(u.task.k==='atk'||u.task.k==='attack'||u.task.k==='amove')){u.task=null;u.path=null}},
-  steps:[['Select the transport plane, press Leaflet drop and tap the enemy riflemen to the north-east. Up to three foot soldiers change sides.',m=>!!m.did.leaflet],
+  steps:[['Select the transport plane, press Leaflet drop and tap the enemy infantrymen to the north-east. Up to three foot soldiers change sides.',m=>!!m.did.leaflet],
    ['Send your foot soldiers into the nearest trees. Among trees they take less damage from shooting, and when they stand still the enemy cannot see them.',()=>units.some(u=>u.o===0&&u.wd)],
    ['Select the Titan and tap the red practice hut to the south to flatten it.',m=>trHutsLeft(m)===0]]},
  {id:'t11',n:'Formations',o:TR_O({startAge:3}),
@@ -130,10 +130,10 @@ const TRAIN=[
   setup(){const m=S.mission,tc=trBase();trUnits(['infantry','infantry','infantry','infantry'],tc.x+2,tc.y+7);const t=trUnits([now30(P[0],'tank')],tc.x+6,tc.y+7)[0];m.tk=t&&t.id;const sp=trUnits(['sapper'],tc.x-2,tc.y+7)[0];m.sp=sp&&sp.id;
    const w=trSpot(tc.x+14,tc.y+6,3,1,0);if(w){m.walls=[];for(let k=0;k<3;k++){const b=mkBld('wall',1,w.x+k,w.y,true);b.hp=bMaxHp(b);m.walls.push(b.id)}m.wx=w.x+1.5;m.wy=w.y+.5;pings.push({x:m.wx,y:m.wy,t:S.t})}
    const f=trBld('factory',0,tc.x-8,tc.y+2,3);if(f){const a=trUnits(['arv'],f.x+1,f.y+f.h+2)[0];const q=spotsNear({x:f.x+1,y:f.y+f.h+7},1,0)[0];if(a&&q)v30().wrecks.push({id:S.nid++,x:q.x,y:q.y,type:now30(P[0],'tank'),o:0,t:S.t,rank:1,xp:0})}
-   toast('Four riflemen, a tank and a sapper by the town centre; a Recovery Vehicle by the factory, with the wreck of a tank near it; a short enemy wall to the east.','good')},
+   toast('Four infantrymen, a battle tank and a sapper by the town centre; a Recovery Vehicle by the factory, with the wreck of a tank near it; a short enemy wall to the east.','good')},
   keep(m){for(const u of units)if(u.o===1&&isMil(u))kill(u,null,true)},
-  steps:[['Select the four riflemen and press Ambush. They hold their fire until an enemy comes within 4 tiles, then all open up at once. Beside trees or at night they cannot be seen.',m=>!!m.did.ambush],
-   ['With the riflemen still selected, press Ride a tank… and tap your tank (with a mouse, a right-click on the tank does the same). They climb on and ride with it (four to a tank). They jump off if it is hit, or when you press Dismount.',m=>!!m.did.ride||!ents.get(m.tk)],
+  steps:[['Select the four infantrymen and press Ambush. They hold their fire until an enemy comes within 4 tiles, then all open up at once. Beside trees or at night they cannot be seen.',m=>!!m.did.ambush],
+   ['With the infantrymen still selected, press Ride a tank… and tap your tank (with a mouse, a right-click on the tank does the same). They climb on and ride with it (four to a tank). They jump off if it is hit, or when you press Dismount.',m=>!!m.did.ride||!ents.get(m.tk)],
    ['Select the tank and press Retreat. Whatever you have selected breaks off and runs for the town centre.',m=>!!m.did.retreat],
    ['Select the Sapper and order him to attack the enemy wall to the east. He stops 3 tiles short, digs for 16 seconds, and the wall comes down.',m=>!!m.did.sap||!ents.get(m.sp)||!(m.walls||[]).some(id=>ents.has(id))],
    ['The Recovery Vehicle by the factory works by itself: left alone it drives to the wreck, tows it to the factory, and the tank is rebuilt for half price. Wait for it.',m=>!!m.did.recover||!units.some(u=>u.o===0&&ud(u).arv)||!v30().wrecks.some(w=>w.o===0)],
