@@ -99,14 +99,18 @@ function genMap(seed,type,size,np){if(type&&type.startsWith('custom:'))return cu
  return starts}
 const BIOME={temp:{g:[102,140,50],gv:[42,38,18],dirt:[188,160,110],sand:[222,202,142]},desert:{g:[200,170,110],gv:[30,26,18],dirt:[176,140,90],sand:[214,190,130]},snow:{g:[222,228,236],gv:[18,16,14],dirt:[150,140,128],sand:[190,190,186]},steppe:{g:[166,164,78],gv:[40,34,16],dirt:[190,160,108],sand:[220,200,138]}};
 /* rc=[x0,y0,x1,y1] in tiles repaints only that patch (a cleared tree, a dug canal) instead of the whole map */
+let rgA=null;
 function renderGround(seed,rc){const gox=gOrg?gOrg[0]:0,goy=gOrg?gOrg[1]:0,gex=gOrg?gOrg[2]:W;const S2=Math.max(gOrg&&gOrg[3]?6:10,Math.min(20,Math.floor((gOrg&&gOrg[3]||3072)/gex))),gw=gex*S2;if(rc&&groundCv.width!==gw)rc=null;if(!rc){groundCv.width=gw;groundCv.height=gw}const g=groundCv.getContext('2d');
  const px0=rc?Math.max(0,rc[0]-gox)*S2:0,py0=rc?Math.max(0,rc[1]-goy)*S2:0,px1=rc?Math.min(gex,rc[2]+1-gox)*S2:gw,py1=rc?Math.min(gex,rc[3]+1-goy)*S2:gw,pw=px1-px0,ph=py1-py0;if(pw<=0||ph<=0)return;const frac=pw*ph/(gw*gw);const id=g.createImageData(pw,ph),d=id.data;
  const n1=makeNoise(seed+3),n2=makeNoise(seed+5),n3=makeNoise(seed+9);const r2=mulberry(rc?seed+7+px0*31+py0*17:seed+1);const bm=BIOME[S.biome];
- const dist=new Uint8Array(N).fill(9);for(let i=0;i<N;i++)if(ter[i]!==1)dist[i]=0;for(let pass=1;pass<=5;pass++)for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;if(dist[i]!==9)continue;for(let k=0;k<4;k++){const xx=x+DX[k],yy=y+DY[k];if(xx>=0&&yy>=0&&xx<W&&yy<H&&dist[yy*W+xx]===pass-1){dist[i]=pass;break}}}
+ /* v134: a patch works out its water, sand and forest fields only round the patch (eight tiles of margin, more than the five-tile reach of the depth field), not over the whole map: on a map with the Moon and Mars every small repaint was costing as much as a quarter of a million tiles */
+ if(!rgA||rgA.n!==N)rgA={n:N,dist:new Uint8Array(N),wA:new Float32Array(N),sA:new Float32Array(N),dA:new Float32Array(N),fN:new Uint8Array(N)};
+ const ax0=rc?Math.max(0,rc[0]-8):0,ay0=rc?Math.max(0,rc[1]-8):0,ax1=rc?Math.min(W,rc[2]+9):W,ay1=rc?Math.min(H,rc[3]+9):H;
+ const dist=rgA.dist;for(let y=ay0;y<ay1;y++)for(let x=ax0;x<ax1;x++){const i=y*W+x;dist[i]=ter[i]!==1?0:9}for(let pass=1;pass<=5;pass++)for(let y=ay0;y<ay1;y++)for(let x=ax0;x<ax1;x++){const i=y*W+x;if(dist[i]!==9)continue;for(let k=0;k<4;k++){const xx=x+DX[k],yy=y+DY[k];if(xx>=0&&yy>=0&&xx<W&&yy<H&&dist[yy*W+xx]===pass-1){dist[i]=pass;break}}}
  const tcs=blds.filter(b=>b.type==='tc').map(b=>[b.x+2,b.y+2]);dirtM=new Uint8Array(N);for(const c of tcs)for(let y=Math.max(0,c[1]-8);y<Math.min(H,c[1]+8);y++)for(let x=Math.max(0,c[0]-8);x<Math.min(W,c[0]+8);x++)if(Math.hypot(x+.5-c[0],y+.5-c[1])<6.6)dirtM[y*W+x]=1;
- const wA=new Float32Array(N),sA=new Float32Array(N);const dA=new Float32Array(N);for(let i=0;i<N;i++){wA[i]=ter[i]===1?1:0;sA[i]=ter[i]===3?1:0;dA[i]=ter[i]===1?Math.min(dist[i],6):0}
+ const wA=rgA.wA,sA=rgA.sA,dA=rgA.dA;for(let y=ay0;y<ay1;y++)for(let x=ax0;x<ax1;x++){const i=y*W+x;wA[i]=ter[i]===1?1:0;sA[i]=ter[i]===3?1:0;dA[i]=ter[i]===1?Math.min(dist[i],6):0}
  const bil=(A,wx,wy)=>{const X=wx-.5,Y=wy-.5,xi=Math.floor(X),yi=Math.floor(Y),fx=X-xi,fy=Y-yi;const G=(xx,yy)=>A[clamp(yy,0,H-1)*W+clamp(xx,0,W-1)];return (G(xi,yi)*(1-fx)+G(xi+1,yi)*fx)*(1-fy)+(G(xi,yi+1)*(1-fx)+G(xi+1,yi+1)*fx)*fy};const sv0=(wx,wy)=>bil(sA,wx,wy);
- const fN=new Uint8Array(N);for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){let c=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(resT[(y+dy)*W+x+dx]===1)c++;fN[y*W+x]=c}
+ const fN=rgA.fN;for(let y=Math.max(1,ay0);y<Math.min(H-1,ay1);y++)for(let x=Math.max(1,ax0);x<Math.min(W-1,ax1);x++){let c=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(resT[(y+dy)*W+x+dx]===1)c++;fN[y*W+x]=c}
  for(let y=py0;y<py1;y++)for(let x=px0;x<px1;x++){const wx=x/S2+gox,wy=y/S2+goy;let v=n1(wx/7,wy/7)*.5+n2(wx/2,wy/2)*.27+n3(wx*1.3,wy*1.3)*.13+n3(wx*3.7+9,wy*3.7)*.1;v+=(r2()-.5)*.1;
   const ti=(wy|0)*W+(wx|0);let t=ter[ti];let r,gg,b;const wv=bil(wA,wx,wy)+(n3(wx*2.3,wy*2.3)-.5)*.38;let foam=0;
   if(t!==4&&!(t===2)){if(wv>.5&&t!==1){t=1}else if(wv<=.5&&t===1){t=3}}if(t===1&&wv<.6)foam=1-(wv-.5)/.1;

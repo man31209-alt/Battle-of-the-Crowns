@@ -76,25 +76,39 @@ function sfx(name,x,y){if(name==='ackS'&&typeof viewPhase==='function'&&S&&viewP
 function stepSfx(u){if(!AU.ctx||!AU.set.sfx||!u.mv)return;u.stT=(u.stT||Math.random()*.5)-DT;if(u.stT>0)return;const D=ud(u),cav=D.tag==='cav';if(u.air){u.stT=.75;sfx(u.type==='heli'?'heli':u.type==='fighter'||D.jet?'jet':'prop',u.x,u.y);return}if(D.ph>=7&&(D.tag==='sie'||D.legs===false||u.type==='armcar')&&u.type!=='mgun'){u.stT=.62;sfx('engine',u.x,u.y);return}u.stT=cav?.75:.42+Math.random()*.1;if(Math.random()<.5)sfx(cav?'hoof':'step',u.x,u.y)}
 function workSfx(u){if(!AU.ctx||!AU.set.sfx)return;u.wsT=(u.wsT||Math.random())-DT;if(u.wsT>0)return;u.wsT=.75+Math.random()*.3;const t=u.task;if(!t)return;
  if(t.k==='build')sfx('hammer',u.x,u.y);else if(t.k==='gather'){const r=t.rt;sfx(r===1?'chop':r===2||r===3?'mine':null,u.x,u.y)}}
-/* music: a calm medieval tune in D dorian with lute, drone, recorder and hand drum */
-const SCALE=[0,2,3,5,7,9,10],CHORDS=[[0,2,4],[6,1,3],[0,2,4],[4,6,1],[3,5,0],[6,1,3],[4,6,1],[0,2,4]];
+/* music (v134): one fighting theme for the whole game, in D minor. War drums carry it and the band changes with the age:
+   horns and lyre, then trumpets and harpsichord, then a marching band, then strings over a driving bass. */
+const SCALE=[0,2,3,5,7,8,10],ROOTS=[0,5,3,4,0,5,4,0];
+/* the theme, bar by bar: step -> [degree, length in steps] */
+const THEME=[{0:[0,3],3:[0,1],4:[4,4]},{0:[5,2],2:[4,2],4:[2,4]},{0:[3,3],3:[2,1],4:[1,2],6:[0,2]},{0:[1,4],4:[-3,4]},{0:[0,3],3:[0,1],4:[4,4]},{0:[7,3],3:[6,1],4:[5,2],6:[4,2]},{0:[5,2],2:[4,2],4:[2,2],6:[1,2]},{0:[0,8]}];
 const nf=(deg,oct)=>{const o=Math.floor(deg/7);const s=SCALE[((deg%7)+7)%7];return 146.83*Math.pow(2,(s+12*(o+oct))/12)};
 function pluck(t,f,vol,len=.9){tone(AU.musG,'triangle',f,t,len,vol,{lp:2400,at:.003});tone(AU.musG,'sine',f*2,t,len*.5,vol*.35,{at:.002});tone(AU.musG,'square',f,t,.05,vol*.12,{lp:1800})}
-function musTick(){const c=AU.ctx;if(!c||!AU.set.music||document.hidden)return;const M=AU.mus;const lv=musEdge(c.currentTime+.05);const war=lv>=2||!!(running&&typeof lastAtk!=='undefined'&&lastAtk&&S&&S.t-lastAtk.t<25);
- /* the band follows the age: lute and recorder, then harpsichord, then a brass band, then strings and snare */
- const vp=running&&S&&typeof viewPhase==='function'?viewPhase():0,era=vp>=8?3:vp>=6?2:vp>=4?1:0;
- const beat=(war?.5:.68)*(era===2?.86:era===3?.92:1);while(M.next<c.currentTime+.6){const t=M.next,st=M.step%8,bar=M.bar%8,ch=CHORDS[bar];
-  if(st===0){if(era===3){for(const k of ch)tone(AU.musG,'sawtooth',nf(k,0),t,beat*8.3,.011,{lp:1300,at:.7,vib:5});tone(AU.musG,'sawtooth',nf(ch[0],-2),t,beat*8,.02,{lp:300,at:.4})}
-   else if(era===2)tone(AU.musG,'sine',nf(ch[0],-2),t,beat*8,.02,{at:.4});
-   else{for(const k of [0,2])tone(AU.musG,'triangle',nf(ch[0],-1)*(k?1.5:1),t,beat*8.2,.018,{lp:600,at:.6});tone(AU.musG,'sine',nf(ch[0],-2),t,beat*8,.03,{at:.4})}}
-  if(era===2){/* oom-pah: tuba on the beat, horns off it */if(st%4===0)tone(AU.musG,'square',nf(ch[st===0?0:2],-2),t,beat*.9,.04,{lp:420,at:.02});else if(st%2===0)for(const k of ch)tone(AU.musG,'sawtooth',nf(k,0),t,beat*.45,.012,{lp:1500,at:.02})}
-  else if(era===3){if(st%2===0)tone(AU.musG,'triangle',nf(ch[(st/2)%3],-1),t,.3,.04,{lp:900,at:.004})}
-  else if(st%2===0||Math.random()<.35){const pick=st%2===0?ch[(st/2)%3]:ch[Math.floor(Math.random()*3)];if(era===1){const f=nf(pick,st<4?0:1),vv=st===0?.03:.02;tone(AU.musG,'sawtooth',f,t,.5,vv,{lp:4800,at:.002});tone(AU.musG,'square',f*2,t,.22,vv*.3,{lp:6000,at:.002})}else pluck(t,nf(pick,st<4?0:1),st===0?.045:.03,.8)}
-  if(M.phrase%2===1&&(st%2===0||Math.random()<.4)){M.deg=clamp(M.deg+[-2,-1,-1,0,1,1,2][Math.floor(Math.random()*7)],0,9);if(Math.random()<.5)M.deg=ch[Math.floor(Math.random()*3)]+(M.deg>5?7:0);
-   if(Math.random()<.85){if(era===2){tone(AU.musG,'sawtooth',nf(M.deg,1),t,beat*(st%2?.8:1.5),.022,{at:.03,vib:5.5,lp:2300});tone(AU.musG,'sawtooth',nf(M.deg,1)*1.004,t,beat*(st%2?.8:1.5),.01,{at:.03,lp:3200})}else if(era===3)tone(AU.musG,'sawtooth',nf(M.deg,0),t,beat*(st%2?1:1.9),.026,{at:.09,vib:5,lp:1500});else tone(AU.musG,'sine',nf(M.deg,1),t,beat*(st%2?.9:1.7),.032,{at:.04,vib:5.5,lp:3000})}}
-  if(st===0||st===4||(war&&st%2===0)){noiz(AU.musG,'lowpass',war?260:200,t,.18,war?.16:.09);tone(AU.musG,'sine',war?90:75,t,.18,war?.12:.07,{slide:45})}
-  if(war&&st%2===1)noiz(AU.musG,'bandpass',2400,t,.04,.04,{q:3});
-  if(era>=2&&(st%2===1||st===6)){noiz(AU.musG,'bandpass',1900,t,.07,era===2?.05:.035,{q:1.2});if(st===7&&bar%2===1)for(let k=1;k<4;k++)noiz(AU.musG,'bandpass',1900,t+k*beat/8,.04,.03,{q:1.2})}
+function warDrum(t,v){noiz(AU.musG,'lowpass',240,t,.22,v);tone(AU.musG,'sine',86,t,.24,v*.8,{slide:38})}
+function musLead(era,f,t,d,v){if(era===0){tone(AU.musG,'sawtooth',f,t,d,v,{lp:1100,at:.06});tone(AU.musG,'sawtooth',f*.5,t,d,v*.6,{lp:700,at:.08})}
+ else if(era===1){tone(AU.musG,'sawtooth',f*2,t,d,v*.8,{lp:2600,at:.02,vib:5});tone(AU.musG,'sawtooth',f,t,d,v*.6,{lp:1400,at:.04})}
+ else if(era===2){tone(AU.musG,'sawtooth',f*2,t,d,v*.7,{lp:2300,at:.03,vib:5.5});tone(AU.musG,'sawtooth',f*2.008,t,d,v*.35,{lp:3200,at:.03});tone(AU.musG,'square',f,t,d,v*.35,{lp:900,at:.03})}
+ else{tone(AU.musG,'sawtooth',f,t,d,v,{lp:1500,at:.09,vib:5});tone(AU.musG,'sawtooth',f*2.006,t,d,v*.45,{lp:2200,at:.1,vib:5});tone(AU.musG,'sawtooth',f*.5,t,d,v*.5,{lp:800,at:.1})}}
+function musTick(until,force){const c=AU.ctx;const off=typeof until==='number';if(!c||(!off&&(!AU.set.music||document.hidden)))return;const M=AU.mus;let war,era;
+ if(off){war=!!force.war;era=force.era|0}else{const lv=musEdge(c.currentTime+.05);war=lv>=2||!!(running&&typeof lastAtk!=='undefined'&&lastAtk&&S&&S.t-lastAtk.t<25);
+  const vp=running&&S&&typeof viewPhase==='function'?viewPhase():0;era=vp>=8?3:vp>=6?2:vp>=4?1:0}
+ const beat=(war?.46:.56)*(era===2?.92:1),end=off?until:c.currentTime+.6;while(M.next<end){const t=M.next,st=M.step%8,bar=M.bar%8,r=ROOTS[bar],ch=[r,r+2,r+4];
+  /* the ground under everything: a low fifth, held for the bar */
+  if(st===0){tone(AU.musG,'sawtooth',nf(r,-2),t,beat*4.1,.024,{lp:320,at:.3});tone(AU.musG,'triangle',nf(r+4,-2),t,beat*4.1,.014,{lp:500,at:.4});if(era===3)for(const k of ch)tone(AU.musG,'sawtooth',nf(k,0),t,beat*4.1,.008,{lp:1200,at:.6,vib:5})}
+  /* war drums: DUM . . DUM DUM . . . and more of them in a battle */
+  if(st===0||st===3||st===4)warDrum(t,st===0?(war?.2:.14):(war?.15:.1));else if(war&&(st===6||st===7))warDrum(t,.1);
+  if(st===2||st===6||(war&&st%2===1))noiz(AU.musG,'bandpass',2400,t,.05,war?.05:.035,{q:3});
+  if(era>=2){if(st===2||st===6||st===5)noiz(AU.musG,'bandpass',1900,t,.07,era===2?.05:.04,{q:1.2});if(st===7&&bar%2===1)for(let k=1;k<4;k++)noiz(AU.musG,'bandpass',1900,t+k*beat/8,.04,.03,{q:1.2})}
+  /* the middle of the band */
+  if(era===2){if(st%4===0)tone(AU.musG,'square',nf(ch[st===0?0:2],-2),t,beat*.9,.04,{lp:420,at:.02});else if(st%2===0)for(const k of ch)tone(AU.musG,'sawtooth',nf(k,0),t,beat*.4,.011,{lp:1500,at:.02})}
+  else if(era===3)tone(AU.musG,'triangle',nf(st%4===3?r+4:r,-1),t,beat*.4,st%2?.026:.04,{lp:800,at:.004});
+  else if(st%2===0||(war&&st!==7)){const pick=[r,r+4,r+2,r+4,r+7,r+4,r+2,r+4][st];if(era===1){const f=nf(pick,0),vv=st===0?.028:.018;tone(AU.musG,'sawtooth',f,t,.45,vv,{lp:4800,at:.002});tone(AU.musG,'square',f*2,t,.2,vv*.3,{lp:6000,at:.002})}else pluck(t,nf(pick,0),st===0?.042:.028,.7)}
+  /* the theme: every other time round in peace, always in a battle */
+  if(war||M.phrase%2===1){const n=THEME[bar][st];if(n)musLead(era,nf(n[0],0),t,n[1]*beat/2*.95,war?.034:.027)}
+  else if(st===0&&bar%4===0)musLead(era,nf(0,0),t,beat*1.8,.016);
   M.next+=beat/2;M.step++;if(M.step%8===0){M.bar++;if(M.bar%8===0)M.phrase++}}}
+/* test hook: render the music to samples without playing it. era 0-3, war true/false */
+window.__musTest=async(secs,era,war)=>{const sr=22050,c=new OfflineAudioContext(1,sr*secs,sr),save=AU.ctx,sn=AU.noise,sg=AU.musG,sm=AU.mus;const nb=c.createBuffer(1,sr,sr),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+ AU.ctx=c;AU.noise=nb;AU.musG=c.createGain();AU.musG.gain.value=.55;AU.musG.connect(c.destination);AU.mus={next:.1,bar:0,step:0,timer:0,deg:0,phrase:1};/* the live sound state is put back before the wait, so nothing else ever sees the offline one */try{musTick(secs-.5,{era,war})}finally{AU.ctx=save;AU.noise=sn;AU.musG=sg;AU.mus=sm}const buf=await c.startRendering();
+ const a=buf.getChannelData(0);let pk=0;for(let i=0;i<a.length;i++)pk=Math.max(pk,Math.abs(a[i]));return {pk,sr,a:Array.from(a,x=>Math.round(x*32767))}};
 window.__sfxTest=async()=>{const out={};const save=AU.ctx,sn=AU.noise;for(const k of Object.keys(SFX)){const c=new OfflineAudioContext(1,44100*3,44100);AU.ctx=c;const nb=c.createBuffer(1,c.sampleRate,c.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;AU.noise=nb;
  try{SFX[k](c.destination,0.01,1,1);const buf=await c.startRendering();const a=buf.getChannelData(0);let pk=0,ss=0,last=0;for(let i=0;i<a.length;i++){const q=Math.abs(a[i]);if(q>pk)pk=q;ss+=a[i]*a[i];if(q>.003)last=i}out[k]=[+pk.toFixed(2),+Math.sqrt(ss/a.length).toFixed(3),+(last/44100).toFixed(2)]}catch(e){out[k]='ERR '+e.message}}AU.ctx=save;AU.noise=sn;return out};

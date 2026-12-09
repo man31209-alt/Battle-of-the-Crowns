@@ -42,6 +42,8 @@ const { chromium } = require('playwright');
     t16: ["put('univ')",
       "(()=>{for(const b of blds){if(b.o!==0||!(b.built>=1)||!B[b.type].tech)continue;const id=B[b.type].tech.find(t=>techOk(P[0],t)&&!TECH[t].up&&afford(P[0],costOf(P[0],TECH[t].cost,'t',t)));if(!id)continue;sel=[b.id];panelDirty=true;lastSig='';renderPanel();const el=[...document.querySelectorAll('[data-a]')].find(e=>e.dataset.a.split(':').indexOf(id)>=0);if(!el)continue;const no=el.classList.contains('no');el.click();return 'research '+id+' at '+b.type+(no?' DISABLED':'')+' queue '+JSON.stringify(b.queue).slice(0,60)}return 'NO RESEARCH BUTTON'})()",
       "(()=>{let note=menu('embassy');const v=ents.get(m.v);const tc=blds.find(b=>b.o===1&&(b.type==='tc'||b.type==='castle'));for(let r=4;r<11;r++)for(let a=0;a<16;a++){const x=(tc.x+2+Math.cos(a)*r)|0,y=(tc.y+2+Math.sin(a)*r)|0;if(canPlace('embassy',x,y,0,true)){mkBld('embassy',0,x,y,true);return 'embassy '+(note||'menu ok')+' villager there '+!!(v&&Math.hypot(v.x-tc.x,v.y-tc.y)<14)}}return 'NOSPOT '+note})()"],
+    t18: ["put('fishpond')", "put('brickworks')", "put('guildhall')", "put('borderpost')",
+      "(()=>{const s=S.v134&&S.v134.sites[0];if(!s)return 'NO SITE';const us=units.filter(u=>u.o===0&&isSold33(u));if(!us.length)return 'NO SOLDIER';return 'go '+C(us.slice(0,1),s.x+.5,s.y+1.2)+' holder '+s.o})()"],
     t17: ["put('school')", "put('bakery')", "put('palace')",
       "(()=>{const h=blds.find(b=>b.o===0&&b.type==='market'&&b.built>=1);if(!h)return 'NO MARKET';if(h.queue.some(q=>q.u==='watchman'))return 'training';sel=[h.id];panelDirty=true;lastSig='';renderPanel();const el=document.querySelector('[data-a=\"train:watchman\"]');if(!el)return 'NO BUTTON';el.click();return 'queued '+h.queue.length})()",
       "(()=>{const u=ents.get(m.spy);if(!u)return 'NO SPY';sel=[u.id];panelDirty=true;lastSig='';renderPanel();const el=document.querySelector('[data-a=\"v120:ab.forge\"]');if(!el)return 'NO BUTTON near '+units.filter(e=>e.o===1&&Math.hypot(e.x-u.x,e.y-u.y)<7).length;el.click();return 'forged '+units.filter(e=>e.o===1&&e.x33f>S.t).length})()",
@@ -70,7 +72,7 @@ const { chromium } = require('playwright');
       let st = await X('S.mission?S.mission.step:-1'); if (st !== s) { notes.push('step ' + s + ' was already past (' + st + ')'); }
       let note = ''; let done = false;
       for (let tries = 0; tries < 40 && !done; tries++) {
-        if (tries === 0 || (id === 't13' && s >= 2 && tries % 3 === 0) || ((id === 't14' || id === 't15' || id === 't16' || id === 't17') && tries % 3 === 0) || (id + s === 't111' && tries % 10 === 0) || (id === 't10' && (s === 2 || tries % 3 === 0)) || id + s === 't33' || ((id + s === 't10' || id + s === 't21' || id + s === 't70') && tries % 4 === 0)) { try { note = await X(cmd + ACT[id][s]) } catch (e) { note = 'ERR ' + String(e).slice(0, 200) } }
+        if (tries === 0 || (id === 't13' && s >= 2 && tries % 3 === 0) || ((id === 't14' || id === 't15' || id === 't16' || id === 't17' || id === 't18') && tries % 3 === 0) || (id + s === 't111' && tries % 10 === 0) || (id === 't10' && (s === 2 || tries % 3 === 0)) || id + s === 't33' || ((id + s === 't10' || id + s === 't21' || id + s === 't70') && tries % 4 === 0)) { try { note = await X(cmd + ACT[id][s]) } catch (e) { note = 'ERR ' + String(e).slice(0, 200) } }
         await p.evaluate(() => { __boc.X('paused=false'); __boc.fast(60) });
         done = !(await X('running')) || (await X('S.mission.step')) > s;
       }

@@ -35,18 +35,30 @@ function spaceEmbed(){if(!S||S.space||S.editor||!running)return false;const E=W,
  d.ter=ter2.join('');d.el=el2.join('');d.cl=cl2.join('');d.rt=rt2.join('');d.tk=tk2.join('');d.ex=ex2.join('');d.ra=ra2;d.W=d.H=W2;
  d.S.space={E,r:lay,view:0,fl:[],st:{},t0:S.t,nid:1};const keep={sel:sel.slice(),sp:S.speed,paused:typeof paused!=='undefined'?paused:false};
  try{const cv=d.S&&d.S.v121&&d.S.v121.caves;if(cv)for(const c of cv)if(c&&c.m!=null)c.m=Math.floor(c.m/E)*W2+c.m%E}catch(e){}
- if(!loadData(d))return false;sel=keep.sel.filter(id=>ents.has(id));lastSig='';panelDirty=true;wldA=null;spUse();return true}
+ spKeep=1;let ok34=false;try{ok34=loadData(d)}finally{spKeep=0}if(!ok34)return false;sel=keep.sel.filter(id=>ents.has(id));lastSig='';panelDirty=true;wldA=null;spUse();return true}
 /* v132: every world has its own ground picture, painted the first time it is looked at. One picture of the whole map would be far too large for a phone now that the Moon and Mars are as big as Earth. */
 const GC0=groundCv,SP_GPX=2400;let spGC=[],spGCfor=null;
+/* v134: while the Moon and Mars are being added (spKeep) Earth's ground picture is kept as it is, and the icons are not redrawn: both are unchanged, and repainting them froze the game for seconds */
+let spKeep=0,gLazy=null;
+function spG3(k){return k?SP_GPX:(spGcv(0).g3||3072)}
 function spGcv(k){if(spGCfor!==S.space){spGC=[];spGCfor=S.space}return spGC[k]||(spGC[k]={cv:k===0?GC0:document.createElement('canvas'),ok:0})}
-function spPaint(k,seed,rc){const r=S.space.r[k],e=spGcv(k),b0=S.biome,g0=[GTEX.grass,GTEX.dirt,GTEX.sand],c0=groundCv,o0=gOrg;groundCv=e.cv;gOrg=[r[0],r[1],r[2],k?SP_GPX:3072];
+function spPaint(k,seed,rc){const r=S.space.r[k],e=spGcv(k),b0=S.biome,g0=[GTEX.grass,GTEX.dirt,GTEX.sand],c0=groundCv,o0=gOrg;groundCv=e.cv;gOrg=[r[0],r[1],r[2],spG3(k)];
  try{if(k){S.biome=WORLDS[k].bio;const tx=GTEX[S.biome];if(tx)GTEX.grass=GTEX.dirt=GTEX.sand=tx}rg0(seed,e.ok?rc:null);e.ok=1}finally{S.biome=b0;GTEX.grass=g0[0];GTEX.dirt=g0[1];GTEX.sand=g0[2];groundCv=c0;gOrg=o0}}
 /* show the ground of the world being looked at */
-function spUse(){if(!spOn())return;const k=S.space.view|0,r=S.space.r[k]||S.space.r[0],e=spGcv(k);if(!e.ok)spPaint(k,S.seed);if(groundCv!==e.cv||!gOrg||gOrg[0]!==r[0]||gOrg[1]!==r[1]){groundCv=e.cv;gOrg=[r[0],r[1],r[2],k?SP_GPX:3072]}}
-const rg0=renderGround;renderGround=function(seed,rc){if(!spOn()){if(gOrg||groundCv!==GC0){gOrg=null;groundCv=GC0}return rg0(seed,rc)}
- if(!rc){spGcv(0);for(const e of spGC)if(e)e.ok=0;spUse();return}
+function spUse(now){if(!spOn())return;const k=S.space.view|0,r=S.space.r[k]||S.space.r[0],e=spGcv(k);if(!e.ok){if(now||!running)spPaint(k,S.seed);else spLazy(k,1)}if(groundCv!==e.cv||!gOrg||gOrg[0]!==r[0]||gOrg[1]!==r[1]||gOrg[3]!==spG3(k)){groundCv=e.cv;gOrg=[r[0],r[1],r[2],spG3(k)]}}
+/* v134: painting a whole world's ground takes seconds on a phone, so during play it is done a few squares per frame, nearest the camera first. spLazy queues a world (first=1: its picture does not exist yet, so it starts as flat ground colour); groundAll queues everything that is already painted; groundStep runs once a frame. */
+function gBlocks(x0,y0,q){const o=[],Bk=8;for(let y=0;y<q;y+=Bk)for(let x=0;x<q;x+=Bk)o.push([x0+x,y0+y,x0+Math.min(q,x+Bk)-1,y0+Math.min(q,y+Bk)-1]);return o}
+function spLazy(k,first){const r=S.space.r[k],e=spGcv(k);if(first){const gw=r[2]*Math.max(6,Math.min(20,Math.floor(spG3(k)/r[2])));e.cv.width=gw;e.cv.height=gw;const g=e.cv.getContext('2d'),bm=BIOME[k?WORLDS[k].bio:S.biome],c=bm&&bm.g?bm.g:[90,90,90];g.fillStyle='rgb('+(c[0]|0)+','+(c[1]|0)+','+(c[2]|0)+')';g.fillRect(0,0,gw,gw);e.ok=1}e.q=gBlocks(r[0],r[1],r[2])}
+function groundAll(){if(!S||typeof renderGround!=='function')return;if(!running||S.editor){renderGround(S.seed);return}
+ if(spOn()){for(let k=0;k<S.space.r.length;k++)if(spGcv(k).ok)spLazy(k,0);return}
+ const S2=Math.max(10,Math.min(20,Math.floor(3072/W)));if(gOrg||groundCv!==GC0||GC0.width!==W*S2){renderGround(S.seed);return}gLazy={q:gBlocks(0,0,W),S};}
+function groundStep(){if(!S||!running||S.editor)return;let e=null,k=0;if(spOn()){k=S.space.view|0;e=spGcv(k);if(!e.ok||!e.q||!e.q.length)return}else{if(!gLazy||gLazy.S!==S||!gLazy.q.length){gLazy=null;return}e=gLazy}
+ const cx=cam.x+VW/cam.z/2,cy=cam.y+VH/cam.z/2,tx=(cx/HW+cy/HH)/2,ty=(cy/HH-cx/HW)/2,t0=performance.now(),Q=e.q;
+ do{let bi=0,bd=1e9;for(let i=0;i<Q.length;i++){const q=Q[i],d=Math.abs(q[0]+4-tx)+Math.abs(q[1]+4-ty);if(d<bd){bd=d;bi=i}}const q=Q[bi];Q[bi]=Q[Q.length-1];Q.pop();if(e===gLazy)rg0(S.seed,q);else spPaint(k,S.seed,q)}while(Q.length&&performance.now()-t0<7)}
+const rg0=renderGround;renderGround=function(seed,rc){const hadQ=!rc&&!!gLazy;if(!rc)gLazy=null;if(!spOn()){if(gOrg||groundCv!==GC0){gOrg=null;groundCv=GC0}return rg0(seed,rc)}
+ if(!rc){const e0=spGcv(0);for(const e of spGC)if(e){e.ok=0;e.q=null}/* the Moon has just been added: Earth's picture is already right, at the scale it was painted */if(spKeep&&GC0.width>0&&GC0.width%S.space.r[0][2]===0){e0.ok=1;e0.g3=GC0.width;if(hadQ)spLazy(0,0);/* the town-dirt mask is laid out by map width, which has just changed */dirtM=new Uint8Array(N);for(const b of blds){if(b.type!=='tc')continue;const c=[b.x+2,b.y+2];for(let y=Math.max(0,c[1]-8);y<Math.min(H,c[1]+8);y++)for(let x=Math.max(0,c[0]-8);x<Math.min(W,c[0]+8);x++)if(Math.hypot(x+.5-c[0],y+.5-c[1])<6.6)dirtM[y*W+x]=1}}spUse(1);return}
  for(let k=0;k<S.space.r.length;k++){const e=spGcv(k);if(!e.ok)continue;const r=S.space.r[k];if(rc[0]<=r[0]+r[2]&&rc[2]>=r[0]-1&&rc[1]<=r[1]+r[2]&&rc[3]>=r[1]-1)spPaint(k,seed,rc)}};
-function spGround(){if(!spOn())return;for(let k=1;k<S.space.r.length;k++)spGcv(k).ok=0;spUse()}
+function spGround(){if(!spOn())return;if(running&&!S.editor){for(let k=1;k<S.space.r.length;k++)if(spGcv(k).ok)spLazy(k,0);return}for(let k=1;k<S.space.r.length;k++)spGcv(k).ok=0;spUse()}
 spMiniCol=i=>{const a=wld(),k=a?a[i]:0;return k===1?[150,150,158]:k===2?[190,108,74]:k===SP_VOID?[6,7,12]:(S.biome==='desert'?[188,164,108]:S.biome==='snow'?[214,220,228]:[96,132,58])};
 /* ---- looking at a world ---- */
 function spView(k){if(!spOn())return;k=clamp(k|0,0,S.space.r.length-1);if(S.space.view===k)return;const st=S.space.cams||(S.space.cams={});st[S.space.view]={x:cam.x,y:cam.y};S.space.view=k;spUse();const c=st[k];if(c){cam.x=c.x;cam.y=c.y;clampCam()}else{const home=spHome(0,k),r=S.space.r[k];if(home)cz0(home.x,home.y);else cz0(r[0]+r[2]/2,r[1]+r[2]/2)}sel=[];lastSig='';panelDirty=true;spBtn()}
