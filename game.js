@@ -7834,10 +7834,10 @@ function swGen(v){v.swDone=1;if(S.mission||S.tut||S.hb||S.editor)return;const wa
  for(let k=0;k<900&&v.sw.length<want;k++){const x=3+((Math.random()*(E-6))|0),y=3+((Math.random()*(Math.min(H,E)-6))|0);let ok=true;for(let dy=-2;dy<=2&&ok;dy++)for(let dx=-2;dx<=2;dx++){const i=(y+dy)*W+x+dx;if(ter[i]!==1||occ[i]){ok=false;break}}if(!ok||v.sw.some(w=>Math.hypot(w.x-x,w.y-y)<14))continue;v.sw.push({id:S.nid++,x:x+.5,y:y+.5,g:300+((Math.random()*6)|0)*50,t:S.t,tr:1})}}
 function salv35Tick(v){if(v.sw.length)v.sw=v.sw.filter(w=>w.tr||w.by||S.t-w.t<900);for(const w of v.sw)if(w.by){const a=ents.get(w.by);if(!a||a.dead||!ud(a).salv){w.by=0;w.n=0}}
  if(!v.sw.length)return;for(const u of units){if(!ud(u).salv||u.dead||u.gar)continue;let w=v.sw.find(q=>q.by===u.id);
-  if(!w){if(u.task)continue;let bd=30;for(const q of v.sw){if(q.by)continue;const d=Math.hypot(q.x-u.x,q.y-u.y);if(d<bd){bd=d;w=q}}if(!w)continue;w.by=u.id;w.n=0}
-  const d=Math.hypot(w.x-u.x,w.y-u.y);if(d<=1.9){if(u.task&&u.task.k==='move'&&Math.hypot(u.task.x-w.x,u.task.y-w.y)<2){u.task=null;u.path=null}w.n=(w.n||0)+1;if(Math.random()<.5)fx.push({k:'ring',x:w.x,y:w.y,t:0,life:.6,c:'#bfe6ff'});
+  if(!w){if(u.task)continue;let bd=30;for(const q of v.sw){if(q.by||q.sk===u.id)continue;const d=Math.hypot(q.x-u.x,q.y-u.y);if(d<bd){bd=d;w=q}}if(!w)continue;w.by=u.id;w.n=0}
+  const d=Math.hypot(w.x-u.x,w.y-u.y);if(d<=1.9){w.f=0;if(u.task&&u.task.k==='move'&&Math.hypot(u.task.x-w.x,u.task.y-w.y)<2){u.task=null;u.path=null}w.n=(w.n||0)+1;if(Math.random()<.5)fx.push({k:'ring',x:w.x,y:w.y,t:0,life:.6,c:'#bfe6ff'});
    if(w.n>=SALV35){const p=P[u.o];p.res.gold+=w.g;if(p.st)p.st.gath=(p.st.gath||0)+w.g;if(u.o===0&&S.mission&&S.mission.did)S.mission.did.salv=1;v.sw.splice(v.sw.indexOf(w),1);if(u.o===0&&!p.ai){toast((w.tr?'Treasure from an old wreck: +':'Salvage brought up: +')+w.g+' gold.','good',{x:w.x,y:w.y});sfx('ready')}}}
-  else if(!u.task){/* gone a long way off on other orders: give the wreck up */if(d>45){w.by=0;w.n=0;continue}u.task={k:'move',x:w.x,y:w.y};u.path=null}}}
+  else if(!u.task){/* gone a long way off on other orders, or no way through by sea (a wreck in a lake): give the wreck up */w.f=(w.f||0)+1;if(d>45||w.f>5){w.by=0;w.n=0;if(w.f>5)w.sk=u.id;w.f=0;continue}u.task={k:'move',x:w.x,y:w.y};u.path=null}}}
 
 function v135Tick(){if(!S||S.editor)return;const v=v35();if(S.space){if(!S.space.ruin)ruinGen(v);if(!S.space.tb)tubeGen(v);ruin35Tick(v)}if(v.arts.length||Object.keys(v.al).length)art35Tick(v);
  if(!v.swDone&&S.t>.4)swGen(v);salv35Tick(v);pipe35Tick();for(const p of P)if(p&&p.alive!==false&&own35(p.i,'observ'))lore35(p.i,.05);

@@ -91,9 +91,9 @@ const part = process.argv[2] || 'a';
     ok('Mars: greenhouse is in the Colony tab', await p.evaluate(() => !!document.querySelector('[data-a="build:greenhouse"]')));
     const as = await X(`(()=>{const t=blds.find(b=>b.o===0&&b.type==='tc'),s=spSpot(t.x+6,t.y+6,0),u=mkUnit('astro',0,s.x,s.y);u.w0=0;spView(0);centerOn(u.x,u.y);sel=[u.id];tab='eco';panelDirty=true;lastSig='';renderPanel();return u.id})()`); await p.waitForTimeout(250);
     const et = await p.evaluate(() => [...document.querySelectorAll('#acts .tabs button')].map(e => e.textContent));
-    ok('Earth: an Astronaut opens Economy, Military, Defense', et.join() === 'Economy,Military,Defense' && await p.evaluate(() => !!document.querySelector('[data-a="build:house"]') && !document.querySelector('[data-a="build:hab"]')), et);
+    ok('Earth: an Astronaut opens Economy, Military, Defense', et.join() === 'Economy,Military,Defense,Decor' && await p.evaluate(() => !!document.querySelector('[data-a="build:house"]') && !document.querySelector('[data-a="build:hab"]')), et);
     await X(`(()=>{const v=units.find(u=>u.o===0&&ud(u).tag==='vil');sel=[v.id];panelDirty=true;lastSig='';renderPanel()})()`); await p.waitForTimeout(250);
-    ok('Earth: a villager is unchanged', await p.evaluate(() => [...document.querySelectorAll('#acts .tabs button')].map(e => e.textContent).join() === 'Economy,Military,Defense' && !!document.querySelector('[data-a="build:house"]')));
+    ok('Earth: a villager is unchanged', await p.evaluate(() => [...document.querySelectorAll('#acts .tabs button')].map(e => e.textContent).join() === 'Economy,Military,Defense,Decor' && !!document.querySelector('[data-a="build:house"]')));
     /* drag-laying a track and a wall on the Moon through the real placing code */
     await X(`(()=>{const u=ents.get(${wb});spView(1);centerOn(u.x,u.y);sel=[u.id];panelDirty=true;lastSig='';renderPanel()})()`);
     for (const t of ['sptrack', 'spwall']) {
