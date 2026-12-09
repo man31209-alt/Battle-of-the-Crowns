@@ -1646,3 +1646,4 @@ v133  3 paintings (university, embassy, volcano)  ~$0.16
 v133b 3 paintings (jungle trees)  ~$0.16
 v133 part 2 (gen133b.sh): 8 buildings (school, bakery, vault, palace x4, siege camp), 2 units front and back, 3 ruin blocks = 15 images, about $0.75
 v134 (gen134.sh): 6 buildings (scrap yard, fish pond, brickworks, guildhall, border post, sound mirror), 2 sacred sites, victory garden = 9 images, about $0.48
+v135 (gen135.sh): 2 Mars ruins, 2 lava tube mouths, artefact, sea wreck, observatory, 5 decorations, salvage ship front and back = 14 images, about $0.75
