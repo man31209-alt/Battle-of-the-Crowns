@@ -18,8 +18,8 @@ function SHOREFX(){if(!S||(typeof SETS!=='undefined'&&SETS.gfx===0))return;const
   ctx.strokeStyle=pass?`rgba(240,250,255,${.22+.1*Math.sin(TT*1.3)})`:'rgba(245,250,250,.55)';ctx.lineWidth=pass?1.2:2.2;ctx.stroke()}}
 
 /* fine ground detail: a world-space texture of grass blades / sand grain, masked to land */
-let gdC=null,gdP=null,gdBiome=null,landCv=null,landFor=null;
-function landMaskCv(){if(landCv&&landFor===ter&&(S.t|0)%30!==1)return landCv;landFor=ter;landCv=landCv||document.createElement('canvas');landCv.width=W;landCv.height=H;const g=landCv.getContext('2d');const id=g.createImageData(W,H);
+let gdC=null,gdP=null,gdBiome=null,landCv=null,landFor=null,landT=-1;
+function landMaskCv(){if(landCv&&landFor===ter&&((S.t|0)%30!==1||landT===(S.t|0)))return landCv;landFor=ter;landT=S.t|0;landCv=landCv||document.createElement('canvas');landCv.width=W;landCv.height=H;const g=landCv.getContext('2d');const id=g.createImageData(W,H);
  for(let i=0;i<N;i++){const t=ter[i];id.data[i*4+3]=t===1||t===4?0:t===2?90:t===3?160:dirtM&&dirtM[i]?60:255}g.putImageData(id,0,0);return landCv}
 function gdPattern(){if(gdP&&gdBiome===S.biome)return gdP;gdBiome=S.biome;const c=document.createElement('canvas');c.width=c.height=96;const g=c.getContext('2d');const R=mulberry(4242);
  const pal={temp:['rgba(18,40,8,.34)','rgba(190,225,120,.22)','rgba(60,90,30,.28)'],steppe:['rgba(60,50,10,.3)','rgba(240,230,150,.22)','rgba(110,100,40,.26)'],desert:['rgba(90,60,30,.22)','rgba(255,240,200,.22)','rgba(150,110,60,.2)'],snow:['rgba(120,140,170,.22)','rgba(255,255,255,.4)','rgba(170,185,205,.2)']}[S.biome]||['rgba(18,40,8,.34)','rgba(190,225,120,.22)','rgba(60,90,30,.28)'];

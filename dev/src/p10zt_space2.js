@@ -117,7 +117,7 @@ function spSkyDraw(){const v=S.space.view|0,r=VR(),a=PJ(r[0],r[1],0),b=PJ(r[0]+r
   /* where the spy satellite says a rocket is bound */for(const f of S.space.fl)if(f.spy&&!f.dn){const p=PJ(f.x1,f.y1,0);if(!cull(p[0],p[1],80))continue;ctx.save();ctx.strokeStyle='rgba(255,90,60,'+(.5+.4*Math.sin(S.t*6))+')';ctx.lineWidth=2;ctx.setLineDash([6,5]);ctx.beginPath();ctx.ellipse(p[0],p[1],44,22,0,0,7);ctx.stroke();ctx.restore()}}
  return d0(cull,showAll)}}
 /* the sky, the night and the lift-off window go on top of the fog of war */
-{const g0=GRADE;GRADE=function(){if(S&&S.space&&!S.editor&&running){try{spSkyDraw()}catch(e){}}return g0.apply(this,arguments)}}
+{const g0=GRADE;GRADE=function(){try{groundStep()}catch(e){}if(S&&S.space&&!S.editor&&running){try{spSkyDraw()}catch(e){}}return g0.apply(this,arguments)}}
 /* icons */
 {const m0=makeIcons;makeIcons=function(...a){const r=m0.apply(this,a);try{const mk=(k,f)=>{ICON[k]=iconCanvas(g=>{g.strokeStyle='#f6ecd5';g.fillStyle='#f6ecd5';g.lineWidth=4;g.lineCap='round';g.lineJoin='round';f(g)},['#3a4a5a','#1a2430'])};
  mk('o_pod',g=>{g.beginPath();g.moveTo(22,14);g.lineTo(42,14);g.lineTo(46,36);g.quadraticCurveTo(32,52,18,36);g.closePath();g.fill();g.beginPath();g.moveTo(24,48);g.lineTo(20,58);g.moveTo(32,52);g.lineTo(32,60);g.moveTo(40,48);g.lineTo(44,58);g.stroke()});

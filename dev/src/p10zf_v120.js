@@ -128,7 +128,7 @@ let groundDirty120=0;
 /* v128: a changed tile repaints only its own patch of ground. Repainting the whole map for every felled tree was the freeze behind the bulldozer. */
 let groundRc=[];
 function groundMark(x,y,pad){const r=[x-pad,y-pad,x+pad,y+pad];for(let k=0;k<groundRc.length;k++){const q=groundRc[k];if(r[0]<=q[2]+1&&r[2]>=q[0]-1&&r[1]<=q[3]+1&&r[3]>=q[1]-1){q[0]=Math.min(q[0],r[0]);q[1]=Math.min(q[1],r[1]);q[2]=Math.max(q[2],r[2]);q[3]=Math.max(q[3],r[3]);return}}groundRc.push(r)}
-function groundFlush(){if(typeof renderGround!=='function')return;if(groundDirty120){groundDirty120=0;groundRc=[];renderGround(S.seed);return}if(!groundRc.length)return;const rc=groundRc;groundRc=[];let a=0;for(const q of rc)a+=(q[2]-q[0]+1)*(q[3]-q[1]+1);if(a>W*H*.35){renderGround(S.seed);return}for(const q of rc)renderGround(S.seed,q)}
+function groundFlush(){if(typeof renderGround!=='function')return;if(groundDirty120){groundDirty120=0;groundRc=[];groundAll();return}if(!groundRc.length)return;const rc=groundRc;groundRc=[];let a=0;for(const q of rc)a+=(q[2]-q[0]+1)*(q[3]-q[1]+1);if(a>W*H*.35){groundAll();return}for(const q of rc)renderGround(S.seed,q)}
 
 /* ---- canals and dams ---- */
 /* x,y given: the ground there changed (a canal); without them only the crossings changed (a bridge, a flood) and the ground painting is untouched */
