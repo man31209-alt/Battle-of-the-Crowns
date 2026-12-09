@@ -45,7 +45,7 @@ const part = process.argv[2] || 'a';
     ok('Pipeline: a line can be laid from refinery to depot', rf > 0 && fd > 0 && line[0] && line[1] > 0, line);
     await X(`P[0].res.oil=0;1`); await run(40); const joined = await X(`ents.get(${rf}).x35p`);
     await X(`P[0].res.oil=0;1`); await run(200); const oilP = await X(`P[0].res.oil`);
-    const cut = await X(`(()=>{const q=blds.filter(b=>b.type==='pipe');kill(q[(q.length/2)|0],1);return q.length})()`); await run(40); const j2 = await X(`ents.get(${rf}).x35p`);
+    const cut = await X(`(()=>{const q=blds.filter(b=>b.type==='pipe'&&b.o===0);kill(q[(q.length/2)|0],1);return q.length})()`); await run(40); const j2 = await X(`ents.get(${rf}).x35p`);
     await X(`P[0].res.oil=0;1`); await run(200); const oil0 = await X(`P[0].res.oil`);
     ok('Pipeline: a joined refinery pumps half as much oil again', joined === 1 && oil0 > 3 && oilP / oil0 > 1.4 && oilP / oil0 < 1.6, [oil0, oilP]);
     ok('Pipeline: breaking one piece cuts it', j2 === 0, cut);
@@ -68,15 +68,15 @@ const part = process.argv[2] || 'a';
       const g0 = await X(`(()=>{const u=mkUnit('ironclad',1,${sea[0]}+.5,${sea[1]}+.5);kill(u,0);const u2=mkUnit('fishboat',1,${sea[0]}+1.5,${sea[1]}+.5);kill(u2,0);return JSON.stringify(S.v135.sw.map(w=>w.g))})()`);
       const want = await X(`Math.round(((U.ironclad.cost.wood||0)+(U.ironclad.cost.gold||0))*.3)`);
       ok('Shipwrecks: a sunk warship leaves a wreck worth three tenths of its cost; a fishing boat leaves none', g0 === JSON.stringify([want]), [g0, want]);
-      const sv = await X(`(()=>{const u=mkUnit('salvage',0,${sea[0]}+2.5,${sea[1]}+2.5);u.hp=uMaxHp(u);return u.id})()`); await X(`P[0].res.gold=1000;1`); await run(20 * 14);
+      await X(`setTruce(0,1,9999);1`); /* the rival's navy must not sink the test ship */ const sv = await X(`(()=>{const u=mkUnit('salvage',0,${sea[0]}+2.5,${sea[1]}+2.5);u.hp=uMaxHp(u);return u.id})()`); await X(`P[0].res.gold=1000;1`); await run(20 * 14);
       const g1 = await X(`P[0].res.gold`); ok('Salvage Ship: steams to the wreck by itself and brings up the gold', g1 - 1000 >= want && g1 - 1000 < want + 15 && (await X(`S.v135.sw.length`)) === 0, [g1, want]);
       ok('Salvage Ship: trained at the dock from the Industrial age', await X(`trainList(blds.find(b=>b.type==='dock')||{type:'dock',o:0}).indexOf('salvage')>=0||ERA_TRAIN.dock.some(q=>q[1].indexOf('salvage')>=0)`));
       await X(`(()=>{const u=mkUnit('ironclad',1,${sea[0]}+.5,${sea[1]}+.5);kill(u,0)})()`);
     }
     /* save and load */
-    await X(`ents.get(${ob}).x35t=S.t+99;1`); const before = await X(`JSON.stringify([S.v135.sw.length,blds.filter(b=>B[b.type].deco).length,blds.filter(b=>b.type==='pipe').length])`);
+    await X(`ents.get(${ob}).x35t=S.t+99;1`); const before = await X(`JSON.stringify([S.v135.sw.length,blds.filter(b=>B[b.type].deco).length,blds.filter(b=>b.type==='pipe'&&b.o===0).length])`);
     const sv0 = await X(`JSON.stringify(saveData())`); await X(`S.v135.sw=[];S.v135.tubes=[];S.v135.al={};1`); const okL = await X(`loadData(JSON.parse(${JSON.stringify(sv0)}))!==false`); await X(`paused=false;1`); await run(40);
-    const after = await X(`JSON.stringify([S.v135.sw.length,blds.filter(b=>B[b.type].deco).length,blds.filter(b=>b.type==='pipe').length])`);
+    const after = await X(`JSON.stringify([S.v135.sw.length,blds.filter(b=>B[b.type].deco).length,blds.filter(b=>b.type==='pipe'&&b.o===0).length])`);
     ok('Save and load keep wrecks, decorations, pipes and the telescope timer', okL && before === after && (await X(`(blds.find(b=>b.type==='observ').x35t||0)>S.t+50`)), [before, after, okL, await X(`[blds.find(b=>b.type==='observ').x35t,S.t]`)]);
   }
 
