@@ -29,8 +29,8 @@ function why34(t,x,y,o){const d=B[t];if(d.pond){const n=blds.filter(b=>b.o===o&&
 /* ---- Guildhall: masters of a trade; Brickworks: stone back and quicker repairs ---- */
 function trade34(u,k){if(ud(u).tag!=='vil')return 1;if(u.g34k!==k){u.g34k=k;u.g34t=S.t;return 1}return isMaster34(u)?1.2:1}
 {const g0=gRate;gRate=function(u,k){return g0(u,k)*trade34(u,k)};
- const d0=doBuild;doBuild=function(u,t,dt){const b=ents.get(t.id);if(b&&!b.dead&&b.o===u.o&&rectDist(u.x,u.y,b.x,b.y,b.w,b.h)<=.85){let m=trade34(u,'build');if(b.built>=1&&has34(u.o,'brickworks'))m*=1.5;dt*=m}return d0(u,t,dt)};
- const o0=onBuilt;onBuilt=function(b,silent){o0(b,silent);if(!silent&&b.o>=0&&P[b.o]&&has34(b.o,'brickworks')){const st=B[b.type].cost&&B[b.type].cost.stone;if(st>0)P[b.o].res.stone+=st*.2}};
+ const d0=doBuild;doBuild=function(u,t,dt){const b=ents.get(t.id);if(b&&!b.dead&&b.o===u.o&&(rectDist(u.x,u.y,b.x,b.y,b.w,b.h)<=.85||/* a wall in the water is worked from its shore spot */(seaWallT(b.type)&&seaB(b)&&t.spId===b.id&&t.sp&&Math.hypot(u.x-t.sp.x,u.y-t.sp.y)<.9))){let m=trade34(u,'build');if(b.built>=1&&has34(u.o,'brickworks'))m*=1.5;dt*=m}return d0(u,t,dt)};
+ const o0=onBuilt;onBuilt=function(b,silent){o0(b,silent);if(!silent&&b.o>=0&&P[b.o]&&has34(b.o,'brickworks')){const c34=seaCost(b.type,b.x,b.y),st=c34&&c34.stone;/* what was really charged: a wall in the water costs double */if(st>0)P[b.o].res.stone+=st*.2}};
  const t0=unitTitle;unitTitle=function(u){const s=t0(u);const k=u.task&&u.task.k;return u.o===0&&k&&isMaster34(u)&&ud(u).tag==='vil'&&!u.nm&&(k==='build'?u.g34k==='build':(k==='gather'||k==='field'||k==='hunt')&&u.g34k!=='build')?'Master '+s:s}}
 
 /* ---- once a second: who owns what; ponds, gardens and the scrap drive ---- */
@@ -43,7 +43,7 @@ function scrap34Tick(v){const W3=typeof v30==='function'?v30():null;if(!W3||!W3.
   W3.wrecks.splice(W3.wrecks.indexOf(best),1);b.x34t=S.t+6;const p=P[b.o];p.res.iron=(p.res.iron||0)+25;fx.push({k:'smoke',x:best.x,y:best.y,t:0,life:1,s:.8});if(b.o===0&&!p.ai&&!(v.scT>S.t)){v.scT=S.t+45;toast('The scrap yard has broken up a wreck: 25 iron.','good',{x:best.x,y:best.y})}}}
 
 /* ---- Border Posts ---- */
-function border34Tick(v){for(const b of blds){if(!B[b.type].bp||b.dead||b.built<1||(b.x34w||0)>S.t)continue;const cx=b.x+.5,cy=b.y+.5;let e=null,n=0;for(const u of units){if(u.o<0||u.o===b.o||u.dead||u.gar||!isSold33(u)||allied33(b.o,u.o))continue;if(Math.abs(u.x-cx)>5||Math.abs(u.y-cy)>5||Math.hypot(u.x-cx,u.y-cy)>5)continue;if(U[u.type].sneak&&!(u.exposed>S.t)||u.hid)continue;n++;if(!e)e=u}
+function border34Tick(v){for(const b of blds){if(!B[b.type].bp||b.dead||b.built<1||(b.x34w||0)>S.t)continue;const cx=b.x+.5,cy=b.y+.5;let e=null,n=0;for(const u of units){if(u.o<0||u.o===b.o||u.dead||u.gar||!isSold33(u)||allied33(b.o,u.o))continue;if(Math.abs(u.x-cx)>5||Math.abs(u.y-cy)>5||Math.hypot(u.x-cx,u.y-cy)>5)continue;if(U[u.type].sneak&&!(u.exposed>S.t)||u.hid>S.t)continue;n++;if(!e)e=u}
   if(!e)continue;b.x34w=S.t+45;const war=isEnemy(b.o,e.o),at={x:e.x,y:e.y},po=P[b.o],pe=P[e.o];
   if(b.o===0&&!po.ai){let msg=`Border post: soldiers of the ${pe.civN} have crossed our border ${where(e.x,e.y)}.`;if(!war&&pe.ai){const g=Math.min(25,Math.floor(Math.max(0,pe.res.gold)));if(g>0){pe.res.gold-=g;po.res.gold+=g;msg+=` We are at peace with them, so their leader sends ${g} gold in apology.`}}toast(msg,war?'bad':'',at);pings.push({x:e.x,y:e.y,t:S.t})}
   else if(po.ai&&po.alive!==false){if(!war){if(e.o===0&&!pe.ai){chatAdd(po,-6);toast(`The ${po.civN} protest: your soldiers have crossed their border post. They think the less of you for it.`,'bad',at)}}
@@ -65,7 +65,7 @@ function site34Tick(v){for(let i=0;i<v.sites.length;i++){const s=v.sites[i],cx=s
   if(s.o<0||s.c)continue;const p=P[s.o];if(!p||p.alive===false){s.o=-1;continue}
   if(s.k==='gold')p.res.gold+=.4;
   else if(s.k==='heal'){for(const u of units){if(u.o!==s.o||u.dead||u.gar||!isSold33(u))continue;const mx=uMaxHp(u);if(u.hp<mx)u.hp=Math.min(mx,u.hp+Math.max(.2,mx*.004))}}
-  else if(s.k==='lore'){for(const b of blds){if(b.o!==s.o||b.dead||b.built<1||!b.queue||!b.queue.length)continue;const q=b.queue[0];if(q&&q.t&&TECH[q.t]&&q.p<TECH[q.t].tm)q.p+=.15}}}}
+  else if(s.k==='lore'){for(const b of blds){if(b.o!==s.o||b.dead||b.built<1||!b.queue||!b.queue.length)continue;/* the research in hand: the head of the queue, or with a University the first research behind a unit in training */const q=b.queue[0].t?b.queue[0]:(typeof univMul==='function'&&univMul(b.o)>1?b.queue.find(z=>z.t):null);if(q&&q.t&&TECH[q.t]&&(q.p||0)<TECH[q.t].tm)q.p=(q.p||0)+.15}}}}
 
 function v134Tick(){if(!S||S.editor)return;const v=v34();if(!v.siteDone&&S.t>.4)siteGen(v);has34Tick(v);econ34Tick(v);scrap34Tick(v);border34Tick(v);sound34Tick(v);if(v.sites.length)site34Tick(v);
  if(!v.sh&&!P[0].ai&&!S.mission)for(const s of v.sites)if(explored[s.y*W+s.x]){v.sh=1;toast('A sacred site. Keep a soldier standing there and its blessing is yours: '+SITE34[s.k][1]+'.','good',{x:s.x+.5,y:s.y+.5});break}
