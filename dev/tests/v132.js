@@ -97,7 +97,7 @@ const part = process.argv[2] || 'a';
     /* drag-laying a track and a wall on the Moon through the real placing code */
     await X(`(()=>{const u=ents.get(${wb});spView(1);centerOn(u.x,u.y);sel=[u.id];panelDirty=true;lastSig='';renderPanel()})()`);
     for (const t of ['sptrack', 'spwall']) {
-      const n = await X(`(()=>{const u=ents.get(${wb}),x=(u.x|0)+3,y=(u.y|0)+${t === 'spwall' ? 4 : 2};for(const q of units)if(q!==u&&Math.abs(q.x-x-3)<5&&Math.abs(q.y-y)<3){q.x-=9;q.y-=9}placing={type:'${t}',tx:x,ty:y,ax:x,ay:y};placing.tx=x+5;confirmPlace();return blds.filter(b=>b.o===0&&b.type==='${t}').length})()`);
+      const n = await X(`(()=>{const u=ents.get(${wb}),x=(u.x|0)+3,y=(u.y|0)+${t === 'spwall' ? 4 : 2};for(const q of units)if(q!==u&&Math.abs(q.x-x-3)<5&&Math.abs(q.y-y)<3){q.x-=9;q.y-=9}for(let i=0;i<6;i++){const k=y*W+x+i;if(resT[k]){resT[k]=0;block[k]=0}}placing={type:'${t}',tx:x,ty:y,ax:x,ay:y};placing.tx=x+5;confirmPlace();return blds.filter(b=>b.o===0&&b.type==='${t}').length})()`);
       ok('drag lays a line of ' + t, n === 6, n);
     }
     await X(`placing=null;1`);
