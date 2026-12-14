@@ -50,7 +50,7 @@ function border34Tick(v){for(const b of blds){if(!B[b.type].bp||b.dead||b.built<
    else if(!peaceO(b.o)){let k=0;for(const u of units){if(k>=6)break;if(u.o!==b.o||u.dead||u.gar||!isSold33(u)||u.task||po.ai.waves&&po.ai.waves.has(u.id))continue;if(Math.hypot(u.x-cx,u.y-cy)>40||!canHitTarget(u,e))continue;u.task={k:'atk',id:e.id,auto:1,def:1};u.path=null;k++}}}}}
 
 /* ---- Sound Mirror ---- */
-function sound34Tick(v){const E=V();for(const b of blds){if(!B[b.type].snd||b.dead||b.built<1)continue;const cx=bcx(b),cy=bcy(b);let heard=null;for(const e of units){if(!e.air||e.gnd||e.dead||!isEnemy(b.o,e.o))continue;if(Math.abs(e.x-cx)>32||Math.abs(e.y-cy)>32||Math.hypot(e.x-cx,e.y-cy)>32)continue;if(E.eyes.length<90)E.eyes.push({x:e.x,y:e.y,r:2,until:S.t+1.3,o:b.o,q:1});if(!heard)heard=e}
+function sound34Tick(v){const E=V();for(const b of blds){if(!B[b.type].snd||b.dead||b.built<1)continue;const cx=bcx(b),cy=bcy(b);let heard=null;for(const e of units){if(!e.air||e.gnd||e.dead||!isEnemy(b.o,e.o))continue;if(Math.abs(e.x-cx)>32||Math.abs(e.y-cy)>32||Math.hypot(e.x-cx,e.y-cy)>32)continue;if(E.eyes.length<90)E.eyes.push({x:e.x,y:e.y,/* v135: wide enough that a fast aircraft stays inside until the next sweep */r:4,until:S.t+1.3,o:b.o,q:1});if(!heard)heard=e}
   if(!heard||(b.x34w||0)>S.t)continue;b.x34w=S.t+40;const p=P[b.o];if(b.o===0&&!p.ai){toast('The sound mirror hears enemy aircraft '+where(heard.x,heard.y)+'.','bad',{x:heard.x,y:heard.y});pings.push({x:heard.x,y:heard.y,t:S.t})}
   else if(p.ai&&!peaceO(b.o)){let k=0;for(const u of units){if(k>=4)break;if(u.o!==b.o||!u.air||u.dead||u.task||!(ud(u).atk>0)||!canHitTarget(u,heard)||Math.hypot(u.x-cx,u.y-cy)>46)continue;u.task={k:'atk',id:heard.id,auto:1,def:1};u.path=null;k++}}}}
 

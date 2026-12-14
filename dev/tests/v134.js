@@ -82,7 +82,7 @@ const part = process.argv[2] || 'a';
     const sm = await near('soundmirror'); await run(30);
     const pl = await X(`(()=>{const b=ents.get(${sm});const t=['fighter','biplane','bomber'].find(k=>U[k]&&U[k].air);let x=b.x+26,y=b.y;x=Math.min(W-3,x);const u=mkUnit(t,1,x,y);u.hp=uMaxHp(u);u.gnd=0;u.fl=null;u.task={k:'move',x:x,y:y};return JSON.stringify([u.id,t,!!u.air,Math.hypot(u.x-bcx(b),u.y-bcy(b))])})()`); const pj = JSON.parse(pl);
     await X(`window.__t=[];const t0=toast;toast=function(m,k,a){window.__t.push(m);return t0(m,k,a)};1`); await run(25);
-    ok('Sound Mirror: hears an enemy aircraft far beyond sight and shows it', pj[2] && pj[3] > 14 && await X(`(()=>{const e=ents.get(${pj[0]});return !!e&&!e.dead&&V().eyes.some(q=>q.o===0&&Math.hypot(q.x-e.x,q.y-e.y)<3)&&window.__t.some(m=>/sound mirror hears/.test(m))})()`), [pj, await X(`window.__t.slice(-2)`)]);
+    ok('Sound Mirror: hears an enemy aircraft far beyond sight and shows it', pj[2] && pj[3] > 14 && await X(`(()=>{const e=ents.get(${pj[0]});return !!e&&!e.dead&&V().eyes.some(q=>q.o===0&&Math.hypot(q.x-e.x,q.y-e.y)<q.r+1)&&window.__t.some(m=>/sound mirror hears/.test(m))})()`), [pj, await X(`window.__t.slice(-2)`)]);
     const img = process.argv[3]; if (img) { await X(`(()=>{const b=ents.get(${sm});cam.x=b.x;cam.y=b.y;})()`); await p.waitForTimeout(600); await p.screenshot({ path: img }) }
   }
 

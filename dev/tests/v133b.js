@@ -160,7 +160,7 @@ const part = process.argv[2] || 'a';
     mt = await mine('spear'); ok('...and so does a garrison', await X(`ents.get(${mt}).o===0`));
     /* offers from the computer */
     await start(); await calm(); await X(`S.t=1000;P[1].ai.op=0;for(const u of units.slice())if(isMil(u))kill(u,null,true);for(let k=0;k<6;k++){mkUnit('spear',0,20+k,20);mkUnit('spear',1,W-20-k,H-20)}S.tick=302;const r0=Math.random;Math.random=()=>0;window.__r0=r0;1`); await run(2); await X(`Math.random=window.__r0;1`);
-    ok('a rival in a drawn war offers peace', await X(`!$('#dipScr').hidden&&/peace/.test($('#dipTxt').textContent)`)); await p.click('#dipYes'); ok('...accepting signs it', await X(`truceOn(0,1)&&S.v133.pt[1]>S.t`));
+    ok('a rival in a drawn war offers peace', await X(`!$('#dipScr').hidden&&/peace/.test($('#dipTxt').textContent)`)); await p.waitForTimeout(600); await p.click('#dipYes'); ok('...accepting signs it', await X(`truceOn(0,1)&&S.v133.pt[1]>S.t`));
   }
 
   if (part === 'd') {
