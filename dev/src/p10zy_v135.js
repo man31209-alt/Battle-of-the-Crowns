@@ -92,10 +92,12 @@ function v135Tick(){if(!S||S.editor)return;const v=v35();if(S.space){if(!S.space
 {const t0=v134Tick;v134Tick=function(){t0();v135Tick()}}
 
 /* ---- how computer players use it all ---- */
+/* the computer builds its colony beside a lava tube when one is close: half the power, and shelter from orbital strikes */
+{const sb0=spAiBuild;spAiBuild=function(p,type,k,cx,cy,r0,r1){const v=S&&S.v135;if(v&&v.tubes&&v.tubes.length&&!B[type].pipe&&B[type].w<=3){let best=null,bd=24;for(const t of v.tubes){if(wAt(t.x,t.y)!==k)continue;const d=Math.hypot(t.x-cx,t.y-cy);if(d<bd){bd=d;best=t}}if(best&&blds.filter(b=>b.o===p.i&&!b.dead&&tubeSh(b)).length<5){const b=sb0(p,type,k,best.x,best.y,1,4);if(b)return b}}return sb0(p,type,k,cx,cy,r0,r1)}}
 function ai135(p){const ai=p.ai,o=p.i,a=ai.v135||(ai.v135={n:o}),v=v35();a.n++;const sav=!!ai.saving,cnt=t=>blds.filter(b=>b.o===o&&b.type===t&&!b.dead).length;
  /* soldiers already on Mars hold the nearest ruin */
  if(S.space&&a.n%4===1){const sites=v34().sites;for(let i=0;i<sites.length;i++){const s=sites[i];if(s.k!=='ruin'||s.o===o||s.o>=0&&allied33(o,s.o))continue;const k=wAt(s.x,s.y);let n=units.filter(u=>u.o===o&&!u.dead&&u.x34s===i+1).length;if(n>=2)continue;
-   const free=units.filter(u=>u.o===o&&!u.dead&&!u.gar&&isSold33(u)&&!u.task&&!u.x34s&&ud(u).tag!=='sie'&&wAt(u.x,u.y)===k);if(free.length<3)continue;free.sort((x,y)=>Math.hypot(x.x-s.x,x.y-s.y)-Math.hypot(y.x-s.x,y.y-s.y));for(const u of free){if(n>=2)break;u.x34s=i+1;u.task={k:'move',x:s.x+.5+(n?.9:-.9),y:s.y+1.4};u.path=null;u.stance=u.stance||'def';n++}break}}
+   const free=units.filter(u=>u.o===o&&!u.dead&&!u.gar&&isSold33(u)&&!u.task&&!u.x34s&&ud(u).tag!=='sie'&&wAt(u.x,u.y)===k);if(free.length<3){/* too few soldiers on that world: a Trooper Barracks there trains some for the ruin */const tb=blds.find(b=>b.o===o&&b.type==='spbarracks'&&b.built>=1&&!b.dead&&!b.queue.length&&wAt(b.x,b.y)===k);if(tb&&U.trooper&&unitOk(p,'trooper',tb,1)){const c=costOf(p,U.trooper.cost,'u','trooper');if(afford(p,c)&&aiSpare(p,c,1.2)){pay(p,c);tb.queue.push({u:'trooper',p:0,cost:c})}}continue}free.sort((x,y)=>Math.hypot(x.x-s.x,x.y-s.y)-Math.hypot(y.x-s.x,y.y-s.y));for(const u of free){if(n>=2)break;u.x34s=i+1;u.task={k:'move',x:s.x+.5+(n?.9:-.9),y:s.y+1.4};u.path=null;u.stance=u.stance||'def';n++}break}}
  const tc=towns33(o)[0];if(!tc)return;const cx=bcx(tc),cy=bcy(tc);
  if(a.n%6===2&&!sav&&p.phase>=5&&!cnt('observ')&&aiSpare(p,B.observ.cost,1.6))aiBuild(p,'observ',cx,cy,5,18);
  /* a rich town dresses itself up, one piece at a time */
@@ -149,3 +151,11 @@ function V135DRAW(cull,showAll){if(!S||S.editor||!S.v135)return;const v=S.v135;c
   ['A Salvage Ship of yours is at sea beside an old wreck (tap the message to look). Leave it alone: in a few seconds it brings up the treasure.',()=>!!(S.mission.noSea||S.mission.did.salv)]]};
  TRAIN.push(L);L.tick=m=>{if(m.step===4&&m.wx!=null&&!m.told){m.told=1;v35().sw.push({id:S.nid++,x:m.wx,y:m.wy,g:400,t:S.t,tr:1});toast('The wreck is here. A Salvage Ship works on it by itself.','good',{x:m.wx,y:m.wy})}if(m.step===2&&m.rx!=null&&!m.told2){m.told2=1;toast('The refinery is here.','good',{x:m.rx,y:m.ry})}return trTick(m,L)};
  MISS.push({id:L.id,camp:1,n:L.n,d:L.goal,start(){startChapter(L)},tick(){const m=S.mission,r=L.tick(m);if(r==='win'){missionWin(L.outro);return true}objBar(r[0],r[1]);return false}})}
+
+/* ---- v135: the star tab of the villager menu lists the nine buildings this player builds most (kept on the phone, across games) ---- */
+let FAV35=null;
+function fav35Get(){if(!FAV35){try{FAV35=JSON.parse(localStorage.getItem('boc-fav')||'{}')||{}}catch(e){FAV35={}}}return FAV35}
+function fav35Note(t){if(!B[t]||B[t].deco||B[t].sp)return;const f=fav35Get();f[t]=(f[t]||0)+1;try{localStorage.setItem('boc-fav',JSON.stringify(f))}catch(e){}}
+function fav35List(){const f=fav35Get(),inTab={};for(const k of ['eco','mil','def'])for(const t of BUILD_TABS[k])inTab[t]=1;return Object.keys(f).filter(t=>inTab[t]&&B[t]).sort((a,b)=>f[b]-f[a]).slice(0,9)}
+function fav35On(){return fav35List().length>=4}
+Object.defineProperty(BUILD_TABS,'fav',{enumerable:false,configurable:true,get(){return fav35List()}});
