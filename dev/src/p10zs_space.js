@@ -239,7 +239,7 @@ function spRocket0(x,y,z,flame){const p=PJ(x,y,z);ctx.save();ctx.translate(p[0],
 
 /* the Moon's and Mars's own ground paintings (brightness only, as for grass and sand) */
 function spTexLoad(){let nw=0;for(const k of ['moon','mars']){const n='t_'+k;if(GTEX[k]||!ARTS.has(n))continue;const im=artImg(n);if(!im)continue;const c=document.createElement('canvas');c.width=256;c.height=256;const g=c.getContext('2d');g.drawImage(im,0,0,256,256);const d=g.getImageData(0,0,256,256).data;const L=new Float32Array(65536);let m=0;for(let i=0;i<65536;i++){const v=d[i*4]*.3+d[i*4+1]*.55+d[i*4+2]*.15;L[i]=v;m+=v}m/=65536;for(let i=0;i<65536;i++)L[i]=clamp(L[i]/m,.55,1.45);GTEX[k]=L;nw=1}if(nw&&spOn())spGround()}
-setInterval(()=>{try{if(typeof ARTS!=='undefined')spTexLoad()}catch(e){}},1700);
+setInterval(()=>{try{/* v135: the Moon and Mars ground is fetched only once a game has space travel on */if(typeof ARTS!=='undefined'&&typeof S!=='undefined'&&S&&(S.space||(S.opts&&S.opts.space)))spTexLoad()}catch(e){}},1700);
 {const w0=where;where=function(x,y){if(spOn()){const k=wAt(x,y);if(k>0&&k!==SP_VOID)return 'on '+wName(k)}return w0(x,y)}}
 /* ---- Training Ground lesson ---- */
 {const L={id:'t13',n:'To the Moon',o:TR_O({startAge:9,space:1}),

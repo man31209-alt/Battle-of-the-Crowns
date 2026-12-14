@@ -116,7 +116,7 @@ function allyAskTick(){if(!S||S.mission||S.tut||S.spectate||S.sandbox||peace()||
   ai.askT=S.t+120}}
 /* ===== tech chart: every age as a column ===== */
 addEventListener('keydown',e=>{if(e.key==='Escape'){const t=$('#treeScr');if(t&&!t.hidden){t.hidden=true;e.stopPropagation()}}},true);
-function treeChart(){const ck=running&&P[0]?P[0].civ:SETUP.civ,p=running?P[0]:null,civ=CIVS[ck];const ic=k=>ICON[k]?`<img src="${ICON[k]}" alt="" style="width:30px;height:30px;border-radius:6px;vertical-align:middle;margin-right:6px">`:'';
+function treeChart(){if(typeof picEverything==='function')picEverything();const ck=running&&P[0]?P[0].civ:SETUP.civ,p=running?P[0]:null,civ=CIVS[ck];const ic=k=>ICON[k]?`<img src="${ICON[k]}" alt="" style="width:30px;height:30px;border-radius:6px;vertical-align:middle;margin-right:6px">`:'';
  const st=id=>!p?'':p.techs.includes(id)?' ✓':'';const cell=(k,n,sub,cls)=>`<div style="display:flex;align-items:center;margin:3px 0;padding:3px 4px;border-radius:7px;background:${cls==='uu'?'rgba(242,207,106,.18)':'rgba(255,255,255,.05)'}">${ic(k)}<span style="line-height:1.15"><b style="font-size:12.5px">${n}</b>${sub?`<br><small style="opacity:.75">${sub}</small>`:''}</span></div>`;
  const trainBy={};for(const k of Object.keys(B)){for(const t of (B[k].train||[])){const id=t==='UU'?civ.uu:t==='HERO'?civ.hero:t;if(U[id]&&!trainBy[id])trainBy[id]=B[k].n}}if(typeof ERA_TRAIN!=='undefined')for(const k of Object.keys(ERA_TRAIN))for(const row of ERA_TRAIN[k])for(const t of row[1]){const id=t==='UU'?civ.uu:t==='HERO'?civ.hero:t;if(U[id]&&B[k]&&!trainBy[id])trainBy[id]=B[k].n}
  const upFrom={};for(const k of Object.keys(TECH))if(TECH[k].upg)upFrom[TECH[k].upg.to]=TECH[k].upg.from;
