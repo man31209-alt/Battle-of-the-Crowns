@@ -67,7 +67,7 @@ const PIPE_SINK={fueldepot:1,tc:1,factory:1,airfield:1};
 function ring35(b,f){for(let x=b.x;x<b.x+b.w;x++){f(x,b.y-1);f(x,b.y+b.h)}for(let y=b.y;y<b.y+b.h;y++){f(b.x-1,y);f(b.x+b.w,y)}}
 function pipeAt(x,y,o){if(x<0||y<0||x>=W||y>=H)return null;const e=occ[y*W+x]&&ents.get(occ[y*W+x]);return e&&e.k==='b'&&e.o===o&&B[e.type].pipe&&e.built>=1&&!e.dead?e:null}
 function pipe35Tick(){let any=false;for(const b of blds)if(B[b.type].pipe){any=true;break}
- for(const r of blds){if(r.type!=='refinery')continue;const was=r.x35p;r.x35p=0;if(!any||r.built<1||r.dead)continue;const q=[],seen=new Set();ring35(r,(x,y)=>{const e=pipeAt(x,y,r.o);if(e&&!seen.has(e.id)){seen.add(e.id);q.push(e)}});
+ for(const r of blds){if(r.type!=='refinery')continue;const was=r.x35p;r.x35p=0;if(r.built<1||r.dead)continue;const q=[],seen=new Set();if(any)ring35(r,(x,y)=>{const e=pipeAt(x,y,r.o);if(e&&!seen.has(e.id)){seen.add(e.id);q.push(e)}});
   while(q.length&&!r.x35p&&seen.size<600){const c=q.pop();for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const x=c.x+dx,y=c.y+dy;if(x<0||y<0||x>=W||y>=H)continue;const e=occ[y*W+x]&&ents.get(occ[y*W+x]);if(!e||e.k!=='b'||e.o!==r.o||e.dead||e.built<1)continue;if(PIPE_SINK[e.type]){r.x35p=1;break}if(B[e.type].pipe&&!seen.has(e.id)){seen.add(e.id);q.push(e)}}}
   if(r.x35p){const p=P[r.o];if(p&&p.alive!==false&&p.res.oil!=null)p.res.oil=Math.min(Math.max(p.res.oil,oilCap(p)),p.res.oil+PIPE35);if(!was&&r.o===0&&!P[0].ai)toast('The pipeline is joined up: this refinery pumps half as much oil again.','good',{x:bcx(r),y:bcy(r)})}
   else if(was&&r.o===0&&!P[0].ai&&r.built>=1&&!r.dead)toast('The pipeline is cut! The refinery is back to its old flow.','bad',{x:bcx(r),y:bcy(r)})}}
@@ -121,7 +121,7 @@ function aiPipe(p,r){const o=p.i;let sink=null,bd=17;for(const b of blds){if(b.o
   if(d.sp&&v&&v.tubes&&v.tubes.length&&tubeSh(b)){html+='<div class="hint">Under cover in a lava tube: it needs half the power, and an orbital strike does it a quarter of the harm.</div>';sig+='TB'}
   return [html,sig]};
  const a0=v121Act;v121Act=function(k,arg,s){if(k!=='obsurvey')return a0(k,arg,s);const b=s.es.find(e=>e.k==='b'&&e.o===0&&B[e.type].obs);if(!b)return true;if((b.x35t||0)>S.t)toast('The telescope is turning: '+Math.ceil(b.x35t-S.t)+' seconds.','bad');else{aim120=aim120&&aim120.ob?null:{ob:1,id:b.id};if(aim120)toast('Tap the spot the telescope should look at.','good')}lastSig='';panelDirty=true;return true};
- const t0=v121Tap;v121Tap=function(a,w){if(!a.ob)return t0(a,w);const b=ents.get(a.id);if(!b||b.dead||b.o!==0)return true;const m=obs35(b,w.x,w.y);if(m){toast(m,'bad');if(/Pick/.test(m))aim120=a}else{toast('The telescope is looking: that ground is in view for '+OBS35_T+' seconds.','good');if(S.mission&&S.mission.did)S.mission.did.obs=1}lastSig='';panelDirty=true;return true}}
+ const t0=v121Tap;v121Tap=function(a,w){if(!a.ob)return t0(a,w);const b=ents.get(a.id);if(!b||b.dead||b.o!==0||b.k!=='b'||!B[b.type]||!B[b.type].obs||b.built<1)return true;const m=obs35(b,w.x,w.y);if(m){toast(m,'bad');if(/Pick/.test(m))aim120=a}else{toast('The telescope is looking: that ground is in view for '+OBS35_T+' seconds.','good');if(S.mission&&S.mission.did)S.mission.did.obs=1}lastSig='';panelDirty=true;return true}}
 
 /* ---- drawing ---- */
 function V135GROUND(cull,showAll){if(!S||S.editor||!S.v135)return;const v=S.v135;

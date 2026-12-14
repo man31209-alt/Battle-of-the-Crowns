@@ -140,6 +140,7 @@ function aiTick(p){const ai=p.ai,o=p.i;ai.t+=1;if(ai.vilT0==null)ai.vilT0=ai.vil
  if(!trHold(o))for(const g of my.filter(u=>u.type==='galley'&&!u.task)){const e=nearestEnemy(g,25,true);if(e&&!(e.noR&&e.noR[o]>S.t))g.task={k:'atk',id:e.id,auto:1,def:1}}
  for(const id of [...ai.waves])if(!ents.has(id))ai.waves.delete(id);
  aiFort(p,ai,home,mb,army,R);aiTrade(p,ai,home,mb,my,R,room);aiStation(p,ai,mb,R);aiCoast(p,ai,mb);aiBridge(p,ai,home,my);if(!trHold(o)){aiMissile(p,ai);aiRaid(p,army,home)}aiRetreat(p,home);aiBreach(p);aiMode(p,army,home);if(p.i&&myTeam(p.i))aiAlly(p,army,home);
+ if(!ai.diff&&ai.wave>aiEasyCap(p)-2)ai.wave=Math.max(3,aiEasyCap(p)-2);
  if(!peaceO(p.i)&&ai.t>=ai.nextWave&&army.length>=ai.wave&&ai.t>=ai.regroup){ai.nextWave=ai.t+ai.gap;ai.wave+=ai.diff?3:2;if(!ai.diff)ai.wave=Math.min(ai.wave,aiEasyCap(p)-2);ai.waveN=0;let k=0;for(const u of army){if(ud(u).cit&&k>=army.length*.7)continue;if(ai.raid.includes(u.id)||u.gar||(u.hillG&&S.hill&&S.hill.o===p.i)||(u.task&&u.task.k==='gar'))continue;ai.waves.add(u.id);ai.waveN++;k++;if(u.task&&u.task.k==='gather')u.carry=0;u.task=null}}
  for(const id of ai.waves){const u=ents.get(id);if(!u||u.gar||u.noWave>S.t)continue;if(u.task&&(u.task.k==='atk'||u.task.k==='board'||u.task.k==='dock'))continue;const lc=u.nav?0:landAt(u.x,u.y);const t=aiNearestEnemyBld(p,{x:u.x,y:u.y},lc);if(t)u.task={k:'atk',id:t.id,wave:1,dmg:ud(u).tag==='sie'?1:0};else{let e=null;if(!lc)e=nearestEnemy(u,999,false);else if(!peaceO(p.i)){let bd=1e9;for(const v of units){if(v.gar||v.dead||v.nav||!isEnemy(u.o,v.o)||landAt(v.x,v.y)!==lc||(v.noR&&v.noR[u.o]>S.t)||(v.type==='spy'&&!(v.exposed>S.t))||!canHitTarget(u,v))continue;const d=Math.hypot(v.x-u.x,v.y-u.y);if(d<bd){bd=d;e=v}}}if(e)u.task={k:'atk',id:e.id,wave:1}}}}
 
@@ -166,11 +167,11 @@ function confirmPlace(){if(!placing||placing.tx==null)return;const p=P[0],d=B[pl
   let tiles=wallLine(placing.ax,placing.ay,placing.tx,placing.ty);const ids=[];const what=d.road?'road':d.moat?'moat':d.canal?'canal':'wall';
   /* v128: a canal grows from the water, so a line dragged towards the sea is dug from its far end */if(d.canal&&tiles.length>1&&!canPlace(placing.type,tiles[0][0],tiles[0][1],0,false))tiles=tiles.slice().reverse();
   for(const [x,y] of tiles){if(!canPlace(placing.type,x,y,0,false)){if(d.canal&&ids.length)break;continue}const c=seaCost(placing.type,x,y);if(!afford(p,c)){toast('Not enough '+Object.keys(c).find(r=>p.res[r]<c[r])+' for the whole '+what,'bad');break}pay(p,c);const sw=swapWall(placing.type,x,y,0);if(sw)kill(sw,0,true);ids.push(mkBld(placing.type,0,x,y,false).id)}
-  if(!ids.length){toast("Can't build there"+(d.canal||d.moat?': '+placeWhy(placing.type,placing.tx,placing.ty):''),'bad');placing.ax=placing.ay=null;lastSig='';return}assignBuild(ws,ids);placing=placeAgain(placing.type);panelDirty=true;return}
+  if(!ids.length){toast("Can't build there"+(d.canal||d.moat?': '+placeWhy(placing.type,placing.tx,placing.ty):''),'bad');placing.ax=placing.ay=null;lastSig='';return}assignBuild(ws,ids);if(typeof fav35Note==='function')fav35Note(placing.type);placing=placeAgain(placing.type);panelDirty=true;return}
  if(!canPlace(placing.type,placing.tx,placing.ty,0,false)){toast("Can't build there: "+placeWhy(placing.type,placing.tx,placing.ty),'bad');return}
  const sc=seaCost(placing.type,placing.tx,placing.ty);if(!afford(p,sc)){if(planAdd(placing.type,placing.tx,placing.ty)){placing=placeAgain(placing.type);panelDirty=true;lastSig=''}return}
  pay(p,sc);if(d.gate)for(let yy=placing.ty;yy<placing.ty+d.h;yy++)for(let xx=placing.tx;xx<placing.tx+d.w;xx++){const sw=swapWall(placing.type,xx,yy,0);if(sw)kill(sw,0,true)}
- const b=mkBld(placing.type,0,placing.tx,placing.ty,false);assignBuild(ws,[b.id]);
+ const b=mkBld(placing.type,0,placing.tx,placing.ty,false);assignBuild(ws,[b.id]);if(typeof fav35Note==='function')fav35Note(placing.type);
  fx.push({k:'ring',x:b.x+b.w/2,y:b.y+b.h/2,t:0,life:.6,c:'#7fe06a'});placing=placeAgain(placing.type);panelDirty=true}
 
 /* raids on villagers, retreats when a wave is beaten, and breaching walls */
