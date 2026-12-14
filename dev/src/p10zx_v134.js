@@ -50,7 +50,7 @@ function border34Tick(v){for(const b of blds){if(!B[b.type].bp||b.dead||b.built<
    else if(!peaceO(b.o)){let k=0;for(const u of units){if(k>=6)break;if(u.o!==b.o||u.dead||u.gar||!isSold33(u)||u.task||po.ai.waves&&po.ai.waves.has(u.id))continue;if(Math.hypot(u.x-cx,u.y-cy)>40||!canHitTarget(u,e))continue;u.task={k:'atk',id:e.id,auto:1,def:1};u.path=null;k++}}}}}
 
 /* ---- Sound Mirror ---- */
-function sound34Tick(v){const E=V();for(const b of blds){if(!B[b.type].snd||b.dead||b.built<1)continue;const cx=bcx(b),cy=bcy(b);let heard=null;for(const e of units){if(!e.air||e.gnd||e.dead||!isEnemy(b.o,e.o))continue;if(Math.abs(e.x-cx)>32||Math.abs(e.y-cy)>32||Math.hypot(e.x-cx,e.y-cy)>32)continue;if(E.eyes.length<90)E.eyes.push({x:e.x,y:e.y,r:2,until:S.t+1.3,o:b.o,q:1});if(!heard)heard=e}
+function sound34Tick(v){const E=V();for(const b of blds){if(!B[b.type].snd||b.dead||b.built<1)continue;const cx=bcx(b),cy=bcy(b);let heard=null;for(const e of units){if(!e.air||e.gnd||e.dead||!isEnemy(b.o,e.o))continue;if(Math.abs(e.x-cx)>32||Math.abs(e.y-cy)>32||Math.hypot(e.x-cx,e.y-cy)>32)continue;if(E.eyes.length<90)E.eyes.push({x:e.x,y:e.y,/* v135: wide enough that a fast aircraft stays inside until the next sweep */r:4,until:S.t+1.3,o:b.o,q:1});if(!heard)heard=e}
   if(!heard||(b.x34w||0)>S.t)continue;b.x34w=S.t+40;const p=P[b.o];if(b.o===0&&!p.ai){toast('The sound mirror hears enemy aircraft '+where(heard.x,heard.y)+'.','bad',{x:heard.x,y:heard.y});pings.push({x:heard.x,y:heard.y,t:S.t})}
   else if(p.ai&&!peaceO(b.o)){let k=0;for(const u of units){if(k>=4)break;if(u.o!==b.o||!u.air||u.dead||u.task||!(ud(u).atk>0)||!canHitTarget(u,heard)||Math.hypot(u.x-cx,u.y-cy)>46)continue;u.task={k:'atk',id:heard.id,auto:1,def:1};u.path=null;k++}}}}
 
@@ -61,11 +61,11 @@ function siteGen(v){if(S.mission||S.tut||S.editor||S.hb){v.siteDone=1;return}con
  for(let far=18;far>=12&&v.sites.length<want;far-=3)for(let k=0;k<500&&v.sites.length<want;k++){const x=6+((Math.random()*(W-12))|0),y=6+((Math.random()*(H-12))|0);if(!ok(x,y))continue;if(tcs.some(t=>Math.hypot(t.x+2-x,t.y+2-y)<far)||v.sites.some(s=>Math.hypot(s.x-x,s.y-y)<far))continue;v.sites.push({x,y,k:kinds[(k0+v.sites.length)%3],o:-1,c:0})}}
 function site34Tick(v){for(let i=0;i<v.sites.length;i++){const s=v.sites[i],cx=s.x+.5,cy=s.y+.5,here=[];for(const u of units){if(u.o<0||u.dead||u.gar||!isSold33(u))continue;if(Math.abs(u.x-cx)>3.2||Math.abs(u.y-cy)>3.2||Math.hypot(u.x-cx,u.y-cy)>3.2)continue;if(here.indexOf(u.o)<0)here.push(u.o)}
   const was=s.o;s.c=0;if(!here.length)s.o=-1;else if(here.some(a=>here.some(b=>isEnemy(a,b))))s.c=1;else if(here.indexOf(s.o)<0)s.o=here[0];
-  if(s.o!==was){const nm=SITE34[s.k][0],at={x:cx,y:cy};if(s.o===0&&!P[0].ai)toast(`We hold the ${nm}: ${SITE34[s.k][1]} while a soldier of ours stands there.`,'good',at);else if(was===0&&!P[0].ai)toast(s.o>=0?`The ${P[s.o].civN} have taken the ${nm} from us.`:`Nobody guards the ${nm} now: its blessing is lost until a soldier returns.`,'bad',at)}
+  if(s.o!==was){const nm=SITE34[s.k][0],at={x:cx,y:cy};if(s.o===0&&!P[0].ai)toast(`We hold the ${nm}: ${SITE34[s.k][1]} while a soldier of ours stands there.`,'good',at);else if(was===0&&!P[0].ai)toast(s.o>=0?`The ${P[s.o].civN} have taken the ${nm} from us.`:`Nobody guards the ${nm} now: ${s.k==='ruin'?'the help it gave is':'its blessing is'} lost until a soldier returns.`,'bad',at)}
   if(s.o<0||s.c)continue;const p=P[s.o];if(!p||p.alive===false){s.o=-1;continue}
   if(s.k==='gold')p.res.gold+=.4;
   else if(s.k==='heal'){for(const u of units){if(u.o!==s.o||u.dead||u.gar||!isSold33(u))continue;const mx=uMaxHp(u);if(u.hp<mx)u.hp=Math.min(mx,u.hp+Math.max(.2,mx*.004))}}
-  else if(s.k==='lore'){for(const b of blds){if(b.o!==s.o||b.dead||b.built<1||!b.queue||!b.queue.length)continue;/* the research in hand: the head of the queue, or with a University the first research behind a unit in training */const q=b.queue[0].t?b.queue[0]:(typeof univMul==='function'&&univMul(b.o)>1?b.queue.find(z=>z.t):null);if(q&&q.t&&TECH[q.t]&&(q.p||0)<TECH[q.t].tm)q.p=(q.p||0)+.15}}}}
+  else if(s.k==='lore'||s.k==='ruin'){for(const b of blds){if(b.o!==s.o||b.dead||b.built<1||!b.queue||!b.queue.length)continue;/* the research in hand: the head of the queue, or with a University the first research behind a unit in training */const q=b.queue[0].t?b.queue[0]:(typeof univMul==='function'&&univMul(b.o)>1?b.queue.find(z=>z.t):null);if(q&&q.t&&TECH[q.t]&&(q.p||0)<TECH[q.t].tm)q.p=(q.p||0)+(s.k==='ruin'?.2:.15)}}}}
 
 function v134Tick(){if(!S||S.editor)return;const v=v34();if(!v.siteDone&&S.t>.4)siteGen(v);has34Tick(v);econ34Tick(v);scrap34Tick(v);border34Tick(v);sound34Tick(v);if(v.sites.length)site34Tick(v);
  if(!v.sh&&!P[0].ai&&!S.mission)for(const s of v.sites)if(explored[s.y*W+s.x]){v.sh=1;toast('A sacred site. Keep a soldier standing there and its blessing is yours: '+SITE34[s.k][1]+'.','good',{x:s.x+.5,y:s.y+.5});break}
@@ -77,7 +77,7 @@ function ai134(p){const ai=p.ai,o=p.i,a=ai.v134||(ai.v134={n:o});a.n++;const tc=
  /* border posts: one out on each side of the first town */
  if(a.n%6===3&&!sav&&p.phase>=1&&cnt('borderpost')<4&&afford(p,B.borderpost.cost)){const k=(a.bp=(a.bp||0)+1)%4,dx=[1,0,-1,0][k],dy=[0,1,0,-1][k],r=17;aiBuild(p,'borderpost',clamp(cx+dx*r,4,W-5),clamp(cy+dy*r,4,H-5),0,5)}
  /* a few soldiers to hold the nearest sacred site */
- const v=S.v134;if(a.n%8===5&&v&&v.sites.length){let best=-1,bd=60;for(let i=0;i<v.sites.length;i++){const s=v.sites[i];if(s.o===o||s.o>=0&&allied33(o,s.o))continue;const d=Math.hypot(s.x-cx,s.y-cy);if(d<bd){bd=d;best=i}}
+ const v=S.v134;if(a.n%8===5&&v&&v.sites.length){let best=-1,bd=60;for(let i=0;i<v.sites.length;i++){const s=v.sites[i];if(s.o===o||s.o>=0&&allied33(o,s.o)||s.k==='ruin'||S.space&&wAt(s.x,s.y)!==wAt(tc.x,tc.y))continue;const d=Math.hypot(s.x-cx,s.y-cy);if(d<bd){bd=d;best=i}}
   if(best>=0){const s=v.sites[best];let n=units.filter(u=>u.o===o&&!u.dead&&u.x34s===best+1).length;if(n<3){const free=units.filter(u=>u.o===o&&!u.dead&&!u.gar&&isSold33(u)&&!u.task&&!u.x34s&&!ud(u).hero&&!(ai.waves&&ai.waves.has(u.id))&&ud(u).tag!=='sie');if(free.length>=6){free.sort((x,y)=>Math.hypot(x.x-s.x,x.y-s.y)-Math.hypot(y.x-s.x,y.y-s.y));for(const u of free){if(n>=3)break;u.x34s=best+1;u.task={k:'move',x:s.x+.5+(n-1)*.9,y:s.y+1.4};u.path=null;u.stance=u.stance||'def';n++}}}}}
  /* the holders stay put unless called away; a man who wandered off is free again */
  if(v)for(const u of units){if(u.o!==o||!u.x34s||u.dead)continue;const s=v.sites[u.x34s-1];if(!s){u.x34s=0;continue}if(!u.task&&Math.hypot(u.x-s.x-.5,u.y-s.y-.5)>3){u.task={k:'move',x:s.x+.5,y:s.y+1.4};u.path=null}}}
@@ -85,7 +85,7 @@ function ai134(p){const ai=p.ai,o=p.i,a=ai.v134||(ai.v134={n:o});a.n++;const tc=
 /* ---- drawing: sacred sites, victory gardens, the mirror's ring when selected ---- */
 function V134GROUND(cull,showAll){if(!S||S.editor||!S.v134)return;const v=S.v134,gi=artSprite(['e_garden'],-1);
  if(gi)for(const b of blds){if(b.type!=='house'||b.dead||b.built<1||b.o<0||!P[b.o]||P[b.o].phase<7)continue;if(!showAll&&!explored[b.y*W+b.x])continue;let gx=b.x+b.w,gy=b.y+(b.h>>1);if(gx>=W||block[gy*W+gx]||occ[gy*W+gx]||roadM&&roadM[gy*W+gx]){gx=b.x+(b.w>>1);gy=b.y+b.h;if(gy>=H||block[gy*W+gx]||occ[gy*W+gx]||roadM&&roadM[gy*W+gx])continue}if(ter[gy*W+gx]===1||ter[gy*W+gx]===4)continue;const q=PJ(gx+.5,gy+.5,0);if(!cull(q[0],q[1],40))continue;const w=HW*1.15,h=gi.height*w/gi.width;ctx.drawImage(gi,q[0]-w/2,q[1]-h*.62,w,h)}
- for(let i=0;i<v.sites.length;i++){const s=v.sites[i];if(!showAll&&!explored[s.y*W+s.x])continue;const q=PJ(s.x+.5,s.y+.5,0);if(!cull(q[0],q[1],90))continue;const im=artSprite(['e_shrine_'+(i%2)],-1);
+ for(let i=0;i<v.sites.length;i++){const s=v.sites[i];if(!showAll&&!explored[s.y*W+s.x])continue;const q=PJ(s.x+.5,s.y+.5,0);if(!cull(q[0],q[1],90))continue;const im=artSprite([(s.k==='ruin'?'e_mruin_':'e_shrine_')+(i%2)],-1);
   if(im){const w=HW*3,h=im.height*w/im.width;ctx.drawImage(im,q[0]-w/2,q[1]-h*.66,w,h)}else{ctx.fillStyle='#8b8a84';for(let k=0;k<7;k++){const a=k*.9;ctx.fillRect(q[0]+Math.cos(a)*18-3,q[1]+Math.sin(a)*9-14,6,14)}}}}
 {const g0=V120GROUND;V120GROUND=function(cull,showAll){g0(cull,showAll);V134GROUND(cull,showAll)}}
 function V134DRAW(cull,showAll){if(!S||S.editor||!S.v134)return;const v=S.v134;ctx.font='700 9px system-ui,sans-serif';ctx.textAlign='center';
@@ -100,7 +100,7 @@ function V134DRAW(cull,showAll){if(!S||S.editor||!S.v134)return;const v=S.v134;c
   const s=trSpot(tc.x+12,tc.y+9,3,3,0);if(s){v.sites.push({x:s.x+1,y:s.y+1,k:'heal',o:-1,c:0});m.sx=s.x+1.5;m.sy=s.y+1.5;for(let y=s.y-6;y<=s.y+8;y++)for(let x=s.x-6;x<=s.x+8;x++)if(x>=0&&y>=0&&x<W&&y<H)explored[y*W+x]=1}
   for(let k=0;k<3;k++){const q=trSpot(tc.x+2+k,tc.y+6,1,1,0);if(q){const u=mkUnit('spear',0,q.x+.5,q.y+.5);u.hp=uMaxHp(u)}}},
  steps:[['Select a villager and build a Fish Pond (Economy tab, after the Palace). It feeds the town with nobody working it.',()=>blds.some(b=>b.o===0&&b.type==='fishpond'&&b.built>=1)],
-  ['Build a Brickworks (Economy tab). From now on a fifth of the stone comes back whenever a building is finished, and repairs are quicker.',()=>blds.some(b=>b.o===0&&b.type==='brickworks'&&b.built>=1)],
+  ['Build a Brickworks (Works tab). From now on a fifth of the stone comes back whenever a building is finished, and repairs are quicker.',()=>blds.some(b=>b.o===0&&b.type==='brickworks'&&b.built>=1)],
   ['Build a Guildhall (Economy tab). Villagers who stay at one job become masters of it and work a fifth faster.',()=>blds.some(b=>b.o===0&&b.type==='guildhall'&&b.built>=1)],
   ['Plant a Border Post (Defence tab) out at the edge of your land. It warns you when foreign soldiers pass.',()=>blds.some(b=>b.o===0&&b.type==='borderpost'&&b.built>=1)],
   ['A sacred site stands near your town (tap the message to go there). Send a soldier to stand in the stone circle and its blessing is yours.',()=>!!(S.v134&&S.v134.sites.some(s=>s.o===0))]]};

@@ -122,15 +122,23 @@ function paintIcon(kind,type,civ,col){if(typeof artOn!=='function'||!artOn())ret
  const url=q.toDataURL('image/webp',.9);PICC.set(ck,url);return url}
 let picKey='',picN=0,picQ=null,picAny=0;
 // Icons are made a few at a time (about 5 ms of work per pass) so making them never freezes the game.
+let picAt=-1e9;
+/* v135: only the icons of this age and the next are painted (and their paintings fetched); the rest wait until an age needs them, or until the encyclopedia, tech tree or map editor is opened (picAll) */
+let picAll=0,picLimWas=-1,picBusy=0,picSoon=0;function picLim(){let ph=(typeof SETUP!=='undefined'&&SETUP&&SETUP.startAge)||0;if(typeof S!=='undefined'&&S&&typeof P!=='undefined'&&P)for(const p of P)if(p&&p.alive!==false&&p.phase>ph)ph=p.phase;if(typeof S!=='undefined'&&S&&S.editor)return 99;return ph+1}
+function picEverything(){if(picAll)return;picAll=1;try{refreshPaintedIcons(true)}catch(e){}}
 function refreshPaintedIcons(force){if(typeof ARTI==='undefined')return;const civ=(typeof S!=='undefined'&&S&&P&&P[0])?P[0].civ:(SETUP&&SETUP.civ)||'english';const col=(typeof S!=='undefined'&&S&&PCOL)?PCOL[0]:null;
- const loaded=Object.values(ARTI).filter(a=>a.ok).length,key=civ+'|'+col+'|'+((typeof S!=='undefined'&&S&&P&&P[0])?eraOf(0):'');
- if(force||key!==picKey||loaded!==picN){picKey=key;picN=loaded;picQ=[];for(const t in U)picQ.push(['u',t]);for(const t in B)picQ.push(['b',t]);picQ.civ=civ;picQ.col=col}
+ const loaded=Object.values(ARTI).filter(a=>a.ok).length,lim=picAll?99:picLim(),key=civ+'|'+col+'|'+((typeof S!=='undefined'&&S&&P&&P[0])?eraOf(0):'')+'|'+lim;
+ /* v135: paintings arrive one by one for minutes on a phone, and each one used to restart the repainting of every icon; now a newly arrived painting waits until four seconds have passed since the last full repaint */
+ if(lim!==picLimWas&&!picBusy){/* a new age, or the whole list asked for: redraw the plain tiles of the buildings now in reach */const first=picLimWas<0;picLimWas=lim;if(!first&&typeof ICON!=='undefined'&&ICON&&ICON.u_villager){picBusy=1;try{makeIcons((typeof S!=='undefined'&&S&&P&&P[0]&&P[0].style)||(SETUP&&CIVS[SETUP.civ]?CIVS[SETUP.civ].style:'west'))}catch(e){}picBusy=0;force=true;picSoon=1}}
+ if(force||key!==picKey||(loaded!==picN&&performance.now()-picAt>(picSoon?1200:4000))){if(!force&&key===picKey)picSoon=0;picAt=performance.now();picKey=key;picN=loaded;picQ=[];for(const t in U)if((U[t].ph||0)<=lim)picQ.push(['u',t]);for(const t in B)if((B[t].ph||0)<=lim)picQ.push(['b',t]);picQ.civ=civ;picQ.col=col}
  if(!picQ)return;const t0=performance.now();
  while(picQ.length&&performance.now()-t0<5){const [k,t]=picQ.pop();const v=paintIcon(k,t,picQ.civ,picQ.col);if(v&&ICON[k+'_'+t]!==v){ICON[k+'_'+t]=v;picAny=1}}
  if(picQ.length)return;picQ=null;
  if(picAny){picAny=0;if(ICON.u_h_english)ICON.hero=ICON['u_h_'+civ]||ICON.hero;panelDirty=true;lastSig='';try{const bi=$('#bIdle img');if(bi&&ICON.u_villager)bi.src=ICON.u_villager}catch(e){}try{if(!$('#encScr').hidden&&typeof showEnc==='function')showEnc()}catch(e){}if(typeof S==='undefined'||!S||!running)civCardsPainted()}}
-function civCardsPainted(){const el=$('#civs');if(!el)return;el.querySelectorAll('[data-c]').forEach(b=>{const k=b.dataset.c;const ic=paintIcon('b','tc',k,null);if(ic){const im=b.querySelector('img');if(im&&im.src!==ic)im.src=ic}})}
+function civCardsPainted(){const el=$('#civs');if(!el)return 0;let left=0;el.querySelectorAll('[data-c]').forEach(b=>{const k=b.dataset.c;let ic=null;try{ic=paintIcon('b','tc',k,null)}catch(e){}if(ic){const im=b.querySelector('img');if(im&&im.src!==ic)im.src=ic}else left++});return left}
+/* v135: the nation cards ask for their town centre paintings themselves and fill in as each arrives (they no longer wait for the whole icon list) */
+let civCardT=0;function civCardsWatch(){if(civCardT)return;let n=0;civCardT=setInterval(()=>{let left=1;try{left=civCardsPainted()}catch(e){}if(!left||++n>120){clearInterval(civCardT);civCardT=0}},250)}
 // warm the cache: start loading every civ's town centre and the current civ's people so the menus fill in fast
 function warmArt(){if(typeof ARTS==='undefined')return;for(const k of Object.keys(CIVS)){artPick(['b_tc_'+k,'b_tc_'+CIVS[k].style])}}
 setTimeout(warmArt,300);setInterval(()=>{try{if(picQ||(performance.now()/100|0)%10===0)refreshPaintedIcons(false)}catch(e){}},100);
-{const _mk=makeIcons;makeIcons=function(...a){const r=_mk.apply(this,a);try{refreshPaintedIcons(true)}catch(e){}return r}}
+{const _mk=makeIcons;makeIcons=function(...a){const r=_mk.apply(this,a);try{picLimWas=picAll?99:picLim();if(!picBusy)refreshPaintedIcons(true)}catch(e){}return r}}

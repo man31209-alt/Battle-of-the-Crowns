@@ -4,7 +4,7 @@ const { chromium } = require('playwright');
 const part = process.argv[2] || 'a';
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1280, height: 720 } }); const errs = []; p.on('pageerror', e => errs.push(String(e.stack || e).slice(0, 400))); p.on('console', m => { if (m.type() === 'error' && /ai133b/.test(m.text())) errs.push(m.text().slice(0, 300)) });
-  await p.goto('http://localhost:8765/'); await p.waitForTimeout(3500);
+  await p.goto('http://localhost:8765/?seed=' + (process.env.SEED || 7)); await p.waitForTimeout(3500);
   const X = c => p.evaluate(c => __boc.X(c), c); const run = n => p.evaluate(n => { __boc.X('paused=false'); __boc.fast(n) }, n);
   let fails = 0; const ok = (n, v, x) => { if (!v) fails++; console.log((v ? 'ok   ' : 'FAIL ') + n + (x !== undefined ? '  ' + JSON.stringify(x) : '')) };
   const start = async (o) => { await X(`newGame(Object.assign({civ:'english',map:'mainland',size:'s',rivals:1,allies:0,diff:1,peace:0,vmode:'conquest',res:'std',pop:200,seasons:0,startAge:2},${JSON.stringify(o || {})}),false);document.querySelectorAll('.screen').forEach(s=>s.hidden=true);if(!running)beginPlay();paused=false;for(let i=0;i<N;i++)explored[i]=1;1`); await run(40) };
@@ -160,7 +160,7 @@ const part = process.argv[2] || 'a';
     mt = await mine('spear'); ok('...and so does a garrison', await X(`ents.get(${mt}).o===0`));
     /* offers from the computer */
     await start(); await calm(); await X(`S.t=1000;P[1].ai.op=0;for(const u of units.slice())if(isMil(u))kill(u,null,true);for(let k=0;k<6;k++){mkUnit('spear',0,20+k,20);mkUnit('spear',1,W-20-k,H-20)}S.tick=302;const r0=Math.random;Math.random=()=>0;window.__r0=r0;1`); await run(2); await X(`Math.random=window.__r0;1`);
-    ok('a rival in a drawn war offers peace', await X(`!$('#dipScr').hidden&&/peace/.test($('#dipTxt').textContent)`)); await p.click('#dipYes'); ok('...accepting signs it', await X(`truceOn(0,1)&&S.v133.pt[1]>S.t`));
+    ok('a rival in a drawn war offers peace', await X(`!$('#dipScr').hidden&&/peace/.test($('#dipTxt').textContent)`)); await p.waitForTimeout(600); await p.click('#dipYes'); ok('...accepting signs it', await X(`truceOn(0,1)&&S.v133.pt[1]>S.t`));
   }
 
   if (part === 'd') {

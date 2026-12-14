@@ -4,7 +4,7 @@ const part = process.argv[2] || 'a';
 (async () => {
   const b = await chromium.launch(); const vp = part === 'b' ? { width: 390, height: 844 } : { width: 1280, height: 720 };
   const p = await b.newPage(part === 'b' ? { viewport: vp, hasTouch: true, isMobile: true } : { viewport: vp }); const errs = []; p.on('pageerror', e => errs.push(String(e.stack || e).slice(0, 400)));
-  await p.goto('http://localhost:8765/'); await p.waitForTimeout(3500);
+  await p.goto('http://localhost:8765/?seed=' + (process.env.SEED || 7)); await p.waitForTimeout(3500);
   const X = c => p.evaluate(c => __boc.X(c), c); const run = n => p.evaluate(n => { __boc.X('paused=false'); __boc.fast(n) }, n);
   let fails = 0; const ok = (n, v, x) => { if (!v) fails++; console.log((v ? 'ok   ' : 'FAIL ') + n + (x !== undefined ? '  ' + JSON.stringify(x) : '')) };
   const start = async (o) => { await X(`newGame(Object.assign({civ:'english',map:'mainland',size:'s',rivals:1,allies:0,diff:1,peace:90,vmode:'conquest',res:'std',pop:200,seasons:0,startAge:9,space:1},${JSON.stringify(o || {})}),false);document.querySelectorAll('.screen').forEach(s=>s.hidden=true);if(!running)beginPlay();paused=false;1`); await run(100) };
@@ -91,13 +91,13 @@ const part = process.argv[2] || 'a';
     ok('Mars: greenhouse is in the Colony tab', await p.evaluate(() => !!document.querySelector('[data-a="build:greenhouse"]')));
     const as = await X(`(()=>{const t=blds.find(b=>b.o===0&&b.type==='tc'),s=spSpot(t.x+6,t.y+6,0),u=mkUnit('astro',0,s.x,s.y);u.w0=0;spView(0);centerOn(u.x,u.y);sel=[u.id];tab='eco';panelDirty=true;lastSig='';renderPanel();return u.id})()`); await p.waitForTimeout(250);
     const et = await p.evaluate(() => [...document.querySelectorAll('#acts .tabs button')].map(e => e.textContent));
-    ok('Earth: an Astronaut opens Economy, Military, Defense', et.join() === 'Economy,Military,Defense' && await p.evaluate(() => !!document.querySelector('[data-a="build:house"]') && !document.querySelector('[data-a="build:hab"]')), et);
+    ok('Earth: an Astronaut opens Economy, Military, Defense', et.join() === 'Economy,Works,Military,Defense,Decor' && await p.evaluate(() => !!document.querySelector('[data-a="build:house"]') && !document.querySelector('[data-a="build:hab"]')), et);
     await X(`(()=>{const v=units.find(u=>u.o===0&&ud(u).tag==='vil');sel=[v.id];panelDirty=true;lastSig='';renderPanel()})()`); await p.waitForTimeout(250);
-    ok('Earth: a villager is unchanged', await p.evaluate(() => [...document.querySelectorAll('#acts .tabs button')].map(e => e.textContent).join() === 'Economy,Military,Defense' && !!document.querySelector('[data-a="build:house"]')));
+    ok('Earth: a villager is unchanged', await p.evaluate(() => [...document.querySelectorAll('#acts .tabs button')].map(e => e.textContent).join() === 'Economy,Works,Military,Defense,Decor' && !!document.querySelector('[data-a="build:house"]')));
     /* drag-laying a track and a wall on the Moon through the real placing code */
     await X(`(()=>{const u=ents.get(${wb});spView(1);centerOn(u.x,u.y);sel=[u.id];panelDirty=true;lastSig='';renderPanel()})()`);
     for (const t of ['sptrack', 'spwall']) {
-      const n = await X(`(()=>{const u=ents.get(${wb}),x=(u.x|0)+3,y=(u.y|0)+${t === 'spwall' ? 4 : 2};for(const q of units)if(q!==u&&Math.abs(q.x-x-3)<5&&Math.abs(q.y-y)<3){q.x-=9;q.y-=9}placing={type:'${t}',tx:x,ty:y,ax:x,ay:y};placing.tx=x+5;confirmPlace();return blds.filter(b=>b.o===0&&b.type==='${t}').length})()`);
+      const n = await X(`(()=>{const u=ents.get(${wb}),x=(u.x|0)+3,y=(u.y|0)+${t === 'spwall' ? 4 : 2};for(const q of units)if(q!==u&&Math.abs(q.x-x-3)<5&&Math.abs(q.y-y)<3){q.x-=9;q.y-=9}for(let i=0;i<6;i++){const k=y*W+x+i;if(resT[k]){resT[k]=0;block[k]=0}}placing={type:'${t}',tx:x,ty:y,ax:x,ay:y};placing.tx=x+5;confirmPlace();return blds.filter(b=>b.o===0&&b.type==='${t}').length})()`);
       ok('drag lays a line of ' + t, n === 6, n);
     }
     await X(`placing=null;1`);

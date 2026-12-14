@@ -4,7 +4,7 @@ const { chromium } = require('playwright');
 const part = process.argv[2] || 'a';
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1280, height: 720 } }); const errs = []; p.on('pageerror', e => errs.push(String(e.stack || e).slice(0, 400))); p.on('console', m => { if (m.type() === 'error' && /ai134/.test(m.text())) errs.push(m.text().slice(0, 300)) });
-  await p.goto('http://localhost:8765/'); await p.waitForTimeout(3500);
+  await p.goto('http://localhost:8765/?seed=' + (process.env.SEED || 7)); await p.waitForTimeout(3500);
   const X = c => p.evaluate(c => __boc.X(c), c); const run = n => p.evaluate(n => { __boc.X('paused=false'); __boc.fast(n) }, n);
   let fails = 0; const ok = (n, v, x) => { if (!v) fails++; console.log((v ? 'ok   ' : 'FAIL ') + n + (x !== undefined ? '  ' + JSON.stringify(x) : '')) };
   const start = async (o) => { await X(`newGame(Object.assign({civ:'english',map:'mainland',size:'s',rivals:1,allies:0,diff:1,peace:0,vmode:'conquest',res:'std',pop:200,seasons:0,startAge:2},${JSON.stringify(o || {})}),false);document.querySelectorAll('.screen').forEach(s=>s.hidden=true);if(!running)beginPlay();paused=false;for(let i=0;i<N;i++)explored[i]=1;1`); await run(40) };
@@ -82,7 +82,7 @@ const part = process.argv[2] || 'a';
     const sm = await near('soundmirror'); await run(30);
     const pl = await X(`(()=>{const b=ents.get(${sm});const t=['fighter','biplane','bomber'].find(k=>U[k]&&U[k].air);let x=b.x+26,y=b.y;x=Math.min(W-3,x);const u=mkUnit(t,1,x,y);u.hp=uMaxHp(u);u.gnd=0;u.fl=null;u.task={k:'move',x:x,y:y};return JSON.stringify([u.id,t,!!u.air,Math.hypot(u.x-bcx(b),u.y-bcy(b))])})()`); const pj = JSON.parse(pl);
     await X(`window.__t=[];const t0=toast;toast=function(m,k,a){window.__t.push(m);return t0(m,k,a)};1`); await run(25);
-    ok('Sound Mirror: hears an enemy aircraft far beyond sight and shows it', pj[2] && pj[3] > 14 && await X(`(()=>{const e=ents.get(${pj[0]});return !!e&&!e.dead&&V().eyes.some(q=>q.o===0&&Math.hypot(q.x-e.x,q.y-e.y)<3)&&window.__t.some(m=>/sound mirror hears/.test(m))})()`), [pj, await X(`window.__t.slice(-2)`)]);
+    ok('Sound Mirror: hears an enemy aircraft far beyond sight and shows it', pj[2] && pj[3] > 14 && await X(`(()=>{const e=ents.get(${pj[0]});return !!e&&!e.dead&&V().eyes.some(q=>q.o===0&&Math.hypot(q.x-e.x,q.y-e.y)<q.r+1)&&window.__t.some(m=>/sound mirror hears/.test(m))})()`), [pj, await X(`window.__t.slice(-2)`)]);
     const img = process.argv[3]; if (img) { await X(`(()=>{const b=ents.get(${sm});cam.x=b.x;cam.y=b.y;})()`); await p.waitForTimeout(600); await p.screenshot({ path: img }) }
   }
 

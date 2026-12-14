@@ -44,7 +44,7 @@ $('#photoHide').onclick=()=>{$('#photoBar').classList.toggle('mini')};
 let encTab='units';
 function encIcon(k,t){const key=(k==='u'?'u_':'b_')+t;return ICON&&ICON[key]?`<img src="${ICON[key]}" alt="">`:''}
 const costTxt=c=>Object.entries(c||{}).filter(e=>e[1]).map(([r,v])=>v+' '+r).join(', ')||'free';
-function showEnc(){const q=($('#encQ').value||'').toLowerCase();const M=s=>!q||s.toLowerCase().includes(q);let h='';
+function showEnc(){if(typeof picEverything==='function')picEverything();const q=($('#encQ').value||'').toLowerCase();const M=s=>!q||s.toLowerCase().includes(q);let h='';
  if(encTab==='units'){const hide=new Set(['sheep','king']);h=Object.entries(U).filter(([k,d])=>!hide.has(k)&&!k.startsWith('h_')&&M(d.n+' '+(d.d||''))).sort((a,b)=>a[1].ph-b[1].ph||a[1].n.localeCompare(b[1].n)).map(([k,d])=>{const uu=Object.values(CIVS).find(c=>c.uu===k);
   return `<div class="ent">${encIcon('u',k)}<div><b>${d.n}</b>${uu?` <small>(${uu.n} only)</small>`:''}<span>${d.d||''}</span><small>${PHASE[d.ph]} · ${costTxt(d.cost)} · HP ${d.hp} · attack ${d.atk}${d.rng?' · range '+d.rng:''} · armor ${d.arm[0]}/${d.arm[1]} · speed ${d.spd}</small></div></div>`}).join('')}
  else if(encTab==='heroes'){h=Object.entries(U).filter(([k,d])=>k.startsWith('h_')&&M(d.n+' '+(d.d||''))).map(([k,d])=>{const cv=Object.values(CIVS).find(c=>c.hero===k);return `<div class="ent">${encIcon('u',k)}<div><b>${d.n}</b>${cv?` <small>(${cv.n})</small>`:''}<span>${d.d||''}</span><small>${PHASE[d.ph]} · ${costTxt(d.cost)} · HP ${d.hp} · attack ${d.atk}</small></div></div>`}).join('')}
