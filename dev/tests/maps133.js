@@ -2,7 +2,7 @@
    For every map (or the ones named), in three sizes and with 2, 3 and 4 players: every town has room, wood, food, gold and stone in reach,
    every town can be reached from every other by land (or the map is marked as a sea map), and nothing throws. Saves a picture of each. */
 const { chromium } = require('playwright'); const fs = require('fs');
-const SEA = { islands: 1, fourcorners: 1, archipelago: 1, continents: 1, lagoon: 0, twinrivers: 1 };
+const SEA = { fortress: 1, /* walled starts: the way in is through the wall */ islands: 1, fourcorners: 1, archipelago: 1, continents: 1, lagoon: 0, twinrivers: 1 };
 (async () => {
   const dir = process.argv[2] || '.'; const only = process.argv.slice(3);
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 900, height: 600 } }); const errs = []; p.on('pageerror', e => errs.push(String(e.stack || e).slice(0, 300)));
