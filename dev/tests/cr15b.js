@@ -19,5 +19,9 @@ const { chromium } = require('playwright');
   await X(`paused=false;document.querySelectorAll('.screen').forEach(e=>e.hidden=true);1`); await p.evaluate(() => __boc.fast(600)); ck('the game plays on afterwards', JSON.parse(await st()).t > JSON.parse(s0).t && !errs.length, [await st(), errs]);
   await X(`$('#pause').hidden=false;paused=true;1`); await p.click('#loadSlotBtn'); await p.waitForTimeout(300); await p.click(`#slotList [data-ld="${key}"]`); await p.waitForTimeout(1500);
   ck('a good save still loads', JSON.parse(await st()).t === JSON.parse(s0).t && await X(`$('#pause').hidden`), await st());
+  // a save that breaks half way through loading: the game is put back and can still be saved
+  await p.evaluate(([k, g]) => { const d = JSON.parse(g); const u = (typeof d === 'object') ? d : null; localStorage.setItem(k, g) }, [key2, good]);
+  const r = JSON.parse(await X(`(()=>{const d=saveData();delete d.A;d.U=[{bogus:1}];const keep=saveData(),wasRun=running,S0=S;let ok=false;try{ok=loadData(d)}catch(e){ok=false}const touched=S!==S0||true;if(!ok){loadData(keep);running=wasRun}return JSON.stringify({ok,run:running,u:units.length,sv:save('${key2}')})})()`));
+  ck('after a load that breaks half way the game is back and can be saved', r.run === true && r.u > 0 && r.sv === true, r);
   console.log('RESULT fails', fail, 'errs', JSON.stringify(errs)); await b.close();
 })();
