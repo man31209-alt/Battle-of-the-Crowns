@@ -100,7 +100,7 @@ function V134DRAW(cull,showAll){if(!S||S.editor||!S.v134)return;const v=S.v134;c
   const s=trSpot(tc.x+12,tc.y+9,3,3,0);if(s){v.sites.push({x:s.x+1,y:s.y+1,k:'heal',o:-1,c:0});m.sx=s.x+1.5;m.sy=s.y+1.5;for(let y=s.y-6;y<=s.y+8;y++)for(let x=s.x-6;x<=s.x+8;x++)if(x>=0&&y>=0&&x<W&&y<H)explored[y*W+x]=1}
   for(let k=0;k<3;k++){const q=trSpot(tc.x+2+k,tc.y+6,1,1,0);if(q){const u=mkUnit('spear',0,q.x+.5,q.y+.5);u.hp=uMaxHp(u)}}},
  steps:[['Select a villager and build a Fish Pond (Economy tab, after the Palace). It feeds the town with nobody working it.',()=>blds.some(b=>b.o===0&&b.type==='fishpond'&&b.built>=1)],
-  ['Build a Brickworks (Economy tab). From now on a fifth of the stone comes back whenever a building is finished, and repairs are quicker.',()=>blds.some(b=>b.o===0&&b.type==='brickworks'&&b.built>=1)],
+  ['Build a Brickworks (Works tab). From now on a fifth of the stone comes back whenever a building is finished, and repairs are quicker.',()=>blds.some(b=>b.o===0&&b.type==='brickworks'&&b.built>=1)],
   ['Build a Guildhall (Economy tab). Villagers who stay at one job become masters of it and work a fifth faster.',()=>blds.some(b=>b.o===0&&b.type==='guildhall'&&b.built>=1)],
   ['Plant a Border Post (Defence tab) out at the edge of your land. It warns you when foreign soldiers pass.',()=>blds.some(b=>b.o===0&&b.type==='borderpost'&&b.built>=1)],
   ['A sacred site stands near your town (tap the message to go there). Send a soldier to stand in the stone circle and its blessing is yours.',()=>!!(S.v134&&S.v134.sites.some(s=>s.o===0))]]};

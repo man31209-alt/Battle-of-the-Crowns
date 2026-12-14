@@ -265,7 +265,7 @@ const TECH={
  t_artillery:{n:'Rifled Artillery',ph:6,cost:{wood:500,gold:650},tm:70,ic:'arrow',upg:{from:'fieldgun',to:'artillery'},d:'Field Guns become Rifled Artillery: far longer range and a much heavier shell.'},
  rifling:{n:'Rifling',ph:6,cost:{food:550,gold:500},tm:60,ic:'arrow',d:'Gunpowder units +5 attack.',fx:m=>{m.gunAtk+=5}},
  steam:{n:'Steam Engine',ph:6,cost:{wood:500,gold:500},tm:70,ic:'wheel',d:'Steam pumps and saws: wood, stone and gold +20%, and factories earn 25% more.',fx:m=>{m.rate.wood+=.2;m.rate.stone+=.2;m.rate.gold+=.2;m.factory=(m.factory||1)*1.25}},
- railways:{n:'Railways',ph:6,cost:{wood:500,gold:600},tm:70,ic:'wheel',req:'jointstock',d:'Trade earns 40% more, trade carts move much faster, and you can lay Railway track (Economy tab) that speeds everything on the ground.',fx:m=>{m.trade+=.4;m.spd.trd+=.4}},
+ railways:{n:'Railways',ph:6,cost:{wood:500,gold:600},tm:70,ic:'wheel',req:'jointstock',d:'Trade earns 40% more, trade carts move much faster, and you can lay Railway track (Works tab) that speeds everything on the ground.',fx:m=>{m.trade+=.4;m.spd.trd+=.4}},
  reaper:{n:'Mechanical Reaper',ph:6,cost:{food:600,wood:500},tm:60,ic:'wheat',req:'enclosure',d:'Fields +30%.',fx:m=>{m.rate.farm+=.3}},
  hospitals:{n:'Field Hospitals',ph:6,cost:{food:500,gold:400},tm:60,ic:'wheat',req:'herbal',d:'Monks and buildings heal 50% faster.',fx:m=>{m.heal+=.5}},
  greatwar:{n:'Great War Phase',ph:6,cost:{food:3500,stone:1200,gold:3500},tm:170,up:7,need:16,d:'Needs 16 Town-phase buildings. The twentieth century begins: infantry with bolt-action rifles, machine guns, howitzers, tanks, aircraft and dreadnoughts.'},

@@ -7,10 +7,11 @@ function rivalsOf0(){return P.filter(p=>p.i&&p.alive!==false&&p.ai&&isEnemy(0,p.
 function joinTeam(i){if(P[0].team==null)P.forEach((p,k)=>{if(p.team==null)p.team=10+k});P[i].team=P[0].team;S.allies=(S.allies||0)+1;$('#allyBtn').hidden=false;
  for(const u of units)if(u.task&&u.task.k==='atk'){const e=ents.get(u.task.id);if(e&&!isEnemy(u.o,e.o))u.task=null}if(P[i].ai)P[i].ai.waves=new Set();terrDirty=true;if(typeof computeFog==='function')computeFog()}
 let dipQ=null;
-function dipAsk(p,msg,yes,no,yesTxt,noTxt){dipQ={yes,no};$('#dipTxt').innerHTML=(PROF.name?`<small>To ${PROF.name.replace(/</g,'')}</small><br>`:'')+(p.who?`<b>${p.who}</b><br>${msg}`:`${leaderImg(p,64)}<i class="sw" style="background:${PCOL[p.i]}"></i><b>${leaderName(p)}</b> <small>of the ${p.civN}</small><br>${msg}`);$('#dipYes').textContent=yesTxt;$('#dipNo').textContent=noTxt;$('#dipScr').hidden=false;dipAt=performance.now();paused=true;sfx('horn')}
+function dipAsk(p,msg,yes,no,yesTxt,noTxt){dipQ={yes,no};$('#dipTxt').innerHTML=(PROF.name?`<small>To ${PROF.name.replace(/</g,'')}</small><br>`:'')+(p.who?`<b>${p.who}</b><br>${msg}`:`${leaderImg(p,64)}<i class="sw" style="background:${PCOL[p.i]}"></i><b>${leaderName(p)}</b> <small>of the ${p.civN}</small><br>${msg}`);$('#dipYes').textContent=yesTxt;$('#dipNo').textContent=noTxt;$('#dipScr').hidden=false;dipAt=performance.now();/* v135: the envoy waits in a banner while the game goes on; unanswered for 75 seconds, he takes it as a no */dipWait=75;sfx('horn')}
+let dipWait=0;function envoyTick(dt){if($('#dipScr').hidden||!dipQ)return;if(typeof paused!=='undefined'&&paused)return;dipWait-=dt;const el=$('#dipLeft');if(el)el.textContent='· '+Math.max(0,Math.ceil(dipWait))+' s';if(dipWait<=0){$('#dipScr').hidden=true;const q=dipQ;dipQ=null;if(typeof toast==='function')toast('The envoy leaves without an answer.');if(q&&q.no)q.no()}}
 let dipAt=0;/* v135: a click already on its way when the envoy appears does not answer him */
-$('#dipYes').onclick=()=>{if(performance.now()-dipAt<450)return;$('#dipScr').hidden=true;paused=false;const q=dipQ;dipQ=null;if(q&&q.yes)q.yes()};
-$('#dipNo').onclick=()=>{if(performance.now()-dipAt<450)return;$('#dipScr').hidden=true;paused=false;const q=dipQ;dipQ=null;if(q&&q.no)q.no()};
+$('#dipYes').onclick=()=>{if(performance.now()-dipAt<450)return;$('#dipScr').hidden=true;const q=dipQ;dipQ=null;if(q&&q.yes)q.yes()};
+$('#dipNo').onclick=()=>{if(performance.now()-dipAt<450)return;$('#dipScr').hidden=true;const q=dipQ;dipQ=null;if(q&&q.no)q.no()};
 function dipTick(){if(!S||S.mission||S.tut||S.spectate||peace()||!P[0]||P[0].alive===false)return;if(!$('#dipScr').hidden||!$('#mercScr').hidden)return;
  const rv=rivalsOf0();if(!rv.length)return;const me=P[0],ma=armyOf(0);
  for(const p of rv){const ai=p.ai;if(ai.dipT==null){ai.dipT=S.t+300+Math.random()*240;continue}if(S.t<ai.dipT)continue;ai.dipT=S.t+420+Math.random()*300;
