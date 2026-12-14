@@ -46,7 +46,7 @@ const { chromium } = require('playwright');
   }
   const [x0, y0] = r.best; const A = [x0 + 2, y0 + 2], Bq = [x0 + 18, y0 + 2];
   await X(`sel=__vs.slice();panelDirty=true;lastSig='';cam.z=.8;centerOn(${x0 + 11},${y0 + 4});1`); await p.waitForTimeout(400);
-  const place = async (t, x, y) => { const bx = await panelClick('build:' + t); if (!bx || bx.no) return bx || { missing: t }; await p.mouse.move(...await scr(x, y)); await tap(x, y); return bx };
+  const place = async (t, x, y) => { await panelClick('tab:ind'); const bx = await panelClick('build:' + t); if (!bx || bx.no) return bx || { missing: t }; await p.mouse.move(...await scr(x, y)); await tap(x, y); return bx };
   const w = r.w, h = r.h;
   let pa = await place('station', A[0] + w / 2, A[1] + h / 2); await p.keyboard.press('Escape'); await X(`sel=__vs.slice();panelDirty=true;lastSig='';1`); await p.waitForTimeout(250);
   let pb = await place('station', Bq[0] + w / 2, Bq[1] + h / 2); await p.keyboard.press('Escape'); await p.waitForTimeout(200);
@@ -56,7 +56,7 @@ const { chromium } = require('playwright');
   if (st.length === 2) {
     st.sort((a, c) => a.x - c.x); const ry = st[0].y + h; // lay the track along the row just below both stations
     await X(`sel=__vs.slice();panelDirty=true;lastSig='';1`); await p.waitForTimeout(250);
-    const bx = await panelClick('build:rail'); const s1 = await scr(st[0].x + .5, ry + .5), s2 = await scr(st[1].x + w - .5, ry + .5);
+    await panelClick('tab:ind'); const bx = await panelClick('build:rail'); const s1 = await scr(st[0].x + .5, ry + .5), s2 = await scr(st[1].x + w - .5, ry + .5);
     await p.mouse.move(s1[0], s1[1]); await p.mouse.down(); await p.mouse.move((s1[0] + s2[0]) / 2, (s1[1] + s2[1]) / 2, { steps: 8 }); await p.mouse.move(s2[0], s2[1], { steps: 8 }); await p.mouse.up(); await p.waitForTimeout(300); await p.keyboard.press('Escape');
     const nr = await X(`blds.filter(b=>b.o===0&&b.type==='rail').length`); ck('dragging lays a line of track', nr >= 14, [bx, nr]);
     // let the workers build; put them back to work on anything unfinished
