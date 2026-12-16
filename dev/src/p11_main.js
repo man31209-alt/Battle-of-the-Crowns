@@ -109,13 +109,15 @@ function showTitle(){running=false;paused=false;{const c=document.getElementById
 function startGame(){$('#title').hidden=true;$('#end').hidden=true;$('#loading').hidden=false;setTimeout(()=>{newGame(Object.assign({},SETUP),false);$('#loading').hidden=true;beginPlay();
  toast('Tap a villager, then tap a tree, bush or animal to start gathering.','good')},30)}
 function beginPlay(){running=true;paused=false;lastAtk=null;pierPurge();$('#chatBtn').hidden=!!S.spectate||!chatLeaders().length;chatLog={};if(S&&S.t<1&&!S.hot)hotSetup();$('#hotClock').hidden=!(S&&S.hot);$('#allyBtn').hidden=!(S.allies>0||P.length>1);$('#hud').hidden=false;lastSig='';panelDirty=true;{const hc=$('#hudArms');if(hc){hc.style.display='';const g=hc.getContext('2d');g.clearRect(0,0,hc.width,hc.height);paintArms(g,hc.width,hc.height,PROF)}}updTop();drawMini();setSpeedUI();setSpeedLbl();updGroups()}
-function setSpeedUI(){$('#speed').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.s===S.speed))}
+function setDiffUI(){const el=$('#diffNow'),h=$('#diffNowH');if(!el)return;const ok=typeof diffCan==='function'&&diffCan();el.hidden=!ok;if(h)h.hidden=!ok;if(ok)el.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.d===S.diff))}
+function setSpeedUI(){setDiffUI();$('#speed').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.s===S.speed))}
 $('#newBtn').onclick=()=>{if(typeof sbSetup!=='undefined'&&sbSetup)startSandbox();else startGame()};
 $('#contBtn').onclick=()=>{$('#loading').hidden=false;setTimeout(()=>{const ok=load();$('#loading').hidden=true;if(ok){$('#title').hidden=true;beginPlay();toast('Welcome back.','good')}else{toast('That save could not be loaded','bad');$('#contBtn').hidden=true}},30)};
 $('#againBtn').onclick=()=>{if(S&&S.sandbox)startSandbox();else startGame()};$('#endTitleBtn').onclick=showTitle;
 $('#menuBtn').onclick=()=>{paused=true;save();setSpeedUI();{const e=$('#perfLine');if(e)e.textContent=perfText()}$('#pause').hidden=false};
 $('#resumeBtn').onclick=()=>{paused=false;$('#pause').hidden=true;setSpeedLbl()};
 $('#quitBtn').onclick=()=>{save();showTitle()};
+{const dn=$('#diffNow');if(dn)dn.onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;const d=+b.dataset.d,o=S.diff;if(aiSetDiff(d)){setDiffUI();toast('The computer now plays at '+['Easy','Normal','Hard','Brutal'][d]+(d<o?'. It will ease off from here.':'. It will press harder from here.'))}}}
 $('#speed').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;S.speed=+b.dataset.s;setSpeedUI()};
 const helpFilter=()=>{const f=$('#helpFind');if(!f)return;const q=f.value.trim().toLowerCase();for(const dt of document.querySelectorAll('#helpScr dl.help dt')){const dd=dt.nextElementSibling,ok=!q||dt.textContent.toLowerCase().includes(q)||(dd&&dd.textContent.toLowerCase().includes(q));dt.style.display=ok?'':'none';if(dd&&dd.tagName==='DD')dd.style.display=ok?'':'none'}};{const f=$('#helpFind');if(f)f.oninput=helpFilter}
 const helpOpen=()=>{const f=$('#helpFind');if(f){f.value='';helpFilter()}$('#helpScr').hidden=false};$('#helpBtn').onclick=helpOpen;$('#help2Btn').onclick=helpOpen;$('#helpClose').onclick=()=>{$('#helpScr').hidden=true};

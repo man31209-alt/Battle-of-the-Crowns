@@ -1,5 +1,5 @@
 // Offline support: keeps a copy of the game on the phone after the first visit.
-const CACHE='boc-v135';
+const CACHE='boc-v136';
 const FILES=['./','index.html','game.js','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 // v135: the paintings live in their own cache, which an update does not throw away.

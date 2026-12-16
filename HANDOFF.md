@@ -589,6 +589,12 @@ One file, `dev/src/p10zs_space.js`. Optional (`S.opts.space`, setup switch `#spa
 - Two test-only causes of occasional failures were found and fixed in the tests, not the game: `v131.js a` placed its depot on unexplored ground on some maps, and `train122.js` `t11` marched to a fixed offset that is sometimes blocked.
 - Not built: a start-in-space mode, more worlds. Old saves load unchanged; a game saved with space on needs v131.
 
+## v136 (computer level switch in the menu)
+- `aiSetDiff(d)` and `diffCan()` in `p6_ai.js`, tables in `AIDIFF` (the same numbers `aiInit` uses). It sets `S.diff` and every computer player's `ai.diff`, `gap`, `vilT0`, `bonus`, scales `ai.wave`, and rescales the wait left on `nextWave`/`nextRaid` (never below 20 s, so a switch cannot launch an attack on the spot). `S.diffLo` is the lowest level used; `achEnd` uses it for the Hard award.
+- Menu: `#diffNow` in the pause card (`setDiffUI` in `p11_main.js`, called from `setSpeedUI`). Hidden in missions, lessons, tutorial, demo, daily, set battles, Last Stand and conquest.
+- Matthew also asked for auto-explore; it already exists (the **Explore** button on scouts, soldiers and warships since v121/v124, `scoutTick`), so nothing was built for it.
+- Test: `dev/tests/v136d.js`.
+
 ## v135 (ruins on Mars, artefacts, lava tubes, Observatory, pipeline, shipwrecks, decorations)
 
 All in `dev/src/p10zy_v135.js`; state in `S.v135` (see the comment at its top). `v135Tick` runs once a second straight after `v134Tick` (it wraps it), `ai135` every five seconds.
