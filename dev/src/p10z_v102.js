@@ -52,7 +52,7 @@ MISS.push({id:'stand',grp:'stand',n:'Last Stand',get d(){return 'One walled town
   objBar(`<b>Last Stand</b> · wave ${m.wave} · ${PHASE[P[0].phase]}`,`Next wave in ${fmt(Math.max(0,m.next-S.t))}${(m.wave+1)%3===1&&P[0].phase<PHASE.length-1&&m.wave>0?' · it brings a new age':''}`);return true}});
 // the missions screen in three groups
 showMissions=function(){const card=m=>`<div class="ach ${missDone[m.id]||STARS[m.id]?'got':''}"><b>${missDone[m.id]?'✅':'⚔'} ${m.n} ${starTxt(m.id)}</b><span>${m.d}</span><button class="big" data-mi="${m.id}" style="margin-top:6px">Play</button></div>`,L=MISS.filter(m=>!m.camp);
- $('#missList').innerHTML='<h3>Last Stand</h3>'+L.filter(m=>m.grp==='stand').map(card).join('')+'<h3>Battles <small>(fixed armies, no town)</small></h3>'+L.filter(m=>m.grp==='hb').map(card).join('')+'<h3>Missions</h3>'+L.filter(m=>!m.grp).map(card).join('');$('#missScr').hidden=false;
+ $('#missList').innerHTML='<h3>Last Stand and Tower Defence</h3>'+L.filter(m=>m.grp==='stand').map(card).join('')+'<h3>Battles <small>(fixed armies, no town)</small></h3>'+L.filter(m=>m.grp==='hb').map(card).join('')+'<h3>Missions</h3>'+L.filter(m=>!m.grp).map(card).join('');$('#missScr').hidden=false;
  $('#missList').querySelectorAll('[data-mi]').forEach(b=>b.onclick=()=>MISS.find(m=>m.id===b.dataset.mi).start())};$('#missBtn').onclick=showMissions;
 /* ===== strategic missiles ===== */
 const MSL={cost:{gold:400},cd:150,rad:3.4,bd:2600,ud:420,sam:10,hitP:.55};

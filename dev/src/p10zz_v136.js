@@ -97,6 +97,46 @@ function aiIce36(p){const ai=p.ai,o=p.i;if(!S.space||!S.space.r[3]||!ai||ai.diff
  const pad=blds.find(b=>b.o===o&&b.type==='spaceport'&&!b.dead&&b.built>=1&&wAt(b.x,b.y)===2&&!b.spGo&&(b.spCd||0)<=S.t);if(!pad)return;const c={wood:500,gold:900,food:300};if(!aiSpare(p,c,1.25))return;pay(p,c);
  const r=S.space.r[3];let ang=o*2.2+3,s=null;for(let j=0;j<8;j++,ang+=.8){const x=r[0]+r[2]/2+Math.cos(ang)*r[2]*.27,y=r[1]+r[2]/2+Math.sin(ang)*r[2]*.27;s=spSpot(x,y,o);if(!spFlakN(o,s.x,s.y))break}
  S.space.fl.push({o,k0:2,x0:pad.x+2,y0:pad.y+2,pad0:pad.id,k1:3,x1:s.x,y1:s.y,pad1:0,cargo:[{t:'wbot'},{t:'wbot'},{t:'wbot'},{t:'trooper'},{t:'trooper'},{t:'trooper'}].concat(ai.diff>=2?[{t:'rover'}]:[]),he:0,t0:S.t,dur:spDur(o,2,3)});pad.spCd=S.t+spCdT(o);pad.spUp=S.t;a.exp=S.t+240;try{spSpy(o,3,S.space.fl[S.space.fl.length-1])}catch(e){}}
+/* ---- Tower Defence: waves march down one road to the town; no soldiers, only defences ---- */
+/* S.mission: wave, next (time of the next wave), lives, tc, sx,sy (where they come from), road (every square of the road, flat x,y list: nothing may be built on it),
+   wp (way points, flat x,y list), ids (the attackers alive), k (kills). */
+const TD36={waves:20,lives:25,gap:50};
+function td36On(){return !!(S&&S.mission&&S.mission.id==='td')}
+function td36Lay(m){const tc=ents.get(m.tc);if(!tc)return false;const r=findPath(1,0,m.sx,m.sy,tc.x,tc.y,tc.x+tc.w-1,tc.y+tc.h-1,true);if(!r||r.partial||r.pts.length<12)return false;
+ m.road=[];m.wp=[];for(let i=0;i<r.pts.length;i++){const q=r.pts[i];m.road.push(q.x|0,q.y|0);if(i%5===4||i===r.pts.length-1)m.wp.push(q.x,q.y)}
+ for(let i=0;i<m.road.length;i+=2)for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const x=m.road[i]+dx,y=m.road[i+1]+dy;if(x>=0&&y>=0&&x<W&&y<H)explored[y*W+x]=1}
+ /* trees and stones standing on the road go, so that the way is open and plain to see */for(let i=0;i<m.road.length;i+=2){const j=m.road[i+1]*W+m.road[i];if(resT[j]){resT[j]=0;resA[j]=0;groundMark(m.road[i],m.road[i+1],1)}}
+ if(typeof miniDirty!=='undefined')miniDirty=true;return true}
+function td36Near(x,y,w,h,pad){const m=S.mission,rd=m&&m.road;if(!rd)return false;for(let i=0;i<rd.length;i+=2){const rx=rd[i],ry=rd[i+1];if(rx>=x-pad&&rx<x+w+pad&&ry>=y-pad&&ry<y+h+pad)return true}return false}
+function td36Wave(m){const age=P[1].phase,pool=standPool(age).filter(k=>U[k].tag!=='sie'&&!U[k].boss),n=Math.min(36,4+Math.round(m.wave*1.3)),sp=spotsNear({x:m.sx+.5,y:m.sy+.5},n,0);if(!pool.length)return;
+ for(let k=0;k<n;k++){const q=sp[k]||{x:m.sx+.5,y:m.sy+.5},u=mkUnit(pool[(k+m.wave)%pool.length],1,q.x,q.y);if(!u)continue;u.hp=uMaxHp(u);u.stance='pas';m.ids.push(u.id)}
+ toast('Wave '+m.wave+' of '+TD36.waves+': '+n+' '+PHASE[age]+' attackers are on the road!','bad',{x:m.sx,y:m.sy});sfx('horn')}
+function td36March(m){const tc=ents.get(m.tc),wp=m.wp,cx=bcx(tc),cy=bcy(tc),nw=wp.length/2;let got=0;
+ for(let i=m.ids.length-1;i>=0;i--){const u=ents.get(m.ids[i]);if(!u||u.dead){m.ids.splice(i,1);m.k=(m.k||0)+1;got++;continue}
+  if(u.tdj==null){/* after a load: take up the road again at the nearest way point */let bd=1e9,bj=0;for(let j=0;j<nw;j++){const d=Math.hypot(wp[j*2]-u.x,wp[j*2+1]-u.y);if(d<bd){bd=d;bj=j}}u.tdj=bj}
+  while(u.tdj<nw&&Math.hypot(wp[u.tdj*2]-u.x,wp[u.tdj*2+1]-u.y)<2.6)u.tdj++;
+  if(u.tdj>=nw||Math.hypot(cx-u.x,cy-u.y)<tc.w/2+2.2){m.ids.splice(i,1);m.lives=Math.max(0,m.lives-1);fx.push({k:'dust',x:u.x,y:u.y,t:0,life:.6,s:.7});kill(u,null,true);continue}
+  u.stance='pas';const gx=wp[u.tdj*2],gy=wp[u.tdj*2+1];if(!u.task||u.task.k!=='move'||u.task.x!==gx||u.task.y!==gy){u.task={k:'move',x:gx,y:gy};u.path=null}}
+ if(got){const p=P[0],w=m.wave;p.res.gold+=got*(4+w);p.res.wood+=got*(10+w);p.res.stone+=got*(18+2*w)}}
+MISS.push({id:'td',grp:'stand',n:'Tower Defence',get d(){return 'The enemy marches down one road to your town, wave after wave, and walks past anything that does not stop it. You have no soldiers: only villagers, and whatever they build beside the road. Every attacker that reaches the town costs a life. Hold for '+TD36.waves+' waves with lives to spare.'},
+ start(){launch({civ:SETUP.civ,map:'mainland',size:'s',rivals:1,diff:1,peace:0,vmode:'conquest',res:'high',pop:200,color:SETUP.color,roof:SETUP.roof,seasons:0},()=>{const foe=P[1],p=P[0],ft=blds.find(b=>b.o===1&&b.type==='tc'),tc=blds.find(b=>b.o===0&&b.type==='tc');
+   const m={id:'td',wave:0,next:90,lives:TD36.lives,tc:tc.id,sx:ft?bcx(ft)|0:W-8,sy:ft?bcy(ft)|0:H-8,ids:[],k:0,nosup:1};foe.ai=null;for(const u of units.slice())if(u.o===1)kill(u,null,true);for(const b of blds.slice())if(b.o===1)kill(b,null,true);foe.alive=true;
+   for(const u of units.slice())if(u.o===0&&isMil(u))kill(u,null,true);for(const q of [p,foe]){q.phase=1;recomputeMods(q)}for(let k=0;k<4;k++){const q=freeAround(tc);mkUnit('villager',0,q.x,q.y)}p.res.stone+=500;p.res.wood+=300;calcPop(p);S.mission=m;
+   if(!td36Lay(m)){/* no way across this map: come in from the nearest open ground instead */let ok=false;for(let a=0;a<6.3&&!ok;a+=.4){const x=clamp(Math.round(bcx(tc)+Math.cos(a)*W*.36),3,W-4),y=clamp(Math.round(bcy(tc)+Math.sin(a)*W*.36),3,H-4);if(!passXY(x,y,1,0))continue;m.sx=x;m.sy=y;ok=td36Lay(m)}}
+   toast('Build towers beside the road before the first wave. Nothing can be built on the road itself.','good',{x:m.sx,y:m.sy})})},
+ tick(){const m=S.mission,tc=ents.get(m.tc);if(!tc||m.lives<=0){const w=m.wave;endGame(false,'The town was overrun on wave '+w+' of '+TD36.waves+', after '+fmt(S.t)+'. '+(m.k||0)+' attackers fell on the road.');$('#endTitle').textContent='Tower Defence: wave '+w;return true}
+  if(!m.wp){if(!td36Lay(m))return true}
+  if(S.t>=(m.mt||0)){m.mt=S.t+1;td36March(m)}
+  if(m.wave>=TD36.waves&&!m.ids.length){const s=m.lives>=20?3:m.lives>=10?2:1;if(!STARS.td||STARS.td.s<s){STARS.td={s};try{localStorage.setItem('boc-stars',JSON.stringify(STARS))}catch(e){}}missionWin('All '+TD36.waves+' waves are broken on the road, with '+m.lives+' of '+TD36.lives+' lives left. '+(m.k||0)+' attackers fell.');return true}
+  if(m.wave<TD36.waves&&S.t>=m.next){m.wave++;m.next=S.t+TD36.gap;if(m.wave>1&&m.wave%3===1){for(const q of [P[1],P[0]])if(q.phase<PHASE.length-1){const id=PHASE_UP[q.phase];if(!q.techs.includes(id))q.techs.push(id);applyTech(q,id)}for(const r of R4)P[0].res[r]+=200;toast('A new age: 200 of every resource arrives, and your defences can be brought up to date.','good')}td36Wave(m)}
+  objBar('<b>Tower Defence</b> · wave '+m.wave+'/'+TD36.waves+' · lives '+m.lives,(m.wave<TD36.waves?'Next wave in '+fmt(Math.max(0,m.next-S.t))+((m.wave+1)%3===1&&m.wave>0&&P[0].phase<PHASE.length-1?' · it brings a new age':''):'The last wave is on the road')+' · no soldiers: build beside the road');return true}});
+/* no soldiers in this mode, and nothing on the road */
+{const t0=trainList;trainList=function(b){const l=t0(b);return td36On()&&b.o===0?l.filter(t=>U[t]&&U[t].tag==='vil'):l}}
+const td36Blk=(type,x,y)=>{if(!td36On())return false;const d=B[type];return !!(d&&td36Near(x,y,d.w||1,d.h||1,d.wall||d.flat?0:1))};
+{const w0=v120Why;v120Why=function(type,x,y){if(td36Blk(type,x,y))return 'the road must stay open: build beside it';return w0(type,x,y)};const c0=v120Place;v120Place=function(t,x,y,o){if(o===0&&td36Blk(t,x,y))return false;return c0(t,x,y,o)}}
+function td36Draw(cull){const m=S.mission,rd=m&&m.road;if(!rd||rd.length<4)return;ctx.save();ctx.lineJoin='round';ctx.lineCap='round';for(const st of [['rgba(70,50,28,.5)',30],['rgba(196,164,112,.62)',24]]){ctx.strokeStyle=st[0];ctx.lineWidth=st[1];ctx.beginPath();for(let i=0;i<rd.length;i+=2){const q=PJ(rd[i]+.5,rd[i+1]+.5,0);if(i)ctx.lineTo(q[0],q[1]);else ctx.moveTo(q[0],q[1])}ctx.stroke()}
+ const q=PJ(m.sx+.5,m.sy+.5,0);if(cull(q[0],q[1],60)){ctx.fillStyle='rgba(200,40,30,.85)';ctx.beginPath();ctx.moveTo(q[0],q[1]-34);ctx.lineTo(q[0]+20,q[1]-26);ctx.lineTo(q[0],q[1]-18);ctx.fill();ctx.strokeStyle='#3a2a1a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(q[0],q[1]);ctx.lineTo(q[0],q[1]-34);ctx.stroke()}ctx.restore()}
+{const g0=V134GROUND;V134GROUND=function(cull,showAll){if(td36On())try{td36Draw(cull)}catch(e){}return g0(cull,showAll)}}
 function v136Tick(){if(!S||S.editor)return;const v=v36();if(v.birds.length)bird36Tick(v);dog36Tick(v);guard36Tick(v);if(v.sw.length)swarm36Tick(v);if(typeof ice36Tick==='function')ice36Tick(v);
  if(S.tick%100===63)for(const p of P){if(!p||!p.ai||p.alive===false||typeof trHold==='function'&&trHold(p.i))continue;try{ai136(p)}catch(e){if(typeof console!=='undefined')console.error('ai136',e)}}}
 {const t0=v134Tick;v134Tick=function(){t0();v136Tick()}}
@@ -127,5 +167,5 @@ function V136DRAW(cull,showAll){if(!S||S.editor||!S.v136)return;const v=S.v136,n
   ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.ellipse(q[0],q[1],9,4,0,0,7);ctx.fill();const top=q[1]-HW*2.1+Math.sin(now*5+s.until)*1.5;
   if(sp){const w=HW*1.5*(.55+.45*s.n/SW36_N),h=sp.height*w/sp.width;ctx.drawImage(sp,q[0]-w/2,top-h/2,w,h)}else{ctx.fillStyle='#22262c';for(let k=0;k<s.n;k++){const a=k*2.4+now*3;ctx.beginPath();ctx.arc(q[0]+Math.cos(a)*7,top+Math.sin(a*1.3)*4,1.8,0,7);ctx.fill()}}
   ctx.fillStyle=PCOL[s.o]||'#fff';ctx.fillRect(q[0]-8,top-HW*.75,16*s.n/SW36_N,2)}
- if(typeof td36Draw==='function')td36Draw(cull,showAll)}
+}
 {const d0=V134DRAW;V134DRAW=function(cull,showAll){d0(cull,showAll);V136DRAW(cull,showAll)}}
