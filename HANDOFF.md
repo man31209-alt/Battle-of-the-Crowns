@@ -589,11 +589,24 @@ One file, `dev/src/p10zs_space.js`. Optional (`S.opts.space`, setup switch `#spa
 - Two test-only causes of occasional failures were found and fixed in the tests, not the game: `v131.js a` placed its depot on unexplored ground on some maps, and `train122.js` `t11` marched to a fixed offset that is sometimes blocked.
 - Not built: a start-in-space mode, more worlds. Old saves load unchanged; a game saved with space on needs v131.
 
-## v136 (computer level switch in the menu)
+## v136 (computer level switch, dogs, falcons, bears, town watch, Ice Moon, Tower Defence)
 - `aiSetDiff(d)` and `diffCan()` in `p6_ai.js`, tables in `AIDIFF` (the same numbers `aiInit` uses). It sets `S.diff` and every computer player's `ai.diff`, `gap`, `vilT0`, `bonus`, scales `ai.wave`, and rescales the wait left on `nextWave`/`nextRaid` (never below 20 s, so a switch cannot launch an attack on the spot). `S.diffLo` is the lowest level used; `achEnd` uses it for the Hard award.
 - Menu: `#diffNow` in the pause card (`setDiffUI` in `p11_main.js`, called from `setSpeedUI`). Hidden in missions, lessons, tutorial, demo, daily, set battles, Last Stand and conquest.
 - Matthew also asked for auto-explore; it already exists (the **Explore** button on scouts, soldiers and warships since v121/v124, `scoutTick`), so nothing was built for it.
 - Test: `dev/tests/v136d.js`.
+
+### v136 additions (Matthew's picks 202, 203, 204, 205, 209, 210, 211, 212)
+All in `dev/src/p10zz_v136.js` unless said; state in `S.v136` (`birds`, `sw`, `gh`, `bark`; see the comment at its top). `v136Tick` wraps `v134Tick` (once a second), `ai136` every five seconds.
+- **Kennel** (`kennel`, Military tab) trains `wardog` and `falconer`. The dog uses the Robot Dog rule (`sniff:5` in `p10zn_v126.js`) plus `dog36Tick` (mines: `b.rev[o]`, and a bark toast). **Falconer**: ability `AB120.falcon` through the `cast120`/`abils120` wrappers, `falcon36`, bird in `S.v136.birds`, vision is a `V().eyes` entry (`bird36Tick`).
+- **Bears**: an animal type `bear` (`mkAnimal` in `p2_core.js`; aggro, leash and damage in `p3_units.js` beside the wolf and boar code; `wolfTick` in `p6b_wild.js`; `nearestHunt` skips a live one). Laid by `bearGen` from the `placeSites` wrapper on snow biomes, the `BEAR36` maps and thick-forest setups. Paintings `a_bear`, `a_bear_carc`.
+- **War Memorial** (`memorial`, `memo:1`): `why36` (15 lost in `P[o].st.lost`, one only), Veterans in the `spawn` wrapper within `MEMO36_R`.
+- **Guard House** (`guardhouse`, `ghs:1`, one per town by `why36`): `guard36Tick` keeps two free `constable` units (`wat:1`, `custom:1`, not trainable). `watch33` in `p10zw_v133b.js` is also true near a Guard House. This overlaps the v133 Watchman on purpose: it is the stay-put building version of the same job.
+- **Drone swarm**: `CALL.swarm` (Command Post call-in, the `callIn` wrapper), a cloud object in `S.v136.sw`, `swarm36Tick`. Not a unit: nothing can select or target it; anti-aircraft fire thins it by proximity.
+- **The Ice Moon**: `WORLDS[3]` and the fourth `lay` entry in `spaceEmbed` (`p10zs_space.js`), which sits in the corner of the map that was already there but empty, so the map does not grow. `spGenWorld` has a `k===3` branch (lodes twice as rich), `BIOME.ice`, ground texture `t_icemoon`, half solar power in `spPower`, double Ice Drill in `sp132`. `spLaunch` refuses world 3 unless the pad is on Mars. **A save with three worlds is upgraded once by `ice36Up`** (through `saveData`/`loadData`, as `spaceEmbed` does). The computer goes on from Mars in `aiIce36`; the colony loops in `aiSpace`, `aiSpace2` and `ai132` now run over `[1,2,3]`. Per-world arrays in `spSt` have four entries.
+- **Tower Defence**: mission `td` (`grp:'stand'`). `td36Lay` finds the road with `findPath` and stores every square in `S.mission.road` and way points in `S.mission.wp`; `td36March` (once a second by game time, not by tick number: mission ticks do not run every tick) walks the attackers with plain `move` orders and stance `pas`, counts kills and leaks; `trainList` is wrapped to villagers only; `v120Why`/`v120Place` keep the road clear; `td36Draw` paints it from the `V134GROUND` wrapper. Unit field `u.tdj` (next way point) is not saved: it is worked out again from the nearest way point.
+- Lesson `t20`. Tests `dev/tests/v136a.js` (player: bears, kennel, falcon, memorial, guard house, swarm), `v136b.js` (Ice Moon, with the old-save upgrade and the computer), `v136c.js` (Tower Defence), `v136e.js` (computer use). Paintings `gen136.sh`.
+- Balance notes: a bot that only scatters Stone Towers reaches about wave 14 of 20 in Tower Defence. Rifle fire takes one drone in about twenty shots-seconds (`.05` a second per rifle), anti-aircraft 1.4 a second.
+
 
 ## v135 (ruins on Mars, artefacts, lava tubes, Observatory, pipeline, shipwrecks, decorations)
 

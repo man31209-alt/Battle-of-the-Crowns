@@ -27,7 +27,7 @@ function why36(t,x,y,o){const d=B[t];if(!d||!S||S.editor||S.sandbox)return '';
 
 /* ---- the falcon ---- */
 {const a0=abils120;abils120=function(u){const out=a0(u);if(u.o>=0&&ud(u).falc)out.push('falcon');return out};
- const c0=cast120;cast120=function(u,k,x,y){if(k!=='falcon')return c0(u,k,x,y);if(abils120(u).indexOf(k)<0||cd120(u,k)>0||u.gar)return false;return falcon36(u,x,y)}}
+ const c0=cast120;cast120=function(u,k,x,y){if(k!=='falcon')return c0(u,k,x,y);if(abils120(u).indexOf(k)<0||cd120(u,k)>0||u.gar)return false;const r=falcon36(u,x,y);if(r&&u.o===0&&S.mission&&S.mission.did)S.mission.did.falc=1;return r}}
 function falcon36(u,x,y){const A=AB120.falcon,me=u.o===0;if(x==null||y==null||x<1||y<1||x>=W-1||y>=H-1)return false;if(S.space&&wAt(x,y)!==wAt(u.x,u.y)){if(me)toast('The falcon cannot fly to another world.','bad');return false}
  if(Math.hypot(x-u.x,y-u.y)>A.rng){if(me)toast('Too far: the falcon flies '+A.rng+' tiles.','bad');return false}
  setCd(u,'falcon');V().eyes.push({x,y,r:FALC36_R,until:S.t+FALC36_T,o:u.o});v36().birds.push({x0:u.x,y0:u.y,x,y,t0:S.t,o:u.o});computeFog();if(me)toast('The falcon is up: you see the ground under it for '+FALC36_T+' seconds.','good',{x,y});return true}
@@ -137,6 +137,18 @@ const td36Blk=(type,x,y)=>{if(!td36On())return false;const d=B[type];return !!(d
 function td36Draw(cull){const m=S.mission,rd=m&&m.road;if(!rd||rd.length<4)return;ctx.save();ctx.lineJoin='round';ctx.lineCap='round';for(const st of [['rgba(70,50,28,.5)',30],['rgba(196,164,112,.62)',24]]){ctx.strokeStyle=st[0];ctx.lineWidth=st[1];ctx.beginPath();for(let i=0;i<rd.length;i+=2){const q=PJ(rd[i]+.5,rd[i+1]+.5,0);if(i)ctx.lineTo(q[0],q[1]);else ctx.moveTo(q[0],q[1])}ctx.stroke()}
  const q=PJ(m.sx+.5,m.sy+.5,0);if(cull(q[0],q[1],60)){ctx.fillStyle='rgba(200,40,30,.85)';ctx.beginPath();ctx.moveTo(q[0],q[1]-34);ctx.lineTo(q[0]+20,q[1]-26);ctx.lineTo(q[0],q[1]-18);ctx.fill();ctx.strokeStyle='#3a2a1a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(q[0],q[1]);ctx.lineTo(q[0],q[1]-34);ctx.stroke()}ctx.restore()}
 {const g0=V134GROUND;V134GROUND=function(cull,showAll){if(td36On())try{td36Draw(cull)}catch(e){}return g0(cull,showAll)}}
+/* ---- lesson: the Kennel, the War Dog, the Falconer and the Guard House ---- */
+{const L={id:'t20',n:'Dogs, Falcons and the Watch',o:TR_O({startAge:2,rivals:1}),
+ intro:'New for your kingdom: a Kennel that trains War Dogs and Falconers, and a Guard House whose constables keep watch over the town by themselves.',goal:'Follow the steps at the top of the screen.',
+ outro:'There is more. Once fifteen of your people have fallen you may raise a War Memorial: soldiers trained near it start as Veterans. Bears now live in the forests: villagers leave them alone, and so should you until you have a few soldiers. In the Robotic age a Command Post can send a Drone swarm. Beyond Mars lies the Ice Moon, reached only by rocket from a Launch Pad on Mars, with the richest ice, gold and iron there is. And on the missions screen there is a new way to play: Tower Defence.',
+ setup(){trBase();const p=P[0].res;p.gold=Math.max(p.gold,3000);p.wood=Math.max(p.wood,3000);p.stone=Math.max(p.stone,3000);p.food=Math.max(p.food,3000)},
+ steps:[['Select a villager and build a Kennel (Military tab).',()=>blds.some(b=>b.o===0&&b.type==='kennel'&&b.built>=1)],
+  ['Select the Kennel and train a War Dog and a Falconer.',()=>units.some(u=>u.o===0&&u.type==='wardog')&&units.some(u=>u.o===0&&u.type==='falconer')],
+  ['Select the Falconer, press Fly the falcon and tap a spot well away from the town. For 18 seconds you see the ground under the bird.',()=>!!S.mission.did.falc],
+  ['An enemy spy is hiding near your town (tap the message to look). He passes for one of your own people. Send the War Dog there: it sniffs him out within 5 tiles.',()=>{const s=ents.get(S.mission.spy);return !!S.mission.spy&&(!s||s.dead||s.exposed>S.t)}],
+  ['Build a Guard House (Defence tab). Two constables come out and walk the rounds by themselves.',()=>blds.some(b=>b.o===0&&b.type==='guardhouse'&&b.built>=1)&&units.filter(u=>u.o===0&&u.type==='constable').length>=2]]};
+ TRAIN.push(L);L.tick=m=>{if(m.step===3&&!m.spy){const q=trSpot(m.hx+11,m.hy+7,1,1,0),s=mkUnit('spy',1,q.x+.5,q.y+.5);s.hp=uMaxHp(s);s.stance='pas';m.spy=s.id;m.spx=s.x;m.spy2=s.y;toast('The spy is somewhere here. Send the War Dog.','good',{x:s.x,y:s.y})}return trTick(m,L)};
+ MISS.push({id:L.id,camp:1,n:L.n,d:L.goal,start(){startChapter(L)},tick(){const m=S.mission,r=L.tick(m);if(r==='win'){missionWin(L.outro);return true}objBar(r[0],r[1]);return false}})}
 function v136Tick(){if(!S||S.editor)return;const v=v36();if(v.birds.length)bird36Tick(v);dog36Tick(v);guard36Tick(v);if(v.sw.length)swarm36Tick(v);if(typeof ice36Tick==='function')ice36Tick(v);
  if(S.tick%100===63)for(const p of P){if(!p||!p.ai||p.alive===false||typeof trHold==='function'&&trHold(p.i))continue;try{ai136(p)}catch(e){if(typeof console!=='undefined')console.error('ai136',e)}}}
 {const t0=v134Tick;v134Tick=function(){t0();v136Tick()}}
