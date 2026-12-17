@@ -85,17 +85,17 @@ function swarm36Tick(v){for(let i=v.sw.length-1;i>=0;i--){const s=v.sw[i];s.px=s
 /* A game saved with three worlds gets the fourth laid into the empty corner of the map: the map is already wide enough, so nothing moves.
    Done through the save data, as spaceEmbed does, so that every cache is rebuilt. */
 let ice36Tried=0;
-function ice36Up(){const sp=S.space;if(!sp||sp.r.length!==3||S.editor||!running||ice36Tried===S)return false;ice36Tried=S;const E=sp.E||sp.r[0][2],x0=E+SP_GAP,y0=E+SP_GAP;if(x0+E>W||y0+E>H||sp.r[1][2]!==E)return false;
+function ice36Up(now){const sp=S.space;if(!sp||sp.r.length!==3||S.editor||(!running&&!now)||ice36Tried===S)return false;ice36Tried=S;const E=sp.E||sp.r[0][2],x0=E+SP_GAP,y0=E+SP_GAP;if(x0+E>W||y0+E>H||sp.r[1][2]!==E)return false;
  let d;try{d=JSON.parse(JSON.stringify(saveData()))}catch(e){return false}if(typeof d.ter!=='string'||typeof d.rt!=='string'||!d.ra)return false;
  const g=spGenWorld(3,E,(S.seed|0)+131),ter=d.ter.split(''),rt=d.rt.split('');for(let y=0;y<E;y++)for(let x=0;x<E;x++){const i=(y0+y)*W+x0+x,j=y*E+x;ter[i]=String(g.T[j]);rt[i]=g.R[j].toString(36);d.ra[i]=Math.round(g.A[j])}
  d.ter=ter.join('');d.rt=rt.join('');d.S.space.r.push([x0,y0,E]);const keep=sel.slice(),view=sp.view|0;
  spKeep=1;let ok=false;try{ok=loadData(d)}finally{spKeep=0}if(!ok)return false;sel=keep.filter(id=>ents.has(id));lastSig='';panelDirty=true;wldA=null;if(S.space)S.space.view=view;spUse();
  if(!P[0].ai)toast('Astronomers have charted an Ice Moon beyond Mars. Rockets can reach it from a Launch Pad on Mars.','good');return true}
 /* a loaded game is upgraded at once, before anything new has happened in it; the tick is the fallback */
-{const l0=load;load=function(){const r=l0.apply(this,arguments);if(r)try{ice36Up()}catch(e){}return r}}
+{const l0=load;load=function(){const r=l0.apply(this,arguments);if(r)try{ice36Up(1)/* also from the title screen, where the game is not running yet */}catch(e){}return r}}
 function ice36Tick(v){if(!S.space)return;if(S.space.r.length===3)ice36Up()}
 /* the computer goes on from Mars: an expedition from its Mars pad, paid for as its others are */
-function aiIce36(p){const ai=p.ai,o=p.i;if(!S.space||!S.space.r[3]||!ai||ai.diff<1||p.phase<10||!ai.sp)return;const a=ai.sp,has=spWorlds(o);if(has[3]||!has[2]||S.t<(a.exp||0)||S.space.fl.some(f=>f.o===o&&f.k1===3))return;
+function aiIce36(p){const ai=p.ai,o=p.i;if(!S.space||!S.space.r[3]||!ai||ai.diff<1||p.phase<10||!ai.sp)return;const a=ai.sp,has=spWorlds(o),/* a landing that lost its workers and has no Habitat cannot build: send another */live=has[3]&&(units.some(u=>u.o===o&&!u.dead&&spWk(u)&&u.w0===3)||blds.some(b=>b.o===o&&!b.dead&&b.type==='hab'&&wAt(b.x,b.y)===3));if(live||!has[2]||S.t<(a.exp||0)||S.space.fl.some(f=>f.o===o&&f.k1===3))return;
  const pad=blds.find(b=>b.o===o&&b.type==='spaceport'&&!b.dead&&b.built>=1&&wAt(b.x,b.y)===2&&!b.spGo&&(b.spCd||0)<=S.t);if(!pad)return;const c={wood:500,gold:900,food:300};if(!aiSpare(p,c,1.25))return;pay(p,c);
  const r=S.space.r[3];let ang=o*2.2+3,s=null;for(let j=0;j<8;j++,ang+=.8){const x=r[0]+r[2]/2+Math.cos(ang)*r[2]*.27,y=r[1]+r[2]/2+Math.sin(ang)*r[2]*.27;s=spSpot(x,y,o);if(!spFlakN(o,s.x,s.y))break}
  S.space.fl.push({o,k0:2,x0:pad.x+2,y0:pad.y+2,pad0:pad.id,k1:3,x1:s.x,y1:s.y,pad1:0,cargo:[{t:'wbot'},{t:'wbot'},{t:'wbot'},{t:'trooper'},{t:'trooper'},{t:'trooper'}].concat(ai.diff>=2?[{t:'rover'}]:[]),he:0,t0:S.t,dur:spDur(o,2,3)});pad.spCd=S.t+spCdT(o);pad.spUp=S.t;a.exp=S.t+240;try{spSpy(o,3,S.space.fl[S.space.fl.length-1])}catch(e){}}
