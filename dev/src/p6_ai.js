@@ -20,11 +20,11 @@ const aiEasyCap=p=>10+6*p.phase;/* v135: the most soldiers an Easy computer keep
 /* v136: change the level during a game. Every computer player's pace is re-set from the same tables aiInit uses;
    a wave or raid already counting down keeps its share of the wait, so a switch never launches an attack on the spot. */
 const AIDIFF={nw:[1200,620,430,330],gap:[450,250,180,140],wave:[4,8,11,14],vil:[22,34,46,55],bonus:[.72,1.05,1.3,1.6],raid:[0,300,200,150]};
-function diffCan(){return!!(S&&!S.over&&!S.mission&&!S.tut&&!S.demo&&!S.daily&&!S.hb&&!S.stand&&!S.conq&&P.some(p=>p&&p.ai&&p.i!==0))}
+function diffCan(){return!!(S&&!S.over&&!S.mission&&!S.tut&&!S.demo&&!S.daily&&!S.hb&&!S.stand&&!S.conq&&!S.spectate&&P.some(p=>p&&p.ai&&p.i!==0))}
 function aiSetDiff(d){d=Math.max(0,Math.min(3,d|0));if(!diffCan()||d===S.diff)return false;if(S.diffLo==null)S.diffLo=S.diff;S.diffLo=Math.min(S.diffLo,d);S.diff=d;
  for(const p of P){const ai=p&&p.ai;if(!ai||p.i===0)continue;const o=Math.max(0,Math.min(3,ai.diff|0)),q=AIPERS[ai.pers]||AIPERS.balanced;if(o===d)continue;ai.diff=d;
   ai.gap=Math.round(AIDIFF.gap[d]*q.g);ai.vilT0=Math.round(AIDIFF.vil[d]*q.v);ai.bonus=AIDIFF.bonus[d];ai.wave=Math.max(3,Math.round(ai.wave*AIDIFF.wave[d]/AIDIFF.wave[o]));
-  if(ai.nextWave>ai.t)ai.nextWave=ai.t+Math.max(d<o?ai.gap*.5:20,Math.round((ai.nextWave-ai.t)*AIDIFF.nw[d]/AIDIFF.nw[o]));
+  /* an overdue wave waits the minimum too */ai.nextWave=ai.t+Math.max(d<o?ai.gap*.5:20,Math.round(Math.max(0,ai.nextWave-ai.t)*AIDIFF.nw[d]/AIDIFF.nw[o]));
   if(!d)ai.nextRaid=1e9;else if(!o||ai.nextRaid>1e8)ai.nextRaid=ai.t+AIDIFF.raid[d]+Math.random()*80;else if(ai.nextRaid>ai.t)ai.nextRaid=ai.t+Math.max(20,Math.round((ai.nextRaid-ai.t)*AIDIFF.raid[d]/AIDIFF.raid[o]))}
  return true}
 function aiInit(p,diff){const all=Object.keys(AIPERS),used=P.filter(q=>q&&q!==p&&q.ai&&q.ai.pers).map(q=>q.ai.pers),free=all.filter(k=>used.indexOf(k)<0),pk=free.length?free:all;/* v124: every computer player in a game gets a different style while there are styles left */const pers=pk[Math.floor(Math.random()*pk.length)],q=AIPERS[pers];

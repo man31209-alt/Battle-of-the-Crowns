@@ -32,7 +32,7 @@ function falcon36(u,x,y){const A=AB120.falcon,me=u.o===0;if(x==null||y==null||x<
  if(Math.hypot(x-u.x,y-u.y)>A.rng){if(me)toast('Too far: the falcon flies '+A.rng+' tiles.','bad');return false}
  setCd(u,'falcon');V().eyes.push({x,y,r:FALC36_R,until:S.t+FALC36_T,o:u.o});v36().birds.push({x0:u.x,y0:u.y,x,y,t0:S.t,o:u.o});computeFog();if(me)toast('The falcon is up: you see the ground under it for '+FALC36_T+' seconds.','good',{x,y});return true}
 function bird36Tick(v){for(let i=v.birds.length-1;i>=0;i--){const b=v.birds[i];if(S.t>b.t0+FALC36_T){v.birds.splice(i,1);continue}
-  /* nobody hides from a hawk overhead */for(const e of units){if(e.gar||e.dead||!isEnemy(b.o,e.o))continue;const dx=e.x-b.x,dy=e.y-b.y;if(dx>FALC36_R||dx<-FALC36_R||dy>FALC36_R||dy<-FALC36_R||dx*dx+dy*dy>FALC36_R*FALC36_R)continue;if(e.wh){e.wh=0;e.wx=S.t+2}if(e.hid>S.t)e.hid=0;e.nose=S.t+2}}}
+  /* nobody hides from a hawk overhead */for(const e of units){if(e.gar||e.dead||!isEnemy(b.o,e.o))continue;const dx=e.x-b.x,dy=e.y-b.y;if(dx>FALC36_R||dx<-FALC36_R||dy>FALC36_R||dy<-FALC36_R||dx*dx+dy*dy>FALC36_R*FALC36_R)continue;if(e.wh)e.wh=0;e.wx=S.t+2;if(e.hid>S.t)e.hid=0;e.nose=S.t+2;if(e.type==='sniper'||e.type==='spy'||U[e.type].sneak)e.exposed=Math.max(e.exposed||0,S.t+2)}}}
 
 /* ---- war dogs: mines and barking (finding people who hide is the sniff rule the Robot Dog already has) ---- */
 function dog36Tick(v){let barkAt=null;for(const u of units){if(!ud(u).dog||u.dead||u.gar)continue;
@@ -70,7 +70,7 @@ function guard36Tick(v){const live={};
 function swarm36Tick(v){for(let i=v.sw.length-1;i>=0;i--){const s=v.sw[i];s.px=s.x;s.py=s.y;s.t1=S.t;
   if(S.t>=s.until||s.n<=0){fx.push({k:'dust',x:s.x,y:s.y,t:0,life:.8,s:.8});v.sw.splice(i,1);continue}
   if(jammed(s.x,s.y,s.o)){fx.push({k:'boom',x:s.x,y:s.y,t:0,life:.6,s:.7});if(s.o===0)toast('Jammed: the swarm has lost its signal and fallen.','bad',{x:s.x,y:s.y});else if(isEnemy(0,s.o)&&vis[(s.y|0)*W+(s.x|0)])toast('Our jamming has brought an enemy drone swarm down.','good',{x:s.x,y:s.y});v.sw.splice(i,1);continue}
-  let e=s.vid?ents.get(s.vid):null;if(e&&(e.dead||!isEnemy(s.o,e.o)||e.gar||Math.hypot((e.k==='b'?bcx(e):e.x)-s.tx,(e.k==='b'?bcy(e):e.y)-s.ty)>9))e=null;
+  let e=s.vid?ents.get(s.vid):null;if(e&&(peaceO(s.o)||e.dead||!isEnemy(s.o,e.o)||e.gar||Math.hypot((e.k==='b'?bcx(e):e.x)-s.tx,(e.k==='b'?bcy(e):e.y)-s.ty)>9))e=null;
   if(!e&&!peaceO(s.o)){let bd=1e9;for(const u of units){if(u.dead||u.gar||u.air&&!u.gnd||!isEnemy(s.o,u.o)||U[u.type].sneak&&!(u.exposed>S.t))continue;if(Math.hypot(u.x-s.tx,u.y-s.ty)>7)continue;const d=Math.hypot(u.x-s.x,u.y-s.y);if(d<bd){bd=d;e=u}}
    if(!e)for(const b of blds){if(b.dead||!isEnemy(s.o,b.o)||B[b.type].flat||B[b.type].wall)continue;if(Math.hypot(bcx(b)-s.tx,bcy(b)-s.ty)>7)continue;const d=Math.hypot(bcx(b)-s.x,bcy(b)-s.y);if(d<bd){bd=d;e=b}}
    s.vid=e?e.id:0}
@@ -127,7 +127,7 @@ MISS.push({id:'td',grp:'stand',n:'Tower Defence',get d(){return 'The enemy march
  tick(){const m=S.mission,tc=ents.get(m.tc);if(!tc||m.lives<=0){const w=m.wave;endGame(false,'The town was overrun on wave '+w+' of '+TD36.waves+', after '+fmt(S.t)+'. '+(m.k||0)+' attackers fell on the road.');$('#endTitle').textContent='Tower Defence: wave '+w;return true}
   if(!m.wp){if(!td36Lay(m))return true}
   if(S.t>=(m.mt||0)){m.mt=S.t+1;td36March(m)}
-  if(m.wave>=TD36.waves&&!m.ids.length){const s=m.lives>=20?3:m.lives>=10?2:1;if(!STARS.td||STARS.td.s<s){STARS.td={s};try{localStorage.setItem('boc-stars',JSON.stringify(STARS))}catch(e){}}missionWin('All '+TD36.waves+' waves are broken on the road, with '+m.lives+' of '+TD36.lives+' lives left. '+(m.k||0)+' attackers fell.');return true}
+  if(m.wave>=TD36.waves&&!m.ids.length&&m.lives>0){const s=m.lives>=20?3:m.lives>=10?2:1;if(!STARS.td||STARS.td.s<s){STARS.td={s};try{localStorage.setItem('boc-stars',JSON.stringify(STARS))}catch(e){}}missionWin('All '+TD36.waves+' waves are broken on the road, with '+m.lives+' of '+TD36.lives+' lives left. '+(m.k||0)+' attackers fell.');return true}
   if(m.wave<TD36.waves&&S.t>=m.next){m.wave++;m.next=S.t+TD36.gap;if(m.wave>1&&m.wave%3===1){for(const q of [P[1],P[0]])if(q.phase<PHASE.length-1){const id=PHASE_UP[q.phase];if(!q.techs.includes(id))q.techs.push(id);applyTech(q,id)}for(const r of R4)P[0].res[r]+=200;toast('A new age: 200 of every resource arrives, and your defences can be brought up to date.','good')}td36Wave(m)}
   objBar('<b>Tower Defence</b> · wave '+m.wave+'/'+TD36.waves+' · lives '+m.lives,(m.wave<TD36.waves?'Next wave in '+fmt(Math.max(0,m.next-S.t))+((m.wave+1)%3===1&&m.wave>0&&P[0].phase<PHASE.length-1?' · it brings a new age':''):'The last wave is on the road')+' · no soldiers: build beside the road');return true}});
 /* no soldiers in this mode, and nothing on the road */
