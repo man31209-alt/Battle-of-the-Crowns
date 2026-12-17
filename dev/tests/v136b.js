@@ -46,7 +46,7 @@ const { chromium } = require('playwright');
   const up = await J(`(()=>{const r=S.space.r[3];for(const u of units.slice())if(wAt(u.x,u.y)===3)kill(u,null,true);for(const b of blds.slice())if(wAt(b.x,b.y)===3)kill(b,null,true);for(let y=r[1];y<r[1]+r[2];y++)for(let x=r[0];x<r[0]+r[2];x++){const i=y*W+x;ter[i]=4;resT[i]=0;resA[i]=0}S.space.r.pop();wldA=null;S.space.view=0;return JSON.stringify({len:S.space.r.length,n:units.length,b:blds.length,t:S.t})})()`).catch(e => ({ err: String(e) }));
   await run(60);
   const up2 = await J(`(()=>{const r=S.space.r[3];let ice=0;if(r)for(let y=r[1];y<r[1]+r[2];y++)for(let x=r[0];x<r[0]+r[2];x++)if(resT[y*W+x]===RT.ice)ice++;return JSON.stringify({len:S.space.r.length,n:units.length,b:blds.length,ice,w:r?wAt(r[0]+5,r[1]+5):-1,t:S.t})})()`);
-  ck('a game saved with three worlds gains the Ice Moon and loses nothing', up.len === 3 && up2.len === 4 && up2.ice > 50 && up2.w === 3 && up2.b === up.b && Math.abs(up2.n - up.n) <= 2, { up, up2 });
+  ck('a game saved with three worlds gains the Ice Moon and loses nothing', up.len === 3 && up2.len === 4 && up2.ice > 50 && up2.w === 3 && up2.b >= up.b && up2.n >= up.n - 2 /* others keep building and training meanwhile */, { up, up2 });
   // the computer
   await rich(1);
   const mp1 = await put('spaceport', 20, 20, 2, 1); await put('hab', 26, 20, 2, 1); await put('solar', 20, 26, 2, 1);
