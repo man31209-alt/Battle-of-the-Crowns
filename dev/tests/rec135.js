@@ -18,7 +18,7 @@ const { chromium } = require('playwright');
   ok('Easy: after nine rich minutes its army stays within the limit', ea[0] <= ea[1] + 5, ea);
   // star tab
   const t0 = JSON.parse(await X(`(()=>{const v=units.find(u=>u.o===0&&ud(u).tag==='vil');sel=[v.id];panelDirty=true;lastSig='';renderPanel();return JSON.stringify([...document.querySelectorAll('#acts .tabs button')].map(e=>e.textContent))})()`));
-  await X(`for(const t of ['house','house','house','farmstead','farmstead','barracks','storehouse','sentry','fountain'])act('build:'+t);placing=null;1`);
+  await X(`for(const t of ['house','house','house','farmstead','farmstead','barracks','storehouse','sentry','fountain'])fav35Note(t);placing=null;1`);
   const t1 = JSON.parse(await X(`(()=>{lastSig='';panelDirty=true;renderPanel();const tabs=[...document.querySelectorAll('#acts .tabs button')].map(e=>e.textContent);act('tab:fav');lastSig='';panelDirty=true;renderPanel();const bs=[...document.querySelectorAll('#acts [data-a^="build:"],#acts [data-a^="lock:"]')].map(e=>e.dataset.a.split(':')[1]);return JSON.stringify([tabs,bs,tab])})()`));
   ok('Star tab: absent at first, appears after four kinds are built, lists most-built first and leaves decorations out', t0.indexOf('★') < 0 && t1[0].indexOf('★') >= 0 && t1[1][0] === 'house' && t1[1][1] === 'farmstead' && t1[1].indexOf('fountain') < 0 && t1[2] === 'fav', [t0, t1]);
   await p.screenshot({ path: 'startab.png' });

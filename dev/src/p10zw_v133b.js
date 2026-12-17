@@ -8,7 +8,7 @@ function v3b(){const v=v33();if(!v.has)v.has={};if(!v.tcs)v.tcs={};if(!v.pt)v.pt
 const has33=(o,k)=>!!(S&&S.v133&&S.v133.has&&S.v133.has[o]&&S.v133.has[o][k]);
 const isSold33=u=>{const d=ud(u);return !!d&&d.tag!=='vil'&&!d.air&&!d.nav&&d.atk>0&&!u.gar&&u.type!=='spy'};
 const near33=(o,x,y,r,f)=>{let n=0;for(const u of units)if(u.o===o&&!u.dead&&f(u)&&Math.hypot(u.x-x,u.y-y)<r)n++;return n};
-const watch33=(o,x,y,r)=>units.some(u=>ud(u).wat&&!u.dead&&!u.gar&&!isEnemy(u.o,o)&&Math.hypot(u.x-x,u.y-y)<r);
+const watch33=(o,x,y,r)=>units.some(u=>ud(u).wat&&!u.dead&&!u.gar&&!isEnemy(u.o,o)&&Math.hypot(u.x-x,u.y-y)<r)||/* v136: a Guard House keeps the same watch over the ground round it */blds.some(b=>B[b.type].ghs&&b.built>=1&&!b.dead&&!isEnemy(b.o,o)&&Math.hypot(b.x+b.w/2-x,b.y+b.h/2-y)<r+2);
 const towns33=o=>blds.filter(b=>b.o===o&&!b.dead&&b.built>=1&&(b.type==='tc'||b.type==='castle')&&!(S.space&&wAt(b.x,b.y)!==0)).sort((a,b)=>a.id-b.id);
 const say33=(o,msg,kind,at)=>{if(o===0&&!P[0].ai)toast(msg,kind,at)};
 

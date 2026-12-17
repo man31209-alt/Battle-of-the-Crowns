@@ -40,7 +40,7 @@ function spMslTarget(b){const k=wAt(b.x,b.y),cx=b.x+b.w/2,cy=b.y+b.h/2;let best=
 function sp132(){const sp=S.space,labs={};
  for(const b of blds){if(b.dead||b.built<1)continue;const d=B[b.type];if(d.sp!==2)continue;const k=wAt(b.x,b.y);if(k<1||k===SP_VOID)continue;const p=P[b.o];if(!p||p.alive===false)continue;const on=!b.npw;
   if(d.rmine){if(on){p.res.stone=(p.res.stone||0)+.6;p.res.gold=(p.res.gold||0)+.3;p.res.iron=(p.res.iron||0)+.15}}
-  else if(d.idrill){if(on){const st=spSt(b.o);if((st.ice[k]||0)<300)st.ice[k]=Math.min(300,(st.ice[k]||0)+.5)}}
+  else if(d.idrill){if(on){const st=spSt(b.o);if((st.ice[k]||0)<300)st.ice[k]=Math.min(300,(st.ice[k]||0)+(k===3?1:.5))}}
   else if(d.lab){if(on)labs[b.o]=(labs[b.o]||0)+1}
   else if(d.med){if(on)for(const u of units){if(u.dead||u.gar||u.o!==b.o||!U[u.type].hum)continue;const m=uMaxHp(u);if(u.hp>=m||rectDist(u.x,u.y,b.x,b.y,b.w,b.h)>6)continue;u.hp=Math.min(m,u.hp+10)}}
   else if(d.rwk){if(on&&b.queue&&b.queue.length&&b.queue[0].u&&b.queue[0].p>0)b.queue[0].p+=.33}
@@ -75,7 +75,7 @@ function spMslHit(m){if(spShield(m.o,m.x,m.y))return;fx.push({k:'boom',x:m.x,y:m
 /* what a colony builds once the v131 list is done */
 function ai132Want(p,k,nb){const d=p.ai.diff;return nb('regmine',k)<1?'regmine':nb('spbarracks',k)<1?'spbarracks':nb('icedrill',k)<1?'icedrill':d>=1&&nb('medbay',k)<1?'medbay':d>=1&&nb('spmissile',k)<d?'spmissile':d>=1&&nb('spradar',k)<1?'spradar':d>=2&&nb('reactor',k)<1?'reactor':d>=2&&nb('robotworks',k)<1?'robotworks':nb('regmine',k)<2?'regmine':d>=1&&nb('splab',k)<1?'splab':nb('cstore',k)<1?'cstore':nb('spbeacon',k)<1?'spbeacon':null}
 /* a paved track from the Habitat to the Launch Pad, an astronaut or two, and wounded people sent to the Med Bay */
-function ai132(p){const o=p.i,ai=p.ai;if(!ai||!spOn())return;const a=ai.sp;if(!a)return;for(const k of [1,2]){const mine=blds.filter(b=>b.o===o&&!b.dead&&wAt(b.x,b.y)===k);if(!mine.length)continue;const hab=mine.find(b=>B[b.type].hab&&b.built>=1),pad=mine.find(b=>B[b.type].spad&&b.built>=1);
+function ai132(p){const o=p.i,ai=p.ai;if(!ai||!spOn())return;const a=ai.sp;if(!a)return;for(const k of [1,2,3]){const mine=blds.filter(b=>b.o===o&&!b.dead&&wAt(b.x,b.y)===k);if(!mine.length)continue;const hab=mine.find(b=>B[b.type].hab&&b.built>=1),pad=mine.find(b=>B[b.type].spad&&b.built>=1);
   if(hab&&pad&&!(a.trk&&a.trk[k])&&a.n%6===2&&(p.res.stone||0)>=120){(a.trk||(a.trk={}))[k]=1;let n=0;for(const [x,y] of wallLine((hab.x+1)|0,hab.y+hab.h,(pad.x+1)|0,pad.y+pad.h)){if(n>=40)break;if(wAt(x,y)!==k||!canPlace('sptrack',x,y,o,false)||!afford(p,B.sptrack.cost))continue;pay(p,B.sptrack.cost);mkBld('sptrack',o,x,y,false);n++}if(n)spBuilders(o,k)}
   const tb=mine.find(b=>b.type==='spbarracks'&&b.built>=1&&b.queue.length<1)||(hab&&hab.queue.length<1?hab:null);if(tb&&a.n%4===1&&units.filter(u=>u.o===o&&u.type==='astro'&&u.w0===k&&!u.dead).length<1+ai.diff&&unitOk(p,'astro',tb,1)){const c=costOf(p,U.astro.cost,'u','astro');if(afford(p,c)&&aiSpare(p,c,1.2)){pay(p,c);tb.queue.push({u:'astro',p:0,cost:c})}}
   const med=mine.find(b=>B[b.type].med&&b.built>=1&&!b.npw);if(med)for(const u of units){if(u.o!==o||u.dead||u.gar||u.w0!==k||!U[u.type].hum||u.task||u.hp>uMaxHp(u)*.5)continue;if(rectDist(u.x,u.y,med.x,med.y,med.w,med.h)>5){u.task={k:'move',x:med.x+med.w/2,y:med.y+med.h+1};u.path=null}}}}

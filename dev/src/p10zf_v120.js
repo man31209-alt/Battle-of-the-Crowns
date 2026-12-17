@@ -220,7 +220,7 @@ function v120UnitBtns(es){let html='',sig='';const ks={};for(const u of es){if(u
  return [html,sig]}
 /* extra buttons under a building */
 function v120Panel(b){let html='',sig='';if(b.o!==0||b.built<1)return [html,sig];const v=V();
- if(b.type==='cmdpost'){for(const k of ['art','air','sat']){const C=CALL[k];if(P[0].phase<C.ph){html+=btn('v120:call.'+k,C.ic,C.n,null,false,'',PHASE[C.ph]);continue}const left=Math.max(0,Math.ceil((v.cd[b.id+k]||0)-S.t)),on=aim120&&aim120.call===k,ok=!left&&afford(P[0],C.cost);html+=btn('v120:call.'+k,C.ic,C.n,left?null:C.cost,ok,on?'ok':'',left?left+'s':'');sig+=k+left+(ok?1:0)+(on?'!':'')}
+ if(b.type==='cmdpost'){for(const k of ['art','air','sat'].concat(CALL.swarm?['swarm']:[])){const C=CALL[k];if(P[0].phase<C.ph){html+=btn('v120:call.'+k,C.ic,C.n,null,false,'',PHASE[C.ph]);continue}const left=Math.max(0,Math.ceil((v.cd[b.id+k]||0)-S.t)),on=aim120&&aim120.call===k,ok=!left&&afford(P[0],C.cost);html+=btn('v120:call.'+k,C.ic,C.n,left?null:C.cost,ok,on?'ok':'',left?left+'s':'');sig+=k+left+(ok?1:0)+(on?'!':'')}
   if(aim120&&aim120.call)html+='<div class="hint">Tap the target on the map.</div>'}
  if(B[b.type].dam){const left=Math.max(0,Math.ceil((v.cd[b.id+'dam']||0)-S.t));html+=btn('v120:dam','unload','Open sluices',null,!left,'',left?left+'s':'Floods fords');sig+='d'+left}
  if(B[b.type].tun){const m=tunnelMate(b);html+=`<div class="hint">${m?'Joined to the entrance '+where(bcx(m),bcy(m))+'. Send foot soldiers here to come out there.':'No partner yet: build a second entrance.'}</div>`;sig+=m?m.id:'x'}

@@ -23,7 +23,7 @@ function artBld(type,sk,o,civ,er){if(!artOn()||B[type].wall||B[type].flat||B[typ
 const ART_BW={bunker:1.25,btower:1.35,well:1.3,sentry:1.35,outpost:1.4,tower:1.4,house:1.12,wonder:1.04,castle:1.05};
 /* people, animals, siege and ships */
 const ART_H={vil:29,inf:31,arc:30,mon:30,kng:33,spy:29,cav:38,trd:30,sie:42,shp:46,ani:16};
-const ART_AH={sheep:15,deer:22,boar:16,wolf:17,bandit:30,pirate:46};
+const ART_AH={sheep:15,deer:22,boar:16,bear:24,wolf:17,bandit:30,pirate:46};
 const REGFB={steppe:'east',africa:'mid',norse:'west',east:'west',mid:'west'};
 function unitArtName(u){if(u.type==='sheep')return ['a_sheep'];if(U[u.type]&&U[u.type].art)u={type:U[u.type].art,o:u.o};if(u.type==='bomber'&&typeof P!=='undefined'&&P&&P[u.o]&&P[u.o].phase>=10)u={type:'stealth',o:u.o};/* v126 */const t=u.type==='cog'?'merchant':u.type==='mangonel_'?'':u.type,civ=P[u.o]&&P[u.o].civ,reg=PEOPLE[civ]||'west';const fb=REGFB[reg],er=typeof eraOf==='function'?eraOf(u.o):'';return [er?'u_'+t+'_'+er:null,er==='e3'?'u_'+t+'_e2':null,'u_'+t+'_'+civ,'u_'+t+'_'+reg,fb?'u_'+t+'_'+fb:null,'u_'+t].filter(Boolean)}
 function artSprite(names,o){const key=names.join(',')+'|'+o;let c=artC.get(key);if(c)return c;const [n,im]=artPick(names);if(!n||!im){if(!n)artC.set(key,null);return null}c=recolor(im,o!=null&&o>=0?PCOL[o]:null);c.bf=(typeof ARTMETA!=='undefined'&&ARTMETA[n])||1;c.lc=legCentre(c);artC.set(key,c);return c}
