@@ -91,6 +91,8 @@ function ice36Up(){const sp=S.space;if(!sp||sp.r.length!==3||S.editor||!running|
  d.ter=ter.join('');d.rt=rt.join('');d.S.space.r.push([x0,y0,E]);const keep=sel.slice(),view=sp.view|0;
  spKeep=1;let ok=false;try{ok=loadData(d)}finally{spKeep=0}if(!ok)return false;sel=keep.filter(id=>ents.has(id));lastSig='';panelDirty=true;wldA=null;if(S.space)S.space.view=view;spUse();
  if(!P[0].ai)toast('Astronomers have charted an Ice Moon beyond Mars. Rockets can reach it from a Launch Pad on Mars.','good');return true}
+/* a loaded game is upgraded at once, before anything new has happened in it; the tick is the fallback */
+{const l0=load;load=function(){const r=l0.apply(this,arguments);if(r)try{ice36Up()}catch(e){}return r}}
 function ice36Tick(v){if(!S.space)return;if(S.space.r.length===3)ice36Up()}
 /* the computer goes on from Mars: an expedition from its Mars pad, paid for as its others are */
 function aiIce36(p){const ai=p.ai,o=p.i;if(!S.space||!S.space.r[3]||!ai||ai.diff<1||p.phase<10||!ai.sp)return;const a=ai.sp,has=spWorlds(o);if(has[3]||!has[2]||S.t<(a.exp||0)||S.space.fl.some(f=>f.o===o&&f.k1===3))return;
