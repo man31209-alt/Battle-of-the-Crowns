@@ -9,7 +9,7 @@ const part = process.argv[2] || 'a';
   const start = async (o) => { await X(`newGame(Object.assign({civ:'english',map:'mainland',size:'s',rivals:1,allies:0,diff:1,peace:90,vmode:'conquest',res:'std',pop:200,seasons:0,startAge:9,space:1},${JSON.stringify(o || {})}),false);document.querySelectorAll('.screen').forEach(s=>s.hidden=true);if(!running)beginPlay();paused=false;1`); await run(100) };
   if (part === 'a') {
     await start();
-    ok('worlds made', await X(`!!S.space&&S.space.r.length===3`), await X(`[W,H]`));
+    ok('worlds made', await X(`!!S.space&&S.space.r.length===4`), await X(`[W,H]`));
     await X(`P[0].res={food:9e4,wood:9e4,gold:9e4,stone:9e4,iron:9e3,oil:9e3,he3:0};1`);
     ok('colony building refused on Earth', await X(`(()=>{const t=blds.find(b=>b.o===0&&b.type==='tc');return !!spWhy('hab',t.x+8,t.y+8)})()`));
     ok('ordinary building refused on the Moon', await X(`(()=>{const r=S.space.r[1];return !!spWhy('barracks',r[0]+(r[2]>>1)-32+30,r[1]+(r[2]>>1)-32+30)&&!v120Place('barracks',r[0]+(r[2]>>1)-32+30,r[1]+(r[2]>>1)-32+30,0)})()`));

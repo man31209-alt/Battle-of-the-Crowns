@@ -167,7 +167,7 @@ const part = process.argv[2] || 'a';
     await start({ startAge: 3, diff: 2 }); await rich(1); await X(`for(const b of blds)if(b.o===1&&b.type==='tc'){for(let k=0;k<6;k++){const f=mkBld('field',1,b.x-6+k*2,b.y+8,true);f.hp=bMaxHp(f)}}1`).catch(() => 0);
     for (let k = 0; k < 14; k++) { await rich(1); await run(500) }
     const got = JSON.parse(await X(`JSON.stringify(['school','bakery','vault','palace'].map(t=>blds.filter(b=>b.o===1&&b.type===t).length))`)); ok('the computer builds a School, a Vault and a Palace (a Bakery once it farms)', got[0] === 1 && got[2] === 1 && got[3] === 1 && got[1] <= 1, got);
-    ok('the computer trains a watchman from the City age', await X(`units.filter(u=>u.o===1&&u.type==='watchman').length`) >= 1 || await X(`blds.some(b=>b.o===1&&b.queue.some(q=>q.u==='watchman'))`));
+    ok('the computer keeps a watch (a watchman or Guard House constables) from the City age', await X(`units.filter(u=>u.o===1&&ud(u).wat).length`) >= 1 || await X(`blds.some(b=>b.o===1&&b.queue.some(q=>q.u==='watchman'))`));
     /* siege camp */
     await start(); await rich(1); await calm(); const tc = await tcOf(0); for (let k = 0; k < 8; k++) await unit('spear', 1, tc, (k % 4) - 2, 9 + ((k / 4) | 0));
     await X(`for(const u of units)if(u.o===1&&u.type==='spear'){u.task=null}P[1].ai.v133={n:1,et:{}};ai133b(P[1]);P[1].ai.v133.n=2;ai133b(P[1]);1`);

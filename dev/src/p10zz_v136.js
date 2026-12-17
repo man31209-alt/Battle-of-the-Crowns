@@ -103,7 +103,7 @@ function aiIce36(p){const ai=p.ai,o=p.i;if(!S.space||!S.space.r[3]||!ai||ai.diff
 const TD36={waves:20,lives:25,gap:50};
 function td36On(){return !!(S&&S.mission&&S.mission.id==='td')}
 function td36Lay(m){const tc=ents.get(m.tc);if(!tc)return false;const r=findPath(1,0,m.sx,m.sy,tc.x,tc.y,tc.x+tc.w-1,tc.y+tc.h-1,true);if(!r||r.partial||r.pts.length<12)return false;
- m.road=[];m.wp=[];for(let i=0;i<r.pts.length;i++){const q=r.pts[i];m.road.push(q.x|0,q.y|0);if(i%5===4||i===r.pts.length-1)m.wp.push(q.x,q.y)}
+ m.road=[];m.wp=[];for(let i=0;i<r.pts.length;i++){const q=r.pts[i];/* a corner square too where the way steps aslant, so that two wall pieces cannot close it */if(i){const z=r.pts[i-1];if((q.x|0)!==(z.x|0)&&(q.y|0)!==(z.y|0))m.road.push(q.x|0,z.y|0)}m.road.push(q.x|0,q.y|0);if(i%5===4||i===r.pts.length-1)m.wp.push(q.x,q.y)}
  for(let i=0;i<m.road.length;i+=2)for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const x=m.road[i]+dx,y=m.road[i+1]+dy;if(x>=0&&y>=0&&x<W&&y<H)explored[y*W+x]=1}
  /* trees and stones standing on the road go, so that the way is open and plain to see */for(let i=0;i<m.road.length;i+=2){const j=m.road[i+1]*W+m.road[i];if(resT[j]){resT[j]=0;resA[j]=0;groundMark(m.road[i],m.road[i+1],1)}}
  if(typeof miniDirty!=='undefined')miniDirty=true;return true}

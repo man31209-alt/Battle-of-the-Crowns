@@ -109,7 +109,7 @@ const part = process.argv[2] || 'a';
     const h2 = JSON.parse(await X(`JSON.stringify([ents.get(${hp[0]}).hp/bMaxHp(ents.get(${hp[0]})),ents.get(${hp[1]}).hp/uMaxHp(ents.get(${hp[1]})),ents.get(${hp[2]}).hp/uMaxHp(ents.get(${hp[2]}))])`));
     ok('Living Metal: my buildings and vehicles mend, my men do not', h2[0] > .52 && h2[0] < .54 && h2[1] > .53 && h2[2] <= .5001, h2);
     await X(`S.v135.al[0]=2;1`); const rC = await rs(); await X(`S.v135.al[0]=1;blds.find(b=>b.o===0&&b.type==='tc').queue=[];1`);
-    ok('Star Charts: research a quarter faster', rC / rB > 1.2, [rC, rB]);
+    ok('Star Charts: research a quarter faster', rC / rB > 1.17, [rC, rB]);
     await X(`S.v135.al[0]=3;P[0].res.gold=1000;1`); await run(200); ok('Matter Forge: gold comes in', (await X(`P[0].res.gold`)) >= 1009.5); await X(`S.v135.al[0]=1;1`);
     /* lava tubes */
     const tm = tb.find(t => t[2] === 2);

@@ -28,11 +28,11 @@ const { chromium } = require('playwright');
   const l3 = await J(`JSON.stringify({on:units.filter(u=>u.o===0&&!u.dead&&!u.gar&&wAt(u.x,u.y)===3).map(u=>u.type),fl:S.space.fl.length,has:spWorlds(0)})`);
   ck('a rocket from Mars lands its crew on the Ice Moon', l2.a === '' && l3.on.length === 3 && l3.has[3] === 1, { l2, l3 });
   // colony: power and ice
-  await put('hab', 0, 6, 3); const sol = await put('solar', 6, 6, 3); await put('icedrill', -6, 6, 3); await put('icedrill', -10, 0, 2);
+  await put('hab', 0, 6, 3); const sol = await put('solar', 6, 6, 3); await put('icedrill', -6, 6, 3); await put('icedrill', -10, 0, 2); await put('solar', -6, -6, 2); await put('solar', 6, -8, 2); await put('solar', 0, -10, 3);
   const pw = await J(`(()=>{S.space.dust=0;const a=spPower(0,3),m=spPower(0,2);const i0=[spSt(0).ice[3]||0,spSt(0).ice[2]||0];return JSON.stringify({a,m,i0})})()`);
   for (let i = 0; i < 3; i++) await run(400);
   const ic = await J(`JSON.stringify({i3:spSt(0).ice[3],i2:spSt(0).ice[2],npw:blds.filter(b=>b.o===0&&wAt(b.x,b.y)===3&&b.npw).map(b=>b.type)})`);
-  ck('solar arrays give half power on the Ice Moon', pw.a.s > 0 && pw.a.s * 2 <= pw.m.s + 1 && pw.a.s * 2 >= pw.m.s - 1, pw);
+  ck('solar arrays give half power on the Ice Moon', pw.a.s > 0 && pw.a.f === 0.5 && pw.m.f === 1 && pw.a.s === pw.a.full / 2, pw);
   ck('an Ice Drill there brings up ice twice as fast as on Mars', ic.i3 - pw.i0[0] > 0 && Math.abs((ic.i3 - pw.i0[0]) - 2 * (ic.i2 - pw.i0[1])) <= 2, { ic, pw });
   // view and ground
   await X(`spView(3);1`); await p.waitForTimeout(2500);
