@@ -273,8 +273,8 @@ function makeResSprites2(){const mk=(w,h,f,ec)=>{const c=document.createElement(
  for(let v=0;v<3;v++)treeV[9+v]=mk(44,56,g=>{g.fillStyle='rgba(10,20,30,.25)';g.beginPath();g.ellipse(24,51,13,4.5,0,0,7);g.fill();g.fillStyle='#4e3420';g.fillRect(20,42,4,10);const base=v===1?'#1f4a34':'#24503a';
   for(let k=0;k<4;k++){const yy=10+k*9+v,ww=7+k*4.6;g.fillStyle=shade(base,-.18);g.beginPath();g.moveTo(22,yy-6);g.lineTo(22+ww+1,yy+9);g.lineTo(22-ww+1,yy+9);g.fill();g.fillStyle=base;g.beginPath();g.moveTo(22,yy-7);g.lineTo(22+ww,yy+8);g.lineTo(22-ww,yy+8);g.fill();
    g.fillStyle='#f4f8fc';g.beginPath();g.moveTo(22,yy-7);g.lineTo(22+ww*.55,yy+2);g.quadraticCurveTo(22,yy+.5,22-ww*.6,yy+2.6);g.closePath();g.fill()}},'#14202a');
- resV[5]=[];for(let v=0;v<3;v++)resV[5].push(mk(34,30,g=>{g.strokeStyle='rgba(230,245,255,.55)';g.lineWidth=1;g.beginPath();g.ellipse(17,20,13,5,0,0,7);g.stroke();g.beginPath();g.ellipse(17,20,8,3,0,0,7);g.stroke();
-  for(const [x,y,a] of [[11,18,.2],[20,21,-.3],[16,24,.1]].slice(0,2+v%2)){g.save();g.translate(x,y);g.rotate(a);g.fillStyle='#24506a';g.beginPath();g.ellipse(0,0,4,1.5,0,0,7);g.fill();g.beginPath();g.moveTo(-3.6,0);g.lineTo(-6,-1.8);g.lineTo(-6,1.8);g.fill();g.restore()}},'#1a3040'))}
+ resV[5]=[];for(let v=0;v<3;v++)resV[5].push(mk(34,30,g=>{g.fillStyle='rgba(18,70,78,.18)';g.beginPath();g.ellipse(17,21,11,4.2,0,0,7);g.fill();
+  for(const [x,y,a] of [[11,18,.2],[20,21,-.3],[16,24,.1]].slice(0,2+v%2)){g.save();g.translate(x,y);g.rotate(a);g.fillStyle='#1d4a62';g.beginPath();g.ellipse(0,0,4.2,1.55,0,0,7);g.fill();g.fillStyle='#2f6a78';g.beginPath();g.ellipse(-.4,-.2,2.2,.7,0,0,7);g.fill();g.beginPath();g.moveTo(-3.6,0);g.lineTo(-6.2,-1.8);g.lineTo(-6.2,1.8);g.fill();g.restore()}},'#1a3040'))}
 
 /* ---------- mountain rocks ---------- */
 const rockCache={};

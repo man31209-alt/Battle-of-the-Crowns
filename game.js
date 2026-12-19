@@ -1036,53 +1036,75 @@ const BIOME={temp:{g:[78,122,42],gv:[48,46,22],dirt:[168,132,82],sand:[214,190,1
 /* rc=[x0,y0,x1,y1] in tiles repaints only that patch (a cleared tree, a dug canal) instead of the whole map */
 let rgA=null;
 function renderGround(seed,rc){const gox=gOrg?gOrg[0]:0,goy=gOrg?gOrg[1]:0,gex=gOrg?gOrg[2]:W;const S2=Math.max(gOrg&&gOrg[3]?6:10,Math.min(20,Math.floor((gOrg&&gOrg[3]||3072)/gex))),gw=gex*S2;if(rc&&groundCv.width!==gw)rc=null;if(!rc){groundCv.width=gw;groundCv.height=gw}const g=groundCv.getContext('2d');
- const px0=rc?Math.max(0,rc[0]-gox)*S2:0,py0=rc?Math.max(0,rc[1]-goy)*S2:0,px1=rc?Math.min(gex,rc[2]+1-gox)*S2:gw,py1=rc?Math.min(gex,rc[3]+1-goy)*S2:gw,pw=px1-px0,ph=py1-py0;if(pw<=0||ph<=0)return;const frac=pw*ph/(gw*gw);const id=g.createImageData(pw,ph),d=id.data;
- const n1=makeNoise(seed+3),n2=makeNoise(seed+5),n3=makeNoise(seed+9);const r2=mulberry(rc?seed+7+px0*31+py0*17:seed+1);const bm=BIOME[S.biome]||BIOME.temp;
+ const px0=rc?Math.max(0,rc[0]-gox)*S2:0,py0=rc?Math.max(0,rc[1]-goy)*S2:0,px1=rc?Math.min(gex,rc[2]+1-gox)*S2:gw,py1=rc?Math.min(gex,rc[3]+1-goy)*S2:gw,pw=px1-px0,ph=py1-py0;if(pw<=0||ph<=0)return;const id=g.createImageData(pw,ph),d=id.data;
+ const n1=makeNoise(seed+3),n2=makeNoise(seed+5),n3=makeNoise(seed+9);const bm=BIOME[S.biome]||BIOME.temp;
  /* v134: a patch works out its water, sand and forest fields only round the patch (eight tiles of margin, more than the five-tile reach of the depth field), not over the whole map: on a map with the Moon and Mars every small repaint was costing as much as a quarter of a million tiles */
- if(!rgA||rgA.n!==N)rgA={n:N,dist:new Uint8Array(N),wA:new Float32Array(N),sA:new Float32Array(N),dA:new Float32Array(N),fN:new Uint8Array(N)};
+ if(!rgA||rgA.n!==N)rgA={n:N,dist:new Uint8Array(N),landD:new Uint8Array(N),wA:new Float32Array(N),sA:new Float32Array(N),dA:new Float32Array(N),cA:new Float32Array(N),kA:new Float32Array(N),fA:new Float32Array(N),uA:new Float32Array(N),fN:new Uint8Array(N)};
  const ax0=rc?Math.max(0,rc[0]-8):0,ay0=rc?Math.max(0,rc[1]-8):0,ax1=rc?Math.min(W,rc[2]+9):W,ay1=rc?Math.min(H,rc[3]+9):H;
- const dist=rgA.dist;for(let y=ay0;y<ay1;y++)for(let x=ax0;x<ax1;x++){const i=y*W+x;dist[i]=ter[i]!==1?0:9}for(let pass=1;pass<=5;pass++)for(let y=ay0;y<ay1;y++)for(let x=ax0;x<ax1;x++){const i=y*W+x;if(dist[i]!==9)continue;for(let k=0;k<4;k++){const xx=x+DX[k],yy=y+DY[k];if(xx>=0&&yy>=0&&xx<W&&yy<H&&dist[yy*W+xx]===pass-1){dist[i]=pass;break}}}
+ const dist=rgA.dist;for(let y=ay0;y<ay1;y++)for(let x=ax0;x<ax1;x++){const i=y*W+x;dist[i]=(ter[i]===1||ter[i]===2)?9:0}for(let pass=1;pass<=6;pass++)for(let y=ay0;y<ay1;y++)for(let x=ax0;x<ax1;x++){const i=y*W+x;if(dist[i]!==9)continue;for(let k=0;k<4;k++){const xx=x+DX[k],yy=y+DY[k];if(xx>=0&&yy>=0&&xx<W&&yy<H&&dist[yy*W+xx]===pass-1){dist[i]=pass;break}}}
+ const landD=rgA.landD;for(let y=ay0;y<ay1;y++)for(let x=ax0;x<ax1;x++){const i=y*W+x;landD[i]=(ter[i]===1||ter[i]===2)?0:9}for(let pass=1;pass<=4;pass++)for(let y=ay0;y<ay1;y++)for(let x=ax0;x<ax1;x++){const i=y*W+x;if(landD[i]!==9)continue;for(let k=0;k<4;k++){const xx=x+DX[k],yy=y+DY[k];if(xx>=0&&yy>=0&&xx<W&&yy<H&&landD[yy*W+xx]===pass-1){landD[i]=pass;break}}}
  const tcs=blds.filter(b=>b.type==='tc').map(b=>[b.x+2,b.y+2]);dirtM=new Uint8Array(N);for(const c of tcs)for(let y=Math.max(0,c[1]-8);y<Math.min(H,c[1]+8);y++)for(let x=Math.max(0,c[0]-8);x<Math.min(W,c[0]+8);x++)if(Math.hypot(x+.5-c[0],y+.5-c[1])<6.6)dirtM[y*W+x]=1;
- const wA=rgA.wA,sA=rgA.sA,dA=rgA.dA;for(let y=ay0;y<ay1;y++)for(let x=ax0;x<ax1;x++){const i=y*W+x;wA[i]=ter[i]===1?1:0;sA[i]=ter[i]===3?1:0;dA[i]=ter[i]===1?Math.min(dist[i],6):0}
- const bil=(A,wx,wy)=>{const X=wx-.5,Y=wy-.5,xi=Math.floor(X),yi=Math.floor(Y),fx=X-xi,fy=Y-yi;const G=(xx,yy)=>A[clamp(yy,0,H-1)*W+clamp(xx,0,W-1)];return (G(xi,yi)*(1-fx)+G(xi+1,yi)*fx)*(1-fy)+(G(xi,yi+1)*(1-fx)+G(xi+1,yi+1)*fx)*fy};const sv0=(wx,wy)=>bil(sA,wx,wy);
+ if(typeof roadSync==='function'&&typeof roadDirty!=='undefined'&&roadDirty)roadSync();
+ const wA=rgA.wA,sA=rgA.sA,dA=rgA.dA,cA=rgA.cA,kA=rgA.kA,fA=rgA.fA,uA=rgA.uA;
+ for(let y=ay0;y<ay1;y++)for(let x=ax0;x<ax1;x++){const i=y*W+x;wA[i]=(ter[i]===1||ter[i]===2)?1:0;sA[i]=ter[i]===3?1:landD[i]<=2&&ter[i]!==4?clamp(1-landD[i]/2.35,0,.92):0;cA[i]=ter[i]===4?1:0;dA[i]=(ter[i]===1||ter[i]===2)?Math.min(dist[i],6):0;kA[i]=dirtM[i]?1:0;fA[i]=0;uA[i]=0}
+ for(const b of blds){if(b.dead)continue;const x0=Math.max(ax0,b.x-1),y0=Math.max(ay0,b.y-1),x1=Math.min(ax1,b.x+b.w+1),y1=Math.min(ay1,b.y+b.h+1);
+  if(b.type==='field'){for(let y=Math.max(ay0,b.y);y<Math.min(ay1,b.y+b.h);y++)for(let x=Math.max(ax0,b.x);x<Math.min(ax1,b.x+b.w);x++)fA[y*W+x]=1}
+  if(typeof roadM!=='undefined'&&roadM&&B[b.type]&&B[b.type].road&&b.type!=='rail'){for(let y=Math.max(ay0,b.y);y<Math.min(ay1,b.y+b.h);y++)for(let x=Math.max(ax0,b.x);x<Math.min(ax1,b.x+b.w);x++)kA[y*W+x]=Math.max(kA[y*W+x],.15)}
+  if(!B[b.type]||B[b.type].flat||B[b.type].road||B[b.type].wall)continue;
+  for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const i=y*W+x;if(ter[i]===1||ter[i]===4)continue;const dx=x+.5-(b.x+b.w/2),dy=y+.5-(b.y+b.h/2);uA[i]=Math.max(uA[i],clamp(1-Math.hypot(dx,dy)/(Math.max(b.w,b.h)*.85+1.4),0,1))}}
+ const bil=(A,wx,wy)=>{const X=wx-.5,Y=wy-.5,xi=Math.floor(X),yi=Math.floor(Y),fx=X-xi,fy=Y-yi;const x0=xi<0?0:xi>=W?W-1:xi,x1=xi+1<0?0:xi+1>=W?W-1:xi+1,y0=yi<0?0:yi>=H?H-1:yi,y1=yi+1<0?0:yi+1>=H?H-1:yi+1;return (A[y0*W+x0]*(1-fx)+A[y0*W+x1]*fx)*(1-fy)+(A[y1*W+x0]*(1-fx)+A[y1*W+x1]*fx)*fy};
+ const smth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
  const fN=rgA.fN;for(let y=Math.max(1,ay0);y<Math.min(H-1,ay1);y++)for(let x=Math.max(1,ax0);x<Math.min(W-1,ax1);x++){let c=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(resT[(y+dy)*W+x+dx]===1)c++;fN[y*W+x]=c}
- for(let y=py0;y<py1;y++)for(let x=px0;x<px1;x++){const wx=x/S2+gox,wy=y/S2+goy;let v=n1(wx/7,wy/7)*.5+n2(wx/2,wy/2)*.27+n3(wx*1.3,wy*1.3)*.13+n3(wx*3.7+9,wy*3.7)*.1;v+=(r2()-.5)*.08;
-  const ti=(wy|0)*W+(wx|0);let t=ter[ti];let r,gg,b;const wv=bil(wA,wx,wy)+(n3(wx*2.3,wy*2.3)-.5)*.34;let foam=0;
-  if(t!==4&&!(t===2)){if(wv>.5&&t!==1){t=1}else if(wv<=.5&&t===1){t=3}}if(t===1&&wv<.62)foam=1-(wv-.48)/.14;
-  if(t===1){const dd=Math.min(6,(ter[ti]===1?bil(dA,wx,wy):0)+(n2(wx*.8,wy*.8)-.5)*1.05);const deep=clamp(dd/4.4,0,1);const snow=S.biome==='snow'||S.biome==='ice';
-   const sh=snow?[78,156,168]:[42,168,162],md=snow?[34,96,128]:[14,92,124],dp=snow?[14,46,84]:[6,34,70];
-   const u=deep<.45?deep/.45:1,src=deep<.45?sh:md,dst=deep<.45?md:dp,k=deep<.45?u:(deep-.45)/.55;
+ const snowB=S.biome==='snow'||S.biome==='ice',photo=typeof gtexRGB==='function'&&typeof SETS!=='undefined'&&SETS.gfx>0;
+ const blendRGB=(rgb,r,gg,b,k)=>rgb?[r*(1-k)+rgb[0]*k,gg*(1-k)+rgb[1]*k,b*(1-k)+rgb[2]*k]:[r,gg,b];
+ const hn=(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),fx=x-xi,fy=y-yi;const h=(a,b)=>{let n=Math.imul(a,374761393)+Math.imul(b,668265263)+seed;n=Math.imul(n^(n>>>13),1274126177);return ((n^(n>>>16))>>>0)/4294967296};const u=fx*fx*(3-2*fx),vv=fy*fy*(3-2*fy);const a=h(xi,yi),b=h(xi+1,yi),c=h(xi,yi+1),d=h(xi+1,yi+1);return a+(b-a)*u+(c-a)*vv+(a-b-c+d)*u*vv};
+ const E=(xx,yy)=>elevL[(yy<0?0:yy>=H?H-1:yy)*W+(xx<0?0:xx>=W?W-1:xx)];
+ for(let y=py0;y<py1;y++)for(let x=px0;x<px1;x++){const wx=x/S2+gox,wy=y/S2+goy;
+  const v=hn(wx/7,wy/7)*.55+hn(wx/2.1,wy/2.1)*.3+hn(wx*1.4,wy*1.4)*.15;
+  const warpX=wx+(hn(wx*.55,wy*.55)-.5)*1.2+(hn(wx*1.7,wy*1.7)-.5)*.42;
+  const warpY=wy+(hn(wx*.55+19,wy*.55)-.5)*1.2+(hn(wx*1.7+8,wy*1.7)-.5)*.42;
+  const ti=clamp(wy|0,0,H-1)*W+clamp(wx|0,0,W-1);let t=ter[ti];let r,gg,b;
+  const nearShore=landD[ti]<=3||t===1||t===2||t===3;
+  const waterW=nearShore?bil(wA,warpX,warpY):0,sandW=nearShore?bil(sA,warpX,warpY):0,cliffW=cA[ti]||cA[clamp((wy|0)+1,0,H-1)*W+(wx|0)]||cA[(wy|0)*W+clamp((wx|0)+1,0,W-1)]?bil(cA,warpX,warpY):0,dirtW=kA[ti]?bil(kA,warpX,warpY):0,fieldW=fA[ti]?bil(fA,warpX,warpY):0,wear=uA[ti]?bil(uA,warpX,warpY):0;
+  const shoreN=nearShore?hn(wx*1.15,wy*1.15):.5;
+  if(t!==4){if(waterW>.5)t=1;else if(t===1||t===2)t=sandW>.35?3:0}
+  if(t===1||t===2){const dd=Math.min(6,bil(dA,warpX,warpY)+(shoreN-.5)*1.15);const deep=clamp(dd/5.1,0,1);
+   const sh=snowB?[96,176,168]:[78,176,148],md=snowB?[28,92,128]:[16,112,124],dp=snowB?[10,36,78]:[5,28,64];
+   const u=deep<.38?deep/.38:1,src=deep<.38?sh:md,dst=deep<.38?md:dp,k=deep<.38?u:(deep-.38)/.62;
    r=src[0]+(dst[0]-src[0])*k;gg=src[1]+(dst[1]-src[1])*k;b=src[2]+(dst[2]-src[2])*k;
-   const cau=Math.sin(wx*4.4+wy*1.8+n3(wx,wy)*5.5)*.5+.5,wv2=Math.sin(wx*2.6-wy*3.1+n2(wx*.7,wy*.7)*4)*.5+.5;
-   r+=cau*(1-deep)*16+wv2*7;gg+=cau*(1-deep)*18+wv2*8;b+=cau*(1-deep)*10+wv2*6;
-   if(dd<1.15){const s=1-dd/1.15;r+=28*s;gg+=36*s;b+=18*s}}
-  else if(t===2){r=78+v*22;gg=148+v*20;b=142+v*16}
-  else if(t===4){const rk=S.biome==='desert'?[156,88,54]:S.biome==='snow'||S.biome==='ice'?[124,126,134]:S.biome==='mars'?[148,78,52]:S.biome==='moon'?[118,118,124]:[104,100,92];r=rk[0]+v*38;gg=rk[1]+v*34;b=rk[2]+v*30;
-   if(S.biome==='temp'||S.biome==='steppe'){const vein=n3(wx*2.4,wy*2.4);if(vein>.78){r+=28;gg+=18;b-=6}}}
+   if(dd<1.35){const s=1-dd/1.35;r=r*(1-s*.55)+168*s*.55;gg=gg*(1-s*.35)+176*s*.35;b=b*(1-s*.22)+132*s*.22}
+   const wave=hn(wx*1.35,wy*1.15)*.6+hn(wx*3.1,wy*2.6)*.4;r+=(wave-.5)*10*(1-deep*.7);gg+=(wave-.5)*12*(1-deep*.7);b+=(wave-.5)*8*(1-deep*.7);
+   const foamBand=smth(1-Math.abs(waterW-.5)/.16)*(.35+.65*shoreN);if(foamBand>.08){const k=foamBand*.55;r=r+(236-r)*k;gg=gg+(242-gg)*k;b=b+(238-b)*k}}
   else{r=bm.g[0]+v*bm.gv[0];gg=bm.g[1]+v*bm.gv[1];b=bm.g[2]+v*bm.gv[2];
-   const meadow=n1(wx/11,wy/11),patch=n2(wx/4.2,wy/4.2);r+=(meadow-.5)*7+(patch-.5)*4;gg+=(meadow-.5)*8+(patch-.5)*5;b+=(meadow-.5)*3;
-   if(S.biome==='temp'&&n3(wx/5,wy/5)>.68){r+=10;gg+=8;b-=2}
-   if(S.biome==='desert'){let near=false;const k0=(wy|0),k1=(wx|0);for(let yy=k0-3;yy<=k0+3&&!near;yy+=3)for(let xx=k1-3;xx<=k1+3;xx+=3)if(xx>=0&&yy>=0&&xx<W&&yy<H&&ter[yy*W+xx]===1)near=true;if(near){r=r*.5+60;gg=gg*.5+70;b=b*.5+25}}
-   if(resT[ti]===1){r*=.68;gg*=.74;b*=.72}else if(fN[ti]){const k=1-fN[ti]*.042;r*=k;gg*=k;b*=k}
-   {const xi=wx|0,yi=wy|0,fx=wx-xi,fy=wy-yi;let wd=9;if(yi>0&&ter[ti-W]===1)wd=Math.min(wd,fy);if(yi<H-1&&ter[ti+W]===1)wd=Math.min(wd,1-fy);if(xi>0&&ter[ti-1]===1)wd=Math.min(wd,fx);if(xi<W-1&&ter[ti+1]===1)wd=Math.min(wd,1-fx);if(wd<.5&&t!==4){const k=1-(.5-wd)/.5;const sd=bm.sand;r=r*k+(sd[0]*.86)*(1-k);gg=gg*k+(sd[1]*.82)*(1-k);b=b*k+(sd[2]*.7)*(1-k)}}
-   if(t===3||ter[ti]===3||sv0(wx,wy)>.02){const f=t===3&&ter[ti]!==3?.88:clamp((bil(sA,wx,wy)+(n2(wx*1.7,wy*1.7)-.5)*.28-.28)/.34,0,.86);r=r*(1-f)+(bm.sand[0]+v*22)*f;gg=gg*(1-f)+(bm.sand[1]+v*18)*f;b=b*(1-f)+(bm.sand[2]+v*12)*f}
-   let dirt=0;for(const c of tcs){const dd=Math.hypot(wx-c[0],wy-c[1]);dirt=Math.max(dirt,clamp((5.4+n2(wx,wy)*1.6-dd)/1.4,0,1))}
-   if(dirt>0){r=r*(1-dirt)+(bm.dirt[0]+v*28)*dirt;gg=gg*(1-dirt)+(bm.dirt[1]+v*22)*dirt;b=b*(1-dirt)+(bm.dirt[2]+v*16)*dirt}}
-  if(t!==1&&elevL){const xi=wx|0,yi=wy|0,fx=wx-xi,fy=wy-yi;const E=(xx,yy)=>{xx=clamp(xx,0,W-1);yy=clamp(yy,0,H-1);return elevL[yy*W+xx]};const e00=E(xi,yi),e10=E(xi+1,yi),e01=E(xi,yi+1),e11=E(xi+1,yi+1);
-   const sm=(e00*(1-fx)+e10*fx)*(1-fy)+(e01*(1-fx)+e11*fx)*fy;const gx=E(xi+1,yi)-E(xi-1,yi),gy=E(xi,yi+1)-E(xi,yi-1);let lit=1+sm*.1-gx*.13-gy*.09;
-   const nb=(E(xi-1,yi)+E(xi+1,yi)+E(xi,yi-1)+E(xi,yi+1))*.25;if(nb>sm)lit*=1-clamp(nb-sm,0,1)*.2;r*=lit;gg*=lit;b*=lit;
-   {const sx=sm+.5,f=sx-Math.floor(sx);if(sm>.15&&sm<1.85&&Math.abs(f-.5)<.09){const k=.72+Math.abs(f-.5)*1.6;r*=k;gg*=k;b*=k}else if(sm>.15&&Math.abs(f-.5)<.2){const k=1.07;r*=k;gg*=k;b*=k}}}
-  if(t!==1&&typeof gtexAt==='function'&&SETS.gfx>0){const ti2=(wy|0)*W+(wx|0);const kk=S.biome==='snow'||S.biome==='ice'?'snow':t===3||S.biome==='desert'||S.biome==='mars'||S.biome==='moon'?'sand':dirtM&&dirtM[ti2]?'dirt':'grass';
-   const rgb=typeof gtexRGB==='function'?gtexRGB(kk,wx,wy):null;
-   if(rgb&&(kk==='grass'||kk==='dirt'||kk==='sand')&&S.biome!=='snow'&&S.biome!=='ice'&&S.biome!=='moon'&&S.biome!=='mars'){const blend=kk==='grass'?.84:kk==='dirt'?.8:.78;r=r*(1-blend)+rgb[0]*blend;gg=gg*(1-blend)+rgb[1]*blend;b=b*(1-blend)+rgb[2]*blend}
-   else{const m=1+(gtexAt(kk,wx,wy)-1)*.7;r*=m;gg*=m;b*=m}}
-  if(foam>0){const k=clamp(foam,0,1)*.72;r=r+(242-r)*k;gg=gg+(248-gg)*k;b=b+(250-b)*k}
+   const meadow=hn(wx/11,wy/11),patch=hn(wx/4.2,wy/4.2),hollow=hn(wx/6.4,wy/6.4);
+   if(S.biome==='temp'){r+=(meadow-.5)*16+(patch-.5)*8;gg+=(meadow-.5)*18+(patch-.5)*9-(hollow<.38?(0.38-hollow)*22:0);b+=(meadow-.5)*6+(patch-.5)*3;
+    if(meadow>.62){r+=8;gg+=10;b-=2}if(patch<.32){r+=12;gg+=6;b-=4}}
+   else{r+=(meadow-.5)*8+(patch-.5)*4;gg+=(meadow-.5)*8+(patch-.5)*5;b+=(meadow-.5)*3}
+   if(S.biome==='desert'){let near=false;const k0=wy|0,k1=wx|0;for(let yy=k0-3;yy<=k0+3&&!near;yy+=3)for(let xx=k1-3;xx<=k1+3;xx+=3)if(xx>=0&&yy>=0&&xx<W&&yy<H&&(ter[yy*W+xx]===1||ter[yy*W+xx]===2))near=true;if(near){r=r*.5+60;gg=gg*.5+70;b=b*.5+25}}
+   const forest=resT[ti]===1?1:fN[ti]/9;if(forest>0){const k=forest*.42;r=r*(1-k)+38*k;gg=gg*(1-k)+52*k;b=b*(1-k)+28*k}
+   const sandF=smth((sandW+(shoreN-.5)*.28-.12)/.52);if(sandF>0){r=r*(1-sandF)+(bm.sand[0]+v*18)*sandF;gg=gg*(1-sandF)+(bm.sand[1]+v*14)*sandF;b=b*(1-sandF)+(bm.sand[2]+v*10)*sandF}
+   let dirt=dirtW;for(const c of tcs){const dd=Math.hypot(warpX-c[0],warpY-c[1]);dirt=Math.max(dirt,smth((5.9+hn(wx*.9,wy*.9)*2.1-dd)/2.15))}
+   dirt=Math.max(dirt,wear*.72);if(dirt>0){r=r*(1-dirt)+(bm.dirt[0]+v*22)*dirt;gg=gg*(1-dirt)+(bm.dirt[1]+v*16)*dirt;b=b*(1-dirt)+(bm.dirt[2]+v*12)*dirt}
+   const wet=smth((waterW-.08)/.34)*(1-sandF*.2);if(wet>0&&waterW<.55){const k=wet*.55;r=r*(1-k)+bm.sand[0]*.62*k;gg=gg*(1-k)+bm.sand[1]*.58*k;b=b*(1-k)+bm.sand[2]*.5*k}
+   const cliffF=smth((cliffW-.22)/.5);if(cliffF>0){const rk=S.biome==='desert'?[156,88,54]:snowB?[124,126,134]:S.biome==='mars'?[148,78,52]:S.biome==='moon'?[118,118,124]:[104,100,92];r=r*(1-cliffF)+rk[0]*cliffF;gg=gg*(1-cliffF)+rk[1]*cliffF;b=b*(1-cliffF)+rk[2]*cliffF}
+   if(photo){let rgb=null,blend=.82;
+    if(cliffF>.45){rgb=gtexRGB('cliff',wx,wy);blend=.86}
+    else if(snowB){rgb=gtexRGB('snow',wx,wy);blend=.8}
+    else if(fieldW>.4){rgb=gtexRGB('field1',wx,wy);blend=.78}
+    else if(dirt>.45){rgb=gtexRGB('dirt',wx,wy);blend=.8}
+    else if(sandF>.4||S.biome==='desert'){rgb=gtexRGB('sand',wx,wy);blend=.8}
+    else if(S.biome!=='moon'&&S.biome!=='mars'){rgb=gtexRGB('grass',wx,wy);blend=.84}
+    if(rgb){r=r*(1-blend)+rgb[0]*blend;gg=gg*(1-blend)+rgb[1]*blend;b=b*(1-blend)+rgb[2]*blend}
+    else if(typeof gtexAt==='function'){const kk=snowB?'snow':sandF>.4?'sand':'grass';const m=1+(gtexAt(kk,wx,wy)-1)*.7;r*=m;gg*=m;b*=m}
+    if(typeof roadM!=='undefined'&&roadM&&roadM[ti]===1){const cr=gtexRGB('cobble',wx,wy);if(cr){r=r*.28+cr[0]*.72;gg=gg*.28+cr[1]*.72;b=b*.28+cr[2]*.72}}}
+   if(cliffF>.2||forest>.4){const ao=cliffF*.18+forest*.12;r*=1-ao;gg*=1-ao;b*=1-ao}}
+  if(t!==1&&t!==2&&elevL){const xi=wx|0,yi=wy|0,fx=wx-xi,fy=wy-yi;const e00=E(xi,yi),e10=E(xi+1,yi),e01=E(xi,yi+1),e11=E(xi+1,yi+1);
+   const sm=(e00*(1-fx)+e10*fx)*(1-fy)+(e01*(1-fx)+e11*fx)*fy;const gx=E(xi+1,yi)-E(xi-1,yi),gy=E(xi,yi+1)-E(xi,yi-1);let lit=1+sm*.12+gx*.18+gy*.13;
+   const drop=Math.max(0,sm-E(xi+1,yi),sm-E(xi,yi+1),sm-E(xi-1,yi),sm-E(xi,yi-1));if(drop>.4)lit*=1-clamp(drop,0,1.4)*.16;
+   const nb=(E(xi-1,yi)+E(xi+1,yi)+E(xi,yi-1)+E(xi,yi+1))*.25;if(nb>sm)lit*=1-clamp(nb-sm,0,1)*.24;r*=lit;gg*=lit;b*=lit;
+   {const sx=sm+.5,f=sx-Math.floor(sx);if(sm>.15&&sm<1.85&&Math.abs(f-.5)<.09){const k=.68+Math.abs(f-.5)*1.7;r*=k;gg*=k;b*=k}else if(sm>.15&&Math.abs(f-.5)<.2){const k=1.09;r*=k;gg*=k;b*=k}}}
   const o=((y-py0)*pw+(x-px0))*4;d[o]=clamp(r,0,255);d[o+1]=clamp(gg,0,255);d[o+2]=clamp(b,0,255);d[o+3]=255}
- g.putImageData(id,px0,py0);if(rc){g.save();g.beginPath();g.rect(px0,py0,pw,ph);g.clip()}
- g.globalAlpha=.55;const tuft=S.biome==='moon'?['#b0b0b6','#7c7c84']:S.biome==='mars'?['#d09468','#8a4a34']:S.biome==='ice'?['#e8f2f8','#9fb6c6']:S.biome==='desert'?['#c4a05c','#8a7a3a']:S.biome==='steppe'?['#c8bc64','#7a7a30']:S.biome==='snow'?['#ffffff','#b8c4d0']:['#b4d06a','#3a6822'];
- const sh2=S.biome==='snow'||S.biome==='ice'?'rgba(90,110,130,.5)':'rgba(16,32,8,.58)';for(let k=0;k<gex*gex*2.6*frac;k++){const x=px0+r2()*pw,y=py0+r2()*ph,ti=((y/S2+goy)|0)*W+((x/S2+gox)|0);if(resT[ti]||ter[ti]===1||ter[ti]===4||ter[ti]===3)continue;if(dirtM&&dirtM[ti]&&r2()<.85)continue;const hh=2+r2()*2.8,lean=(r2()-.5)*1.3;g.fillStyle=sh2;g.fillRect(x+.7,y+.5,1,hh*.65);g.fillStyle=tuft[k%2];g.beginPath();g.moveTo(x,y+hh);g.lineTo(x+lean,y);g.lineTo(x+1.2,y+hh);g.fill()}
- for(let k=0;k<gex*gex*.5*frac;k++){const x=px0+r2()*pw,y=py0+r2()*ph,ti=((y/S2+goy)|0)*W+((x/S2+gox)|0);if(!(dirtM&&dirtM[ti])&&ter[ti]!==3)continue;if(ter[ti]===1)continue;const s=.7+r2()*1.3;g.fillStyle='rgba(60,45,30,.5)';g.fillRect(x+.5,y+.5,s,s*.7);g.fillStyle='rgba(225,210,180,.55)';g.fillRect(x,y,s,s*.7)}
- if(S.biome==='temp')for(let k=0;k<gex*gex*.03*frac;k++){const x=px0+r2()*pw,y=py0+r2()*ph,ti=((y/S2+goy)|0)*W+((x/S2+gox)|0);if(resT[ti]||ter[ti]===1)continue;g.fillStyle=['#e8e2a0','#d9a0c8','#f4f0e6'][k%3];g.fillRect(x,y,1.4,1.4)}g.globalAlpha=1;if(rc)g.restore()}
+ g.putImageData(id,px0,py0)}
 
 function fortressWalls(tc){const cx=tc.x+2,cy=tc.y+2,R=12,V=[];for(let k=0;k<8;k++){const a=(k+.5)/8*Math.PI*2;V.push([Math.round(cx+Math.cos(a)*R),Math.round(cy+Math.sin(a)*R)])}
  const seen=new Set(),tiles=[];for(let k=0;k<8;k++){for(const [x,y] of wallLine(V[k][0],V[k][1],V[(k+1)%8][0],V[(k+1)%8][1])){const key=y*W+x;if(!seen.has(key)){seen.add(key);tiles.push([x,y])}}}
@@ -1962,8 +1984,8 @@ function makeResSprites2(){const mk=(w,h,f,ec)=>{const c=document.createElement(
  for(let v=0;v<3;v++)treeV[9+v]=mk(44,56,g=>{g.fillStyle='rgba(10,20,30,.25)';g.beginPath();g.ellipse(24,51,13,4.5,0,0,7);g.fill();g.fillStyle='#4e3420';g.fillRect(20,42,4,10);const base=v===1?'#1f4a34':'#24503a';
   for(let k=0;k<4;k++){const yy=10+k*9+v,ww=7+k*4.6;g.fillStyle=shade(base,-.18);g.beginPath();g.moveTo(22,yy-6);g.lineTo(22+ww+1,yy+9);g.lineTo(22-ww+1,yy+9);g.fill();g.fillStyle=base;g.beginPath();g.moveTo(22,yy-7);g.lineTo(22+ww,yy+8);g.lineTo(22-ww,yy+8);g.fill();
    g.fillStyle='#f4f8fc';g.beginPath();g.moveTo(22,yy-7);g.lineTo(22+ww*.55,yy+2);g.quadraticCurveTo(22,yy+.5,22-ww*.6,yy+2.6);g.closePath();g.fill()}},'#14202a');
- resV[5]=[];for(let v=0;v<3;v++)resV[5].push(mk(34,30,g=>{g.strokeStyle='rgba(230,245,255,.55)';g.lineWidth=1;g.beginPath();g.ellipse(17,20,13,5,0,0,7);g.stroke();g.beginPath();g.ellipse(17,20,8,3,0,0,7);g.stroke();
-  for(const [x,y,a] of [[11,18,.2],[20,21,-.3],[16,24,.1]].slice(0,2+v%2)){g.save();g.translate(x,y);g.rotate(a);g.fillStyle='#24506a';g.beginPath();g.ellipse(0,0,4,1.5,0,0,7);g.fill();g.beginPath();g.moveTo(-3.6,0);g.lineTo(-6,-1.8);g.lineTo(-6,1.8);g.fill();g.restore()}},'#1a3040'))}
+ resV[5]=[];for(let v=0;v<3;v++)resV[5].push(mk(34,30,g=>{g.fillStyle='rgba(18,70,78,.18)';g.beginPath();g.ellipse(17,21,11,4.2,0,0,7);g.fill();
+  for(const [x,y,a] of [[11,18,.2],[20,21,-.3],[16,24,.1]].slice(0,2+v%2)){g.save();g.translate(x,y);g.rotate(a);g.fillStyle='#1d4a62';g.beginPath();g.ellipse(0,0,4.2,1.55,0,0,7);g.fill();g.fillStyle='#2f6a78';g.beginPath();g.ellipse(-.4,-.2,2.2,.7,0,0,7);g.fill();g.beginPath();g.moveTo(-3.6,0);g.lineTo(-6.2,-1.8);g.lineTo(-6.2,1.8);g.fill();g.restore()}},'#1a3040'))}
 
 /* ---------- mountain rocks ---------- */
 const rockCache={};
@@ -2448,7 +2470,7 @@ function render(){const z=cam.z;TT=performance.now()/1000;ctx.setTransform(DPR,0
  L.sort((a,b)=>a[0]-b[0]);
  for(const it of L){if(it[1]===0){const i=it[2],x=i%W,y=(i/W)|0,t=resT[i],p=it[3];const h=(x*73856093^y*19349663)>>>0;
    if(t===1){const kk=treeV[treeK[i]]?treeK[i]:h%6,tf=treeF[kk];const sp=tf&&SETS.gfx>0?tf[Math.round((Math.sin(TT*1.6+(h%97)*.29+x*.17)+1)*1.5)]:treeV[kk];const s=(.88+((h>>4)%5)*.06)*1.45;const ox=((h>>8)%9)-4,oy=((h>>11)%5)-2;if(typeof sunShadow==='function')sunShadow(ctx,p[0]+2,p[1]+1,16*s,6.2*s,.34);ctx.drawImage(sp,p[0]-24*s+ox,p[1]-51*s+oy,44*s,56*s)}
-   else{if(t===9&&!resV[9])spIceArt();/* v131: ice art is made on first sight, not on a game tick */const sp=(resV[t]||resV[3])[h%3];const f=(t===5?1:.7+.3*Math.min(1,resA[i]/RAMT[t]))*1.55;if(typeof sunShadow==='function')sunShadow(ctx,p[0]+1,p[1]+1,12*f,4.6*f,.3);ctx.drawImage(sp,p[0]-17*f,p[1]-25*f+4,34*f,30*f)}}
+   else{if(t===9&&!resV[9])spIceArt();/* v131: ice art is made on first sight, not on a game tick */const sp=(resV[t]||resV[3])[h%3];const f=(t===5?1:.7+.3*Math.min(1,resA[i]/RAMT[t]))*1.55;if(t!==5&&typeof sunShadow==='function')sunShadow(ctx,p[0]+1,p[1]+1,12*f,4.6*f,.3);ctx.drawImage(sp,p[0]-17*f,p[1]-25*f+4,34*f,30*f)}}
   else if(it[1]===4){const i=it[2],x=i%W,y=(i/W)|0,p=it[3];const h=(x*73856093^y*19349663)>>>0;const sp=cliffM&&cliffM[i]===2?ruinSprite(h%3):cliffM&&cliffM[i]?cliffSprite(h%3):rockSprite(h%4);const s=cliffM&&cliffM[i]?1:1.15+((h>>5)%5)*.08;if(typeof sunShadow==='function')sunShadow(ctx,p[0]+2,p[1]+2,18*s,7*s,.36);ctx.drawImage(sp,p[0]-sp.w*s/2,p[1]-sp.h*s+16,sp.w*s,sp.h*s)}
   else if(it[1]===1){drawBld(ctx,it[2]);if(it[2].lvl||it[2].upgT)upgFx(ctx,it[2]);if(it[2].revolt)revoltFx(ctx,it[2])}
   else if(it[1]===5)drawSite(ctx,it[2]);
@@ -2510,17 +2532,17 @@ function drawMini(){if(!mimg||mcv.width!==W){mcv.width=W;mcv.height=H;mimg=mcx.c
 function WATERFX(){if(!S)return;const t=performance.now()/1000;const cs=[toWorld(0,0),toWorld(VW,0),toWorld(0,VH),toWorld(VW,VH)];
  const x0=Math.max(0,Math.floor(Math.min(...cs.map(c=>c.x)))),x1=Math.min(W-1,Math.ceil(Math.max(...cs.map(c=>c.x)))),y0=Math.max(0,Math.floor(Math.min(...cs.map(c=>c.y)))),y1=Math.min(H-1,Math.ceil(Math.max(...cs.map(c=>c.y))));
  if((x1-x0)*(y1-y0)>9000)return;
- // animated wave shimmer
- ctx.strokeStyle='rgba(210,240,248,.42)';ctx.lineWidth=1.15;ctx.beginPath();
- for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=y*W+x;if(ter[i]!==1)continue;const h=(x*73856093^y*19349663)>>>0;if(h%3)continue;const ph=(t*.55+(h%100)/100)%1;const p=PJ(x+.5+ph*.6-.3,y+.5,0);const w=6.4*Math.sin(ph*Math.PI);if(w<1)continue;ctx.moveTo(p[0]-w,p[1]);ctx.quadraticCurveTo(p[0],p[1]-2.2,p[0]+w,p[1])}ctx.stroke();
+ // organic wave flecks
+ ctx.strokeStyle='rgba(198,232,236,.22)';ctx.lineWidth=1.05;ctx.lineCap='round';ctx.beginPath();
+ for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=y*W+x;if(ter[i]!==1&&ter[i]!==2)continue;const h=(x*73856093^y*19349663)>>>0;if(h%7)continue;const ph=(t*.42+(h%100)/100)%1;const ox=((h>>>8)%100)/100-.5,oy=((h>>>16)%100)/100-.5;const p=PJ(x+.5+ox*.55,y+.5+oy*.55,0);const w=3.2+((h>>>4)%5)*.55;const a=Math.sin(ph*Math.PI);if(a<.25)continue;ctx.moveTo(p[0]-w*a,p[1]+.4);ctx.quadraticCurveTo(p[0]+ox*2,p[1]-1.4*a,p[0]+w*a,p[1]-.2)}ctx.stroke();ctx.lineCap='butt';
  if(SETS.gfx===0)return;const land=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&ter[y*W+x]!==1&&ter[y*W+x]!==2;
- // sun glints / specular highlights
- ctx.fillStyle='#fffbe8';for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=y*W+x;if(ter[i]!==1&&ter[i]!==2)continue;const h=(x*2654435761^y*40503)>>>0;if(h%3)continue;const k=Math.sin(t*2.4+(h%628)/100);if(k<.82)continue;const p=PJ(x+(h%7)/7,y+(h%11)/11,0);ctx.globalAlpha=(k-.82)*5.2;ctx.fillRect(p[0]-1.8,p[1]-.45,3.6,1);ctx.fillRect(p[0]-.45,p[1]-1.3,1,2.6)}ctx.globalAlpha=1;
- // foam lapping at the shore
- ctx.strokeStyle='rgba(250,252,255,.78)';ctx.lineCap='round';for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=y*W+x;if(ter[i]!==1&&ter[i]!==2)continue;
-  for(const [dx,dy] of [[1,0],[0,1],[-1,0],[0,-1]]){if(!land(x+dx,y+dy))continue;const h=((x+dx*3)*73856093^(y+dy*5)*19349663)>>>0,ph=(t*.34+(h%100)/100)%1,reach=.52-.24*Math.sin(ph*Math.PI);
-   const a=PJ(x+.5+dx*reach-dy*.45,y+.5+dy*reach-dx*.45,0),b=PJ(x+.5+dx*reach+dy*.45,y+.5+dy*reach+dx*.45,0);ctx.globalAlpha=.28+.5*Math.sin(ph*Math.PI);ctx.lineWidth=1.3+1.6*Math.sin(ph*Math.PI);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()}}
- ctx.globalAlpha=1;ctx.lineCap='butt';
+ // sun glints
+ ctx.fillStyle='#fff8e0';for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=y*W+x;if(ter[i]!==1&&ter[i]!==2)continue;const h=(x*2654435761^y*40503)>>>0;if(h%6)continue;const k=Math.sin(t*1.9+(h%628)/100);if(k<.88)continue;const p=PJ(x+(h%7)/7,y+(h%11)/11,0);ctx.globalAlpha=(k-.88)*5;ctx.fillRect(p[0]-1.6,p[1]-.4,3.2,.9)}ctx.globalAlpha=1;
+ // irregular foam wisps lapping the shore
+ for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=y*W+x;if(ter[i]!==1&&ter[i]!==2)continue;
+  for(const [dx,dy] of [[1,0],[0,1],[-1,0],[0,-1]]){if(!land(x+dx,y+dy))continue;const h=((x+dx*3)*73856093^(y+dy*5)*19349663)>>>0;if(h%2)continue;const ph=(t*.28+(h%100)/100)%1,reach=.38+.12*Math.sin(ph*Math.PI);const j=((h>>>9)%100)/100-.5;
+   const p=PJ(x+.5+dx*reach+dy*j*.35,y+.5+dy*reach+dx*j*.35,0);ctx.globalAlpha=.18+.32*Math.sin(ph*Math.PI);ctx.fillStyle='rgba(244,250,248,.9)';ctx.beginPath();ctx.ellipse(p[0],p[1],3.4+((h>>>3)%4),1.15,dx?0.2:-0.4,0,7);ctx.fill()}}
+ ctx.globalAlpha=1;
  if(typeof SHOREFX==='function')SHOREFX()}
 function TERRITORY(cull){ctx.lineWidth=1.6;ctx.setLineDash([5,4]);for(let o=0;o<P.length;o++){ctx.strokeStyle=PCOL[o];ctx.globalAlpha=.75;ctx.beginPath();let n=0;
  for(const e of terrEdges){if(e[4]!==o)continue;if(!explored[Math.min(N-1,e[1]*W+e[0])]&&o!==0)continue;const a=PJ(e[0],e[1],0),b=PJ(e[2],e[3],0);if(!cull(a[0],a[1],0)&&!cull(b[0],b[1],0))continue;ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);n++}if(n)ctx.stroke()}ctx.setLineDash([]);ctx.globalAlpha=1}
@@ -2567,10 +2589,10 @@ function decoFor(i,x,y,h){const t=ter[i];if(resT[i]&&resT[i]!==5)return null;if(
  if(dirtM&&dirtM[i])return r<14?'pebbles':null;
  if(S.space&&wAt(x,y)>0)return r<16?'pebbles':null;/* v131: nothing grows on the Moon or Mars */
  const b=S.biome;
- if(b==='desert')return r<18?'pebbles':r<30?'tuft':r<38?'bush':r<46?'cracks':null;
- if(b==='snow')return r<14?'tuft':r<24?'pebbles':r<30?'bush':null;
- if(b==='steppe')return r<40?'tuft':r<46?'pebbles':r<52?'bush':r<56?'flowers':null;
- return r<22?'tuft':r<32?'flowers':r<42?'pebbles':r<47?'bush':r<49?'mush':null}
+ if(b==='desert')return r<18?'pebbles':r<38?'bush':r<46?'cracks':null;
+ if(b==='snow')return r<24?'pebbles':r<30?'bush':null;
+ if(b==='steppe')return r<46?'pebbles':r<52?'bush':null;
+ return r<18?'pebbles':r<47?'bush':r<49?'mush':null}
 function DETAIL(x0,x1,y0,y1,cull,showAll){if(cam.z<.4||(typeof SETS!=='undefined'&&SETS.gfx===0))return;const set=decoSet();
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=y*W+x;if(!(showAll||explored[i]))continue;const h=((x*92837111)^(y*689287499)^S.seed)>>>0;const k=decoFor(i,x,y,h);if(!k)continue;
   const arr=set[k],sp=arr[(h>>>8)%arr.length];const ox=((h>>>12)%100)/100*.6+.2,oy=((h>>>18)%100)/100*.6+.2;const p=PJ(x+ox,y+oy,0);if(!cull(p[0],p[1],30))continue;ctx.drawImage(sp,p[0]-sp.w/2,p[1]-sp.h+2,sp.w,sp.h)}}
@@ -2924,11 +2946,12 @@ function shoreDirty(){shoreFor=null}
 function shoreMask(){if(shoreFor===ter&&shoreM&&shoreN===N)return shoreM;shoreFor=ter;shoreN=N;shoreM=new Uint8Array(N);for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x;if(ter[i]!==1)continue;let m=0;if(ter[i-W]!==1)m|=1;if(ter[i+1]!==1)m|=2;if(ter[i+W]!==1)m|=4;if(ter[i-1]!==1)m|=8;shoreM[i]=m}return shoreM}
 function SHOREFX(){if(!S||(typeof SETS!=='undefined'&&SETS.gfx===0))return;const m=shoreMask();const cs=[toWorld(0,0),toWorld(VW,0),toWorld(0,VH),toWorld(VW,VH)];
  const x0=Math.max(1,Math.floor(Math.min(...cs.map(c=>c.x)))),x1=Math.min(W-2,Math.ceil(Math.max(...cs.map(c=>c.x)))),y0=Math.max(1,Math.floor(Math.min(...cs.map(c=>c.y)))),y1=Math.min(H-2,Math.ceil(Math.max(...cs.map(c=>c.y))));if((x1-x0)*(y1-y0)>12000)return;
- const E=[[0,0,1,0,0,1],[1,0,1,1,-1,0],[0,1,1,1,0,-1],[0,0,0,1,1,0]];
- for(const pass of [0,1]){ctx.beginPath();for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=y*W+x,mm=m[i];if(!mm)continue;const h=(x*73856093^y*19349663)>>>0;
-   const w=(Math.sin(TT*1.3+(h%50)*.2)+1)/2;const off=pass?.1+w*.22:.05+w*.08;
-   for(let k=0;k<4;k++){if(!(mm&(1<<k)))continue;const e=E[k];const ax=x+e[0]+e[4]*off,ay=y+e[1]+e[5]*off,bx=x+e[2]+e[4]*off,by=y+e[3]+e[5]*off;const a=PJ(ax,ay,0),b=PJ(bx,by,0),c=PJ((ax+bx)/2+e[4]*.06,(ay+by)/2+e[5]*.06,0);ctx.moveTo(a[0],a[1]);ctx.quadraticCurveTo(c[0],c[1],b[0],b[1])}}
-  ctx.strokeStyle=pass?`rgba(240,250,255,${.22+.1*Math.sin(TT*1.3)})`:'rgba(245,250,250,.55)';ctx.lineWidth=pass?1.2:2.2;ctx.stroke()}}
+ for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=y*W+x,mm=m[i];if(!mm)continue;const h=(x*73856093^y*19349663)>>>0;
+  const w=(Math.sin(TT*1.05+(h%50)*.17)+1)/2;const j=((h>>>7)%100)/100-.5;
+  for(let k=0;k<4;k++){if(!(mm&(1<<k)))continue;if(((h>>>k)&3)===0)continue;const dx=k===1?1:k===3?-1:0,dy=k===2?1:k===0?-1:0;
+   const p=PJ(x+.5+dx*(.42+w*.12)+((k%2)?j*.18:0),y+.5+dy*(.42+w*.12)+((k%2)?0:j*.18),0);
+   ctx.globalAlpha=.16+.22*w;ctx.fillStyle='rgba(246,252,250,.92)';ctx.beginPath();ctx.ellipse(p[0],p[1],2.6+w*1.8,0.9+w*.4,dx?0.15:-0.35,0,7);ctx.fill()}}
+ ctx.globalAlpha=1}
 
 /* fine ground detail: a world-space texture of grass blades / sand grain, masked to land */
 let gdC=null,gdP=null,gdBiome=null,landCv=null,landFor=null,landT=-1;
@@ -2936,7 +2959,7 @@ function landMaskCv(){if(landCv&&landFor===ter&&((S.t|0)%30!==1||landT===(S.t|0)
  for(let i=0;i<N;i++){const t=ter[i];id.data[i*4+3]=t===1||t===4?0:t===2?90:t===3?160:dirtM&&dirtM[i]?60:255}g.putImageData(id,0,0);return landCv}
 function gdPattern(){if(gdP&&gdBiome===S.biome)return gdP;gdBiome=S.biome;const c=document.createElement('canvas');c.width=c.height=96;const g=c.getContext('2d');const R=mulberry(4242);
  const pal={temp:['rgba(18,40,8,.34)','rgba(190,225,120,.22)','rgba(60,90,30,.28)'],steppe:['rgba(60,50,10,.3)','rgba(240,230,150,.22)','rgba(110,100,40,.26)'],desert:['rgba(90,60,30,.22)','rgba(255,240,200,.22)','rgba(150,110,60,.2)'],snow:['rgba(120,140,170,.22)','rgba(255,255,255,.4)','rgba(170,185,205,.2)'],moon:['rgba(70,70,76,.28)','rgba(210,210,216,.22)','rgba(110,110,118,.24)'],mars:['rgba(90,40,24,.28)','rgba(230,160,110,.2)','rgba(140,70,44,.24)'],ice:['rgba(120,150,170,.24)','rgba(240,248,255,.36)','rgba(170,196,214,.22)']}[S.biome]||['rgba(18,40,8,.34)','rgba(190,225,120,.22)','rgba(60,90,30,.28)'];
- const blades=S.biome==='temp'||S.biome==='steppe';for(let k=0;k<(blades?340:260);k++){const x=R()*96,y=R()*96;g.fillStyle=pal[k%3];if(blades){const h=1.6+R()*2.4,l=(R()-.5)*1.4;g.beginPath();g.moveTo(x,y+h);g.lineTo(x+l,y);g.lineTo(x+.9,y+h);g.fill()}else{const s=.6+R()*1.2;g.fillRect(x,y,s,s*.6)}}
+ const blades=S.biome==='temp'||S.biome==='steppe';for(let k=0;k<(blades?90:120);k++){const x=R()*96,y=R()*96;g.fillStyle=pal[k%3];const s=.5+R()*.9;g.globalAlpha=.45;g.fillRect(x,y,s,s*.55);g.globalAlpha=1}
  for(let k=0;k<4;k++)for(const dx of [-96,0,96])for(const dy of [-96,0,96]){}
  gdP=ctx.createPattern(c,'repeat');return gdP}
 let gdK=null;
@@ -2945,7 +2968,7 @@ function GROUNDDETAIL(){if(typeof SETS!=='undefined'&&SETS.gfx<2||cam.z<.62)retu
  if(need){const cw=Math.ceil((VW+2*M)*sc),ch=Math.ceil((VH+2*M)*sc);if(gdC.width!==cw||gdC.height!==ch){gdC.width=cw;gdC.height=ch}const ox=cam.x-M/z,oy=cam.y-M/z;
   const g=gdC.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.clearRect(0,0,cw,ch);g.setTransform(sc*z,0,0,sc*z,-ox*z*sc,-oy*z*sc);g.fillStyle=gdPattern();g.fillRect(ox,oy,(VW+2*M)/z,(VH+2*M)/z);
   g.globalCompositeOperation='destination-in';g.imageSmoothingEnabled=true;g.save();g.transform(HW,HH,-HW,HH,0,0);g.drawImage(landMaskCv(),0,0);g.restore();g.globalCompositeOperation='source-over';gdK={z,vw:VW,vh:VH,ter,x:cam.x,y:cam.y,ox,oy,t:S.t|0}}
- ctx.save();ctx.globalAlpha=clamp((z-.62)/.4,0,1);ctx.drawImage(gdC,gdK.ox,gdK.oy,gdC.width/(sc*z),gdC.height/(sc*z));ctx.restore()}
+ ctx.save();ctx.globalAlpha=clamp((z-.62)/.4,0,1)*.38;ctx.drawImage(gdC,gdK.ox,gdK.oy,gdC.width/(sc*z),gdC.height/(sc*z));ctx.restore()}
 /* ---------- painted art: AI-painted buildings, people and animals, swapped in over the drawn art when present ---------- */
 const ARTS=new Set(typeof ARTLIST!=='undefined'?ARTLIST:[]);const ARTI={};const artC=new Map();
 const PEOPLE={english:'west',french:'west',germans:'west',castilians:'west',poles:'west',vikings:'norse',celts:'norse',scots:'norse',rus:'norse',japanese:'east',chinese:'east',koreans:'east',mongols:'steppe',byzantines:'mid',saracens:'mid',ottomans:'mid',persians:'mid',malians:'africa',ethiopians:'africa'};
@@ -3104,7 +3127,7 @@ function envArtTick(){if(envDone||!artOn()||typeof treeV==='undefined'||!treeV.l
 setInterval(()=>{try{envArtTick()}catch(e){}},1500);
 // Painted ground textures add fine detail to the ground's own colours.
 const GTEX={};
-function gtexLoad(){let nw=0;for(const k of ['grass','dirt','sand','snow']){const n='t_'+k;if(GTEX[k]||!ARTS.has(n))continue;const im=artImg(n);if(!im)continue;const S0=512,c=document.createElement('canvas');c.width=S0;c.height=S0;const g=c.getContext('2d');g.drawImage(im,0,0,S0,S0);const d=g.getImageData(0,0,S0,S0).data;const rgb=new Uint8Array(S0*S0*3),L=new Float32Array(S0*S0);let m=0;for(let i=0;i<S0*S0;i++){rgb[i*3]=d[i*4];rgb[i*3+1]=d[i*4+1];rgb[i*3+2]=d[i*4+2];const v=d[i*4]*.3+d[i*4+1]*.55+d[i*4+2]*.15;L[i]=v;m+=v}m/=S0*S0;for(let i=0;i<L.length;i++)L[i]=clamp(L[i]/m,.55,1.45);GTEX[k]={w:S0,rgb,L};nw=1}if(nw&&typeof S!=='undefined'&&S&&S.seed!=null&&typeof renderGround==='function'){if(typeof groundAll==='function')groundAll();else renderGround(S.seed)}}
+function gtexLoad(){let nw=0;for(const k of ['grass','dirt','sand','snow','cliff','cobble','field0','field1','field2']){const n='t_'+k;if(GTEX[k]||!ARTS.has(n))continue;const im=artImg(n);if(!im)continue;const S0=1024,c=document.createElement('canvas');c.width=S0;c.height=S0;const g=c.getContext('2d');g.drawImage(im,0,0,S0,S0);const d=g.getImageData(0,0,S0,S0).data;const rgb=new Uint8Array(S0*S0*3),L=new Float32Array(S0*S0);let m=0;for(let i=0;i<S0*S0;i++){rgb[i*3]=d[i*4];rgb[i*3+1]=d[i*4+1];rgb[i*3+2]=d[i*4+2];const v=d[i*4]*.3+d[i*4+1]*.55+d[i*4+2]*.15;L[i]=v;m+=v}m/=S0*S0;for(let i=0;i<L.length;i++)L[i]=clamp(L[i]/m,.55,1.45);GTEX[k]={w:S0,rgb,L};nw=1}if(nw&&typeof S!=='undefined'&&S&&S.seed!=null&&typeof renderGround==='function'){if(typeof groundAll==='function')groundAll();else renderGround(S.seed)}}
 setInterval(()=>{try{if(typeof ARTS!=='undefined')gtexLoad()}catch(e){}},1500);
 function gtexAt(k,wx,wy){const T=GTEX[k];if(!T)return 1;if(T.L){const w=T.w,x=((wx*42)|0)&(w-1),y=((wy*42)|0)&(w-1);return T.L[y*w+x]}const x=((wx*42)|0)&255,y=((wy*42)|0)&255;return T[y*256+x]}
 function gtexRGB(k,wx,wy){const T=GTEX[k];if(!T||!T.rgb)return null;const w=T.w,rgb=T.rgb;
@@ -4543,7 +4566,7 @@ setTimeout(warmArt,300);setInterval(()=>{try{if(picQ||(performance.now()/100|0)%
 // newest first; add an entry (and raise VER) with every release
 const VER=137;
 const NEWS=[
- [137,'A richer landscape, clearer water and two new building paintings',['<b>The land looks more natural.</b> Grass, meadows, packed earth, sand, rock, snow, desert, and the Moon, Mars and Ice Moon now blend with painted texture and soft light, without hard tile edges.','<b>The sea has depth.</b> Deep blue-green water turns turquoise in the shallows, foam breaks along the shore, sunlight sparkles on the waves, and boats leave a wake.','<b>Buildings, trees, rocks and soldiers sit on the ground.</b> Soft sunlight shadows and contact shade keep them from looking as if they float.','<b>The view stays on the map.</b> You can no longer scroll out into the empty space past the edge.','<b>Photoreal ground and a first set of paintings.</b> Grass, dirt and sand now show their own texture. The English Town Centre and House, the dock, the war galley, oaks, pines, gold and stone are painted again. More buildings and units will follow.','Saved games, campaigns, missions and the other ways to play are unchanged.']],
+ [137,'A richer landscape, clearer water and two new building paintings',['<b>The land looks more natural.</b> Grass, meadows, packed earth, sand, rock, snow, cobbles and farm fields now show photographic texture. Shores, dirt yards and beaches curve and feather instead of following the tile grid.','<b>The sea has depth.</b> Warm sandy shallows turn turquoise, then deep navy offshore. Wet sand hugs the water, and soft foam wisps lap the curved shore.','<b>Buildings, trees, rocks and soldiers sit on the ground.</b> Soft sunlight shadows and contact shade keep them from looking as if they float. Forest floors go darker under the trees, and hills catch the sun on the north-west slopes.','<b>The view stays on the map.</b> You can no longer scroll out into the empty space past the edge.','<b>Photoreal ground and a first set of paintings.</b> Grass, dirt, sand, cliff, snow, cobble and fields now show their own texture. The English Town Centre and House, the dock, the war galley, oaks, pines, gold and stone are painted again. More buildings and units will follow.','Saved games, campaigns, missions and the other ways to play are unchanged.']],
  [136,'War dogs, falcons, bears, the town watch, an Ice Moon and Tower Defence',['<b>Tower Defence.</b> A new way to play, on the missions screen. The enemy marches down one road to your town and walks past anything that does not stop it. You have no soldiers, only villagers and what they build beside the road. Hold for twenty waves with lives to spare.','<b>The Ice Moon.</b> A fourth world, reached only by rocket from a Launch Pad on Mars. It has the richest ice, gold and iron there is, but its solar arrays give half power. Saved games with full-size worlds get it too; older games with small worlds do not.','<b>Kennel, War Dogs and the Falconer.</b> The Kennel (Military tab) trains both. A War Dog is cheap and fast, sniffs out spies and men lying in ambush, and shows buried mines. The Falconer flies his bird to a spot you tap and shows you the ground under it.','<b>Guard House.</b> The town watch (Defence tab): two constables come with it, free, and walk the rounds by themselves. Spies near it are unmasked and break-ins fail.','<b>War Memorial.</b> Once fifteen of your people have fallen you may raise one. Soldiers trained near it start as Veterans.','<b>Bears.</b> They live on forest and snow maps. Villagers leave them alone; a bear is hard to bring down but feeds a town for a long while.','<b>Drone swarm.</b> In the Robotic age a Command Post can send a swarm of small drones to a spot for 50 seconds. Anti-aircraft guns thin it out and a jammer brings it down.','<b>Computer level in the menu.</b> In a skirmish, quick battle, sandbox or free play game, open the menu and pick Easy, Normal, Hard or Brutal. Every computer player changes pace from that moment.','Computer players use all of it: kennels, dogs, falcons, guard houses, memorials, swarms and colonies on the Ice Moon.']],
  [135,'Ruins on Mars, a telescope, pipelines, shipwrecks and decorations',['<b>Ancient ruins on Mars.</b> With space travel on, Mars now has two or three ruins. Keep a soldier standing in one and your research is a fifth faster.','<b>Artefacts.</b> Hold a ruin for a minute and your people dig up an artefact. Walk a soldier or an astronaut over it and carry it to a Research Lab to learn something nobody else has: Living Metal, then Star Charts, then the Matter Forge.','<b>Lava tubes.</b> On the Moon and Mars, colony buildings put up beside the mouth of a lava tube need half the power and shrug off most of an orbital strike.','<b>Observatory.</b> Press Survey and tap any spot on any world to see it for 40 seconds. It also speeds research a little and warns you when an enemy missile is launched.','<b>Oil Pipeline.</b> Drag a line of pipe from a refinery to a Fuel Depot, Town Centre, Factory or Airfield and the refinery pumps half as much oil again. An enemy can cut it.','<b>Shipwrecks.</b> Sunken ships now lie on the sea bed, and old treasure wrecks wait in deep water. A Salvage Ship from the dock lifts their gold by itself.','<b>Decorations.</b> A new Decor tab in the villager menu: fountain, statue, clock tower, flagpole and flower garden, just for looks.','<b>A new lesson</b> in the Training Ground: Telescope, Pipeline and Salvage.','<b>Fixes from play-testing.</b> Deleting your own units no longer counts as kills. The end card shows minutes and seconds and no longer runs off the screen. The Crown, Coin and Spies lesson can be finished even if you sign the pact early. The embargo button says when an embargo is on. The mayor tells you what he has done. In The Breach and the other set battles the objective is shown on the map. The steward warns you when food runs out, and no longer asks for houses in a battle with no town. The Under attack button no longer carries over into a new game.','<b>A gentler Easy.</b> The Easy computer gathers slower, attacks later and with fewer soldiers, and keeps a small army.','<b>Fairer maps.</b> Every map now makes sure each town starts with wood, food, gold and stone in reach, and soldiers no longer give up half way on a long walk round a lake or a forest.','<b>A star tab</b> in the villager menu lists the buildings you build most.','<b>Quicker to open.</b> The paintings are kept on your phone between updates.','<b>The computer</b> builds its colonies beside lava tubes and trains troopers to hold the ruins on Mars.','Fixed: soldiers sent by train now ride all the way to the far station (since v130 they were let off just outside the first one).','Fixed: a dock beside a small pool no longer launches ships into the pool, where they sat stuck.','<b>Works tab.</b> The long Economy list is split in two: roads, railways, harbours, factories and oil are now under Works.','<b>Envoys wait in a small banner</b> at the top while the game goes on, instead of stopping everything. Unanswered for 75 seconds, an envoy takes it as a no.','The in-game menu has a <b>Load game</b> button.','Settings has a <b>Speed meter</b> that shows frames a second, for tracking down lag.']],
  [134,'Trades, borders, sacred sites and a new battle theme',['<b>Freezes and lag fixed.</b> The game could stop dead for several seconds when miners struck a new vein of gold, and again when the Moon first appeared; on big maps with space travel it also hitched every half minute as it saved. All three are fixed, and small changes to the ground are ten times quicker.','<b>Small fixes.</b> Releasing a prisoner who has no town to go home to no longer makes him vanish. The combat drone can wait for a base without crashing, like the recon drone. The Coastal Battery no longer kills a soldier with one shot. A captured building pays the computer back for its whole batch of five.','<b>Sacred sites.</b> Every ordinary map now has a few stone circles and shrines. Keep a soldier standing in one and its blessing is yours: the <b>Healing Stones</b> slowly mend your soldiers wherever they are, the <b>Shrine of Fortune</b> pays gold, and the <b>Circle of the Wise</b> speeds research by 15%. If enemies stand there too, nobody is blessed until one side is driven off.','<b>Fish Pond</b> (Economy tab, Town age): steady food with nobody working it, three for each Town Centre. Good for a town far from sea or river.','<b>Brickworks</b> (City age): a fifth of the stone comes back whenever a building or piece of wall is finished, and repairs are half as fast again.','<b>Guildhall</b> (City age): a villager who stays at one job for two and a half minutes becomes a master of it and works a fifth faster. Move him to another trade and he starts again.','<b>Border Post</b> (Defence tab): a cheap striped post you can plant anywhere. You are warned the moment foreign soldiers pass it, and a leader you are at peace with sends gold in apology if his men cross. Computer leaders plant them too, and think less of you if your men cross theirs in peacetime.','<b>From the Great War age:</b> every house grows a <b>victory garden</b> that brings in a little food; a <b>Scrap Yard</b> breaks up wrecked vehicles nearby into iron; and a <b>Sound Mirror</b> hears enemy aircraft 32 tiles away, long before you could see them.','<b>New music.</b> One fighting theme for the whole game, carried by war drums. It is played by horns and lyre in the early ages, trumpets and harpsichord later, then a marching band, then strings, and it quickens when a battle is on.','<b>The computer uses all of it</b>, and a new Training Ground lesson, <b>Trades, Borders and Sacred Sites</b>, walks you through the new buildings.']],

@@ -596,6 +596,7 @@ One file, `dev/src/p10zs_space.js`. Optional (`S.opts.space`, setup switch `#spa
 - `clampCam` (`p10_input_base.js`) keeps the view on the map rectangle; if the map is smaller than the view it is centred.
 - `art/b_barracks_west.webp` and `art/b_castle_celts.webp` replaced with the photoreal paintings, keyed off black to the old canvas sizes.
 - Phase 2 assets: `t_grass`, `t_dirt`, `t_sand` are seamless 1024 webps. `gtexLoad` now keeps RGB and `renderGround` blends that colour in, with a second sample scale so tiles repeat less. English Town Centre and House, `e_dock` plus `b_dock_e1..e3`, `u_galley` and a mirrored `u_galley_b`, oaks on `e_tree_0/1/3/5`, pines on `e_tree_2/4`, `e_gold` and `e_stone`.
+- Phase 3 landscape: `t_cliff`, `t_snow`, `t_cobble` and `t_field0/1/2` are seamless 1024 webps. `gtexLoad` reads them at 1024. `renderGround` warps terrain weights with multi-octave noise so grass, dirt, sand, cliff and water meet on a curve, bakes wet sand, depth colour, forest-floor shade, meadow variation and stronger hillshade, and no longer stamps cartoon tufts or flower dots. `WATERFX` / `SHOREFX` draw organic wave flecks and foam wisps.
 - Cache `boc-v137`, `VER=137`. Saves stay version 5. Phase 2 is the rest of the building and unit paintings.
 
 ## v136 (computer level switch, dogs, falcons, bears, town watch, Ice Moon, Tower Defence)

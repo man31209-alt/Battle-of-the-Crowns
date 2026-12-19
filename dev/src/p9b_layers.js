@@ -1,17 +1,17 @@
 function WATERFX(){if(!S)return;const t=performance.now()/1000;const cs=[toWorld(0,0),toWorld(VW,0),toWorld(0,VH),toWorld(VW,VH)];
  const x0=Math.max(0,Math.floor(Math.min(...cs.map(c=>c.x)))),x1=Math.min(W-1,Math.ceil(Math.max(...cs.map(c=>c.x)))),y0=Math.max(0,Math.floor(Math.min(...cs.map(c=>c.y)))),y1=Math.min(H-1,Math.ceil(Math.max(...cs.map(c=>c.y))));
  if((x1-x0)*(y1-y0)>9000)return;
- // animated wave shimmer
- ctx.strokeStyle='rgba(210,240,248,.42)';ctx.lineWidth=1.15;ctx.beginPath();
- for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=y*W+x;if(ter[i]!==1)continue;const h=(x*73856093^y*19349663)>>>0;if(h%3)continue;const ph=(t*.55+(h%100)/100)%1;const p=PJ(x+.5+ph*.6-.3,y+.5,0);const w=6.4*Math.sin(ph*Math.PI);if(w<1)continue;ctx.moveTo(p[0]-w,p[1]);ctx.quadraticCurveTo(p[0],p[1]-2.2,p[0]+w,p[1])}ctx.stroke();
+ // organic wave flecks
+ ctx.strokeStyle='rgba(198,232,236,.22)';ctx.lineWidth=1.05;ctx.lineCap='round';ctx.beginPath();
+ for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=y*W+x;if(ter[i]!==1&&ter[i]!==2)continue;const h=(x*73856093^y*19349663)>>>0;if(h%7)continue;const ph=(t*.42+(h%100)/100)%1;const ox=((h>>>8)%100)/100-.5,oy=((h>>>16)%100)/100-.5;const p=PJ(x+.5+ox*.55,y+.5+oy*.55,0);const w=3.2+((h>>>4)%5)*.55;const a=Math.sin(ph*Math.PI);if(a<.25)continue;ctx.moveTo(p[0]-w*a,p[1]+.4);ctx.quadraticCurveTo(p[0]+ox*2,p[1]-1.4*a,p[0]+w*a,p[1]-.2)}ctx.stroke();ctx.lineCap='butt';
  if(SETS.gfx===0)return;const land=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&ter[y*W+x]!==1&&ter[y*W+x]!==2;
- // sun glints / specular highlights
- ctx.fillStyle='#fffbe8';for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=y*W+x;if(ter[i]!==1&&ter[i]!==2)continue;const h=(x*2654435761^y*40503)>>>0;if(h%3)continue;const k=Math.sin(t*2.4+(h%628)/100);if(k<.82)continue;const p=PJ(x+(h%7)/7,y+(h%11)/11,0);ctx.globalAlpha=(k-.82)*5.2;ctx.fillRect(p[0]-1.8,p[1]-.45,3.6,1);ctx.fillRect(p[0]-.45,p[1]-1.3,1,2.6)}ctx.globalAlpha=1;
- // foam lapping at the shore
- ctx.strokeStyle='rgba(250,252,255,.78)';ctx.lineCap='round';for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=y*W+x;if(ter[i]!==1&&ter[i]!==2)continue;
-  for(const [dx,dy] of [[1,0],[0,1],[-1,0],[0,-1]]){if(!land(x+dx,y+dy))continue;const h=((x+dx*3)*73856093^(y+dy*5)*19349663)>>>0,ph=(t*.34+(h%100)/100)%1,reach=.52-.24*Math.sin(ph*Math.PI);
-   const a=PJ(x+.5+dx*reach-dy*.45,y+.5+dy*reach-dx*.45,0),b=PJ(x+.5+dx*reach+dy*.45,y+.5+dy*reach+dx*.45,0);ctx.globalAlpha=.28+.5*Math.sin(ph*Math.PI);ctx.lineWidth=1.3+1.6*Math.sin(ph*Math.PI);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()}}
- ctx.globalAlpha=1;ctx.lineCap='butt';
+ // sun glints
+ ctx.fillStyle='#fff8e0';for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=y*W+x;if(ter[i]!==1&&ter[i]!==2)continue;const h=(x*2654435761^y*40503)>>>0;if(h%6)continue;const k=Math.sin(t*1.9+(h%628)/100);if(k<.88)continue;const p=PJ(x+(h%7)/7,y+(h%11)/11,0);ctx.globalAlpha=(k-.88)*5;ctx.fillRect(p[0]-1.6,p[1]-.4,3.2,.9)}ctx.globalAlpha=1;
+ // irregular foam wisps lapping the shore
+ for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=y*W+x;if(ter[i]!==1&&ter[i]!==2)continue;
+  for(const [dx,dy] of [[1,0],[0,1],[-1,0],[0,-1]]){if(!land(x+dx,y+dy))continue;const h=((x+dx*3)*73856093^(y+dy*5)*19349663)>>>0;if(h%2)continue;const ph=(t*.28+(h%100)/100)%1,reach=.38+.12*Math.sin(ph*Math.PI);const j=((h>>>9)%100)/100-.5;
+   const p=PJ(x+.5+dx*reach+dy*j*.35,y+.5+dy*reach+dx*j*.35,0);ctx.globalAlpha=.18+.32*Math.sin(ph*Math.PI);ctx.fillStyle='rgba(244,250,248,.9)';ctx.beginPath();ctx.ellipse(p[0],p[1],3.4+((h>>>3)%4),1.15,dx?0.2:-0.4,0,7);ctx.fill()}}
+ ctx.globalAlpha=1;
  if(typeof SHOREFX==='function')SHOREFX()}
 function TERRITORY(cull){ctx.lineWidth=1.6;ctx.setLineDash([5,4]);for(let o=0;o<P.length;o++){ctx.strokeStyle=PCOL[o];ctx.globalAlpha=.75;ctx.beginPath();let n=0;
  for(const e of terrEdges){if(e[4]!==o)continue;if(!explored[Math.min(N-1,e[1]*W+e[0])]&&o!==0)continue;const a=PJ(e[0],e[1],0),b=PJ(e[2],e[3],0);if(!cull(a[0],a[1],0)&&!cull(b[0],b[1],0))continue;ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);n++}if(n)ctx.stroke()}ctx.setLineDash([]);ctx.globalAlpha=1}
