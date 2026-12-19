@@ -1649,3 +1649,4 @@ v134 (gen134.sh): 6 buildings (scrap yard, fish pond, brickworks, guildhall, bor
 v135 (gen135.sh): 2 Mars ruins, 2 lava tube mouths, artefact, sea wreck, observatory, 5 decorations, salvage ship front and back = 14 images, about $0.75
 gen136.sh: 14 images (v136 kennel, war dog, falconer, constable, swarm, bear, memorial, guard house, ice moon ground) ~$0.75
 v137 natural-look pilot (restyle.py): 18 edits, about $1.10; results near-identical to originals, full repaint not run
+v137 rocks and cliffs: 11 new paintings, about $0.55
