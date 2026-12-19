@@ -8,7 +8,7 @@ self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.
 self.addEventListener('fetch',e=>{
   const req=e.request;if(req.method!=='GET')return;
   const url=new URL(req.url);
-  if(url.origin===location.origin&&url.pathname.indexOf('/art/')>=0){
+  if(url.origin===location.origin&&(url.pathname.indexOf('/art/')>=0||url.pathname.indexOf('/artn/')>=0)){
     // Paintings: show the saved copy at once, and fetch a fresh one in the background for next time.
     e.respondWith(caches.open(ART).then(ca=>ca.match(req,{ignoreSearch:true}).then(hit=>{const net=fetch(req).then(r=>{if(r&&r.ok)ca.put(req,r.clone());return r});if(hit){e.waitUntil(net.catch(()=>{}));return hit}return net})));
   }else if(url.origin===location.origin){
