@@ -12,10 +12,11 @@ function adaptRes(dt){if(!running||paused||document.hidden)return;rsClock+=dt;if
 function perfText(){const full=fullDPR();return 'Performance: about '+Math.round(1000/Math.max(4,emaF))+' frames a second, detail '+Math.round(Math.max(1,full*rScale)/Math.max(1,full)*100)+'%'+(rsClock>20?', '+(hitchN/(rsClock/60)).toFixed(1)+' stutters a minute':'')+'.'}
 function resize(){DPR=Math.max(1,Math.min(typeof SETS!=='undefined'?[1,1.5,2][SETS.gfx]:2,window.devicePixelRatio||1)*rScale);VW=innerWidth;VH=innerHeight;cv.width=Math.round(VW*DPR);cv.height=Math.round(VH*DPR);clampCam()}
 function clampCam(){cam.z=clamp(cam.z,.4,3.2);const vw=VW/cam.z,vh=VH/cam.z;const r=VR(),x0=r[0],y0=r[1],q=r[2];
- const left=(x0-y0-q)*HW,right=(x0+q-y0)*HW,top=(x0+y0)*HH,bot=(x0+y0+2*q)*HH;
- /* keep the view on the map: no empty void past the border. If the map is smaller than the view, centre it. */
- if(vw>=right-left)cam.x=(left+right)/2-vw/2;else cam.x=clamp(cam.x,left,right-vw);
- if(vh>=bot-top)cam.y=(top+bot)/2-vh/2;else cam.y=clamp(cam.y,top,bot-vh)}
+ /* the view centre stays on the map, so the player cannot scroll into an empty corner of the bounding box.
+    Edge tiles then sit near the middle of the screen, clear of the command panel and the editor toolbar. */
+ const cx=cam.x+vw/2,cy=cam.y+vh/2;let tx=(cx/HW+cy/HH)/2,ty=(cy/HH-cx/HW)/2;
+ tx=clamp(tx,x0+.15,x0+q-.15);ty=clamp(ty,y0+.15,y0+q-.15);
+ cam.x=(tx-ty)*HW-vw/2;cam.y=(tx+ty)*HH-vh/2}
 function centerOn(x,y){const p=PJ(x,y,0);cam.x=p[0]-VW/cam.z/2;cam.y=p[1]-VH/cam.z/2;clampCam()}
 const toWorld=(sx,sy)=>{const px=sx/cam.z+cam.x,py=sy/cam.z+cam.y;return{x:(px/HW+py/HH)/2,y:(py/HH-px/HW)/2,px,py}};
 const ptrs=new Map();let gest=null,lpTimer=0;

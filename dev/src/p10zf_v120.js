@@ -132,7 +132,7 @@ function groundFlush(){if(typeof renderGround!=='function')return;if(groundDirty
 
 /* ---- canals and dams ---- */
 /* x,y given: the ground there changed (a canal); without them only the crossings changed (a bridge, a flood) and the ground painting is untouched */
-function waterChanged(x,y){if(typeof isleFor!=='undefined')isleFor=null;if(typeof landCT!=='undefined')landCT=-99;if(x!==undefined)groundMark(x,y,6);for(const u of units)if(!u.air)u.path=null}
+function waterChanged(x,y){if(typeof isleFor!=='undefined')isleFor=null;if(typeof landCT!=='undefined')landCT=-99;if(typeof shoreDirty==='function')shoreDirty();if(x!==undefined)groundMark(x,y,6);for(const u of units)if(!u.air)u.path=null}
 function canalTick(){for(const b of blds.slice()){if(!B[b.type].canal||b.built<1||b.dead)continue;const i=b.y*W+b.x;kill(b,null,true);ter[i]=1;resT[i]=0;resA[i]=0;if(typeof elevL!=='undefined')elevL[i]=0;
   for(const u of units){if(u.air||u.nav||u.gar||ud(u).amph)continue;if(Math.floor(u.x)===b.x&&Math.floor(u.y)===b.y){const q=spotsNear({x:b.x+.5,y:b.y+.5},1,0)[0];if(q){u.x=q.x;u.y=q.y;u.path=null}}}
   fx.push({k:'sink',x:b.x+.5,y:b.y+.5,t:0,life:1.4,c:'#ffffff'});waterChanged(b.x,b.y);if(b.o===0)toastOnce('canal','The sea flows into the new canal.',20)}}

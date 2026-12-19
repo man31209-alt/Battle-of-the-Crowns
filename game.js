@@ -2916,8 +2916,9 @@ function GRADE(){if(typeof SETS!=='undefined'&&SETS.gfx===0)return;if(!_grade||_
   const rg=g.createRadialGradient(c.width/2,c.height*.48,Math.min(c.width,c.height)*.35,c.width/2,c.height/2,Math.max(c.width,c.height)*.75);rg.addColorStop(0,'rgba(0,0,0,0)');rg.addColorStop(1,'rgba(20,14,4,.16)');g.fillStyle=rg;g.fillRect(0,0,c.width,c.height);
   _grade=c;c.w=VW;c.h=VH}
  ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);ctx.drawImage(_grade,0,0,VW,VH);ctx.restore()}
-let shoreM=null,shoreFor=null;
-function shoreMask(){if(shoreFor===ter&&shoreM&&(S.t|0)%30!==0)return shoreM;shoreFor=ter;shoreM=new Uint8Array(N);for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x;if(ter[i]!==1)continue;let m=0;if(ter[i-W]!==1)m|=1;if(ter[i+1]!==1)m|=2;if(ter[i+W]!==1)m|=4;if(ter[i-1]!==1)m|=8;shoreM[i]=m}return shoreM}
+let shoreM=null,shoreFor=null,shoreN=0;
+function shoreDirty(){shoreFor=null}
+function shoreMask(){if(shoreFor===ter&&shoreM&&shoreN===N)return shoreM;shoreFor=ter;shoreN=N;shoreM=new Uint8Array(N);for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x;if(ter[i]!==1)continue;let m=0;if(ter[i-W]!==1)m|=1;if(ter[i+1]!==1)m|=2;if(ter[i+W]!==1)m|=4;if(ter[i-1]!==1)m|=8;shoreM[i]=m}return shoreM}
 function SHOREFX(){if(!S||(typeof SETS!=='undefined'&&SETS.gfx===0))return;const m=shoreMask();const cs=[toWorld(0,0),toWorld(VW,0),toWorld(0,VH),toWorld(VW,VH)];
  const x0=Math.max(1,Math.floor(Math.min(...cs.map(c=>c.x)))),x1=Math.min(W-2,Math.ceil(Math.max(...cs.map(c=>c.x)))),y0=Math.max(1,Math.floor(Math.min(...cs.map(c=>c.y)))),y1=Math.min(H-2,Math.ceil(Math.max(...cs.map(c=>c.y))));if((x1-x0)*(y1-y0)>12000)return;
  const E=[[0,0,1,0,0,1],[1,0,1,1,-1,0],[0,1,1,1,0,-1],[0,0,0,1,1,0]];
@@ -3163,10 +3164,11 @@ function adaptRes(dt){if(!running||paused||document.hidden)return;rsClock+=dt;if
 function perfText(){const full=fullDPR();return 'Performance: about '+Math.round(1000/Math.max(4,emaF))+' frames a second, detail '+Math.round(Math.max(1,full*rScale)/Math.max(1,full)*100)+'%'+(rsClock>20?', '+(hitchN/(rsClock/60)).toFixed(1)+' stutters a minute':'')+'.'}
 function resize(){DPR=Math.max(1,Math.min(typeof SETS!=='undefined'?[1,1.5,2][SETS.gfx]:2,window.devicePixelRatio||1)*rScale);VW=innerWidth;VH=innerHeight;cv.width=Math.round(VW*DPR);cv.height=Math.round(VH*DPR);clampCam()}
 function clampCam(){cam.z=clamp(cam.z,.4,3.2);const vw=VW/cam.z,vh=VH/cam.z;const r=VR(),x0=r[0],y0=r[1],q=r[2];
- const left=(x0-y0-q)*HW,right=(x0+q-y0)*HW,top=(x0+y0)*HH,bot=(x0+y0+2*q)*HH;
- /* keep the view on the map: no empty void past the border. If the map is smaller than the view, centre it. */
- if(vw>=right-left)cam.x=(left+right)/2-vw/2;else cam.x=clamp(cam.x,left,right-vw);
- if(vh>=bot-top)cam.y=(top+bot)/2-vh/2;else cam.y=clamp(cam.y,top,bot-vh)}
+ /* the view centre stays on the map, so the player cannot scroll into an empty corner of the bounding box.
+    Edge tiles then sit near the middle of the screen, clear of the command panel and the editor toolbar. */
+ const cx=cam.x+vw/2,cy=cam.y+vh/2;let tx=(cx/HW+cy/HH)/2,ty=(cy/HH-cx/HW)/2;
+ tx=clamp(tx,x0+.15,x0+q-.15);ty=clamp(ty,y0+.15,y0+q-.15);
+ cam.x=(tx-ty)*HW-vw/2;cam.y=(tx+ty)*HH-vh/2}
 function centerOn(x,y){const p=PJ(x,y,0);cam.x=p[0]-VW/cam.z/2;cam.y=p[1]-VH/cam.z/2;clampCam()}
 const toWorld=(sx,sy)=>{const px=sx/cam.z+cam.x,py=sy/cam.z+cam.y;return{x:(px/HW+py/HH)/2,y:(py/HH-px/HW)/2,px,py}};
 const ptrs=new Map();let gest=null,lpTimer=0;
@@ -3682,6 +3684,7 @@ function edPaint(w,mir){if(!mir&&!(edStroke&&edStroke.pushed)){edPush();if(edStr
   if(edTool==='grass'){ter[i]=0;cliffM[i]=0}else if(edTool==='water'){ter[i]=1;edClearRes(i);elevL[i]=0}else if(edTool==='shallow'){ter[i]=2;edClearRes(i)}else if(edTool==='sand'){if(ter[i]!==1)ter[i]=3}else if(edTool==='rock'){ter[i]=4;edClearRes(i)}
   else if(edTool==='forest')edSetRes(x,y,1);else if(edTool==='gold')edSetRes(x,y,2);else if(edTool==='stone')edSetRes(x,y,3);else if(edTool==='berry')edSetRes(x,y,4);else if(edTool==='fish')edSetRes(x,y,5);else if(edTool==='iron')edSetRes(x,y,6);else if(edTool==='erase')edClearRes(i);
   else if(edTool==='up'){if(ter[i]!==1)elevL[i]=Math.min(2,elevL[i]+1)}else if(edTool==='down')elevL[i]=Math.max(0,elevL[i]-1)}
+ if(edTool==='grass'||edTool==='water'||edTool==='shallow'||edTool==='sand'||edTool==='rock'){if(typeof shoreDirty==='function')shoreDirty()}
  edDirty=performance.now()}
 function edTick(){if(S&&S.editor&&edDirty&&performance.now()-edDirty>350&&!edStroke){edDirty=0;renderGround(S.seed)}}
 function ED_OVERLAY(){if(!S||!S.editor)return;ctx.save();if(edStroke&&edStroke.size){ctx.fillStyle='rgba(255,230,120,.25)';for(const i of edStroke){const x=i%W,y=(i/W)|0;footprint(ctx,x,y,1,1);ctx.fill()}}
@@ -4674,8 +4677,8 @@ function aiArmTrain(p,ai,st){aiRailGun(p,ai,st);const o=p.i;if(p.phase<7||ai.dif
 /* ---- bridges: a road or railway dragged across water stands on piers ---- */
 function bridgeOk(x,y){/* next to dry land or another piece of road, and never more than 7 tiles from a bank */let near=false;for(let k=0;k<4;k++){const nx=x+DX[k],ny=y+DY[k];if(nx<0||ny<0||nx>=W||ny>=H)continue;const j=ny*W+nx;if((ter[j]!==1&&ter[j]!==4)||(occ[j]&&ents.get(occ[j])&&B[ents.get(occ[j]).type].road)){near=true;break}}if(!near)return false;
  for(let r=1;r<=7;r++)for(let k=0;k<4;k++){const nx=x+DX[k]*r,ny=y+DY[k]*r;if(nx<0||ny<0||nx>=W||ny>=H)continue;const j=ny*W+nx;if(ter[j]!==1&&ter[j]!==4&&!(brM&&brM[j]))return true}return false}
-function bridgeSync(){if(!brM||brM.length!==N)brM=new Uint8Array(N);else brM.fill(0);for(const b of blds){if(!B[b.type].road)continue;const i=b.y*W+b.x;if(ter[i]===1)b.br=1;if(!b.br)continue;if(b.built>=1){if(ter[i]!==2){ter[i]=2;/* land joined: the island map must be worked out again */isleFor=null}brM[i]=1}else brM[i]=2}}
-function bridgeGone(b){const i=b.y*W+b.x;ter[i]=1;isleFor=null;if(brM)brM[i]=0;for(const u of units.slice()){if(u.dead||u.gar||u.nav||u.air||U[u.type].rail||(u.x|0)!==b.x||(u.y|0)!==b.y)continue;let spot=null;for(let r=1;r<=4&&!spot;r++)for(let dy=-r;dy<=r&&!spot;dy++)for(let dx=-r;dx<=r&&!spot;dx++){const x=b.x+dx,y=b.y+dy;if(x<0||y<0||x>=W||y>=H)continue;if(pass(y*W+x,u.o,0))spot={x:x+.5,y:y+.5}}
+function bridgeSync(){if(!brM||brM.length!==N)brM=new Uint8Array(N);else brM.fill(0);for(const b of blds){if(!B[b.type].road)continue;const i=b.y*W+b.x;if(ter[i]===1)b.br=1;if(!b.br)continue;if(b.built>=1){if(ter[i]!==2){ter[i]=2;/* land joined: the island map must be worked out again */isleFor=null;if(typeof shoreDirty==='function')shoreDirty()}brM[i]=1}else brM[i]=2}}
+function bridgeGone(b){const i=b.y*W+b.x;ter[i]=1;isleFor=null;if(typeof shoreDirty==='function')shoreDirty();if(brM)brM[i]=0;for(const u of units.slice()){if(u.dead||u.gar||u.nav||u.air||U[u.type].rail||(u.x|0)!==b.x||(u.y|0)!==b.y)continue;let spot=null;for(let r=1;r<=4&&!spot;r++)for(let dy=-r;dy<=r&&!spot;dy++)for(let dx=-r;dx<=r&&!spot;dx++){const x=b.x+dx,y=b.y+dy;if(x<0||y<0||x>=W||y>=H)continue;if(pass(y*W+x,u.o,0))spot={x:x+.5,y:y+.5}}
   if(spot){u.x=spot.x;u.y=spot.y;u.path=null}else kill(u,-1)}}
 function bridgeDraw(g,b,p){const e=eraOf(b.o),deck=e==='e2'||e==='e3'?'#6a6e74':e==='e1'?'#9c968a':'#8a6a42',side=e==='e2'||e==='e3'?'#3c4046':e==='e1'?'#6e695f':'#5a4228',x=p[0],y=p[1],d=6;
  g.fillStyle=side;g.beginPath();g.moveTo(x-HW-3,y+HH);g.lineTo(x,y+2*HH+2);g.lineTo(x+HW+3,y+HH);g.lineTo(x+HW+3,y+HH+d);g.lineTo(x,y+2*HH+2+d);g.lineTo(x-HW-3,y+HH+d);g.closePath();g.fill();
@@ -5307,7 +5310,7 @@ function groundFlush(){if(typeof renderGround!=='function')return;if(groundDirty
 
 /* ---- canals and dams ---- */
 /* x,y given: the ground there changed (a canal); without them only the crossings changed (a bridge, a flood) and the ground painting is untouched */
-function waterChanged(x,y){if(typeof isleFor!=='undefined')isleFor=null;if(typeof landCT!=='undefined')landCT=-99;if(x!==undefined)groundMark(x,y,6);for(const u of units)if(!u.air)u.path=null}
+function waterChanged(x,y){if(typeof isleFor!=='undefined')isleFor=null;if(typeof landCT!=='undefined')landCT=-99;if(typeof shoreDirty==='function')shoreDirty();if(x!==undefined)groundMark(x,y,6);for(const u of units)if(!u.air)u.path=null}
 function canalTick(){for(const b of blds.slice()){if(!B[b.type].canal||b.built<1||b.dead)continue;const i=b.y*W+b.x;kill(b,null,true);ter[i]=1;resT[i]=0;resA[i]=0;if(typeof elevL!=='undefined')elevL[i]=0;
   for(const u of units){if(u.air||u.nav||u.gar||ud(u).amph)continue;if(Math.floor(u.x)===b.x&&Math.floor(u.y)===b.y){const q=spotsNear({x:b.x+.5,y:b.y+.5},1,0)[0];if(q){u.x=q.x;u.y=q.y;u.path=null}}}
   fx.push({k:'sink',x:b.x+.5,y:b.y+.5,t:0,life:1.4,c:'#ffffff'});waterChanged(b.x,b.y);if(b.o===0)toastOnce('canal','The sea flows into the new canal.',20)}}
