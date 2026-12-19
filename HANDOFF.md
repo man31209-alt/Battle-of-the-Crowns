@@ -589,6 +589,14 @@ One file, `dev/src/p10zs_space.js`. Optional (`S.opts.space`, setup switch `#spa
 - Two test-only causes of occasional failures were found and fixed in the tests, not the game: `v131.js a` placed its depot on unexplored ground on some maps, and `train122.js` `t11` marched to a fixed offset that is sometimes blocked.
 - Not built: a start-in-space mode, more worlds. Old saves load unchanged; a game saved with space on needs v131.
 
+## v137 (landscape, water, shadows, camera clamp, two building paintings)
+- Terrain bake in `renderGround` (`p5_map.js`): richer biome palettes, meadow variation, stronger painted-texture blend, deeper water-to-turquoise shallows, shoreline foam, elevation light and valley shade. Moon, Mars and Ice Moon palettes live in `BIOME` (`p10zs_space.js`).
+- `WATERFX` (`p9b_layers.js`) draws wave shimmer, specular glints and shore foam, and calls `SHOREFX`. Ship wakes in `artUnit` (`p9j_art.js`) are a little stronger.
+- `sunShadow` / `bldShadow` (`p9i_polish.js`) put directional sunlight and contact shade under buildings, trees, rocks, units and ships.
+- `clampCam` (`p10_input_base.js`) keeps the view on the map rectangle; if the map is smaller than the view it is centred.
+- `art/b_barracks_west.webp` and `art/b_castle_celts.webp` replaced with the photoreal paintings, keyed off black to the old canvas sizes.
+- Cache `boc-v137`, `VER=137`. Saves stay version 5. Phase 2 is the rest of the building and unit paintings.
+
 ## v136 (computer level switch, dogs, falcons, bears, town watch, Ice Moon, Tower Defence)
 - `aiSetDiff(d)` and `diffCan()` in `p6_ai.js`, tables in `AIDIFF` (the same numbers `aiInit` uses). It sets `S.diff` and every computer player's `ai.diff`, `gap`, `vilT0`, `bonus`, scales `ai.wave`, and rescales the wait left on `nextWave`/`nextRaid` (never below 20 s, so a switch cannot launch an attack on the spot). `S.diffLo` is the lowest level used; `achEnd` uses it for the Hard award.
 - Menu: `#diffNow` in the pause card (`setDiffUI` in `p11_main.js`, called from `setSpeedUI`). Hidden in missions, lessons, tutorial, demo, daily, set battles, Last Stand and conquest.

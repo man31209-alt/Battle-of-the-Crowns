@@ -1,7 +1,11 @@
 /* ---------- visual polish: soft shadows, colour grade, shoreline foam ---------- */
 let TT=0,_shd=null,_grade=null;
 function SHD(){if(_shd)return _shd;const c=document.createElement('canvas');c.width=64;c.height=24;const g=c.getContext('2d');g.setTransform(1,0,0,24/64,0,0);
- const gr=g.createRadialGradient(32,32,2,32,32,32);gr.addColorStop(0,'rgba(10,8,4,.46)');gr.addColorStop(.55,'rgba(10,8,4,.3)');gr.addColorStop(1,'rgba(10,8,4,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);return _shd=c}
+ const gr=g.createRadialGradient(30,30,2,34,34,32);gr.addColorStop(0,'rgba(8,10,4,.55)');gr.addColorStop(.5,'rgba(8,10,4,.32)');gr.addColorStop(1,'rgba(8,10,4,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);return _shd=c}
+/* directional sunlight shadow + contact AO; sun sits upper-left so the shade falls lower-right */
+function sunShadow(g,px,py,rx,ry,a){if(typeof SETS!=='undefined'&&SETS.gfx===0)return;g.save();g.globalAlpha=a==null?.42:a;g.fillStyle='#0a1208';g.beginPath();g.ellipse(px+rx*.28,py+ry*.22,rx,ry,.18,0,7);g.fill();
+ g.globalAlpha=(a==null?.42:a)*.55;g.beginPath();g.ellipse(px,py+1,rx*.72,ry*.62,0,0,7);g.fill();g.restore()}
+function bldShadow(g,b){if(!b||b.built<.2)return;const d=B[b.type];if(!d||d.flat||d.road||d.wall)return;const c=PJ(b.x+b.w/2,b.y+b.h/2,0);const rx=(b.w+b.h)*HW*.42,ry=(b.w+b.h)*HH*.38;sunShadow(g,c[0],c[1]+2,rx,ry,.38*Math.min(1,b.built))}
 function GRADE(){if(typeof SETS!=='undefined'&&SETS.gfx===0)return;if(!_grade||_grade.w!==VW||_grade.h!==VH){const c=document.createElement('canvas');const s=Math.min(1,480/Math.max(VW,VH));c.width=Math.ceil(VW*s);c.height=Math.ceil(VH*s);const g=c.getContext('2d');
   const lg=g.createLinearGradient(0,0,c.width*.4,c.height);lg.addColorStop(0,'rgba(255,240,200,.12)');lg.addColorStop(.6,'rgba(255,240,200,.03)');lg.addColorStop(1,'rgba(40,40,60,.05)');g.fillStyle=lg;g.fillRect(0,0,c.width,c.height);
   const rg=g.createRadialGradient(c.width/2,c.height*.48,Math.min(c.width,c.height)*.35,c.width/2,c.height/2,Math.max(c.width,c.height)*.75);rg.addColorStop(0,'rgba(0,0,0,0)');rg.addColorStop(1,'rgba(20,14,4,.16)');g.fillStyle=rg;g.fillRect(0,0,c.width,c.height);
@@ -22,7 +26,7 @@ let gdC=null,gdP=null,gdBiome=null,landCv=null,landFor=null,landT=-1;
 function landMaskCv(){if(landCv&&landFor===ter&&((S.t|0)%30!==1||landT===(S.t|0)))return landCv;landFor=ter;landT=S.t|0;landCv=landCv||document.createElement('canvas');landCv.width=W;landCv.height=H;const g=landCv.getContext('2d');const id=g.createImageData(W,H);
  for(let i=0;i<N;i++){const t=ter[i];id.data[i*4+3]=t===1||t===4?0:t===2?90:t===3?160:dirtM&&dirtM[i]?60:255}g.putImageData(id,0,0);return landCv}
 function gdPattern(){if(gdP&&gdBiome===S.biome)return gdP;gdBiome=S.biome;const c=document.createElement('canvas');c.width=c.height=96;const g=c.getContext('2d');const R=mulberry(4242);
- const pal={temp:['rgba(18,40,8,.34)','rgba(190,225,120,.22)','rgba(60,90,30,.28)'],steppe:['rgba(60,50,10,.3)','rgba(240,230,150,.22)','rgba(110,100,40,.26)'],desert:['rgba(90,60,30,.22)','rgba(255,240,200,.22)','rgba(150,110,60,.2)'],snow:['rgba(120,140,170,.22)','rgba(255,255,255,.4)','rgba(170,185,205,.2)']}[S.biome]||['rgba(18,40,8,.34)','rgba(190,225,120,.22)','rgba(60,90,30,.28)'];
+ const pal={temp:['rgba(18,40,8,.34)','rgba(190,225,120,.22)','rgba(60,90,30,.28)'],steppe:['rgba(60,50,10,.3)','rgba(240,230,150,.22)','rgba(110,100,40,.26)'],desert:['rgba(90,60,30,.22)','rgba(255,240,200,.22)','rgba(150,110,60,.2)'],snow:['rgba(120,140,170,.22)','rgba(255,255,255,.4)','rgba(170,185,205,.2)'],moon:['rgba(70,70,76,.28)','rgba(210,210,216,.22)','rgba(110,110,118,.24)'],mars:['rgba(90,40,24,.28)','rgba(230,160,110,.2)','rgba(140,70,44,.24)'],ice:['rgba(120,150,170,.24)','rgba(240,248,255,.36)','rgba(170,196,214,.22)']}[S.biome]||['rgba(18,40,8,.34)','rgba(190,225,120,.22)','rgba(60,90,30,.28)'];
  const blades=S.biome==='temp'||S.biome==='steppe';for(let k=0;k<(blades?340:260);k++){const x=R()*96,y=R()*96;g.fillStyle=pal[k%3];if(blades){const h=1.6+R()*2.4,l=(R()-.5)*1.4;g.beginPath();g.moveTo(x,y+h);g.lineTo(x+l,y);g.lineTo(x+.9,y+h);g.fill()}else{const s=.6+R()*1.2;g.fillRect(x,y,s,s*.6)}}
  for(let k=0;k<4;k++)for(const dx of [-96,0,96])for(const dy of [-96,0,96]){}
  gdP=ctx.createPattern(c,'repeat');return gdP}

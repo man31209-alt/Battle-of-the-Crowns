@@ -5,7 +5,7 @@
    wAt(x,y) -> world of a tile (9 = the void between worlds). Every unit and building stays in the world it is in; only a rocket moves things between them. */
 const WORLDS=[{k:'earth',n:'Earth',fly:0},{k:'moon',n:'the Moon',s:64,fly:60,bio:'moon'},{k:'mars',n:'Mars',s:80,fly:180,bio:'mars'},/* v136: reached only from Mars */{k:'ice',n:'the Ice Moon',s:80,fly:240,bio:'ice'}];
 const SP_GAP=24,SP_VOID=9;
-BIOME.moon={g:[146,146,152],gv:[30,30,32],dirt:[118,118,124],sand:[168,168,174]};BIOME.mars={g:[184,102,68],gv:[38,24,16],dirt:[150,84,60],sand:[204,140,100]};BIOME.ice={g:[194,212,224],gv:[20,22,24],dirt:[168,190,206],sand:[224,236,244]};
+BIOME.moon={g:[138,138,146],gv:[34,34,36],dirt:[112,112,118],sand:[164,164,170]};BIOME.mars={g:[176,96,62],gv:[42,26,16],dirt:[146,80,56],sand:[198,132,92]};BIOME.ice={g:[188,208,222],gv:[22,24,26],dirt:[160,184,200],sand:[220,234,242]};
 const spOn=()=>!!(S&&S.space);
 let wldA=null,wldFor=null;
 function wld(){if(!S||!S.space)return null;if(wldA&&wldA.length===N&&wldFor===S.space)return wldA;wldA=new Uint8Array(N).fill(SP_VOID);wldFor=S.space;S.space.r.forEach((r,k)=>{for(let y=r[1];y<r[1]+r[2];y++)for(let x=r[0];x<r[0]+r[2];x++)wldA[y*W+x]=k});return wldA}

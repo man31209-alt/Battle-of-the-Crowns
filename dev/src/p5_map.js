@@ -97,12 +97,12 @@ function genMap(seed,type,size,np){if(type&&type.startsWith('custom:'))return cu
  if(M2&&M2.fin)M2.fin(X);
  animals=animals.filter(a=>{const i=(a.y|0)*W+(a.x|0);if(ter[i]===1||ter[i]===4||block[i]){ents.delete(a.id);return false}return true});
  return starts}
-const BIOME={temp:{g:[102,140,50],gv:[42,38,18],dirt:[188,160,110],sand:[222,202,142]},desert:{g:[200,170,110],gv:[30,26,18],dirt:[176,140,90],sand:[214,190,130]},snow:{g:[222,228,236],gv:[18,16,14],dirt:[150,140,128],sand:[190,190,186]},steppe:{g:[166,164,78],gv:[40,34,16],dirt:[190,160,108],sand:[220,200,138]}};
+const BIOME={temp:{g:[78,122,42],gv:[48,46,22],dirt:[168,132,82],sand:[214,190,128]},desert:{g:[196,162,96],gv:[34,28,18],dirt:[168,128,78],sand:[220,192,124]},snow:{g:[214,222,232],gv:[20,18,16],dirt:[142,134,124],sand:[186,188,186]},steppe:{g:[154,150,68],gv:[44,38,18],dirt:[178,146,92],sand:[216,194,128]}};
 /* rc=[x0,y0,x1,y1] in tiles repaints only that patch (a cleared tree, a dug canal) instead of the whole map */
 let rgA=null;
 function renderGround(seed,rc){const gox=gOrg?gOrg[0]:0,goy=gOrg?gOrg[1]:0,gex=gOrg?gOrg[2]:W;const S2=Math.max(gOrg&&gOrg[3]?6:10,Math.min(20,Math.floor((gOrg&&gOrg[3]||3072)/gex))),gw=gex*S2;if(rc&&groundCv.width!==gw)rc=null;if(!rc){groundCv.width=gw;groundCv.height=gw}const g=groundCv.getContext('2d');
  const px0=rc?Math.max(0,rc[0]-gox)*S2:0,py0=rc?Math.max(0,rc[1]-goy)*S2:0,px1=rc?Math.min(gex,rc[2]+1-gox)*S2:gw,py1=rc?Math.min(gex,rc[3]+1-goy)*S2:gw,pw=px1-px0,ph=py1-py0;if(pw<=0||ph<=0)return;const frac=pw*ph/(gw*gw);const id=g.createImageData(pw,ph),d=id.data;
- const n1=makeNoise(seed+3),n2=makeNoise(seed+5),n3=makeNoise(seed+9);const r2=mulberry(rc?seed+7+px0*31+py0*17:seed+1);const bm=BIOME[S.biome];
+ const n1=makeNoise(seed+3),n2=makeNoise(seed+5),n3=makeNoise(seed+9);const r2=mulberry(rc?seed+7+px0*31+py0*17:seed+1);const bm=BIOME[S.biome]||BIOME.temp;
  /* v134: a patch works out its water, sand and forest fields only round the patch (eight tiles of margin, more than the five-tile reach of the depth field), not over the whole map: on a map with the Moon and Mars every small repaint was costing as much as a quarter of a million tiles */
  if(!rgA||rgA.n!==N)rgA={n:N,dist:new Uint8Array(N),wA:new Float32Array(N),sA:new Float32Array(N),dA:new Float32Array(N),fN:new Uint8Array(N)};
  const ax0=rc?Math.max(0,rc[0]-8):0,ay0=rc?Math.max(0,rc[1]-8):0,ax1=rc?Math.min(W,rc[2]+9):W,ay1=rc?Math.min(H,rc[3]+9):H;
@@ -111,28 +111,38 @@ function renderGround(seed,rc){const gox=gOrg?gOrg[0]:0,goy=gOrg?gOrg[1]:0,gex=g
  const wA=rgA.wA,sA=rgA.sA,dA=rgA.dA;for(let y=ay0;y<ay1;y++)for(let x=ax0;x<ax1;x++){const i=y*W+x;wA[i]=ter[i]===1?1:0;sA[i]=ter[i]===3?1:0;dA[i]=ter[i]===1?Math.min(dist[i],6):0}
  const bil=(A,wx,wy)=>{const X=wx-.5,Y=wy-.5,xi=Math.floor(X),yi=Math.floor(Y),fx=X-xi,fy=Y-yi;const G=(xx,yy)=>A[clamp(yy,0,H-1)*W+clamp(xx,0,W-1)];return (G(xi,yi)*(1-fx)+G(xi+1,yi)*fx)*(1-fy)+(G(xi,yi+1)*(1-fx)+G(xi+1,yi+1)*fx)*fy};const sv0=(wx,wy)=>bil(sA,wx,wy);
  const fN=rgA.fN;for(let y=Math.max(1,ay0);y<Math.min(H-1,ay1);y++)for(let x=Math.max(1,ax0);x<Math.min(W-1,ax1);x++){let c=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(resT[(y+dy)*W+x+dx]===1)c++;fN[y*W+x]=c}
- for(let y=py0;y<py1;y++)for(let x=px0;x<px1;x++){const wx=x/S2+gox,wy=y/S2+goy;let v=n1(wx/7,wy/7)*.5+n2(wx/2,wy/2)*.27+n3(wx*1.3,wy*1.3)*.13+n3(wx*3.7+9,wy*3.7)*.1;v+=(r2()-.5)*.1;
-  const ti=(wy|0)*W+(wx|0);let t=ter[ti];let r,gg,b;const wv=bil(wA,wx,wy)+(n3(wx*2.3,wy*2.3)-.5)*.38;let foam=0;
-  if(t!==4&&!(t===2)){if(wv>.5&&t!==1){t=1}else if(wv<=.5&&t===1){t=3}}if(t===1&&wv<.6)foam=1-(wv-.5)/.1;
-  if(t===1){const dd=Math.min(5,(ter[ti]===1?bil(dA,wx,wy):0)+(n2(wx*.8,wy*.8)-.5)*1.2);const deep=clamp(dd/4,0,1);if(S.biome==='snow'){r=70-deep*40;gg=120-deep*50;b=140-deep*30}else{r=60-deep*35;gg=140-deep*60;b=170-deep*30}const wv=Math.sin(wx*3+wy*2+n3(wx,wy)*6)*.5+.5;r+=wv*12;gg+=wv*12;b+=wv*10;if(dd<.9){r+=40*(1-dd);gg+=30*(1-dd);b+=10*(1-dd)}}
-  else if(t===2){r=120+v*30;gg=150+v*30;b=150+v*20}
-  else if(t===4){const rk=S.biome==='desert'?[150,84,56]:S.biome==='snow'?[128,128,134]:[112,108,100];r=rk[0]+v*40;gg=rk[1]+v*36;b=rk[2]+v*32}
-  else{r=bm.g[0]+v*bm.gv[0];gg=bm.g[1]+v*bm.gv[1];b=bm.g[2]+v*bm.gv[2];if(S.biome==='temp'&&n3(wx/5,wy/5)>.7){r+=12;gg+=4}
+ for(let y=py0;y<py1;y++)for(let x=px0;x<px1;x++){const wx=x/S2+gox,wy=y/S2+goy;let v=n1(wx/7,wy/7)*.5+n2(wx/2,wy/2)*.27+n3(wx*1.3,wy*1.3)*.13+n3(wx*3.7+9,wy*3.7)*.1;v+=(r2()-.5)*.08;
+  const ti=(wy|0)*W+(wx|0);let t=ter[ti];let r,gg,b;const wv=bil(wA,wx,wy)+(n3(wx*2.3,wy*2.3)-.5)*.34;let foam=0;
+  if(t!==4&&!(t===2)){if(wv>.5&&t!==1){t=1}else if(wv<=.5&&t===1){t=3}}if(t===1&&wv<.62)foam=1-(wv-.48)/.14;
+  if(t===1){const dd=Math.min(6,(ter[ti]===1?bil(dA,wx,wy):0)+(n2(wx*.8,wy*.8)-.5)*1.05);const deep=clamp(dd/4.4,0,1);const snow=S.biome==='snow'||S.biome==='ice';
+   const sh=snow?[78,156,168]:[42,168,162],md=snow?[34,96,128]:[14,92,124],dp=snow?[14,46,84]:[6,34,70];
+   const u=deep<.45?deep/.45:1,src=deep<.45?sh:md,dst=deep<.45?md:dp,k=deep<.45?u:(deep-.45)/.55;
+   r=src[0]+(dst[0]-src[0])*k;gg=src[1]+(dst[1]-src[1])*k;b=src[2]+(dst[2]-src[2])*k;
+   const cau=Math.sin(wx*4.4+wy*1.8+n3(wx,wy)*5.5)*.5+.5,wv2=Math.sin(wx*2.6-wy*3.1+n2(wx*.7,wy*.7)*4)*.5+.5;
+   r+=cau*(1-deep)*16+wv2*7;gg+=cau*(1-deep)*18+wv2*8;b+=cau*(1-deep)*10+wv2*6;
+   if(dd<1.15){const s=1-dd/1.15;r+=28*s;gg+=36*s;b+=18*s}}
+  else if(t===2){r=78+v*22;gg=148+v*20;b=142+v*16}
+  else if(t===4){const rk=S.biome==='desert'?[156,88,54]:S.biome==='snow'||S.biome==='ice'?[124,126,134]:S.biome==='mars'?[148,78,52]:S.biome==='moon'?[118,118,124]:[104,100,92];r=rk[0]+v*38;gg=rk[1]+v*34;b=rk[2]+v*30;
+   if(S.biome==='temp'||S.biome==='steppe'){const vein=n3(wx*2.4,wy*2.4);if(vein>.78){r+=28;gg+=18;b-=6}}}
+  else{r=bm.g[0]+v*bm.gv[0];gg=bm.g[1]+v*bm.gv[1];b=bm.g[2]+v*bm.gv[2];
+   const meadow=n1(wx/11,wy/11),patch=n2(wx/4.2,wy/4.2);r+=(meadow-.5)*16+(patch-.5)*10;gg+=(meadow-.5)*20+(patch-.5)*12;b+=(meadow-.5)*8;
+   if(S.biome==='temp'&&n3(wx/5,wy/5)>.68){r+=10;gg+=8;b-=2}
    if(S.biome==='desert'){let near=false;const k0=(wy|0),k1=(wx|0);for(let yy=k0-3;yy<=k0+3&&!near;yy+=3)for(let xx=k1-3;xx<=k1+3;xx+=3)if(xx>=0&&yy>=0&&xx<W&&yy<H&&ter[yy*W+xx]===1)near=true;if(near){r=r*.5+60;gg=gg*.5+70;b=b*.5+25}}
-   if(resT[ti]===1){r*=.72;gg*=.78;b*=.76}else if(fN[ti]){const k=1-fN[ti]*.035;r*=k;gg*=k;b*=k}
-   {const xi=wx|0,yi=wy|0,fx=wx-xi,fy=wy-yi;let wd=9;if(yi>0&&ter[ti-W]===1)wd=Math.min(wd,fy);if(yi<H-1&&ter[ti+W]===1)wd=Math.min(wd,1-fy);if(xi>0&&ter[ti-1]===1)wd=Math.min(wd,fx);if(xi<W-1&&ter[ti+1]===1)wd=Math.min(wd,1-fx);if(wd<.42&&t!==4){const k=1-(.42-wd)/.42;const sd=bm.sand;r=r*k+(sd[0]*.78)*(1-k);gg=gg*k+(sd[1]*.76)*(1-k);b=b*k+(sd[2]*.74)*(1-k)}}
-   if(t===3||ter[ti]===3||sv0(wx,wy)>.02){const f=t===3&&ter[ti]!==3?.85:clamp((bil(sA,wx,wy)+(n2(wx*1.7,wy*1.7)-.5)*.3-.3)/.35,0,.8);r=r*(1-f)+(bm.sand[0]+v*20)*f;gg=gg*(1-f)+(bm.sand[1]+v*18)*f;b=b*(1-f)+(bm.sand[2]+v*14)*f}
+   if(resT[ti]===1){r*=.68;gg*=.74;b*=.72}else if(fN[ti]){const k=1-fN[ti]*.042;r*=k;gg*=k;b*=k}
+   {const xi=wx|0,yi=wy|0,fx=wx-xi,fy=wy-yi;let wd=9;if(yi>0&&ter[ti-W]===1)wd=Math.min(wd,fy);if(yi<H-1&&ter[ti+W]===1)wd=Math.min(wd,1-fy);if(xi>0&&ter[ti-1]===1)wd=Math.min(wd,fx);if(xi<W-1&&ter[ti+1]===1)wd=Math.min(wd,1-fx);if(wd<.5&&t!==4){const k=1-(.5-wd)/.5;const sd=bm.sand;r=r*k+(sd[0]*.86)*(1-k);gg=gg*k+(sd[1]*.82)*(1-k);b=b*k+(sd[2]*.7)*(1-k)}}
+   if(t===3||ter[ti]===3||sv0(wx,wy)>.02){const f=t===3&&ter[ti]!==3?.88:clamp((bil(sA,wx,wy)+(n2(wx*1.7,wy*1.7)-.5)*.28-.28)/.34,0,.86);r=r*(1-f)+(bm.sand[0]+v*22)*f;gg=gg*(1-f)+(bm.sand[1]+v*18)*f;b=b*(1-f)+(bm.sand[2]+v*12)*f}
    let dirt=0;for(const c of tcs){const dd=Math.hypot(wx-c[0],wy-c[1]);dirt=Math.max(dirt,clamp((5.4+n2(wx,wy)*1.6-dd)/1.4,0,1))}
-   if(dirt>0){r=r*(1-dirt)+(bm.dirt[0]+v*30)*dirt;gg=gg*(1-dirt)+(bm.dirt[1]+v*24)*dirt;b=b*(1-dirt)+(bm.dirt[2]+v*18)*dirt}}
+   if(dirt>0){r=r*(1-dirt)+(bm.dirt[0]+v*28)*dirt;gg=gg*(1-dirt)+(bm.dirt[1]+v*22)*dirt;b=b*(1-dirt)+(bm.dirt[2]+v*16)*dirt}}
   if(t!==1&&elevL){const xi=wx|0,yi=wy|0,fx=wx-xi,fy=wy-yi;const E=(xx,yy)=>{xx=clamp(xx,0,W-1);yy=clamp(yy,0,H-1);return elevL[yy*W+xx]};const e00=E(xi,yi),e10=E(xi+1,yi),e01=E(xi,yi+1),e11=E(xi+1,yi+1);
-   const sm=(e00*(1-fx)+e10*fx)*(1-fy)+(e01*(1-fx)+e11*fx)*fy;const gx=E(xi+1,yi)-E(xi-1,yi),gy=E(xi,yi+1)-E(xi,yi-1);const lit=1+sm*.11-(gx+gy)*.1;r*=lit;gg*=lit;b*=lit;
-   {const sx=sm+.5,f=sx-Math.floor(sx);if(sm>.15&&sm<1.85&&Math.abs(f-.5)<.09){const k=.74+Math.abs(f-.5)*1.6;r*=k;gg*=k;b*=k}else if(sm>.15&&Math.abs(f-.5)<.2){const k=1.06;r*=k;gg*=k;b*=k}}}
-  if(t!==1&&typeof gtexAt==='function'&&SETS.gfx>0){const ti2=(wy|0)*W+(wx|0);const kk=S.biome==='snow'?'snow':t===3||S.biome==='desert'?'sand':dirtM&&dirtM[ti2]?'dirt':'grass';const m=1+(gtexAt(kk,wx,wy)-1)*.6;r*=m;gg*=m;b*=m}
-  if(foam>0){const k=clamp(foam,0,1)*.55;r=r+(235-r)*k;gg=gg+(242-gg)*k;b=b+(245-b)*k}
-  const o=((y-py0)*pw+(x-px0))*4;d[o]=r;d[o+1]=gg;d[o+2]=b;d[o+3]=255}
+   const sm=(e00*(1-fx)+e10*fx)*(1-fy)+(e01*(1-fx)+e11*fx)*fy;const gx=E(xi+1,yi)-E(xi-1,yi),gy=E(xi,yi+1)-E(xi,yi-1);let lit=1+sm*.1-gx*.13-gy*.09;
+   const nb=(E(xi-1,yi)+E(xi+1,yi)+E(xi,yi-1)+E(xi,yi+1))*.25;if(nb>sm)lit*=1-clamp(nb-sm,0,1)*.2;r*=lit;gg*=lit;b*=lit;
+   {const sx=sm+.5,f=sx-Math.floor(sx);if(sm>.15&&sm<1.85&&Math.abs(f-.5)<.09){const k=.72+Math.abs(f-.5)*1.6;r*=k;gg*=k;b*=k}else if(sm>.15&&Math.abs(f-.5)<.2){const k=1.07;r*=k;gg*=k;b*=k}}}
+  if(t!==1&&typeof gtexAt==='function'&&SETS.gfx>0){const ti2=(wy|0)*W+(wx|0);const kk=S.biome==='snow'||S.biome==='ice'?'snow':t===3||S.biome==='desert'||S.biome==='mars'||S.biome==='moon'?'sand':dirtM&&dirtM[ti2]?'dirt':'grass';const m=1+(gtexAt(kk,wx,wy)-1)*.82;r*=m;gg*=m;b*=m}
+  if(foam>0){const k=clamp(foam,0,1)*.72;r=r+(242-r)*k;gg=gg+(248-gg)*k;b=b+(250-b)*k}
+  const o=((y-py0)*pw+(x-px0))*4;d[o]=clamp(r,0,255);d[o+1]=clamp(gg,0,255);d[o+2]=clamp(b,0,255);d[o+3]=255}
  g.putImageData(id,px0,py0);if(rc){g.save();g.beginPath();g.rect(px0,py0,pw,ph);g.clip()}
- g.globalAlpha=.5;const tuft=S.biome==='moon'?['#a4a4aa','#7c7c84']:S.biome==='mars'?['#c88a60','#8a4a34']:S.biome==='ice'?['#dfeaf2','#9fb6c6']:S.biome==='desert'?['#b09050','#8a7a3a']:S.biome==='steppe'?['#c4b860','#7a7a30']:S.biome==='snow'?['#ffffff','#b8c4d0']:['#a3c460','#3f6a24'];
- const sh2=S.biome==='snow'?'rgba(90,110,130,.5)':'rgba(20,40,8,.55)';for(let k=0;k<gex*gex*2.4*frac;k++){const x=px0+r2()*pw,y=py0+r2()*ph,ti=((y/S2+goy)|0)*W+((x/S2+gox)|0);if(resT[ti]||ter[ti]===1||ter[ti]===4||ter[ti]===3)continue;if(dirtM&&dirtM[ti]&&r2()<.85)continue;const hh=2+r2()*2.6,lean=(r2()-.5)*1.2;g.fillStyle=sh2;g.fillRect(x+.6,y+.4,1,hh*.6);g.fillStyle=tuft[k%2];g.beginPath();g.moveTo(x,y+hh);g.lineTo(x+lean,y);g.lineTo(x+1.2,y+hh);g.fill()}
+ g.globalAlpha=.55;const tuft=S.biome==='moon'?['#b0b0b6','#7c7c84']:S.biome==='mars'?['#d09468','#8a4a34']:S.biome==='ice'?['#e8f2f8','#9fb6c6']:S.biome==='desert'?['#c4a05c','#8a7a3a']:S.biome==='steppe'?['#c8bc64','#7a7a30']:S.biome==='snow'?['#ffffff','#b8c4d0']:['#b4d06a','#3a6822'];
+ const sh2=S.biome==='snow'||S.biome==='ice'?'rgba(90,110,130,.5)':'rgba(16,32,8,.58)';for(let k=0;k<gex*gex*2.6*frac;k++){const x=px0+r2()*pw,y=py0+r2()*ph,ti=((y/S2+goy)|0)*W+((x/S2+gox)|0);if(resT[ti]||ter[ti]===1||ter[ti]===4||ter[ti]===3)continue;if(dirtM&&dirtM[ti]&&r2()<.85)continue;const hh=2+r2()*2.8,lean=(r2()-.5)*1.3;g.fillStyle=sh2;g.fillRect(x+.7,y+.5,1,hh*.65);g.fillStyle=tuft[k%2];g.beginPath();g.moveTo(x,y+hh);g.lineTo(x+lean,y);g.lineTo(x+1.2,y+hh);g.fill()}
  for(let k=0;k<gex*gex*.5*frac;k++){const x=px0+r2()*pw,y=py0+r2()*ph,ti=((y/S2+goy)|0)*W+((x/S2+gox)|0);if(!(dirtM&&dirtM[ti])&&ter[ti]!==3)continue;if(ter[ti]===1)continue;const s=.7+r2()*1.3;g.fillStyle='rgba(60,45,30,.5)';g.fillRect(x+.5,y+.5,s,s*.7);g.fillStyle='rgba(225,210,180,.55)';g.fillRect(x,y,s,s*.7)}
  if(S.biome==='temp')for(let k=0;k<gex*gex*.03*frac;k++){const x=px0+r2()*pw,y=py0+r2()*ph,ti=((y/S2+goy)|0)*W+((x/S2+gox)|0);if(resT[ti]||ter[ti]===1)continue;g.fillStyle=['#e8e2a0','#d9a0c8','#f4f0e6'][k%3];g.fillRect(x,y,1.4,1.4)}g.globalAlpha=1;if(rc)g.restore()}
 
