@@ -1,6 +1,6 @@
 # Battle of the Crowns — notes for Claude Code
 
-Matthew's Age of Empires-style real-time strategy game for his phone. Plain HTML/JS, no framework, no bundler.
+Matthew's Age of Empires-style real-time strategy game. It began on his phone and is now built mainly for computer play. Plain HTML/JS, no framework, no bundler.
 Live at https://man31209-alt.github.io/Battle-of-the-Crowns/ (GitHub Pages serves this repo's root).
 
 ## Layout
@@ -58,6 +58,8 @@ Release: edit `dev/src/*`, build, bump `sw.js` cache name and `VER`/`NEWS` in `d
 - `p9_render.js` main renderer; `p9j_art.js` painted art: walking (`walkDraw`, four-beat `horseWalk`), pose frames (`poseFrame`), portraits, painted nature, ground textures.
 - `p10_ui.js` panel and input; `p10_input_base.js` camera (desktop: left-click selects, right-click commands; left- or middle-drag scrolls, right-drag box-selects).
 - `p11_main.js` game loop, save/load, end checks, and `window.__boc` test hooks (`__boc.X(code)` evaluates inside the game closure).
+
+- v137 natural look (`SETS.look`, `lookNat()`, `lookSet` in `p10zzb_v137.js`; shadows `shWrap`/`SHON` in `p9i_polish.js`; ground changes behind `nat` in `renderGround`). Repainted pictures live in `artn/` under the same names as `art/` and are used only in the Natural look (`ARTN`, `ARTNLIST` written by `dev/build.sh`; `artImg` falls back to `art/`). **A new or changed painting in `art/` needs its `artn/` twin** (`dev/art-pipeline/restyle.py NAME`), or Natural shows the classic one. Painted rocks and cliffs are `e_rock_*`, `e_cliff_*`. Test: `dev/tests/look137.js`.
 
 ## Tests that matter
 - `t80.py` fuzz test (expect `ERRS 0`).

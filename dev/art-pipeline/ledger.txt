@@ -1650,3 +1650,4 @@ v135 (gen135.sh): 2 Mars ruins, 2 lava tube mouths, artefact, sea wreck, observa
 gen136.sh: 14 images (v136 kennel, war dog, falconer, constable, swarm, bear, memorial, guard house, ice moon ground) ~$0.75
 v137 natural-look pilot (restyle.py): 18 edits, about $1.10; results near-identical to originals, full repaint not run
 v137 rocks and cliffs: 11 new paintings, about $0.55
+v137 full repaint for the Natural look: 1,549 edits + retries, balance 118.34 -> 22.22 (about $96)

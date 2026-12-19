@@ -755,6 +755,14 @@ All in `dev/src/p10zp_v129.js` unless noted. State needs nothing new in `S` exce
 - Lesson t1 has a Raise bridge step. Test: `dev/tests/v128.js [a|b|c|d|e]` (5/6/11/11/4 checks). Profiling helper `dev/tests/prof128.js doze|bridge`.
 - Units in the sandbox still lose a little health to supply attrition far from home; that is not enemy fire.
 
+## v137 (play-test fixes and the Natural look) — NOT released yet
+
+- Round-6 play-test fixes: Last Stand stars saved at waves 10/20/30 (`standStar`), Black Gold charts deep water, Blackout button hidden without day and night, alert button cleared on a new game. Test `dev/tests/v137.js`.
+- Natural look, modelled on 0 A.D. for lighting and colour only (none of its art is used). Settings > Look: Classic (default) or Natural. Natural = cast shadows (`shWrap`, `SHON`), quieter ground with dry patches (`nat` in `renderGround`, all worlds), colour pass (`lookApply`), painted rocks and cliffs, and the repainted set in `artn/` (1,545 of 1,549 map paintings; `b_spjam`, `b_statue`, `b_fountain`, `u_merchant_e3` keep the classic picture because their repaint came out wrong). Interiors (`i_*`) and leader portraits (`l_*`) were not repainted.
+- The repaint was made with `dev/art-pipeline/restyle.py` (edits each painting in place, same size and position). Cost about $96 for the run plus about $2 of pilots and rocks.
+- Matthew's direction: the game is now built for computer play; phone speed is no longer the constraint.
+- Still open: water and shoreline have only a small change; whether Natural becomes the default is Matthew's call; full regression not yet re-run on the final build.
+
 ## v127 (CodeRabbit's in-body findings on v126)
 CodeRabbit puts only its Critical/Major findings inline when a review is large; the rest (Minor, "outside diff", architecture notes) sit **inside the review body**. v126 was merged having read only the inline ones. **Always read `gh api repos/…/pulls/N/reviews --jq '.[].body'` as well as `…/pulls/N/comments`.** v127 fixes what was missed:
 - `uArm` adds `m.marm` (set by Reactive Armour) for machines (`sie`/`shp` tags), which `m.arm` skips.
