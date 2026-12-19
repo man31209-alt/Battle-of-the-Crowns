@@ -1,5 +1,14 @@
 /* ---------- visual polish: soft shadows, colour grade, shoreline foam ---------- */
 let TT=0,_shd=null,_grade=null;
+/* v137 natural look (SETS.look): cast shadows, a quieter ground and a warmer colour pass.
+   Shadows: while SHON is set, every picture drawn on the main canvas first throws a dark, flattened copy of its own outline to the right, the way a low sun from the upper left would. */
+let SHON=0,_shCtx=null,_shA=0;const _shSil=new WeakMap();
+function lookNat(){return typeof SETS!=='undefined'&&SETS.look===1&&SETS.gfx!==0}
+function shUnit(u){const d=U[u.type];return !((d.air&&!u.gnd)||u.gar||u.hid)}
+function shSil(c){let s=_shSil.get(c);if(s)return s;const k=Math.min(1,112/Math.max(c.width,c.height,1));s=document.createElement('canvas');s.width=Math.max(2,Math.round(c.width*k));s.height=Math.max(2,Math.round(c.height*k));const g=s.getContext('2d');try{g.drawImage(c,0,0,s.width,s.height);g.globalCompositeOperation='source-in';g.fillStyle='#0a0914';g.fillRect(0,0,s.width,s.height)}catch(e){}_shSil.set(c,s);return s}
+function shWrap(){_shA=lookNat()?.36*(1-.85*(typeof nightF==='function'?nightF():0)):0;if(_shCtx===ctx)return;_shCtx=ctx;const c=ctx,d0=c.drawImage;
+ c.drawImage=function(im,x,y,w,h){if(SHON&&_shA>.02&&arguments.length===5&&im&&h>9&&w>4&&im.width>3){const yb=y+h*.93,kx=.95,ky=.4,a=c.globalAlpha;c.save();c.globalAlpha=a*_shA;c.transform(1,0,-kx,ky,yb*kx,yb*(1-ky));d0.call(c,shSil(im),x,y,w,h);c.restore()}return d0.apply(c,arguments)}}
+function lookApply(){try{cv.style.filter=lookNat()?'contrast(1.07) saturate(.94) sepia(.06)':''}catch(e){}}
 function SHD(){if(_shd)return _shd;const c=document.createElement('canvas');c.width=64;c.height=24;const g=c.getContext('2d');g.setTransform(1,0,0,24/64,0,0);
  const gr=g.createRadialGradient(32,32,2,32,32,32);gr.addColorStop(0,'rgba(10,8,4,.46)');gr.addColorStop(.55,'rgba(10,8,4,.3)');gr.addColorStop(1,'rgba(10,8,4,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);return _shd=c}
 function GRADE(){if(typeof SETS!=='undefined'&&SETS.gfx===0)return;if(!_grade||_grade.w!==VW||_grade.h!==VH){const c=document.createElement('canvas');const s=Math.min(1,480/Math.max(VW,VH));c.width=Math.ceil(VW*s);c.height=Math.ceil(VH*s);const g=c.getContext('2d');
