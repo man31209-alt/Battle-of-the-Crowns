@@ -11,7 +11,12 @@ function adaptRes(dt){if(!running||paused||document.hidden)return;rsClock+=dt;if
  else if(emaF<20){fastT+=dt;slowT=0;if(fastT>8&&rScale<1&&rsClock>rsHold){rScale=Math.min(1,rScale+.1);fastT=0;rsUpAt=rsClock;rsSave();resize()}}else{slowT=0;fastT=0}}
 function perfText(){const full=fullDPR();return 'Performance: about '+Math.round(1000/Math.max(4,emaF))+' frames a second, detail '+Math.round(Math.max(1,full*rScale)/Math.max(1,full)*100)+'%'+(rsClock>20?', '+(hitchN/(rsClock/60)).toFixed(1)+' stutters a minute':'')+'.'}
 function resize(){DPR=Math.max(1,Math.min(typeof SETS!=='undefined'?[1,1.5,2][SETS.gfx]:2,window.devicePixelRatio||1)*rScale);VW=innerWidth;VH=innerHeight;cv.width=Math.round(VW*DPR);cv.height=Math.round(VH*DPR);clampCam()}
-function clampCam(){cam.z=clamp(cam.z,.4,3.2);const vw=VW/cam.z,vh=VH/cam.z;const r=VR(),x0=r[0],y0=r[1],q=r[2];cam.x=clamp(cam.x,(x0-y0-q)*HW-vw*.3,(x0+q-y0)*HW-vw*.7);cam.y=clamp(cam.y,(x0+y0)*HH-vh*.3,(x0+y0+2*q)*HH-vh*.7)}
+function clampCam(){cam.z=clamp(cam.z,.4,3.2);const vw=VW/cam.z,vh=VH/cam.z;const r=VR(),x0=r[0],y0=r[1],q=r[2];
+ /* the view centre stays on the map, so the player cannot scroll into an empty corner of the bounding box.
+    Edge tiles then sit near the middle of the screen, clear of the command panel and the editor toolbar. */
+ const cx=cam.x+vw/2,cy=cam.y+vh/2;let tx=(cx/HW+cy/HH)/2,ty=(cy/HH-cx/HW)/2;
+ tx=clamp(tx,x0+.15,x0+q-.15);ty=clamp(ty,y0+.15,y0+q-.15);
+ cam.x=(tx-ty)*HW-vw/2;cam.y=(tx+ty)*HH-vh/2}
 function centerOn(x,y){const p=PJ(x,y,0);cam.x=p[0]-VW/cam.z/2;cam.y=p[1]-VH/cam.z/2;clampCam()}
 const toWorld=(sx,sy)=>{const px=sx/cam.z+cam.x,py=sy/cam.z+cam.y;return{x:(px/HW+py/HH)/2,y:(py/HH-px/HW)/2,px,py}};
 const ptrs=new Map();let gest=null,lpTimer=0;

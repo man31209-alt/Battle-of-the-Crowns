@@ -43,6 +43,7 @@ function edPaint(w,mir){if(!mir&&!(edStroke&&edStroke.pushed)){edPush();if(edStr
   if(edTool==='grass'){ter[i]=0;cliffM[i]=0}else if(edTool==='water'){ter[i]=1;edClearRes(i);elevL[i]=0}else if(edTool==='shallow'){ter[i]=2;edClearRes(i)}else if(edTool==='sand'){if(ter[i]!==1)ter[i]=3}else if(edTool==='rock'){ter[i]=4;edClearRes(i)}
   else if(edTool==='forest')edSetRes(x,y,1);else if(edTool==='gold')edSetRes(x,y,2);else if(edTool==='stone')edSetRes(x,y,3);else if(edTool==='berry')edSetRes(x,y,4);else if(edTool==='fish')edSetRes(x,y,5);else if(edTool==='iron')edSetRes(x,y,6);else if(edTool==='erase')edClearRes(i);
   else if(edTool==='up'){if(ter[i]!==1)elevL[i]=Math.min(2,elevL[i]+1)}else if(edTool==='down')elevL[i]=Math.max(0,elevL[i]-1)}
+ if(edTool==='grass'||edTool==='water'||edTool==='shallow'||edTool==='sand'||edTool==='rock'){if(typeof shoreDirty==='function')shoreDirty()}
  edDirty=performance.now()}
 function edTick(){if(S&&S.editor&&edDirty&&performance.now()-edDirty>350&&!edStroke){edDirty=0;renderGround(S.seed)}}
 function ED_OVERLAY(){if(!S||!S.editor)return;ctx.save();if(edStroke&&edStroke.size){ctx.fillStyle='rgba(255,230,120,.25)';for(const i of edStroke){const x=i%W,y=(i/W)|0;footprint(ctx,x,y,1,1);ctx.fill()}}

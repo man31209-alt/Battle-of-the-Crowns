@@ -31,10 +31,10 @@ function decoFor(i,x,y,h){const t=ter[i];if(resT[i]&&resT[i]!==5)return null;if(
  if(dirtM&&dirtM[i])return r<14?'pebbles':null;
  if(S.space&&wAt(x,y)>0)return r<16?'pebbles':null;/* v131: nothing grows on the Moon or Mars */
  const b=S.biome;
- if(b==='desert')return r<18?'pebbles':r<30?'tuft':r<38?'bush':r<46?'cracks':null;
- if(b==='snow')return r<14?'tuft':r<24?'pebbles':r<30?'bush':null;
- if(b==='steppe')return r<40?'tuft':r<46?'pebbles':r<52?'bush':r<56?'flowers':null;
- return r<22?'tuft':r<32?'flowers':r<42?'pebbles':r<47?'bush':r<49?'mush':null}
+ if(b==='desert')return r<18?'pebbles':r<38?'bush':r<46?'cracks':null;
+ if(b==='snow')return r<24?'pebbles':r<30?'bush':null;
+ if(b==='steppe')return r<46?'pebbles':r<52?'bush':null;
+ return r<18?'pebbles':r<47?'bush':r<49?'mush':null}
 function DETAIL(x0,x1,y0,y1,cull,showAll){if(cam.z<.4||(typeof SETS!=='undefined'&&SETS.gfx===0))return;const set=decoSet();
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=y*W+x;if(!(showAll||explored[i]))continue;const h=((x*92837111)^(y*689287499)^S.seed)>>>0;const k=decoFor(i,x,y,h);if(!k)continue;
   const arr=set[k],sp=arr[(h>>>8)%arr.length];const ox=((h>>>12)%100)/100*.6+.2,oy=((h>>>18)%100)/100*.6+.2;const p=PJ(x+ox,y+oy,0);if(!cull(p[0],p[1],30))continue;ctx.drawImage(sp,p[0]-sp.w/2,p[1]-sp.h+2,sp.w,sp.h)}}

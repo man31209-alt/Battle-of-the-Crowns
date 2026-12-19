@@ -589,6 +589,17 @@ One file, `dev/src/p10zs_space.js`. Optional (`S.opts.space`, setup switch `#spa
 - Two test-only causes of occasional failures were found and fixed in the tests, not the game: `v131.js a` placed its depot on unexplored ground on some maps, and `train122.js` `t11` marched to a fixed offset that is sometimes blocked.
 - Not built: a start-in-space mode, more worlds. Old saves load unchanged; a game saved with space on needs v131.
 
+## v137 (landscape, water, shadows, camera clamp, two building paintings)
+- Terrain bake in `renderGround` (`p5_map.js`): richer biome palettes, meadow variation, stronger painted-texture blend, deeper water-to-turquoise shallows, shoreline foam, elevation light and valley shade. Moon, Mars and Ice Moon palettes live in `BIOME` (`p10zs_space.js`).
+- `WATERFX` (`p9b_layers.js`) draws wave shimmer, specular glints and shore foam, and calls `SHOREFX`. Ship wakes in `artUnit` (`p9j_art.js`) are a little stronger.
+- `sunShadow` / `bldShadow` (`p9i_polish.js`) put directional sunlight and contact shade under buildings, trees, rocks, units and ships.
+- `clampCam` (`p10_input_base.js`) keeps the view on the map rectangle; if the map is smaller than the view it is centred.
+- `art/b_barracks_west.webp` and `art/b_castle_celts.webp` replaced with the photoreal paintings, keyed off black to the old canvas sizes.
+- Phase 2 assets: `t_grass`, `t_dirt`, `t_sand` are seamless 1024 webps. `gtexLoad` now keeps RGB and `renderGround` blends that colour in, with a second sample scale so tiles repeat less. English Town Centre and House, `e_dock` plus `b_dock_e1..e3`, `u_galley` and a mirrored `u_galley_b`, oaks on `e_tree_0/1/3/5`, pines on `e_tree_2/4`, `e_gold` and `e_stone`.
+- Phase 3 landscape: `t_cliff`, `t_snow`, `t_cobble` and `t_field0/1/2` are seamless 1024 webps. `gtexLoad` reads them at 1024. `renderGround` warps terrain weights with multi-octave noise so grass, dirt, sand, cliff and water meet on a curve, bakes wet sand, depth colour, forest-floor shade, meadow variation and stronger hillshade, and no longer stamps cartoon tufts or flower dots. `WATERFX` / `SHOREFX` draw organic wave flecks and foam wisps.
+- Phase 4 paintings: English Castle, Western farmstead, storehouse, market, smith, stable, range and tower, berries, iron, the fishing boat, and the English villager, Western militia, archer and knight. Sprites are keyed off black. Later-age and upgraded paintings of those buildings use the same art so an English town does not fall back to the old pictures. Back views are mirrors. Work and attack pose frames are still the earlier paintings.
+- Cache `boc-v137`, `VER=137`. Saves stay version 5.
+
 ## v136 (computer level switch, dogs, falcons, bears, town watch, Ice Moon, Tower Defence)
 - `aiSetDiff(d)` and `diffCan()` in `p6_ai.js`, tables in `AIDIFF` (the same numbers `aiInit` uses). It sets `S.diff` and every computer player's `ai.diff`, `gap`, `vilT0`, `bonus`, scales `ai.wave`, and rescales the wait left on `nextWave`/`nextRaid` (never below 20 s, so a switch cannot launch an attack on the spot). `S.diffLo` is the lowest level used; `achEnd` uses it for the Hard award.
 - Menu: `#diffNow` in the pause card (`setDiffUI` in `p11_main.js`, called from `setSpeedUI`). Hidden in missions, lessons, tutorial, demo, daily, set battles, Last Stand and conquest.
