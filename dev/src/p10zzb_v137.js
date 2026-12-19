@@ -9,6 +9,7 @@ try{lookApply()}catch(e){}
 /* v137: in the natural look, rocks and cliffs are paintings (e_rock_*, e_cliff_*); the drawn ones stay for the classic look and for the Moon, Mars and Ice Moon */
 {const r0=rockSprite,c0=cliffSprite,NR={};
  const natSp=(n,w)=>{const im=artImg(n);if(!im)return null;let o=NR[n];if(!o){const h=Math.round(w*im.height/im.width),pad=7;o=NR[n]=document.createElement('canvas');o.width=w*2;o.height=(h+pad)*2;o.getContext('2d').drawImage(im,0,0,w*2,h*2);o.w=w;o.h=h+pad}return o};
- rockSprite=function(v){if(lookNat()){const b=S.biome,n=b==='desert'?'e_rock_d'+(v%2):b==='snow'?'e_rock_s'+(v%2):b==='temp'||b==='steppe'?'e_rock_'+(v%4):null,o=n&&natSp(n,n==='e_rock_2'||n==='e_rock_d1'?84:74);if(o)return o}return r0(v)};
- cliffSprite=function(v){if(lookNat()&&(S.biome==='temp'||S.biome==='steppe')){const o=natSp('e_cliff_'+(v%3),74);if(o)return o}return c0(v)};
+ const onEarth=()=>!(S&&S.space&&(S.space.view|0)>0);
+ rockSprite=function(v){if(lookNat()&&onEarth()){const b=S.biome,n=b==='desert'?'e_rock_d'+(v%2):b==='snow'?'e_rock_s'+(v%2):b==='temp'||b==='steppe'?'e_rock_'+(v%4):null,o=n&&natSp(n,n==='e_rock_2'||n==='e_rock_d1'?72:62);if(o)return o}return r0(v)};
+ cliffSprite=function(v){if(lookNat()&&onEarth()&&(S.biome==='temp'||S.biome==='steppe')){const o=natSp('e_cliff_'+(v%3),74);if(o)return o}return c0(v)};
 }
