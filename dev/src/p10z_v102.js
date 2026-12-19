@@ -7,8 +7,10 @@ function standWave(m,tc){const c=ec(tc),age=P[1].phase;let sx=0,sy=0,bd=-1;for(l
  const pool=standPool(age),soft=pool.filter(k=>U[k].tag!=='sie'),hard=pool.filter(k=>U[k].tag==='sie'),n=Math.min(90,5+Math.round(m.wave*2.2)+(m.wave>27?(m.wave-27)*3:0)),sp=spotsNear({x:sx+.5,y:sy+.5},n,0);
  for(let k=0;k<n;k++){const q=sp[k]||{x:sx+.5,y:sy+.5},sie=hard.length&&m.wave>=4&&k%5===4,list=sie?hard:soft.length?soft:pool;let ty=list[(k+m.wave)%list.length];/* v127: one great machine at a time for the attackers too */if(U[ty].boss&&bossHas(P[1])){const nb=list.filter(z=>!U[z].boss);if(!nb.length)continue;ty=nb[(k+m.wave)%nb.length]}const u=mkUnit(ty,1,q.x,q.y);if(!u)continue;u.hp=uMaxHp(u);u.task=sie&&U[u.type].ph<6?{k:'atk',id:tc.id}:{k:'amove',x:c.x,y:c.y}}
  toast(`Wave ${m.wave}: ${n} ${PHASE[age]} attackers are coming!`,'bad',{x:sx,y:sy});sfx('horn')}
+/* v137: the stars are kept as soon as wave 10, 20 or 30 is reached, so quitting a held town loses nothing */
+function standStar(m){const s=m.wave>=30?3:m.wave>=20?2:m.wave>=10?1:0;if(s&&(!STARS.stand||STARS.stand.s<s)){STARS.stand={s};try{localStorage.setItem('boc-stars',JSON.stringify(STARS))}catch(e){}}}
 function standEnd(m){const p=P[0],rec={w:m.wave,age:p.phase,t:Math.round(S.t),civ:CIVS[p.civ].n,k:p.st.kills},best=STANDB[0]?STANDB[0].w:0;STANDB.push(rec);STANDB.sort((a,b)=>b.w-a.w||a.t-b.t);STANDB=STANDB.slice(0,5);try{localStorage.setItem('boc-stand',JSON.stringify(STANDB))}catch(e){}
- const s=m.wave>=30?3:m.wave>=20?2:m.wave>=10?1:0;if(s&&(!STARS.stand||STARS.stand.s<s)){STARS.stand={s};try{localStorage.setItem('boc-stars',JSON.stringify(STARS))}catch(e){}}
+ standStar(m);
  endGame(false,`The town fell on wave ${m.wave}, in the ${PHASE[p.phase]} Phase, after ${fmt(S.t)}. ${m.wave>best?'A new record!':'Your record is wave '+best+'.'}`);$('#endTitle').textContent='Last Stand: wave '+m.wave;if(m.wave>best)sfx('win')}
 function standBest(){return STANDB.length?'<br><small>Best: '+STANDB.map(r=>`wave ${r.w} (${PHASE[r.age]}, ${r.civ})`).join(' · ')+'</small>':''}
 /* ===== historical battles: fixed armies, no base ===== */
@@ -48,7 +50,7 @@ MISS.push({id:'stand',grp:'stand',n:'Last Stand',get d(){return 'One walled town
  start(){launch({civ:SETUP.civ,map:'highlands',size:'s',rivals:1,diff:1,peace:0,vmode:'conquest',res:'high',pop:200,color:SETUP.color,roof:SETUP.roof,seasons:1},()=>{const foe=P[1];foe.ai=null;for(const u of units.slice())if(u.o===1)kill(u,null,true);for(const b of blds.slice())if(b.o===1)kill(b,null,true);foe.alive=true;
    const p=P[0];for(const q of [p,foe]){q.phase=1;recomputeMods(q)}const tc=blds.find(b=>b.o===0&&b.type==='tc');fortressWalls(tc);for(let k=0;k<12;k++){const q=freeAround(tc);mkUnit(k<6?'archer':'spear',0,q.x,q.y)}calcPop(p);S.mission={id:'stand',wave:0,next:75,tc:tc.id,nosup:1}})},
  tick(){const m=S.mission,tc=ents.get(m.tc);if(!tc){standEnd(m);return true}
-  if(S.t>=m.next){m.wave++;m.next=S.t+Math.max(45,72-m.wave);if(m.wave>1&&m.wave%3===1){for(const q of [P[1],P[0]])if(q.phase<PHASE.length-1){const id=PHASE_UP[q.phase];if(!q.techs.includes(id))q.techs.push(id);applyTech(q,id)}for(const r of R4)P[0].res[r]+=250;toast('A new age: 250 of every resource arrives from the provinces.','good')}standWave(m,tc)}
+  if(S.t>=m.next){m.wave++;standStar(m);m.next=S.t+Math.max(45,72-m.wave);if(m.wave>1&&m.wave%3===1){for(const q of [P[1],P[0]])if(q.phase<PHASE.length-1){const id=PHASE_UP[q.phase];if(!q.techs.includes(id))q.techs.push(id);applyTech(q,id)}for(const r of R4)P[0].res[r]+=250;toast('A new age: 250 of every resource arrives from the provinces.','good')}standWave(m,tc)}
   objBar(`<b>Last Stand</b> · wave ${m.wave} · ${PHASE[P[0].phase]}`,`Next wave in ${fmt(Math.max(0,m.next-S.t))}${(m.wave+1)%3===1&&P[0].phase<PHASE.length-1&&m.wave>0?' · it brings a new age':''}`);return true}});
 // the missions screen in three groups
 showMissions=function(){const card=m=>`<div class="ach ${missDone[m.id]||STARS[m.id]?'got':''}"><b>${missDone[m.id]?'✅':'⚔'} ${m.n} ${starTxt(m.id)}</b><span>${m.d}</span><button class="big" data-mi="${m.id}" style="margin-top:6px">Play</button></div>`,L=MISS.filter(m=>!m.camp);

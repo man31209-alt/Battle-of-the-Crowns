@@ -130,7 +130,7 @@ const TRAIN=[
   setup(){const m=S.mission,tc=trBase();trUnits(['infantry','infantry','infantry','infantry'],tc.x+2,tc.y+7);const t=trUnits([now30(P[0],'tank')],tc.x+6,tc.y+7)[0];m.tk=t&&t.id;const sp=trUnits(['sapper'],tc.x-2,tc.y+7)[0];m.sp=sp&&sp.id;
    const w=trSpot(tc.x+14,tc.y+6,3,1,0);if(w){m.walls=[];for(let k=0;k<3;k++){const b=mkBld('wall',1,w.x+k,w.y,true);b.hp=bMaxHp(b);m.walls.push(b.id)}m.wx=w.x+1.5;m.wy=w.y+.5;pings.push({x:m.wx,y:m.wy,t:S.t})}
    const f=trBld('factory',0,tc.x-8,tc.y+2,3);if(f){const a=trUnits(['arv'],f.x+1,f.y+f.h+2)[0];const q=spotsNear({x:f.x+1,y:f.y+f.h+7},1,0)[0];if(a&&q)v30().wrecks.push({id:S.nid++,x:q.x,y:q.y,type:now30(P[0],'tank'),o:0,t:S.t,rank:1,xp:0})}
-   toast('Four infantrymen, a battle tank and a sapper by the town centre; a Recovery Vehicle by the factory, with the wreck of a tank near it; a short enemy wall to the east.','good')},
+   toast('Four infantrymen, a tank and a sapper by the town centre; a Recovery Vehicle by the factory, with the wreck of a tank near it; a short enemy wall to the east.','good')},
   keep(m){for(const u of units)if(u.o===1&&isMil(u))kill(u,null,true)},
   steps:[['Select the four infantrymen and press Ambush. They hold their fire until an enemy comes within 4 tiles, then all open up at once. Beside trees or at night they cannot be seen.',m=>!!m.did.ambush],
    ['With the infantrymen still selected, press Ride a tank… and tap your tank (with a mouse, a right-click on the tank does the same). They climb on and ride with it (four to a tank). They jump off if it is hit, or when you press Dismount.',m=>!!m.did.ride||!ents.get(m.tk)],
