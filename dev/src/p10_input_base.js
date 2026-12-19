@@ -18,7 +18,7 @@ function clampCam(){cam.z=clamp(cam.z,.4,3.2);const vw=VW/cam.z,vh=VH/cam.z;cons
  tx=clamp(tx,x0+.15,x0+q-.15);ty=clamp(ty,y0+.15,y0+q-.15);
  cam.x=(tx-ty)*HW-vw/2;cam.y=(tx+ty)*HH-vh/2}
 function centerOn(x,y){const p=PJ(x,y,0);cam.x=p[0]-VW/cam.z/2;cam.y=p[1]-VH/cam.z/2;clampCam()}
-const toWorld=(sx,sy)=>{const px=sx/cam.z+cam.x,py=sy/cam.z+cam.y;return{x:(px/HW+py/HH)/2,y:(py/HH-px/HW)/2,px,py}};
+const toWorld=(sx,sy)=>{if(typeof r3dOn==='function'&&r3dOn()){const w=r3dToWorld(sx,sy);w._sx=sx;w._sy=sy;return w}const px=sx/cam.z+cam.x,py=sy/cam.z+cam.y;return{x:(px/HW+py/HH)/2,y:(py/HH-px/HW)/2,px,py}};
 const ptrs=new Map();let gest=null,lpTimer=0;
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('pointerdown',e=>{if(!S)return;cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});clearTimeout(lpTimer);
