@@ -28,7 +28,10 @@ LAYOUT: resources across the top, quick buttons left, minimap right, command pan
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 html,body{margin:0;height:100%;overflow:hidden;background:#0c0905;color:var(--ink);font:500 15px/1.3 'Alegreya Sans',system-ui,sans-serif;overscroll-behavior:none}
 button{font:inherit;color:inherit;cursor:pointer}
-#game{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#game,#game3d{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#game3d{display:none;z-index:0}
+#game{z-index:1;background:transparent}
+body.r3d #game{background:transparent}
 [hidden]{display:none!important}
 
 #top{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;gap:5px;
@@ -243,6 +246,7 @@ body.bigui .ab{width:76px;height:80px}body.bigui .rb{width:58px;height:58px}body
 </style>
 </head>
 <body>
+<canvas id="game3d"></canvas>
 <canvas id="game"></canvas>
 
 <div id="hud" hidden>
@@ -252,7 +256,7 @@ body.bigui .ab{width:76px;height:80px}body.bigui .rb{width:58px;height:58px}body
   <div class="res" id="r-gold"><img alt="Gold"><b>0</b></div>
   <div class="res" id="r-stone"><img alt="Stone"><b>0</b></div><div class="res strat" id="r-iron"><img alt="Iron"><b>0</b></div><div class="res strat" id="r-oil" hidden><img alt="Oil"><b>0</b></div><div class="res strat" id="r-he3" hidden><img alt="Helium-3"><b>0</b></div>  <div class="res pop" id="r-pop"><img alt="Population"><b>0/0</b></div>
   <span id="hotClock" hidden></span><canvas id="hudArms" width="36" height="44" aria-label="Your coat of arms"></canvas><div id="age"><b>Dark Age</b><small>0:00</small></div>
-  <button class="tb" id="pauseBtn" aria-label="Pause">❚❚</button><button class="tb" id="spdBtn" aria-label="Game speed">1.5×</button>
+  <button class="tb" id="view3dBtn" aria-label="3D or 2D view">3D</button><button class="tb" id="pauseBtn" aria-label="Pause">❚❚</button><button class="tb" id="spdBtn" aria-label="Game speed">1.5×</button>
   <button class="iconbtn" id="menuBtn" aria-label="Menu"><span></span></button>
  </div>
  <div id="side">
@@ -508,6 +512,7 @@ body.bigui .ab{width:76px;height:80px}body.bigui .rb{width:58px;height:58px}body
 </div>
 
 <div id="replayScr" class="screen" hidden style="background:#0c0905f4;z-index:40"><div class="card" style="max-width:600px;text-align:center;padding:10px 14px"><h2 style="margin:0;font-size:18px">The battle, replayed</h2><canvas id="replayCv" style="border-radius:8px;display:block;margin:4px auto"></canvas><div id="replayTrack" style="height:10px;background:rgba(255,255,255,.15);border-radius:5px;margin:6px 0;cursor:pointer"><div id="replayBar" style="height:10px;width:0;background:#f2cf6a;border-radius:5px"></div></div><p class="sub" id="replayLbl" style="margin:2px 0"></p><div class="row"><button class="big" id="replayPlay">⏸ Pause</button><button class="big alt" id="replayClose">Close</button></div></div></div>
+<script src="lib/three.min.js"></script>
 <script src="game.js"></script>
 <script>
 if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
