@@ -125,7 +125,7 @@ function renderGround(seed,rc){const gox=gOrg?gOrg[0]:0,goy=gOrg?gOrg[1]:0,gex=g
   else if(t===4){const rk=S.biome==='desert'?[156,88,54]:S.biome==='snow'||S.biome==='ice'?[124,126,134]:S.biome==='mars'?[148,78,52]:S.biome==='moon'?[118,118,124]:[104,100,92];r=rk[0]+v*38;gg=rk[1]+v*34;b=rk[2]+v*30;
    if(S.biome==='temp'||S.biome==='steppe'){const vein=n3(wx*2.4,wy*2.4);if(vein>.78){r+=28;gg+=18;b-=6}}}
   else{r=bm.g[0]+v*bm.gv[0];gg=bm.g[1]+v*bm.gv[1];b=bm.g[2]+v*bm.gv[2];
-   const meadow=n1(wx/11,wy/11),patch=n2(wx/4.2,wy/4.2);r+=(meadow-.5)*16+(patch-.5)*10;gg+=(meadow-.5)*20+(patch-.5)*12;b+=(meadow-.5)*8;
+   const meadow=n1(wx/11,wy/11),patch=n2(wx/4.2,wy/4.2);r+=(meadow-.5)*7+(patch-.5)*4;gg+=(meadow-.5)*8+(patch-.5)*5;b+=(meadow-.5)*3;
    if(S.biome==='temp'&&n3(wx/5,wy/5)>.68){r+=10;gg+=8;b-=2}
    if(S.biome==='desert'){let near=false;const k0=(wy|0),k1=(wx|0);for(let yy=k0-3;yy<=k0+3&&!near;yy+=3)for(let xx=k1-3;xx<=k1+3;xx+=3)if(xx>=0&&yy>=0&&xx<W&&yy<H&&ter[yy*W+xx]===1)near=true;if(near){r=r*.5+60;gg=gg*.5+70;b=b*.5+25}}
    if(resT[ti]===1){r*=.68;gg*=.74;b*=.72}else if(fN[ti]){const k=1-fN[ti]*.042;r*=k;gg*=k;b*=k}
@@ -137,7 +137,10 @@ function renderGround(seed,rc){const gox=gOrg?gOrg[0]:0,goy=gOrg?gOrg[1]:0,gex=g
    const sm=(e00*(1-fx)+e10*fx)*(1-fy)+(e01*(1-fx)+e11*fx)*fy;const gx=E(xi+1,yi)-E(xi-1,yi),gy=E(xi,yi+1)-E(xi,yi-1);let lit=1+sm*.1-gx*.13-gy*.09;
    const nb=(E(xi-1,yi)+E(xi+1,yi)+E(xi,yi-1)+E(xi,yi+1))*.25;if(nb>sm)lit*=1-clamp(nb-sm,0,1)*.2;r*=lit;gg*=lit;b*=lit;
    {const sx=sm+.5,f=sx-Math.floor(sx);if(sm>.15&&sm<1.85&&Math.abs(f-.5)<.09){const k=.72+Math.abs(f-.5)*1.6;r*=k;gg*=k;b*=k}else if(sm>.15&&Math.abs(f-.5)<.2){const k=1.07;r*=k;gg*=k;b*=k}}}
-  if(t!==1&&typeof gtexAt==='function'&&SETS.gfx>0){const ti2=(wy|0)*W+(wx|0);const kk=S.biome==='snow'||S.biome==='ice'?'snow':t===3||S.biome==='desert'||S.biome==='mars'||S.biome==='moon'?'sand':dirtM&&dirtM[ti2]?'dirt':'grass';const m=1+(gtexAt(kk,wx,wy)-1)*.82;r*=m;gg*=m;b*=m}
+  if(t!==1&&typeof gtexAt==='function'&&SETS.gfx>0){const ti2=(wy|0)*W+(wx|0);const kk=S.biome==='snow'||S.biome==='ice'?'snow':t===3||S.biome==='desert'||S.biome==='mars'||S.biome==='moon'?'sand':dirtM&&dirtM[ti2]?'dirt':'grass';
+   const rgb=typeof gtexRGB==='function'?gtexRGB(kk,wx,wy):null;
+   if(rgb&&(kk==='grass'||kk==='dirt'||kk==='sand')&&S.biome!=='snow'&&S.biome!=='ice'&&S.biome!=='moon'&&S.biome!=='mars'){const blend=kk==='grass'?.84:kk==='dirt'?.8:.78;r=r*(1-blend)+rgb[0]*blend;gg=gg*(1-blend)+rgb[1]*blend;b=b*(1-blend)+rgb[2]*blend}
+   else{const m=1+(gtexAt(kk,wx,wy)-1)*.7;r*=m;gg*=m;b*=m}}
   if(foam>0){const k=clamp(foam,0,1)*.72;r=r+(242-r)*k;gg=gg+(248-gg)*k;b=b+(250-b)*k}
   const o=((y-py0)*pw+(x-px0))*4;d[o]=clamp(r,0,255);d[o+1]=clamp(gg,0,255);d[o+2]=clamp(b,0,255);d[o+3]=255}
  g.putImageData(id,px0,py0);if(rc){g.save();g.beginPath();g.rect(px0,py0,pw,ph);g.clip()}
