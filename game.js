@@ -8321,7 +8321,9 @@ function r3dRockGeo(){return r3dGeo('rock',()=>new THREE.DodecahedronGeometry(.4
 function r3dBushGeo(){return r3dGeo('bush',()=>{const g=new THREE.SphereGeometry(.32,6,5);g.translate(0,.28,0);return g})}
 /* ---------- GLB model cache for the 3D renderer ---------- */
 const r3dGlb={cache:new Map(),wait:new Map(),ready:0,fail:0};
-const R3D_MODELS=['house','tc','castle','barracks','range','stable','smith','market','farmstead','storehouse','tower','dock','wall','gate','generic','oak','pine','galley','fishboat','villager','infantry','archer','knight','sheep','deer','gold','stone','iron','berry','fish'];
+const R3D_STYLES=['west','norse','east','mid','africa','steppe'];
+const R3D_BLDS=['house','tc','castle','barracks','range','stable','smith','market','farmstead','storehouse','tower','dock','wall','gate','temple','wonder','workshop'];
+const R3D_MODELS=['house','tc','castle','barracks','range','stable','smith','market','farmstead','storehouse','tower','dock','wall','gate','generic','oak','pine','galley','fishboat','merchant','fireship','villager','infantry','archer','knight','spear','pike','xbow','ram','mangonel','treb','sheep','deer','bear','boar','wolf','chicken','gold','stone','iron','berry','fish','infantry_east','infantry_mid','villager_east','villager_mid'].concat(R3D_STYLES.flatMap(s=>R3D_BLDS.map(b=>b+'_'+s)));
 
 function r3dGlbUrl(name){return 'art/models/'+name+'.glb'}
 function r3dPrepClone(src,owner){
@@ -8347,7 +8349,7 @@ function r3dLoadOne(name){
  const p=new Promise((resolve)=>{
   if(typeof GLTFLoader==='undefined'){resolve(null);return}
   const loader=new GLTFLoader();
-  loader.load(r3dGlbUrl(name),g=>{const sc=g.scene||g.scenes[0];r3dGlb.cache.set(name,sc);resolve(sc)},undefined,()=>{r3dGlb.fail++;resolve(null)});
+  loader.load(r3dGlbUrl(name),g=>{const sc=g.scene||g.scenes[0];r3dGlb.cache.set(name,sc);resolve(sc)},undefined,()=>{resolve(null)});
  });
  r3dGlb.wait.set(name,p);return p}
 
@@ -8355,9 +8357,20 @@ function r3dPreloadGlb(){if(r3dGlb.ready||typeof GLTFLoader==='undefined')return
 function r3dGlbReady(name){return r3dGlb.cache.has(name)}
 function r3dGlbClone(name,owner){const src=r3dGlb.cache.get(name);return src?r3dPrepClone(src,owner):null}
 
-function r3dBldModel(type){if(type==='sentry'||type==='btower'||type==='outpost')return 'tower';if(type==='gatev'||type==='pgate'||type==='pgatev')return 'gate';if(type==='palisade')return 'wall';if(R3D_MODELS.indexOf(type)>=0)return type;return 'generic'}
-function r3dUnitModel(u){const tag=U[u.type]&&U[u.type].tag;if(u.nav||tag==='shp')return u.type==='fishboat'?'fishboat':'galley';if(tag==='cav')return 'knight';if(tag==='arc')return 'archer';if(tag==='vil'||tag==='mon'||tag==='trd')return 'villager';return 'infantry'}
-function r3dAnimModel(a){return a.type==='deer'?'deer':'sheep'}
+function r3dStyleOf(o,b){const st=(b&&b.x3s)||(P[o]&&P[o].style);return R3D_STYLES.indexOf(st)>=0?st:'west'}
+function r3dPick(name){return r3dGlb.cache.has(name)?name:null}
+function r3dBldModel(type,o){if(type==='sentry'||type==='btower'||type==='outpost')type='tower';if(type==='gatev'||type==='pgate'||type==='pgatev')type='gate';if(type==='palisade')type='wall';const styled=type+'_'+r3dStyleOf(o);if(r3dPick(styled))return styled;if(r3dPick(type))return type;return r3dPick('generic_'+r3dStyleOf(o))||'generic'}
+function r3dBldModelFor(b){const type=b.type;if(type==='sentry'||type==='btower'||type==='outpost')return r3dBldModel('tower',b.o);const styled=(type==='gatev'||type==='pgate'||type==='pgatev'?'gate':type==='palisade'?'wall':type)+'_'+r3dStyleOf(b.o,b);if(r3dPick(styled))return styled;return r3dBldModel(type,b.o)}
+function r3dUnitModel(u){const tag=U[u.type]&&U[u.type].tag;const st=r3dStyleOf(u.o);
+ if(u.nav||tag==='shp'){if(u.type==='fishboat')return 'fishboat';if(u.type==='merchant'||u.type==='cog')return r3dPick('merchant')||'galley';if(u.type==='fireship'||u.type==='demoship')return r3dPick('fireship')||'galley';return 'galley'}
+ if(tag==='sie'){if(u.type==='ram'||u.type==='stower')return r3dPick('ram')||'infantry';if(u.type==='treb')return r3dPick('treb')||'mangonel';return r3dPick('mangonel')||'infantry'}
+ if(tag==='cav')return 'knight';
+ if(u.type==='spear'||u.type==='pikeman'||u.type==='halberd')return r3dPick(u.type==='spear'?'spear':'pike')||'infantry';
+ if(u.type==='xbow')return r3dPick('xbow')||'archer';
+ if(tag==='arc')return 'archer';
+ if(tag==='vil'||tag==='mon'||tag==='trd')return r3dPick('villager_'+st)||'villager';
+ return r3dPick('infantry_'+st)||'infantry'}
+function r3dAnimModel(a){const t=a.type;if(t==='deer'||t==='bear'||t==='boar'||t==='wolf'||t==='chicken'||t==='sheep')return r3dPick(t)||'sheep';return 'sheep'}
 function r3dResModel(t){return t===2?'gold':t===4?'berry':t===5?'fish':t===6?'iron':'stone'}
 /* ---------- 3D engine prototype (Three.js / WebGL2) ----------
    Rendering and 3D input only. Simulation, AI, pathfinding, saves and the HUD stay on the 2D game state.
@@ -8618,13 +8631,12 @@ function r3dBuildWalls(){if(r3dWalls){r3dSc.remove(r3dWalls);r3dWalls.traverse(o
  r3dWalls=new THREE.Group();r3dFound=new THREE.Group();
  const stone=new THREE.MeshLambertMaterial({color:'#8d8170'});const dark=new THREE.MeshLambertMaterial({color:'#6f6456'});
  const wood=new THREE.MeshLambertMaterial({color:'#8a6238'});
- for(const b of blds){if(b.dead)continue;if(B[b.type].wall||B[b.type].gate){const name=B[b.type].gate?'gate':'wall';const g=typeof r3dGlbClone==='function'?r3dGlbClone(name,b.o):null;
+ for(const b of blds){if(b.dead)continue;if(B[b.type].wall||B[b.type].gate){const name=typeof r3dBldModel==='function'?r3dBldModel(B[b.type].gate?'gate':(b.type==='palisade'?'palisade':'wall'),b.o):(B[b.type].gate?'gate':'wall');const g=typeof r3dGlbClone==='function'?r3dGlbClone(name,b.o):null;
    if(g){g.position.set(b.x+b.w/2,r3dHeightAt(b.x+b.w/2,b.y+b.h/2),b.y+b.h/2);if(b.w>b.h)g.rotation.y=Math.PI/2;r3dWalls.add(g);continue}
    const h=B[b.type].gate?1.35:B[b.type].palisade||b.type==='palisade'?.95:1.15;
    const mat=b.type==='palisade'||b.type==='pgate'?wood:stone;const mesh=new THREE.Mesh(new THREE.BoxGeometry(b.w*.92,h,b.h*.92),mat);
    mesh.position.set(b.x+b.w/2,r3dHeightAt(b.x+b.w/2,b.y+b.h/2)+h/2,b.y+b.h/2);mesh.castShadow=true;mesh.receiveShadow=true;r3dWalls.add(mesh);}
-  if(b.type==='temple'||b.type==='wonder'||b.type==='dock'||b.type==='castle'){const fw=b.w+.18,fh=b.h+.18,fy=r3dHeightAt(b.x+b.w/2,b.y+b.h/2);
-   const pad=new THREE.Mesh(new THREE.BoxGeometry(fw,.08,fh),stone);pad.position.set(b.x+b.w/2,fy+.03,b.y+b.h/2);pad.receiveShadow=true;pad.castShadow=true;r3dFound.add(pad)}}
+  }
  r3dSc.add(r3dWalls);r3dSc.add(r3dFound)}
 
 function r3dBldImage(b){const d=B[b.type];if(d.wall||d.flat||d.road)return null;
@@ -8642,7 +8654,7 @@ function r3dSyncEnts(){const live=new Set();const showAll=!running;const t=r3dCl
  if(typeof r3dEnsureMats==='function')r3dEnsureMats();
  for(const b of blds){if(b.dead||B[b.type].flat||B[b.type].wall||B[b.type].gate||B[b.type].road)continue;
   if(!showAll&&b.o!==0&&explored&&!explored[(b.y+(b.h>>1))*W+b.x+(b.w>>1)])continue;
-  live.add(b.id);const e=r3dEnsureEnt(b.id,'b'+b.type+b.o,()=>((typeof r3dGlbClone==='function'&&r3dGlbClone(r3dBldModel(b.type),b.o))||r3dMakeBuilding(b)));
+  live.add(b.id);const e=r3dEnsureEnt(b.id,'b'+b.type+b.o,()=>((typeof r3dGlbClone==='function'&&r3dGlbClone(r3dBldModelFor(b),b.o))||r3dMakeBuilding(b)));
   const x=b.x+b.w/2,z=b.y+b.h/2,y=r3dHeightAt(x,z);const sc=b.built<1?.45+.55*b.built:1;
   e.mesh.position.set(x,y,z);e.mesh.rotation.set(0,0,0);e.mesh.scale.set(sc,sc,sc);e.mesh.visible=true;
   if(b.type==='farmstead')e.mesh.rotation.y=0,e.mesh.children.forEach(ch=>{if(ch.isMesh&&ch.position.y>1.1)ch.rotation.z=t*1.6})}
@@ -8654,7 +8666,7 @@ function r3dSyncEnts(){const live=new Set();const showAll=!running;const t=r3dCl
   const sail=e.mesh.getObjectByName('sail');if(sail)sail.rotation.y=Math.sin(t*1.6+u.id)*.12}
  for(const a of animals){if(a.dead)continue;if(!showAll&&vis&&!vis[(a.y|0)*W+(a.x|0)]&&!(a.carc&&explored&&explored[(a.y|0)*W+(a.x|0)]))continue;
   live.add(a.id);const e=r3dEnsureEnt(a.id,'a'+a.type,()=>((typeof r3dGlbClone==='function'&&r3dGlbClone(r3dAnimModel(a)))||r3dMakeAnimal(a)));
-  e.mesh.position.set(a.x,r3dHeightAt(a.x,a.y),a.y);e.mesh.rotation.set(0,r3dFaceYaw(a,0),0);e.mesh.visible=!a.carc}
+  e.mesh.position.set(a.x,r3dHeightAt(a.x,a.y),a.y);e.mesh.rotation.set(a.carc?Math.PI/2:0,r3dFaceYaw(a,0),0);e.mesh.visible=true}
  for(const [id,e] of r3dEnt){if(!live.has(id)){r3dSc.remove(e.mesh);r3dEnt.delete(id)}}}
 
 function r3dClearGroup(g){if(!g)return;while(g.children.length){const o=g.children.pop();if(o.geometry)o.geometry.dispose();if(o.material){if(o.material.map&&o.material.map.dispose&&o.userData.ownMap)o.material.map.dispose();o.material.dispose()}}}

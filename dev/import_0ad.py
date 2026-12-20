@@ -129,11 +129,24 @@ def parse_dae(path):
         for inp in v.findall("c:input", NS):
             if inp.get("semantic") == "POSITION":
                 verts[v.get("id")] = inp.get("source")[1:]
+    geom_matrix = {}
+    scene = root.find(".//c:visual_scene", NS)
+    def walk_geom(node, parent):
+        m = mat_mul(parent, node_matrix(node))
+        inst = node.find("c:instance_geometry", NS)
+        if inst is not None and inst.get("url"):
+            geom_matrix[inst.get("url")[1:]] = m
+        for child in node.findall("c:node", NS):
+            walk_geom(child, m)
+    if scene is not None:
+        for node in scene.findall("c:node", NS):
+            walk_geom(node, mat_id())
     geoms = []
     for geom in root.findall(".//c:geometry", NS):
         mesh = geom.find("c:mesh", NS)
         if mesh is None:
             continue
+        GM = geom_matrix.get(geom.get("id"), mat_id())
         for prim in list(mesh):
             tag = local(prim.tag)
             if tag not in ("triangles", "polylist", "polygons"):
@@ -175,9 +188,11 @@ def parse_dae(path):
                     base = (cursor + k) * stride
                     pi = idx[base + pos_off]
                     px, py, pz = P[pi * 3:pi * 3 + 3]
+                    px, py, pz = xform_point(GM, px, py, pz)
                     if N:
                         ni = idx[base + nrm_off]
                         nx, ny, nz = N[ni * 3:ni * 3 + 3]
+                        nx, ny, nz = xform_dir(GM, nx, ny, nz)
                     else:
                         nx = ny = nz = 0
                     if UV:
@@ -249,6 +264,8 @@ def actor_parts(actor_path, parent_m=None, inherited_tex=None, depth=0):
     tex = tex or inherited_tex
     if mesh and not tex and "horse" in mesh:
         tex = "skeletal/horse_brown.png"
+    if mesh and not tex and "shield" in mesh:
+        tex = "props/shield/celt_shield_01.png"
     parts = []
     if mesh:
         parts.append({"mesh": mesh, "tex": tex, "matrix": parent_m or mat_id()})
@@ -283,13 +300,15 @@ def png_has_alpha(path):
     return sig[25] in (4, 6)
 
 def resize_tex(src, dest):
+    alpha = dest.endswith(".png")
     if os.path.exists(dest) and os.path.getsize(dest) > 40:
         return dest
-    subprocess.check_call([
-        "ffmpeg", "-y", "-i", src, "-vf",
-        "scale=512:512:force_original_aspect_ratio=decrease,pad=512:512:(ow-iw)/2:(oh-ih)/2:color=0x00000000",
-        dest,
-    ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    vf = "scale=256:256:force_original_aspect_ratio=decrease"
+    if alpha:
+        vf += ",pad=256:256:(ow-iw)/2:(oh-ih)/2:color=0x00000000"
+        subprocess.check_call(["ffmpeg", "-y", "-i", src, "-vf", vf, dest], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    else:
+        subprocess.check_call(["ffmpeg", "-y", "-i", src, "-vf", vf, "-q:v", "4", dest], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     return dest
 
 class Buf:
@@ -333,6 +352,44 @@ def build_model(actor):
                     out[1], out[2] = out[2], out[1]
                 buf.add_tri(*out)
     return groups
+
+def spread_y(groups, top):
+    ys = []
+    for buf in groups.values():
+        ys += buf.p[1::3]
+    if not ys:
+        return 0
+    lo, hi = min(ys), max(ys)
+    cut = lo + (hi - lo) * (0.82 if top else 0.18)
+    xs, zs = [], []
+    for buf in groups.values():
+        for i in range(0, len(buf.p), 3):
+            y = buf.p[i + 1]
+            if (top and y >= cut) or ((not top) and y <= cut):
+                xs.append(buf.p[i]); zs.append(buf.p[i + 2])
+    if not xs:
+        return 0
+    return (max(xs) - min(xs)) + (max(zs) - min(zs))
+
+def flip_y(groups):
+    for buf in groups.values():
+        for i in range(1, len(buf.p), 3):
+            buf.p[i] = -buf.p[i]
+            buf.n[i] = -buf.n[i]
+        for t in range(0, len(buf.i), 3):
+            buf.i[t + 1], buf.i[t + 2] = buf.i[t + 2], buf.i[t + 1]
+
+def stand_animal(groups):
+    minx, miny, minz, maxx, maxy, maxz = bounds(groups)
+    sx, sy, sz = maxx - minx, maxy - miny, maxz - minz
+    # If the longest axis is vertical, the animal is standing on its end.
+    if sy > max(sx, sz) * 1.15:
+        for buf in groups.values():
+            for i in range(0, len(buf.p), 3):
+                x, y, z = buf.p[i], buf.p[i + 1], buf.p[i + 2]
+                buf.p[i], buf.p[i + 1], buf.p[i + 2] = x, z, -y
+                nx, ny, nz = buf.n[i], buf.n[i + 1], buf.n[i + 2]
+                buf.n[i], buf.n[i + 1], buf.n[i + 2] = nx, nz, -ny
 
 def bounds(groups):
     xs, ys, zs = [], [], []
@@ -412,7 +469,8 @@ def write_glb(name, groups, textures):
             path = textures[key]
             if path not in img_i:
                 data = open(path, "rb").read()
-                images.append({"mimeType": "image/png", "bufferView": add_view(data)})
+                mime = "image/jpeg" if path.endswith(".jpg") else "image/png"
+                images.append({"mimeType": mime, "bufferView": add_view(data)})
                 texs.append({"source": len(images) - 1})
                 img_i[path] = len(texs) - 1
             mat["pbrMetallicRoughness"]["baseColorTexture"] = {"index": img_i[path]}
@@ -459,7 +517,86 @@ def write_glb(name, groups, textures):
     open(path, "wb").write(out)
     return len(out)
 
+STYLE_CIV = {
+    "west": "britons",
+    "norse": "gauls",
+    "east": "han",
+    "mid": "persians",
+    "africa": "kushites",
+    "steppe": "mauryas",
+}
+STYLE_BLD = {
+    "tc": ["civic_centre.xml", "civil_centre.xml", "civic_centre_kush.xml"],
+    "castle": ["fortress.xml"],
+    "house": ["house.xml"],
+    "barracks": ["barracks.xml"],
+    "range": ["range.xml"],
+    "stable": ["stable.xml"],
+    "smith": ["blacksmith.xml"],
+    "market": ["market.xml"],
+    "farmstead": ["farmstead.xml"],
+    "storehouse": ["storehouse.xml"],
+    "tower": ["scout_tower.xml", "defense_tower.xml"],
+    "dock": ["dock.xml"],
+    "wall": ["wall_short.xml"],
+    "gate": ["wall_gate.xml"],
+    "temple": ["temple.xml"],
+    "wonder": ["wonder.xml"],
+    "workshop": ["workshop.xml"],
+}
+
+def actor_exists(path):
+    dest = os.path.join(CACHE, "actors", path)
+    if os.path.exists(dest) and os.path.getsize(dest) > 40:
+        return True
+    try:
+        art("actors/" + path)
+        return os.path.getsize(dest) > 40 and b"<actor" in open(dest, "rb").read(200)
+    except Exception:
+        return False
+
+def style_actor(style, names):
+    civ = STYLE_CIV[style]
+    for folder in (civ, "britons", "gauls", "persians"):
+        for name in names:
+            path = "structures/%s/%s" % (folder, name)
+            if actor_exists(path):
+                return path
+    return None
+
+def expand_jobs():
+    extra = []
+    for style in STYLE_CIV:
+        for bld, names in STYLE_BLD.items():
+            actor = style_actor(style, names)
+            if not actor:
+                continue
+            foot = 3.7 if bld in ("tc", "castle") else 4.6 if bld == "wonder" else 2.8 if bld in ("barracks", "range", "stable", "smith", "market", "temple", "workshop") else 2.9 if bld == "gate" else 0.95 if bld in ("tower", "wall") else 1.9
+            extra.append(("%s_%s" % (bld, style), actor, "foot", foot))
+    extra += [
+        ("spear", "units/britons/infantry_spearman_b.xml", "unit", 1.4),
+        ("pike", "units/britons/infantry_spearman_e.xml", "unit", 1.45),
+        ("xbow", "units/athenians/infantry_archer_e.xml", "unit", 1.4),
+        ("ram", "units/romans/siege_ram.xml", "unit", 1.3),
+        ("mangonel", "units/romans/siege_onager.xml", "unit", 1.4),
+        ("treb", "units/athenians/siege_rock.xml", "unit", 1.8),
+        ("merchant", "structures/celts/merchant_ship.xml", "ship", 2.0),
+        ("fireship", "structures/persians/bireme_scout.xml", "ship", 1.8),
+        ("bear", "fauna/bear_brown.xml", "animal", 1.2),
+        ("boar", "fauna/boar.xml", "animal", 0.85),
+        ("wolf", "fauna/wolf.xml", "animal", 0.8),
+        ("chicken", "fauna/chicken.xml", "animal", 0.45),
+        ("infantry_east", "units/han/infantry_swordsman_b.xml", "unit", 1.4),
+        ("infantry_mid", "units/persians/infantry_spearman_b.xml", "unit", 1.4),
+        ("villager_east", "units/han/female_citizen.xml", "unit", 1.35),
+        ("villager_mid", "units/persians/female_citizen.xml", "unit", 1.35),
+    ]
+    for job in extra:
+        if job[0] not in {j[0] for j in JOBS}:
+            JOBS.append(job)
+
 def main():
+    expand_jobs()
     # drop old generated leaf cards; imported trees carry their own textures
     for old in ("leaf_oak.png", "leaf_pine.png"):
         p = os.path.join(OUT, old)
@@ -467,9 +604,20 @@ def main():
             os.remove(p)
     for name, actor, kind, target in JOBS:
         print("import", name, actor, flush=True)
-        groups = build_model(actor)
+        try:
+            groups = build_model(actor)
+        except Exception as e:
+            print("  skip", name, e, flush=True)
+            continue
         if not groups or all(not b.i for b in groups.values()):
-            raise SystemExit("no geometry for " + name)
+            print("  skip empty", name, flush=True)
+            continue
+        if kind == "tree" and spread_y(groups, False) > spread_y(groups, True) * 1.08:
+            flip_y(groups)
+        if kind == "animal":
+            stand_animal(groups)
+            if name == "sheep":
+                flip_y(groups)
         normalize(groups, kind, target)
         if kind in ("foot", "unit", "ship") and name != "fish":
             add_banner(groups)
@@ -478,7 +626,9 @@ def main():
             if key in ("team", "_none"):
                 continue
             src = art("textures/skins/" + key)
-            dest = os.path.join(CACHE, "tex512", key.replace("/", "_") + ".png")
+            need_alpha = kind in ("tree",) or "bush" in key or "leaf" in key or key.endswith(".png") and png_has_alpha(src)
+            ext = ".png" if need_alpha else ".jpg"
+            dest = os.path.join(CACHE, "tex256", key.replace("/", "_") + ext)
             os.makedirs(os.path.dirname(dest), exist_ok=True)
             textures[key] = resize_tex(src, dest)
         size = write_glb(name, groups, textures)

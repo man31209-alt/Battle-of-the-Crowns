@@ -257,13 +257,12 @@ function r3dBuildWalls(){if(r3dWalls){r3dSc.remove(r3dWalls);r3dWalls.traverse(o
  r3dWalls=new THREE.Group();r3dFound=new THREE.Group();
  const stone=new THREE.MeshLambertMaterial({color:'#8d8170'});const dark=new THREE.MeshLambertMaterial({color:'#6f6456'});
  const wood=new THREE.MeshLambertMaterial({color:'#8a6238'});
- for(const b of blds){if(b.dead)continue;if(B[b.type].wall||B[b.type].gate){const name=B[b.type].gate?'gate':'wall';const g=typeof r3dGlbClone==='function'?r3dGlbClone(name,b.o):null;
+ for(const b of blds){if(b.dead)continue;if(B[b.type].wall||B[b.type].gate){const name=typeof r3dBldModel==='function'?r3dBldModel(B[b.type].gate?'gate':(b.type==='palisade'?'palisade':'wall'),b.o):(B[b.type].gate?'gate':'wall');const g=typeof r3dGlbClone==='function'?r3dGlbClone(name,b.o):null;
    if(g){g.position.set(b.x+b.w/2,r3dHeightAt(b.x+b.w/2,b.y+b.h/2),b.y+b.h/2);if(b.w>b.h)g.rotation.y=Math.PI/2;r3dWalls.add(g);continue}
    const h=B[b.type].gate?1.35:B[b.type].palisade||b.type==='palisade'?.95:1.15;
    const mat=b.type==='palisade'||b.type==='pgate'?wood:stone;const mesh=new THREE.Mesh(new THREE.BoxGeometry(b.w*.92,h,b.h*.92),mat);
    mesh.position.set(b.x+b.w/2,r3dHeightAt(b.x+b.w/2,b.y+b.h/2)+h/2,b.y+b.h/2);mesh.castShadow=true;mesh.receiveShadow=true;r3dWalls.add(mesh);}
-  if(b.type==='temple'||b.type==='wonder'||b.type==='dock'||b.type==='castle'){const fw=b.w+.18,fh=b.h+.18,fy=r3dHeightAt(b.x+b.w/2,b.y+b.h/2);
-   const pad=new THREE.Mesh(new THREE.BoxGeometry(fw,.08,fh),stone);pad.position.set(b.x+b.w/2,fy+.03,b.y+b.h/2);pad.receiveShadow=true;pad.castShadow=true;r3dFound.add(pad)}}
+  }
  r3dSc.add(r3dWalls);r3dSc.add(r3dFound)}
 
 function r3dBldImage(b){const d=B[b.type];if(d.wall||d.flat||d.road)return null;
@@ -281,7 +280,7 @@ function r3dSyncEnts(){const live=new Set();const showAll=!running;const t=r3dCl
  if(typeof r3dEnsureMats==='function')r3dEnsureMats();
  for(const b of blds){if(b.dead||B[b.type].flat||B[b.type].wall||B[b.type].gate||B[b.type].road)continue;
   if(!showAll&&b.o!==0&&explored&&!explored[(b.y+(b.h>>1))*W+b.x+(b.w>>1)])continue;
-  live.add(b.id);const e=r3dEnsureEnt(b.id,'b'+b.type+b.o,()=>((typeof r3dGlbClone==='function'&&r3dGlbClone(r3dBldModel(b.type),b.o))||r3dMakeBuilding(b)));
+  live.add(b.id);const e=r3dEnsureEnt(b.id,'b'+b.type+b.o,()=>((typeof r3dGlbClone==='function'&&r3dGlbClone(r3dBldModelFor(b),b.o))||r3dMakeBuilding(b)));
   const x=b.x+b.w/2,z=b.y+b.h/2,y=r3dHeightAt(x,z);const sc=b.built<1?.45+.55*b.built:1;
   e.mesh.position.set(x,y,z);e.mesh.rotation.set(0,0,0);e.mesh.scale.set(sc,sc,sc);e.mesh.visible=true;
   if(b.type==='farmstead')e.mesh.rotation.y=0,e.mesh.children.forEach(ch=>{if(ch.isMesh&&ch.position.y>1.1)ch.rotation.z=t*1.6})}
@@ -293,7 +292,7 @@ function r3dSyncEnts(){const live=new Set();const showAll=!running;const t=r3dCl
   const sail=e.mesh.getObjectByName('sail');if(sail)sail.rotation.y=Math.sin(t*1.6+u.id)*.12}
  for(const a of animals){if(a.dead)continue;if(!showAll&&vis&&!vis[(a.y|0)*W+(a.x|0)]&&!(a.carc&&explored&&explored[(a.y|0)*W+(a.x|0)]))continue;
   live.add(a.id);const e=r3dEnsureEnt(a.id,'a'+a.type,()=>((typeof r3dGlbClone==='function'&&r3dGlbClone(r3dAnimModel(a)))||r3dMakeAnimal(a)));
-  e.mesh.position.set(a.x,r3dHeightAt(a.x,a.y),a.y);e.mesh.rotation.set(0,r3dFaceYaw(a,0),0);e.mesh.visible=!a.carc}
+  e.mesh.position.set(a.x,r3dHeightAt(a.x,a.y),a.y);e.mesh.rotation.set(a.carc?Math.PI/2:0,r3dFaceYaw(a,0),0);e.mesh.visible=true}
  for(const [id,e] of r3dEnt){if(!live.has(id)){r3dSc.remove(e.mesh);r3dEnt.delete(id)}}}
 
 function r3dClearGroup(g){if(!g)return;while(g.children.length){const o=g.children.pop();if(o.geometry)o.geometry.dispose();if(o.material){if(o.material.map&&o.material.map.dispose&&o.userData.ownMap)o.material.map.dispose();o.material.dispose()}}}
