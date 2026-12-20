@@ -247,7 +247,7 @@ function r3dBuildProps(){if(r3dProps){r3dSc.remove(r3dProps);r3dProps=null}
 
 function r3dPoseProps(){if(!r3dProps)return;const tnow=r3dClock||0;for(const mesh of r3dProps.children){const list=mesh.userData.list,t=mesh.userData.t;if(!list)continue;let n=0;
   for(let j=0;j<list.length;j++){const i=list[j],x=i%W,y=(i/W)|0;if(running&&explored&&!explored[i])continue;const left=typeof RAMT!=='undefined'?Math.max(.55,Math.min(1,(resA[i]||1)/(RAMT[t]||1))):1;
-   if(t===5){const swim=Math.sin(tnow*1.6+i)*.35;r3dDummy.position.set(x+.5+swim,R3D_SEA-.16,y+.5+Math.cos(tnow*1.2+i)*.25);r3dDummy.rotation.set(0,tnow*.4+i,Math.sin(tnow*3+i)*.2);r3dDummy.scale.setScalar(1.15)}
+   if(t===5){const swim=Math.sin(tnow*1.6+i)*.35;r3dDummy.position.set(x+.5+swim,R3D_SEA-.08,y+.5+Math.cos(tnow*1.2+i)*.25);r3dDummy.rotation.set(0,tnow*.4+i,Math.sin(tnow*3+i)*.2);r3dDummy.scale.setScalar(2.6)}
    else{r3dDummy.position.set(x+.5,r3dHeightAt(x+.5,y+.5),y+.5);r3dDummy.rotation.set(0,((i*17)%20)/20*6.28,0);r3dDummy.scale.setScalar((t===4?1.05:1.2)*left)}
    r3dDummy.updateMatrix();r3dDummy.matrix.multiply(mesh.userData.local);mesh.setMatrixAt(n++,r3dDummy.matrix)}
   mesh.count=n;mesh.instanceMatrix.needsUpdate=true}}
