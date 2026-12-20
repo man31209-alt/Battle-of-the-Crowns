@@ -8594,6 +8594,7 @@ function r3dBillboard(src,worldH){const tex=r3dTexFrom(src);if(!tex)return null;
 function r3dBldHeight(b){const d=B[b.type]||{w:2,h:2};const span=Math.max(d.w||2,d.h||2);if(b.type==='castle'||b.type==='wonder')return 3.5;if(b.type==='tc')return 3.1;if(b.type==='tower'||b.type==='sentry'||b.type==='btower')return 2.6;if(b.type==='dock')return 1.7;return 1.35+span*.42}
 function r3dUnitHeight(u){const tag=U[u.type]&&U[u.type].tag;if(u.nav||tag==='shp')return u.type==='fishboat'?1.15:1.7;if(tag==='cav')return 1.55;if(tag==='sie')return 1.45;return 1.25}
 function r3dAnimHeight(a){return a.type==='deer'||a.type==='bear'?1.05:a.type==='chicken'?.42:a.type==='sheep'?.62:.72}
+function r3dFaceSprite(mesh){mesh.rotation.order='YXZ';mesh.rotation.set(-R3D.pitch,R3D.yaw,0)}
 
 function r3dTreeImage(k){const n=k<=5?'e_tree_'+k:k<=8?'e_palm_'+(k===7?1:0):k<=11?'e_snowtree_'+(k===10?1:0):'e_jungle_'+((k-12)%3);const im=typeof artImg==='function'?artImg(n):null;if(im)return im;if(typeof treeV!=='undefined'&&treeV[k])return treeV[k];return typeof treeV!=='undefined'?treeV[0]:null}
 
@@ -8657,18 +8658,18 @@ function r3dSyncEnts(){const live=new Set();const showAll=!running;const t=r3dCl
   const img=r3dBldImage(b);if(!img||img==='wait')continue;
   live.add(b.id);const e=r3dEnsureEnt(b.id,'b'+b.type+b.o+(img.width||0),()=>r3dBillboard(img,r3dBldHeight(b))||r3dMakeBuilding(b));
   const x=b.x+b.w/2,z=b.y+b.h/2,y=r3dHeightAt(x,z);const sc=b.built<1?.45+.55*b.built:1;
-  e.mesh.position.set(x,y,z);e.mesh.rotation.set(0,R3D.yaw,0);e.mesh.scale.set(sc,sc,sc);e.mesh.visible=true}
+  e.mesh.position.set(x,y,z);r3dFaceSprite(e.mesh);e.mesh.scale.set(sc,sc,sc);e.mesh.visible=true}
  for(const u of units){if(u.gar||u.dead)continue;if(!showAll&&u.o!==0&&vis&&!vis[(u.y|0)*W+(u.x|0)])continue;if(typeof camoOn==='function'&&camoOn(u)&&isEnemy(0,u.o)&&!(S&&S.spectate))continue;
   const img=r3dUnitImage(u);if(!img)continue;
   live.add(u.id);const e=r3dEnsureEnt(u.id,'u'+u.type+u.o+(img.width||0),()=>r3dBillboard(img,r3dUnitHeight(u))||r3dMakeUnit(u));
   const water=u.nav||U[u.type].tag==='shp';const bob=water?(Math.sin(t*2.2+u.id)*.045):(u.mv?Math.sin(t*10+u.id)*.03:0);
   const y=(water?R3D_SEA+.02:r3dHeightAt(u.x,u.y))+(u.air?(u.alt==null?3.2:2.2+u.alt*2):0)+bob;
-  e.mesh.position.set(u.x,y,u.y);e.mesh.rotation.set(0,R3D.yaw,0);e.mesh.visible=true;
+  e.mesh.position.set(u.x,y,u.y);r3dFaceSprite(e.mesh);e.mesh.visible=true;
   const face=r3dFaceYaw(u,u.face<0?Math.PI:0);if(e.mesh.children[0])e.mesh.children[0].scale.x=(Math.sin(face-R3D.yaw)<0?-1:1)}
  for(const a of animals){if(a.dead)continue;if(!showAll&&vis&&!vis[(a.y|0)*W+(a.x|0)]&&!(a.carc&&explored&&explored[(a.y|0)*W+(a.x|0)]))continue;
   const img=r3dAnimImage(a);if(!img)continue;
   live.add(a.id);const e=r3dEnsureEnt(a.id,'a'+a.type+(a.carc?'c':'')+(img.width||0),()=>r3dBillboard(img,r3dAnimHeight(a))||r3dMakeAnimal(a));
-  e.mesh.position.set(a.x,r3dHeightAt(a.x,a.y),a.y);e.mesh.rotation.set(0,R3D.yaw,0);e.mesh.visible=true}
+  e.mesh.position.set(a.x,r3dHeightAt(a.x,a.y),a.y);r3dFaceSprite(e.mesh);e.mesh.visible=true}
  for(const [id,e] of r3dEnt){if(!live.has(id)){r3dSc.remove(e.mesh);r3dEnt.delete(id)}}}
 
 function r3dClearGroup(g){if(!g)return;while(g.children.length){const o=g.children.pop();if(o.geometry)o.geometry.dispose();if(o.material){if(o.material.map&&o.material.map.dispose&&o.userData.ownMap)o.material.map.dispose();o.material.dispose()}}}
