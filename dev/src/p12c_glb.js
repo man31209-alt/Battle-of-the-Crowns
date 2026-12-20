@@ -1,8 +1,6 @@
 /* ---------- GLB model cache for the 3D renderer ---------- */
 const r3dGlb={cache:new Map(),wait:new Map(),ready:0,fail:0};
-const R3D_STYLES=['west','norse','east','mid','africa','steppe'];
-const R3D_BLDS=['house','tc','castle','barracks','range','stable','smith','market','farmstead','storehouse','tower','dock','wall','gate','temple','wonder','workshop'];
-const R3D_MODELS=['house','tc','castle','barracks','range','stable','smith','market','farmstead','storehouse','tower','dock','wall','gate','generic','oak','pine','galley','fishboat','merchant','fireship','villager','infantry','archer','knight','spear','pike','xbow','ram','mangonel','treb','sheep','deer','bear','boar','wolf','chicken','gold','stone','iron','berry','fish','infantry_east','infantry_mid','villager_east','villager_mid'].concat(R3D_STYLES.flatMap(s=>R3D_BLDS.map(b=>b+'_'+s)));
+const R3D_MODELS=['oak','pine','gold','stone','iron','berry','fish'];
 
 function r3dGlbUrl(name){return 'art/models/'+name+'.glb'}
 function r3dPrepClone(src,owner){
