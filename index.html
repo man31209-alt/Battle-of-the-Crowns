@@ -512,8 +512,18 @@ body.bigui .ab{width:76px;height:80px}body.bigui .rb{width:58px;height:58px}body
 </div>
 
 <div id="replayScr" class="screen" hidden style="background:#0c0905f4;z-index:40"><div class="card" style="max-width:600px;text-align:center;padding:10px 14px"><h2 style="margin:0;font-size:18px">The battle, replayed</h2><canvas id="replayCv" style="border-radius:8px;display:block;margin:4px auto"></canvas><div id="replayTrack" style="height:10px;background:rgba(255,255,255,.15);border-radius:5px;margin:6px 0;cursor:pointer"><div id="replayBar" style="height:10px;width:0;background:#f2cf6a;border-radius:5px"></div></div><p class="sub" id="replayLbl" style="margin:2px 0"></p><div class="row"><button class="big" id="replayPlay">⏸ Pause</button><button class="big alt" id="replayClose">Close</button></div></div></div>
-<script src="lib/three.min.js"></script>
-<script src="game.js"></script>
+<script type="importmap">
+{ "imports": { "three": "./lib/three.module.min.js" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from './lib/GLTFLoader.js';
+window.THREE = THREE;
+window.GLTFLoader = GLTFLoader;
+const s = document.createElement('script');
+s.src = 'game.js';
+document.body.appendChild(s);
+</script>
 <script>
 if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 </script>

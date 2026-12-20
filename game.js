@@ -8319,6 +8319,46 @@ function r3dPineGeo(){return r3dGeo('pine',()=>{const g=new THREE.ConeGeometry(.
 function r3dTrunkGeo(){return r3dGeo('trunk',()=>{const g=new THREE.CylinderGeometry(.08,.12,1.1,6);g.translate(0,.55,0);return g})}
 function r3dRockGeo(){return r3dGeo('rock',()=>new THREE.DodecahedronGeometry(.42,0))}
 function r3dBushGeo(){return r3dGeo('bush',()=>{const g=new THREE.SphereGeometry(.32,6,5);g.translate(0,.28,0);return g})}
+/* ---------- GLB model cache for the 3D renderer ---------- */
+const r3dGlb={cache:new Map(),wait:new Map(),ready:0,fail:0};
+const R3D_MODELS=['house','tc','castle','barracks','range','stable','smith','market','farmstead','storehouse','tower','dock','wall','gate','generic','oak','pine','galley','fishboat','villager','infantry','archer','knight','sheep','deer','gold','stone','iron','berry','fish'];
+
+function r3dGlbUrl(name){return 'art/models/'+name+'.glb'}
+function r3dPrepClone(src,owner){
+ const root=src.clone(true);
+ const col=new THREE.Color(owner!=null&&typeof PCOL!=='undefined'?(PCOL[owner]||'#2f6fe0'):'#2f6fe0');
+ root.traverse(o=>{
+  if(!o.isMesh)return;
+  o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;
+  const mats=Array.isArray(o.material)?o.material:[o.material];
+  const next=mats.map(m=>{const c=new THREE.MeshLambertMaterial({color:m.color?m.color.clone():0xffffff,map:m.map||null,transparent:!!m.transparent,alphaTest:m.alphaTest||0,side:m.side||THREE.FrontSide,emissive:m.emissive?m.emissive.clone():0x000000});c.name=m.name;if((m.name||o.name)==='team'){c.color.copy(col)}
+   if(c.alphaTest>0||c.transparent){c.side=THREE.DoubleSide;c.depthWrite=true}
+   return c});
+  o.material=next.length===1?next[0]:next;
+  if(o.material.alphaTest>0){
+   o.customDepthMaterial=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:o.material.map,alphaTest:o.material.alphaTest,side:THREE.DoubleSide});
+  }
+ });
+ return root}
+
+function r3dLoadOne(name){
+ if(r3dGlb.cache.has(name))return Promise.resolve(r3dGlb.cache.get(name));
+ if(r3dGlb.wait.has(name))return r3dGlb.wait.get(name);
+ const p=new Promise((resolve)=>{
+  if(typeof GLTFLoader==='undefined'){resolve(null);return}
+  const loader=new GLTFLoader();
+  loader.load(r3dGlbUrl(name),g=>{const sc=g.scene||g.scenes[0];r3dGlb.cache.set(name,sc);resolve(sc)},undefined,()=>{r3dGlb.fail++;resolve(null)});
+ });
+ r3dGlb.wait.set(name,p);return p}
+
+function r3dPreloadGlb(){if(r3dGlb.ready||typeof GLTFLoader==='undefined')return;r3dGlb.ready=1;Promise.all(R3D_MODELS.map(r3dLoadOne)).then(()=>{r3dGlb.ready=2;if(typeof r3dTrees!=='undefined'&&r3dOn()){r3dBuildTrees();r3dBuildProps();r3dBuildWalls();for(const e of r3dEnt.values())r3dSc.remove(e.mesh);r3dEnt.clear()}})}
+function r3dGlbReady(name){return r3dGlb.cache.has(name)}
+function r3dGlbClone(name,owner){const src=r3dGlb.cache.get(name);return src?r3dPrepClone(src,owner):null}
+
+function r3dBldModel(type){if(type==='sentry'||type==='btower'||type==='outpost')return 'tower';if(type==='gatev'||type==='pgate'||type==='pgatev')return 'gate';if(type==='palisade')return 'wall';if(R3D_MODELS.indexOf(type)>=0)return type;return 'generic'}
+function r3dUnitModel(u){const tag=U[u.type]&&U[u.type].tag;if(u.nav||tag==='shp')return u.type==='fishboat'?'fishboat':'galley';if(tag==='cav')return 'knight';if(tag==='arc')return 'archer';if(tag==='vil'||tag==='mon'||tag==='trd')return 'villager';return 'infantry'}
+function r3dAnimModel(a){return a.type==='deer'?'deer':'sheep'}
+function r3dResModel(t){return t===2?'gold':t===4?'berry':t===5?'fish':t===6?'iron':'stone'}
 /* ---------- 3D engine prototype (Three.js / WebGL2) ----------
    Rendering and 3D input only. Simulation, AI, pathfinding, saves and the HUD stay on the 2D game state.
    Tile (x,y) maps to world (X=x, Y=height, Z=y). Toggle with SETS.view3d; falls back to Canvas if WebGL is missing. */
@@ -8532,6 +8572,7 @@ function r3dBuildWorld(){if(!R3D.ok||!S||!ter)return;r3dLoadGroundTex();r3dBuild
  const ws=r3dWaterShader();r3dWaterMat=new THREE.ShaderMaterial({uniforms:ws.uniforms,vertexShader:ws.vertexShader,fragmentShader:ws.fragmentShader,transparent:true,depthWrite:false});
  r3dWaterMat.uniforms.tFog.value=r3dDepTex;r3dWaterMat.uniforms.tRefl.value=r3dRefl.texture;r3dWaterMat.uniforms.uMap.value.set(W,H);
  r3dWater=new THREE.Mesh(wg,r3dWaterMat);r3dWater.renderOrder=2;r3dSc.add(r3dWater);
+ if(typeof r3dPreloadGlb==='function')r3dPreloadGlb();
  r3dBuildTrees();r3dBuildProps();r3dBuildWalls();r3dKey=W+'x'+H+'|'+S.seed+'|'+(S.space?1:0)}
 
 function r3dSpriteMat(map,alpha){const m=new THREE.MeshLambertMaterial({map,transparent:true,alphaTest:alpha==null?.38:alpha,side:THREE.DoubleSide,depthWrite:true});
@@ -8542,33 +8583,34 @@ function r3dTexFrom(src){if(!src)return null;if(src._r3dTex)return src._r3dTex;c
 function r3dTreeImage(k){const n=k<=5?'e_tree_'+k:k<=8?'e_palm_'+(k===7?1:0):k<=11?'e_snowtree_'+(k===10?1:0):'e_jungle_'+((k-12)%3);const im=typeof artImg==='function'?artImg(n):null;if(im)return im;if(typeof treeV!=='undefined'&&treeV[k])return treeV[k];return typeof treeV!=='undefined'?treeV[0]:null}
 
 function r3dBuildTrees(){if(r3dTrees){r3dSc.remove(r3dTrees);r3dTrees=null}
- if(typeof r3dEnsureMats==='function')r3dEnsureMats();
- const oaks=[],pines=[];for(let i=0;i<N;i++){if(resT[i]!==1)continue;const k=treeK[i]||0;((k===2||k===4||k>=9)?pines:oaks).push(i)}
  r3dTrees=new THREE.Group();
- const add=(list,geo,mat,kind)=>{if(!list.length)return;const mesh=new THREE.InstancedMesh(geo,mat,list.length);mesh.castShadow=true;mesh.receiveShadow=true;mesh.frustumCulled=false;mesh.userData={kind,list};r3dTrees.add(mesh)};
- add(oaks,r3dTrunkGeo(),r3dM.bark,'trunk');add(oaks,r3dOakGeo(),r3dM.leaf,'oak');
- add(pines,r3dTrunkGeo(),r3dM.bark,'trunk');add(pines,r3dPineGeo(),r3dM.pine,'pine');
+ const oaks=[],pines=[];for(let i=0;i<N;i++){if(resT[i]!==1)continue;const k=treeK[i]||0;((k===2||k===4||k>=9)?pines:oaks).push(i)}
+ const plant=(list,name)=>{if(!list.length||typeof r3dGlbClone!=='function')return;const src=r3dGlbClone(name);if(!src)return;
+  src.updateMatrixWorld(true);
+  src.traverse(mesh=>{if(!mesh.isMesh)return;const inst=new THREE.InstancedMesh(mesh.geometry,mesh.material,list.length);inst.castShadow=true;inst.receiveShadow=true;inst.frustumCulled=false;if(mesh.customDepthMaterial)inst.customDepthMaterial=mesh.customDepthMaterial;inst.userData={kind:name,list,local:mesh.matrixWorld.clone()};r3dTrees.add(inst)})};
+ plant(oaks,'oak');plant(pines,'pine');
  r3dSc.add(r3dTrees);r3dPoseTrees()}
 
-function r3dPoseTrees(){if(!r3dTrees)return;const t=r3dClock||0;for(const mesh of r3dTrees.children){const list=mesh.userData.list,kind=mesh.userData.kind;let n=0;
-  for(let j=0;j<list.length;j++){const i=list[j],x=i%W,y=(i/W)|0;if(running&&explored&&!explored[i])continue;const hsh=(x*73856093^y*19349663)>>>0;const s=.85+((hsh>>4)%5)*.07;
-   const sway=(kind==='oak'||kind==='pine')?Math.sin(t*1.3+x*.4+y*.3)*.045:0;
-   r3dDummy.position.set(x+.5,r3dHeightAt(x+.5,y+.5),y+.5);r3dDummy.rotation.set(sway,((hsh>>8)%20)/20*6.28,sway*.6);r3dDummy.scale.set(s*(kind==='trunk'?.9:1.05),s*(kind==='trunk'?1.05:1.15),s*(kind==='trunk'?.9:1.05));r3dDummy.updateMatrix();mesh.setMatrixAt(n++,r3dDummy.matrix)}
+function r3dPoseTrees(){if(!r3dTrees)return;const t=r3dClock||0;for(const mesh of r3dTrees.children){const list=mesh.userData.list;if(!list)continue;let n=0;
+  for(let j=0;j<list.length;j++){const i=list[j],x=i%W,y=(i/W)|0;if(running&&explored&&!explored[i])continue;const hsh=(x*73856093^y*19349663)>>>0;const s=.95+((hsh>>4)%5)*.06;
+   const sway=Math.sin(t*1.25+x*.35+y*.28)*.04;r3dDummy.position.set(x+.5,r3dHeightAt(x+.5,y+.5),y+.5);r3dDummy.rotation.set(sway,((hsh>>8)%20)/20*6.28,sway*.5);r3dDummy.scale.setScalar(s);r3dDummy.updateMatrix();
+   r3dDummy.matrix.multiply(mesh.userData.local);mesh.setMatrixAt(n++,r3dDummy.matrix)}
   mesh.count=n;mesh.instanceMatrix.needsUpdate=true}}
 
 function r3dResImage(t){const names={2:'e_gold',3:'e_stone',4:'e_berry',5:null,6:'e_iron',8:'e_he3',9:'e_ice'};const n=names[t];if(n&&typeof artImg==='function'){const im=artImg(n);if(im)return im}if(typeof resV!=='undefined'&&resV[t]&&resV[t][0])return resV[t][0];return null}
 
 function r3dBuildProps(){if(r3dProps){r3dSc.remove(r3dProps);r3dProps=null}
- if(typeof r3dEnsureMats==='function')r3dEnsureMats();
  r3dProps=new THREE.Group();
  const buckets=new Map();for(let i=0;i<N;i++){const t=resT[i];if(!t||t===1)continue;if(!buckets.has(t))buckets.set(t,[]);buckets.get(t).push(i)}
- for(const [t,list] of buckets){const berry=t===4;const geo=berry?r3dBushGeo():r3dRockGeo();const mat=t===2?r3dM.gold:t===6?r3dM.iron:berry?r3dM.leaf:r3dM.stone;
-  const mesh=new THREE.InstancedMesh(geo,mat,list.length);mesh.castShadow=true;mesh.receiveShadow=true;mesh.frustumCulled=false;mesh.userData={kind:'res',list,t};r3dProps.add(mesh)}
+ for(const [t,list] of buckets){const name=typeof r3dResModel==='function'?r3dResModel(t):null;const src=name&&r3dGlbClone?r3dGlbClone(name):null;if(!src)continue;src.updateMatrixWorld(true);
+  src.traverse(mesh=>{if(!mesh.isMesh)return;const inst=new THREE.InstancedMesh(mesh.geometry,mesh.material,list.length);inst.castShadow=t!==5;inst.receiveShadow=true;inst.frustumCulled=false;if(mesh.customDepthMaterial)inst.customDepthMaterial=mesh.customDepthMaterial;inst.userData={list,t,local:mesh.matrixWorld.clone()};r3dProps.add(inst)})}
  r3dSc.add(r3dProps);r3dPoseProps()}
 
-function r3dPoseProps(){if(!r3dProps)return;for(const mesh of r3dProps.children){const list=mesh.userData.list,t=mesh.userData.t;let n=0;
+function r3dPoseProps(){if(!r3dProps)return;const tnow=r3dClock||0;for(const mesh of r3dProps.children){const list=mesh.userData.list,t=mesh.userData.t;if(!list)continue;let n=0;
   for(let j=0;j<list.length;j++){const i=list[j],x=i%W,y=(i/W)|0;if(running&&explored&&!explored[i])continue;const left=typeof RAMT!=='undefined'?Math.max(.55,Math.min(1,(resA[i]||1)/(RAMT[t]||1))):1;
-   const hy=t===5?R3D_SEA+.02:r3dHeightAt(x+.5,y+.5);const s=(t===4?.95:1.05)*left;r3dDummy.position.set(x+.5,hy,y+.5);r3dDummy.rotation.set(.2,((i*17)%20)/20*6.28,.1);r3dDummy.scale.set(s,s*(t===4?.9:1.15),s);r3dDummy.updateMatrix();mesh.setMatrixAt(n++,r3dDummy.matrix)}
+   if(t===5){const swim=Math.sin(tnow*1.6+i)*.35;r3dDummy.position.set(x+.5+swim,R3D_SEA-.16,y+.5+Math.cos(tnow*1.2+i)*.25);r3dDummy.rotation.set(0,tnow*.4+i,Math.sin(tnow*3+i)*.2);r3dDummy.scale.setScalar(1.15)}
+   else{r3dDummy.position.set(x+.5,r3dHeightAt(x+.5,y+.5),y+.5);r3dDummy.rotation.set(0,((i*17)%20)/20*6.28,0);r3dDummy.scale.setScalar((t===4?1.05:1.2)*left)}
+   r3dDummy.updateMatrix();r3dDummy.matrix.multiply(mesh.userData.local);mesh.setMatrixAt(n++,r3dDummy.matrix)}
   mesh.count=n;mesh.instanceMatrix.needsUpdate=true}}
 
 function r3dBuildWalls(){if(r3dWalls){r3dSc.remove(r3dWalls);r3dWalls.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()})}
@@ -8576,10 +8618,11 @@ function r3dBuildWalls(){if(r3dWalls){r3dSc.remove(r3dWalls);r3dWalls.traverse(o
  r3dWalls=new THREE.Group();r3dFound=new THREE.Group();
  const stone=new THREE.MeshLambertMaterial({color:'#8d8170'});const dark=new THREE.MeshLambertMaterial({color:'#6f6456'});
  const wood=new THREE.MeshLambertMaterial({color:'#8a6238'});
- for(const b of blds){if(b.dead)continue;if(B[b.type].wall||B[b.type].gate){const h=B[b.type].gate?1.35:B[b.type].palisade||b.type==='palisade'?.95:1.15;
+ for(const b of blds){if(b.dead)continue;if(B[b.type].wall||B[b.type].gate){const name=B[b.type].gate?'gate':'wall';const g=typeof r3dGlbClone==='function'?r3dGlbClone(name,b.o):null;
+   if(g){g.position.set(b.x+b.w/2,r3dHeightAt(b.x+b.w/2,b.y+b.h/2),b.y+b.h/2);if(b.w>b.h)g.rotation.y=Math.PI/2;r3dWalls.add(g);continue}
+   const h=B[b.type].gate?1.35:B[b.type].palisade||b.type==='palisade'?.95:1.15;
    const mat=b.type==='palisade'||b.type==='pgate'?wood:stone;const mesh=new THREE.Mesh(new THREE.BoxGeometry(b.w*.92,h,b.h*.92),mat);
-   mesh.position.set(b.x+b.w/2,r3dHeightAt(b.x+b.w/2,b.y+b.h/2)+h/2,b.y+b.h/2);mesh.castShadow=true;mesh.receiveShadow=true;r3dWalls.add(mesh);
-   if(!B[b.type].gate&&b.type!=='palisade'){for(const [dx,dz] of [[-.32,-.32],[.32,-.32],[-.32,.32],[.32,.32]]){const mer=new THREE.Mesh(new THREE.BoxGeometry(.22,.22,.22),dark);mer.position.set(mesh.position.x+dx*b.w,mesh.position.y+h/2+.1,mesh.position.z+dz*b.h);mer.castShadow=true;r3dWalls.add(mer)}}}
+   mesh.position.set(b.x+b.w/2,r3dHeightAt(b.x+b.w/2,b.y+b.h/2)+h/2,b.y+b.h/2);mesh.castShadow=true;mesh.receiveShadow=true;r3dWalls.add(mesh);}
   if(b.type==='temple'||b.type==='wonder'||b.type==='dock'||b.type==='castle'){const fw=b.w+.18,fh=b.h+.18,fy=r3dHeightAt(b.x+b.w/2,b.y+b.h/2);
    const pad=new THREE.Mesh(new THREE.BoxGeometry(fw,.08,fh),stone);pad.position.set(b.x+b.w/2,fy+.03,b.y+b.h/2);pad.receiveShadow=true;pad.castShadow=true;r3dFound.add(pad)}}
  r3dSc.add(r3dWalls);r3dSc.add(r3dFound)}
@@ -8599,18 +8642,18 @@ function r3dSyncEnts(){const live=new Set();const showAll=!running;const t=r3dCl
  if(typeof r3dEnsureMats==='function')r3dEnsureMats();
  for(const b of blds){if(b.dead||B[b.type].flat||B[b.type].wall||B[b.type].gate||B[b.type].road)continue;
   if(!showAll&&b.o!==0&&explored&&!explored[(b.y+(b.h>>1))*W+b.x+(b.w>>1)])continue;
-  live.add(b.id);const e=r3dEnsureEnt(b.id,'b'+b.type+b.o,()=>r3dMakeBuilding(b));
+  live.add(b.id);const e=r3dEnsureEnt(b.id,'b'+b.type+b.o,()=>((typeof r3dGlbClone==='function'&&r3dGlbClone(r3dBldModel(b.type),b.o))||r3dMakeBuilding(b)));
   const x=b.x+b.w/2,z=b.y+b.h/2,y=r3dHeightAt(x,z);const sc=b.built<1?.45+.55*b.built:1;
   e.mesh.position.set(x,y,z);e.mesh.rotation.set(0,0,0);e.mesh.scale.set(sc,sc,sc);e.mesh.visible=true;
-  const sails=e.mesh.getObjectByName('sails');if(sails)sails.rotation.z=t*1.4}
+  if(b.type==='farmstead')e.mesh.rotation.y=0,e.mesh.children.forEach(ch=>{if(ch.isMesh&&ch.position.y>1.1)ch.rotation.z=t*1.6})}
  for(const u of units){if(u.gar||u.dead)continue;if(!showAll&&u.o!==0&&vis&&!vis[(u.y|0)*W+(u.x|0)])continue;if(typeof camoOn==='function'&&camoOn(u)&&isEnemy(0,u.o)&&!(S&&S.spectate))continue;
-  live.add(u.id);const e=r3dEnsureEnt(u.id,'u'+u.type+u.o,()=>r3dMakeUnit(u));
+  live.add(u.id);const e=r3dEnsureEnt(u.id,'u'+u.type+u.o,()=>((typeof r3dGlbClone==='function'&&r3dGlbClone(r3dUnitModel(u),u.o))||r3dMakeUnit(u)));
   const water=u.nav||U[u.type].tag==='shp';const bob=u.mv?Math.sin(t*10+u.id)*.04:Math.sin(t*2+u.id)*.015;
   const y=(water?R3D_SEA+.02:r3dHeightAt(u.x,u.y))+(u.air?(u.alt==null?3.2:2.2+u.alt*2):0)+bob;
   e.mesh.position.set(u.x,y,u.y);e.mesh.rotation.set(0,r3dFaceYaw(u,u.face<0?Math.PI:0),0);e.mesh.visible=true;
   const sail=e.mesh.getObjectByName('sail');if(sail)sail.rotation.y=Math.sin(t*1.6+u.id)*.12}
  for(const a of animals){if(a.dead)continue;if(!showAll&&vis&&!vis[(a.y|0)*W+(a.x|0)]&&!(a.carc&&explored&&explored[(a.y|0)*W+(a.x|0)]))continue;
-  live.add(a.id);const e=r3dEnsureEnt(a.id,'a'+a.type,()=>r3dMakeAnimal(a));
+  live.add(a.id);const e=r3dEnsureEnt(a.id,'a'+a.type,()=>((typeof r3dGlbClone==='function'&&r3dGlbClone(r3dAnimModel(a)))||r3dMakeAnimal(a)));
   e.mesh.position.set(a.x,r3dHeightAt(a.x,a.y),a.y);e.mesh.rotation.set(0,r3dFaceYaw(a,0),0);e.mesh.visible=!a.carc}
  for(const [id,e] of r3dEnt){if(!live.has(id)){r3dSc.remove(e.mesh);r3dEnt.delete(id)}}}
 
@@ -8654,7 +8697,7 @@ function r3dReflect(){if(!r3dWater||!r3dRefl)return;r3dWater.visible=false;const
 
 function r3dNeedWorld(){if(!S||!ter)return;const key=W+'x'+H+'|'+S.seed+'|'+(S.space? (typeof spView!=='undefined'?spView:1):0)+'|'+blds.length;if(key!==r3dKey||!r3dTerr)r3dBuildWorld();
  else{if(r3dTexWait)r3dLoadGroundTex();r3dUpdateFogTex();if(r3dTerrMat&&r3dTerrMat.uniforms)r3dTerrMat.uniforms.tFog.value=r3dFogTex;if(r3dTerrMat&&r3dTerrMat.userData&&r3dTerrMat.userData.su){r3dTerrMat.userData.su.tFog.value=r3dFogTex;r3dTerrMat.userData.su.tSplat.value=r3dTerrMat.userData.su.tSplat.value}if(r3dWaterMat)r3dWaterMat.uniforms.tFog.value=r3dDepTex;
-  if(r3dTrees&&!r3dTrees.children.length)r3dBuildTrees();if(r3dProps&&!r3dProps.children.length)r3dBuildProps()}}
+  if(typeof r3dGlb!=='undefined'&&r3dGlb.ready===2&&r3dTrees&&!r3dTrees.children.length)r3dBuildTrees();if(typeof r3dGlb!=='undefined'&&r3dGlb.ready===2&&r3dProps&&!r3dProps.children.length)r3dBuildProps()}}
 
 function r3dFrame(){if(!r3dOn()||!S)return;r3dClock=performance.now()/1000;r3dNeedWorld();r3dUpdateCam();
  if(r3dWaterMat){r3dWaterMat.uniforms.uTime.value=r3dClock;r3dWaterMat.uniforms.uCam.value.copy(r3dCam.position)}

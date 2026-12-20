@@ -1,6 +1,6 @@
 // Offline support: keeps a copy of the game on the phone after the first visit.
-const CACHE='boc-v137-3d';
-const FILES=['./','index.html','game.js','lib/three.min.js','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png'];
+const CACHE='boc-v137-3d2';
+const FILES=['./','index.html','game.js','lib/three.min.js','lib/three.module.min.js','lib/GLTFLoader.js','lib/addons/utils/BufferGeometryUtils.js','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 // v135: the paintings live in their own cache, which an update does not throw away.
 const ART='boc-art-1';
