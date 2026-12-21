@@ -9,13 +9,13 @@ const R3D_MODELS=['oak','pine','gold','stone','iron','berry','fish','galley','fi
 function r3dGlbUrl(name){return 'art/models/'+name+'.glb'}
 function r3dPrepClone(src,owner){
  const root=src.clone(true);
- const col=new THREE.Color(owner!=null&&typeof PCOL!=='undefined'?(PCOL[owner]||'#2f6fe0'):'#2f6fe0');
  root.traverse(o=>{
   if(!o.isMesh)return;
   o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;
   const mats=Array.isArray(o.material)?o.material:[o.material];
-  const next=mats.map(m=>{const c=new THREE.MeshLambertMaterial({color:m.color?m.color.clone():0xffffff,map:m.map||null,transparent:!!m.transparent,alphaTest:m.alphaTest||0,side:m.side||THREE.FrontSide,emissive:m.emissive?m.emissive.clone():0x000000});c.name=m.name;if((m.name||o.name)==='team'){c.color.copy(col)}
-   if(c.alphaTest>0||c.transparent||(m.name||'')==='team'){c.side=THREE.DoubleSide;c.depthWrite=true}
+  if(mats.some(m=>(m.name||o.name)==='team')){o.visible=false;return}
+  const next=mats.map(m=>{const c=new THREE.MeshLambertMaterial({color:m.color?m.color.clone():0xffffff,map:m.map||null,transparent:!!m.transparent,alphaTest:m.alphaTest||0,side:m.side||THREE.FrontSide,emissive:m.emissive?m.emissive.clone():0x000000});c.name=m.name;
+   if(c.alphaTest>0||c.transparent){c.side=THREE.DoubleSide;c.depthWrite=true}
    return c});
   o.material=next.length===1?next[0]:next;
   if(o.material.alphaTest>0){

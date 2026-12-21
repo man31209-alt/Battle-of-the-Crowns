@@ -247,20 +247,22 @@ function r3dBuildProps(){if(r3dProps){r3dSc.remove(r3dProps);r3dProps=null}
  r3dProps=new THREE.Group();
  const buckets=new Map();for(let i=0;i<N;i++){const t=resT[i];if(!t||t===1)continue;if(!buckets.has(t))buckets.set(t,[]);buckets.get(t).push(i)}
  for(const [t,list] of buckets){const name=typeof r3dResModel==='function'?r3dResModel(t):null;const src=name&&r3dGlbClone?r3dGlbClone(name):null;if(!src)continue;src.updateMatrixWorld(true);
-  src.traverse(mesh=>{if(!mesh.isMesh)return;const inst=new THREE.InstancedMesh(mesh.geometry,mesh.material,list.length);inst.castShadow=t!==5;inst.receiveShadow=true;inst.frustumCulled=false;if(mesh.customDepthMaterial)inst.customDepthMaterial=mesh.customDepthMaterial;inst.userData={list,t,local:mesh.matrixWorld.clone()};r3dProps.add(inst)})}
+  src.traverse(mesh=>{if(!mesh.isMesh)return;let mat=mesh.material;if(t===5)mat=new THREE.MeshLambertMaterial({color:'#8fd4cf',transparent:true,opacity:.34,depthWrite:false,side:THREE.DoubleSide});const inst=new THREE.InstancedMesh(mesh.geometry,mat,list.length);inst.castShadow=t!==5;inst.receiveShadow=t!==5;inst.frustumCulled=false;inst.renderOrder=t===5?1:0;if(t!==5&&mesh.customDepthMaterial)inst.customDepthMaterial=mesh.customDepthMaterial;inst.userData={list,t,local:mesh.matrixWorld.clone()};r3dProps.add(inst)})}
  r3dSc.add(r3dProps);r3dPoseProps()}
 
 function r3dPoseProps(){if(!r3dProps)return;const tnow=r3dClock||0;for(const mesh of r3dProps.children){const list=mesh.userData.list,t=mesh.userData.t;if(!list)continue;let n=0;
   for(let j=0;j<list.length;j++){const i=list[j],x=i%W,y=(i/W)|0;if(running&&explored&&!explored[i])continue;const left=typeof RAMT!=='undefined'?Math.max(.55,Math.min(1,(resA[i]||1)/(RAMT[t]||1))):1;
-   if(t===5){const swim=Math.sin(tnow*1.6+i)*.35;r3dDummy.position.set(x+.5+swim,R3D_SEA-.08,y+.5+Math.cos(tnow*1.2+i)*.25);r3dDummy.rotation.set(0,tnow*.4+i,Math.sin(tnow*3+i)*.2);r3dDummy.scale.setScalar(2.6)}
+   if(t===5){const swim=Math.sin(tnow*1.6+i)*.28;r3dDummy.position.set(x+.5+swim,R3D_SEA-.48,y+.5+Math.cos(tnow*1.2+i)*.22);r3dDummy.rotation.set(0,tnow*.4+i,Math.sin(tnow*3+i)*.15);r3dDummy.scale.setScalar(.62)}
    else{r3dDummy.position.set(x+.5,r3dHeightAt(x+.5,y+.5),y+.5);r3dDummy.rotation.set(0,((i*17)%20)/20*6.28,0);r3dDummy.scale.setScalar((t===4?1.05:1.2)*left)}
    r3dDummy.updateMatrix();r3dDummy.matrix.multiply(mesh.userData.local);mesh.setMatrixAt(n++,r3dDummy.matrix)}
   mesh.count=n;mesh.instanceMatrix.needsUpdate=true}}
 
 function r3dFootY(b){let m=1e9;for(let yy=b.y;yy<b.y+(b.h||1);yy++)for(let xx=b.x;xx<b.x+(b.w||1);xx++){if(xx<0||yy<0||xx>=W||yy>=H)continue;m=Math.min(m,r3dHeightAt(xx+.5,yy+.5))}return m<1e8?m:r3dHeightAt(b.x+(b.w||1)/2,b.y+(b.h||1)/2)}
 function r3dContact(w,d){const m=new THREE.Mesh(new THREE.CircleGeometry(Math.max(w,d)*.42,16),new THREE.MeshBasicMaterial({color:'#1a140e',transparent:true,opacity:.28,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.y=.02;m.renderOrder=1;return m}
-function r3dPlinth(b){if(typeof r3dEnsureMats==='function')r3dEnsureMats();const late=typeof r3dLateAge==='function'&&r3dLateAge(b.o);const mat=late?(r3dPhaseOf(b.o)>=10?new THREE.MeshLambertMaterial({color:'#9aa3ab'}):new THREE.MeshLambertMaterial({color:'#6f6c68'})):new THREE.MeshLambertMaterial({color:'#7d7468'});
- const mesh=new THREE.Mesh(new THREE.BoxGeometry(Math.max(.7,(b.w||1)*.96),.42,Math.max(.7,(b.h||1)*.96)),mat);mesh.position.y=-.14;mesh.castShadow=true;mesh.receiveShadow=true;return mesh}
+function r3dPlinth(b){if(typeof r3dEnsureMats==='function')r3dEnsureMats();const late=typeof r3dLateAge==='function'&&r3dLateAge(b.o);
+ if(late&&typeof r3dEnsureLate==='function')r3dEnsureLate();
+ const mat=late&&typeof r3dLate!=='undefined'&&r3dLate.mat.conc?(r3dPhaseOf(b.o)>=10?r3dLate.mat.plate:r3dLate.mat.conc):new THREE.MeshLambertMaterial({color:late?'#8a8680':'#7d7468'});
+ const mesh=new THREE.Mesh(new THREE.BoxGeometry(Math.max(.7,(b.w||1)*.98),.28,Math.max(.7,(b.h||1)*.98)),mat);mesh.position.y=-.1;mesh.castShadow=true;mesh.receiveShadow=true;return mesh}
 function r3dBuildWalls(){if(r3dWalls){r3dSc.remove(r3dWalls);r3dWalls.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()})}
  if(r3dFound){r3dSc.remove(r3dFound);r3dFound.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()})}
  r3dWalls=new THREE.Group();r3dFound=new THREE.Group();
@@ -294,20 +296,20 @@ function r3dSyncEnts(){const live=new Set();const showAll=!running;const t=r3dCl
   if(!showAll&&b.o!==0&&explored&&!explored[(b.y+(b.h>>1))*W+b.x+(b.w>>1)])continue;
   const late=typeof r3dLateAge==='function'&&r3dLateAge(b.o);const model=!late&&typeof r3dBldModelFor==='function'?r3dBldModelFor(b):null;
   if(!late&&model&&typeof r3dGlb!=='undefined'&&r3dGlb.ready<2&&!r3dGlb.cache.has(model))continue;
-  live.add(b.id);const e=r3dEnsureEnt(b.id,'b3'+b.type+b.o+(late?'L':'')+(model||''),()=>{const g=new THREE.Group();const body=(!late&&model&&r3dGlbClone(model,b.o))||r3dMakeBuilding(b);g.add(body);g.add(r3dPlinth(b));g.add(r3dContact(b.w,b.h));return g});
+  live.add(b.id);const e=r3dEnsureEnt(b.id,'b3'+b.type+b.o+(late?'L':'')+(model||''),()=>{const g=new THREE.Group();const body=(!late&&model&&r3dGlbClone(model,b.o))||r3dMakeBuilding(b);g.add(body);g.add(r3dPlinth(b));g.add(r3dContact(b.w,b.h));if(b.o>=0&&typeof r3dTeamRing==='function')g.add(r3dTeamRing(b.o,Math.max(b.w,b.h)*.52));return g});
   const x=b.x+b.w/2,z=b.y+b.h/2,y=r3dFootY(b);const sc=b.built<1?.45+.55*b.built:1;
   e.mesh.position.set(x,y,z);e.mesh.rotation.set(0,0,0);e.mesh.scale.set(sc,sc,sc);e.mesh.visible=true}
  for(const u of units){if(u.gar||u.dead)continue;if(!showAll&&u.o!==0&&vis&&!vis[(u.y|0)*W+(u.x|0)])continue;if(typeof camoOn==='function'&&camoOn(u)&&isEnemy(0,u.o)&&!(S&&S.spectate))continue;
   const modern=typeof r3dModernUnit==='function'&&r3dModernUnit(u);const model=!modern&&typeof r3dUnitModel==='function'?r3dUnitModel(u):null;
   if(!modern&&model&&typeof r3dGlb!=='undefined'&&r3dGlb.ready<2&&!r3dGlb.cache.has(model))continue;
-  live.add(u.id);const e=r3dEnsureEnt(u.id,'u3'+u.type+u.o+(modern?'M':'')+(model||''),()=>{const g=new THREE.Group();g.add((!modern&&model&&r3dGlbClone(model,u.o))||r3dMakeUnit(u));if(!(u.nav||U[u.type].tag==='shp'))g.add(r3dContact(.7,.7));return g});
+  live.add(u.id);const e=r3dEnsureEnt(u.id,'u3'+u.type+u.o+(modern?'M':'')+(model||''),()=>{const g=new THREE.Group();const imported=!modern&&model&&r3dGlbClone(model,u.o);const body=imported||r3dMakeUnit(u);if(imported){const bs=typeof r3dBodyScale==='function'?r3dBodyScale('u',u):1;body.scale.setScalar(bs)}g.add(body);if(!(u.nav||U[u.type].tag==='shp')){g.add(r3dContact(.42,.42));if(u.o>=0&&typeof r3dTeamRing==='function')g.add(r3dTeamRing(u.o,.28))}return g});
   const water=u.nav||U[u.type].tag==='shp';const bob=water?(Math.sin(t*2.2+u.id)*.045):(u.mv?Math.sin(t*10+u.id)*.03:0);
   const y=(water?R3D_SEA+.02:r3dHeightAt(u.x,u.y))+(u.air||U[u.type].air?(u.alt==null?3.2:2.2+u.alt*2):0)+bob;
   e.mesh.position.set(u.x,y,u.y);e.mesh.rotation.set(0,r3dFaceYaw(u,u.face<0?Math.PI:0),0);e.mesh.visible=true}
  for(const a of animals){if(a.dead)continue;if(!showAll&&vis&&!vis[(a.y|0)*W+(a.x|0)]&&!(a.carc&&explored&&explored[(a.y|0)*W+(a.x|0)]))continue;
   const model=typeof r3dAnimModel==='function'?r3dAnimModel(a):null;
   if(model&&typeof r3dGlb!=='undefined'&&r3dGlb.ready<2&&!r3dGlb.cache.has(model))continue;
-  live.add(a.id);const e=r3dEnsureEnt(a.id,'a3'+a.type+(model||''),()=>{const g=new THREE.Group();g.add((model&&r3dGlbClone(model))||r3dMakeAnimal(a));g.add(r3dContact(.6,.6));return g});
+  live.add(a.id);const e=r3dEnsureEnt(a.id,'a3'+a.type+(model||''),()=>{const g=new THREE.Group();const body=(model&&r3dGlbClone(model))||r3dMakeAnimal(a);const bs=typeof r3dBodyScale==='function'?r3dBodyScale('a',a):1;body.scale.setScalar(bs);g.add(body);g.add(r3dContact(.36,.36));return g});
   e.mesh.position.set(a.x,r3dHeightAt(a.x,a.y),a.y);e.mesh.rotation.set(a.carc?Math.PI/2:0,r3dFaceYaw(a,0),0);e.mesh.visible=true}
  for(const [id,e] of r3dEnt){if(!live.has(id)){r3dSc.remove(e.mesh);r3dEnt.delete(id)}}}
 

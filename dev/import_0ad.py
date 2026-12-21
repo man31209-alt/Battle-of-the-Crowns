@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Download 0 A.D. CC-BY-SA art and write normalized GLBs for the 3D renderer."""
-import json, math, os, struct, subprocess, urllib.request, xml.etree.ElementTree as ET
+import json, math, os, struct, subprocess, sys, urllib.request, xml.etree.ElementTree as ET
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "art", "models")
@@ -157,15 +157,24 @@ def parse_dae(path):
                 off = int(inp.get("offset") or 0)
                 stride = max(stride, off + 1)
                 inputs.append((inp.get("semantic"), (inp.get("source") or "")[1:], off, inp.get("set")))
-            p = prim.find("c:p", NS)
-            if p is None or not p.text:
-                continue
-            idx = [int(v) for v in p.text.split()]
+            if tag == "polygons":
+                faces = [p.text.split() for p in prim.findall("c:p", NS) if p.text]
+                if not faces:
+                    continue
+                idx = [int(v) for face in faces for v in face]
+            else:
+                p = prim.find("c:p", NS)
+                if p is None or not p.text:
+                    continue
+                idx = [int(v) for v in p.text.split()]
+                faces = None
             if tag == "triangles":
                 counts = [3] * (len(idx) // (stride * 3))
             elif tag == "polylist":
                 vc = prim.find("c:vcount", NS)
                 counts = [int(v) for v in (vc.text.split() if vc is not None and vc.text else [])]
+            elif tag == "polygons":
+                counts = [len(face) // stride for face in faces]
             else:
                 continue
             pos_src = nrm_src = uv_src = None
@@ -220,6 +229,13 @@ def parse_dae(path):
             walk(node, mat_id())
     return {"up": up, "geoms": geoms, "nodes": nodes}
 
+SKIP_VARIANT = ("upgrad", "construct", "foundation", "scaffold", "ruin", "death", "destruct", "rubble", "garrisoned")
+SKIP_PROP = ("scaffold", "scaf_", "construction/", "foundation", "/ruin", "rubble", "garrison_flag")
+
+def variant_finished(variant):
+    name = (variant.get("name") or "").lower()
+    return not any(s in name for s in SKIP_VARIANT)
+
 def actor_texture_and_props(root, depth=0):
     mesh, tex, props = None, None, []
     if depth > 4:
@@ -227,8 +243,11 @@ def actor_texture_and_props(root, depth=0):
     for group in root.findall("group"):
         variants = group.findall("variant")
         chosen = None
+        # Prefer the finished idle look. The first variant with props is often "upgrading",
+        # which hangs construction scaffolding on an otherwise complete building.
         for variant in variants:
-            if variant.find("mesh") is not None or variant.find("textures") is not None or variant.find("props") is not None or variant.get("file"):
+            has = variant.find("mesh") is not None or variant.find("textures") is not None or variant.find("props") is not None or variant.get("file")
+            if has and variant_finished(variant):
                 chosen = variant
                 break
         if chosen is None:
@@ -278,6 +297,9 @@ def actor_parts(actor_path, parent_m=None, inherited_tex=None, depth=0):
     aliases = {"rider": "prop_rider", "head": "head", "weapon_R": "weapon_R", "shield": "shield"}
     for actor, attach in props:
         if not actor or "decal" in actor or actor.startswith("particle/") or "smoke" in actor or "blood" in actor:
+            continue
+        low = actor.lower()
+        if any(s in low for s in SKIP_PROP):
             continue
         key = aliases.get(attach, attach)
         local_m = nodes.get(attach) or nodes.get(key) or nodes.get("prop_" + attach) or nodes.get("prop-" + attach) or mat_id()
@@ -615,12 +637,15 @@ def expand_jobs():
 
 def main():
     expand_jobs()
+    only = set(sys.argv[1:])
     # drop old generated leaf cards; imported trees carry their own textures
     for old in ("leaf_oak.png", "leaf_pine.png"):
         p = os.path.join(OUT, old)
         if os.path.exists(p):
             os.remove(p)
     for name, actor, kind, target in JOBS:
+        if only and name not in only:
+            continue
         print("import", name, actor, flush=True)
         try:
             groups = build_model(actor)
@@ -637,8 +662,7 @@ def main():
             if name == "sheep":
                 flip_y(groups)
         normalize(groups, kind, target)
-        if kind in ("foot", "unit", "ship") and name != "fish":
-            add_banner(groups)
+        # Team colour is a ground ring in the renderer, not a floating cloth plate.
         textures = {}
         for key in list(groups):
             if key in ("team", "_none"):

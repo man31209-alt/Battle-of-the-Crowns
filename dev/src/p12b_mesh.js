@@ -23,7 +23,7 @@ function r3dCone(mat,r,h,x,y,z,seg){return r3dMesh(r3dGeo('cone'+(seg||8),()=>ne
 function r3dSph(mat,r,x,y,z){return r3dMesh(r3dGeo('sph',()=>new THREE.SphereGeometry(1,8,6)),mat,x,y,z,r,r,r)}
 
 function r3dRoof(g,mat,w,d,y,h){const roof=r3dMesh(r3dGeo('roof',()=>new THREE.ConeGeometry(1,1,4)),mat,0,y+h/2,0,w*.72,h,d*.72);roof.rotation.y=Math.PI/4;g.add(roof);return roof}
-function r3dBanner(g,o,x,y,z){const pole=r3dCyl(r3dM.timber,.03,.03,.9,x,y+.45,z,6);g.add(pole);const flag=r3dBox(r3dM.team[o]||r3dM.team[0],.42,.26,.03,x+.22,y+.72,z);g.add(flag)}
+function r3dBanner(g,o,x,y,z){/* team colour is a ground ring, drawn by the renderer */}
 function r3dBattlements(g,mat,w,d,y){const n=Math.max(3,Math.round(Math.max(w,d)*2.2));for(let i=0;i<n;i++){const t=i/n*Math.PI*2;const x=Math.cos(t)*w*.46,z=Math.sin(t)*d*.46;g.add(r3dBox(mat,.16,.18,.16,x,y+.09,z))}}
 
 function r3dMakeLate(b){r3dEnsureMats();const g=new THREE.Group();const d=B[b.type]||{w:2,h:2};const w=d.w||2,h=d.h||2;const o=b.o||0;const ph=typeof r3dPhaseOf==='function'?r3dPhaseOf(o):6;const space=ph>=10,modern=ph>=8;
