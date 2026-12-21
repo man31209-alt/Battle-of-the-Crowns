@@ -29,7 +29,47 @@ const std::vector<std::string>& baseMapTypes() {
   return T;
 }
 
+// MAP2 in p5b_maps2.js: the numbers and flags each add-on map sets (0 = not set).
+// Every add-on map sets amp, so it is always used.
+struct M2Def {
+  const char* name; const char* biome;
+  double rad, sep, thr, amp, rich;
+  bool sea, cliff, cut, cutN, ford, keepRock;
+};
+static const M2Def M2DEFS[] = {
+    {"delta", "temp", 0, 0, .64, .25, 0, false, false, false, false, false, false},
+    {"greatwall", "temp", 0, .26, .63, .35, 0, false, false, false, false, false, false},
+    {"crater", "temp", .41, 0, .66, 0, 0, false, false, false, false, false, false},
+    {"peninsula", "temp", .37, .28, .6, .3, 0, false, false, false, false, false, false},
+    {"plateau", "steppe", .37, 0, .74, .3, 0, false, false, false, false, false, false},
+    {"ringroad", "temp", .37, 0, .62, .4, 0, false, false, false, false, false, false},
+    {"archipelago", "temp", .34, .3, .6, .2, 0, true, false, false, false, false, false},
+    {"lagoon", "temp", .345, .3, .6, .25, 0, false, false, false, false, false, false},
+    {"twinrivers", "temp", 0, .26, .62, .3, 0, true, false, false, false, false, false},
+    {"oasis", "desert", .33, 0, .975, .5, 1.2, false, true, false, false, false, false},
+    {"ruins", "temp", .38, 0, .62, .3, 0, false, false, false, false, false, false},
+    {"valley", "temp", 0, .2, .64, .35, 0, false, false, true, true, false, false},
+    {"nomans", "temp", 0, .24, .66, .2, 0, false, false, false, false, false, false},
+    {"wetland", "temp", 0, 0, .66, 0, 0, false, false, false, false, false, false},
+    {"continents", "temp", 0, .22, .6, .4, 0, true, false, false, false, false, false},
+    {"maze", "temp", .36, 0, .72, 0, 0, false, false, false, false, false, false},
+};
+static const M2Def* m2Def(const std::string& t) {
+  for (auto& d : M2DEFS) if (t == d.name) return &d;
+  return nullptr;
+}
+
+const std::vector<std::string>& addonMapTypes() {
+  static const std::vector<std::string> T = [] {
+    std::vector<std::string> v;
+    for (auto& d : M2DEFS) v.push_back(d.name);
+    return v;
+  }();
+  return T;
+}
+
 static std::string biomeOf(const std::string& t) {
+  if (auto* d = m2Def(t)) return d->biome;
   if (t == "desert" || t == "canyon") return "desert";
   if (t == "nordic" || t == "frozen" || t == "alpine") return "snow";
   if (t == "steppe") return "steppe";
@@ -44,7 +84,8 @@ static double lookup(const M& m, const std::string& k, double dflt) {
 
 std::vector<Start> genMap(World& w, int32_t seed, const std::string& type, const std::string& size, int np,
                           const MapOptions& MO) {
-  bool known = false;
+  const M2Def* M2 = m2Def(type);
+  bool known = M2 != nullptr;
   for (auto& t : baseMapTypes()) known |= (t == type);
   if (!known) throw std::invalid_argument("map type not ported yet: " + type);
 
@@ -102,8 +143,227 @@ std::vector<Start> genMap(World& w, int32_t seed, const std::string& type, const
   };
   auto ridge = [&](double ax, double ay, double bx, double by, double wd) { TT = 4; river(ax, ay, bx, by, wd); TT = 1; };
 
+  // --- v133 add-on map helpers (p5b_maps2.js) and the state their steps keep on X ---
+  auto m2fill = [&](int t) { for (int i = 0; i < N; i++) ter[i] = (uint8_t)t; };
+  auto m2set = [&](double xd, double yd, int t, int c = 0) {
+    double xf = std::floor(xd), yf = std::floor(yd);
+    if (xf < 0 || yf < 0 || xf >= W || yf >= H) return;
+    int i = (int)yf * W + (int)xf;
+    ter[i] = (uint8_t)t; cliffM[i] = (uint8_t)(t == 4 ? c : 0);
+    if (t == 1 || t == 4) { resT[i] = 0; w.resA[i] = 0; w.block[i] = 0; }
+  };
+  struct Side { int side, j, n; };
+  auto m2side = [&](int k, int np_) {
+    int nAl = MO.allies;
+    auto side = [&](int i) { return nAl ? (i <= nAl ? 0 : 1) : i % 2; };
+    Side q{side(k), 0, 0};
+    for (int i = 0; i < np_; i++) if (side(i) == q.side) { if (i < k) q.j++; q.n++; }
+    return q;
+  };
+  auto m2spread = [](const Side& q, double a, double b) { return q.n == 1 ? .5 : a + (b - a) * q.j / (q.n - 1); };
+  auto m2clearTrees = [&](auto f) {
+    for (int y = 1; y < H - 1; y++)
+      for (int x = 1; x < W - 1; x++) { int i = y * W + x; if (resT[i] == 1 && f(x, y)) w.clearRes(i); }
+  };
+  double xPa = 0, xR0 = 0; int xAx = 0;           // X.pa, X.R0, X.ax
+  std::vector<double> xRamps;                       // X.ramps
+  std::vector<std::array<double, 2>> xGaps, xOa;    // X.gaps, X.oa
+  int xCity[3] = {0, 0, 0};                         // X.city
+  std::vector<std::array<int, 2>> xBlocks;          // X.blocks
+  int mzCell = 0, mzN = 0, mzO = 0;                 // X.mz
+  std::vector<uint8_t> mzR, mzD;
+  // m2ring: a ring of cliff round the middle with ramps through it
+  auto m2ring = [&](double R0, const std::vector<double>& ramps, double wid) {
+    for (int y = 0; y < H; y++)
+      for (int x = 0; x < W; x++) {
+        double dx = x + .5 - C, dy = y + .5 - C, r = jsHypot(dx, dy) + (n1(x / 5.0, y / 5.0) - .5) * 1.6;
+        if (r < R0 || r > R0 + 2.4) continue;
+        double a = std::atan2(dy, dx);
+        bool open = false;
+        for (double ra : ramps) {
+          double d = std::fmod(std::fabs(a - ra), 6.2832);
+          if (d > 3.1416) d = 6.2832 - d;
+          if (d * R0 < wid) { open = true; break; }
+        }
+        if (open) { if (ter[y * W + x] == 4) m2set(x, y, 0); }
+        else m2set(x, y, 4, 1);
+      }
+    xRamps = ramps; xR0 = R0;
+  };
+  // m2rampClear: open ground round the ramps of a cliff ring
+  auto m2rampClear = [&]() {
+    m2clearTrees([&](int x, int y) {
+      double dx = x + .5 - C, dy = y + .5 - C, r = jsHypot(dx, dy);
+      if (std::fabs(r - xR0 - 1) > 7) return false;
+      double a = std::atan2(dy, dx);
+      for (double ra : xRamps) {
+        double d = std::fmod(std::fabs(a - ra), 6.2832);
+        if (d > 3.1416) d = 6.2832 - d;
+        if (d * xR0 < 3.4) return true;
+      }
+      return false;
+    });
+  };
+
   // --- the land itself, map by map ---
-  if (type == "rivers") {
+  // MAP2[type].ter(X). Crater and Plateau have no ter step, so like a base map they
+  // fall through to the chain below and get the default ponds.
+  if (M2 && type != "crater" && type != "plateau") {
+    if (type == "delta") {
+      for (int y = 0; y < H; y++)
+        for (int x = 0; x < W; x++)
+          if (y > H * (.86 + (n1(x / 9.0, y / 9.0) - .5) * .07)) ter[y * W + x] = 1;
+      double ax = W * (.42 + rnd() * .16), ay = H * .3;
+      double sx = ax + (rnd() - .5) * W * .1;
+      river(sx, -2, ax, ay, 2.3);
+      int n = W > 200 ? 5 : 4;
+      for (int k = 0; k < n; k++) river(ax, ay, W * (.08 + .84 * (k + .5) / n), H * .9, 1.7);
+    } else if (type == "greatwall") {
+      double y0 = H * (.47 + rnd() * .06); double sl = (rnd() - .5) * .1; double ph = rnd() * 9;
+      auto wy = [&](double x) { return y0 + (x - C) * sl + std::sin(x / 11 + ph) * 2.5; };
+      for (int x = 0; x < W; x++) { double y = wy(x); m2set(x, y, 4, 2); m2set(x, y + 1, 4, 2); }
+      int n = 3 + (W > 200 ? 1 : 0) + (W > 260 ? 1 : 0);
+      for (int k = 0; k < n; k++) {
+        double gx = jsRound(W * (k + .5) / n + (rnd() - .5) * W * .06);
+        xGaps.push_back({gx, wy(gx)});
+        for (double x = gx - 2; x <= gx + 2; x++) {
+          double y = wy(x);
+          for (int d = -2; d <= 3; d++) {
+            double idx = std::floor(y + d) * W + x;  // a typed array read out of range is undefined
+            if (idx >= 0 && idx < N && ter[(size_t)idx] == 4) m2set(x, y + d, 0);
+          }
+        }
+      }
+    } else if (type == "peninsula") {
+      m2fill(1);
+      blobT(C, C, W * .17, 5, 0);
+      xPa = rnd() * 6.283;
+      for (int k = 0; k < np; k++) {
+        double a = xPa + (double)k / np * 6.2832;
+        for (double t = .1; t <= .37; t += .008) {
+          double hw = t < .2 ? W * .06 : t < .27 ? std::max(5.5, W * .03) : t < .31 ? W * .05 : W * .1;
+          blobT(C + std::cos(a) * t * W, C + std::sin(a) * t * W, hw, 2, 0);
+        }
+      }
+    } else if (type == "ringroad") {
+      blobT(C, C, W * .2, 6, 4);
+    } else if (type == "archipelago") {
+      m2fill(1);
+      xPa = rnd() * 6.283;
+      for (int k = 0; k < np; k++) {
+        double a = xPa + (double)k / np * 6.2832;
+        blobT(C + std::cos(a) * W * .34, C + std::sin(a) * W * .34, 18.5, 3, 0);
+      }
+      int n = (int)jsRound(W * W / 640.0);
+      for (int k = 0; k < n; k++) { double x = W * (.06 + rnd() * .88); double y = H * (.06 + rnd() * .88); double r = 4 + rnd() * 4.5; blobT(x, y, r, 3, 0); }
+    } else if (type == "lagoon") {
+      for (int y = 0; y < H; y++)
+        for (int x = 0; x < W; x++) {
+          double r = jsHypot(x + .5 - C, y + .5 - C) / W + (n1(x / 8.0, y / 8.0) - .5) * .05;
+          if (r < .25 || r > .44) ter[y * W + x] = 1;
+        }
+      blobT(C, C, W * .065, 3, 0);
+      xPa = rnd() * 6.283;
+      for (int j : {0, std::max(1, np >> 1)}) {
+        double a = xPa + (double)j / np * 6.2832;
+        for (double t = .2; t <= .5; t += .004)
+          for (int d = -1; d <= 1; d++) {
+            double xf = std::floor(C + std::cos(a) * t * W - std::sin(a) * d), yf = std::floor(C + std::sin(a) * t * W + std::cos(a) * d);
+            if (xf >= 0 && yf >= 0 && xf < W && yf < H) { int i = (int)yf * W + (int)xf; if (ter[i] != 1) ter[i] = 2; }
+          }
+      }
+    } else if (type == "twinrivers") {
+      for (double f : {.37, .63}) {
+        double y0 = H * f, ph = rnd() * 9;
+        for (double x = -3; x < W + 3; x += .5) blobW(x, y0 + std::sin(x / 17 + ph) * W * .025, 2.7, 1);
+      }
+    } else if (type == "oasis") {
+      xPa = rnd() * 6.283;
+      auto add = [&](double x, double y) { blobW(x, y, 2.7, 2); xOa.push_back({x, y}); };
+      for (int k = 0; k < np; k++) {
+        double a = xPa + (double)k / np * 6.2832;
+        add(C + std::cos(a) * (W * .33 + 13), C + std::sin(a) * (W * .33 + 13));
+        double b = a + 3.1416 / np;
+        add(C + std::cos(b) * W * .36, C + std::sin(b) * W * .36);
+        add(C + std::cos(b) * W * .17, C + std::sin(b) * W * .17);
+      }
+      add(C, C);
+    } else if (type == "ruins") {
+      int cs = (int)jsRound(W * .16), st = 9, x0 = (int)jsRound(C - cs), nb = (int)std::floor(2.0 * cs / st);
+      xCity[0] = x0; xCity[1] = x0; xCity[2] = nb * st;
+      for (int by = 0; by < nb; by++)
+        for (int bx = 0; bx < nb; bx++) {
+          double mid = (nb - 1) / 2.0;
+          if (std::fabs(bx - mid) < 1.1 && std::fabs(by - mid) < 1.1) continue;
+          int px = x0 + bx * st + 1, py = x0 + by * st + 1;
+          xBlocks.push_back({px, py});
+          for (int k = 0; k < 6; k++) {
+            const int pr[4][2] = {{px + k, py}, {px + k, py + 5}, {px, py + k}, {px + 5, py + k}};
+            for (auto& p : pr) if (rnd() < .7) m2set(p[0], p[1], 4, 2);
+          }
+          int side = (int)(rnd() * 4); int d = 1 + (int)(rnd() * 4);
+          int dq0 = side == 0 ? px + d : side == 1 ? px + d : side == 2 ? px : px + 5;
+          int dq1 = side == 0 ? py : side == 1 ? py + 5 : side == 2 ? py + d : py + d;
+          m2set(dq0, dq1, 0);
+        }
+    } else if (type == "valley") {
+      for (int y = 0; y < H; y++)
+        for (int x = 0; x < W; x++) {
+          double d = std::fabs(y + .5 - C) + (n1(x / 10.0, 3.7) - .5) * W * .07;
+          if (d > W * .2) m2set(x, y, 4, 0);
+        }
+    } else if (type == "nomans") {
+      int n = (int)jsRound(W * W / 300.0);
+      for (int k = 0; k < n; k++) { double x = W * (.4 + rnd() * .2); double y = H * (.04 + rnd() * .92); double r = .9 + rnd() * 1.1; blobT(x, y, r, 1, 2); }
+    } else if (type == "wetland") {
+      for (int k = 0; k < (int)jsRound(W * W / 430.0); k++) { double x = W * (.05 + rnd() * .9); double y = H * (.05 + rnd() * .9); double r = 2 + rnd() * 4.5; blobT(x, y, r, 3, 2); }
+      for (int k = 0; k < (int)jsRound(W * W / 2600.0); k++) { double x = W * (.1 + rnd() * .8); double y = H * (.1 + rnd() * .8); double r = 2 + rnd() * 2.5; blobW(x, y, r, 3); }
+    } else if (type == "continents") {
+      m2fill(1);
+      xAx = rnd() < .5 ? 0 : 1;
+      for (double u : {.24, .76})
+        for (double v : {.2, .5, .8}) {
+          double a = W * (u + (rnd() - .5) * .03), b = H * v;
+          if (xAx) blobT(b, a, W * .2, 8, 0); else blobT(a, b, W * .2, 8, 0);
+        }
+      for (int y = 0; y < H; y++)
+        for (int x = 0; x < W; x++) { int m = xAx ? y : x; if (std::fabs(m + .5 - W / 2.0) < W * .045) ter[y * W + x] = 1; }
+    } else if (type == "maze") {
+      const int cell = 14, n = (W - 8) / cell, o = (W - n * cell) / 2;  // W-8 and W-n*cell are positive: floor == integer division
+      mzCell = cell; mzN = n; mzO = o;
+      std::vector<uint8_t> seen(n * n, 0), R(n * n, 0), D(n * n, 0);
+      int s0 = (int)(rnd() * n); int s1 = (int)(rnd() * n);
+      std::vector<int> stack{s0 + s1 * n};
+      seen[stack[0]] = 1;
+      while (!stack.empty()) {
+        int c = stack.back(), cx = c % n, cy = c / n;
+        std::vector<int> opt;
+        if (cx > 0 && !seen[c - 1]) opt.push_back(0);
+        if (cx < n - 1 && !seen[c + 1]) opt.push_back(1);
+        if (cy > 0 && !seen[c - n]) opt.push_back(2);
+        if (cy < n - 1 && !seen[c + n]) opt.push_back(3);
+        if (opt.empty()) { stack.pop_back(); continue; }
+        int d = opt[(size_t)(rnd() * opt.size())];
+        if (d == 0) { R[c - 1] = 1; seen[c - 1] = 1; stack.push_back(c - 1); }
+        else if (d == 1) { R[c] = 1; seen[c + 1] = 1; stack.push_back(c + 1); }
+        else if (d == 2) { D[c - n] = 1; seen[c - n] = 1; stack.push_back(c - n); }
+        else { D[c] = 1; seen[c + n] = 1; stack.push_back(c + n); }
+      }
+      for (int c = 0; c < n * n; c++) { if (rnd() < .22) R[c] = 1; if (rnd() < .22) D[c] = 1; }
+      for (int cy = 0; cy < n; cy++)
+        for (int cx = 0; cx < n; cx++) {
+          int c = cy * n + cx, x0 = o + cx * cell, y0 = o + cy * cell;
+          if (cx < n - 1)
+            for (int k = 0; k < cell; k++) { if (R[c] && k >= 4 && k < 10) continue; m2set(x0 + cell - 1, y0 + k, 4, 2); m2set(x0 + cell, y0 + k, 4, 2); }
+          if (cy < n - 1)
+            for (int k = 0; k < cell; k++) { if (D[c] && k >= 4 && k < 10) continue; m2set(x0 + k, y0 + cell - 1, 4, 2); m2set(x0 + k, y0 + cell, 4, 2); }
+        }
+      mzR = R; mzD = D;
+      for (int y = 0; y < H; y++)
+        for (int x = 0; x < W; x++)
+          if (jsHypot(x + .5 - C, y + .5 - C) < W * .1 && ter[y * W + x] == 4) m2set(x, y, 0);
+    }
+  } else if (type == "rivers") {
     if (np <= 2 || rnd() < .5) {
       bool a = rnd() < .5;
       if (a) { double y0 = W * (.3 + rnd() * .4); double y1 = W * (.3 + rnd() * .4); river(-2, y0, W + 2, y1, 2.2); }
@@ -162,7 +422,7 @@ std::vector<Start> genMap(World& w, int32_t seed, const std::string& type, const
     int n = type == "highlands" ? 2 : (int)jsRound(W * W / 3000.0);
     for (int k = 0; k < n; k++) { double x = W * (.12 + rnd() * .76); double y = H * (.12 + rnd() * .76); double r = 2.5 + rnd() * 2.5; blobW(x, y, r, 3); }
   }
-  if (WS > 1 && type != "islands" && type != "fourcorners")
+  if (WS > 1 && !(M2 && M2->sea) && type != "islands" && type != "fourcorners")
     for (int k = 0; k < (int)jsRound(W * W / 3500.0); k++) {
       double px = W * (.1 + rnd() * .8), py = H * (.1 + rnd() * .8);
       if (type == "volcano" && jsHypot(px - C, py - C) < W * .055 + 7) continue;
@@ -173,7 +433,26 @@ std::vector<Start> genMap(World& w, int32_t seed, const std::string& type, const
   // --- start positions spread around the map, nudged onto dry land ---
   std::vector<Start> starts;
   double off = rnd() * 6.28;
-  double rad = W * (type == "alpine" ? .28 : type == "mediterranean" ? .36 : np <= 2 ? .34 : .33);
+  double rad = W * (M2 && M2->rad ? M2->rad : (type == "alpine" ? .28 : type == "mediterranean" ? .36 : np <= 2 ? .34 : .33));
+  const double sep = M2 && M2->sep ? M2->sep : .3;
+  // MAP2[type].want(k,np,X): where town k would like to be
+  auto want = [&](int k, bool& has) -> std::array<double, 2> {
+    has = true;
+    if (type == "greatwall") { Side q = m2side(k, np); return {W * m2spread(q, .24, .76), H * (q.side ? .8 : .2)}; }
+    if (type == "peninsula") { double a = xPa + (double)k / np * 6.2832; return {C + std::cos(a) * W * .37, C + std::sin(a) * W * .37}; }
+    if (type == "archipelago") { double a = xPa + (double)k / np * 6.2832; return {C + std::cos(a) * W * .34, C + std::sin(a) * W * .34}; }
+    if (type == "lagoon") { double a = xPa + (k + .5) / np * 6.2832; return {C + std::cos(a) * W * .345, C + std::sin(a) * W * .345}; }
+    if (type == "twinrivers") { Side q = m2side(k, np); return {W * m2spread(q, .24, .76), H * (q.side ? .85 : .15)}; }
+    if (type == "oasis") { double a = xPa + (double)k / np * 6.2832; return {C + std::cos(a) * W * .33, C + std::sin(a) * W * .33}; }
+    if (type == "valley") return {W * (np == 1 ? .5 : .13 + .74 * k / (np - 1)), C};
+    if (type == "nomans") { Side q = m2side(k, np); return {W * (q.side ? .84 : .16), H * m2spread(q, .22, .78)}; }
+    if (type == "continents") {
+      Side q = m2side(k, np); double u = q.side ? .76 : .24, v = m2spread(q, .24, .76);
+      return xAx ? std::array<double, 2>{W * v, H * u} : std::array<double, 2>{W * u, H * v};
+    }
+    has = false;
+    return {0, 0};
+  };
   if (type == "fourcorners") {
     std::vector<int> ord = np == 2 ? std::vector<int>{0, 1} : std::vector<int>{0, 2, 1, 3};
     for (int k = 0; k < np; k++) { auto& c = FC[ord[k]]; starts.push_back({(int)jsRound(W * c[0] - 2), (int)jsRound(H * c[1] - 2)}); }
@@ -181,6 +460,7 @@ std::vector<Start> genMap(World& w, int32_t seed, const std::string& type, const
     for (int k = 0; k < np; k++) {
       double a = off + (double)k / np * M_PI * 2;
       double bx = C + std::cos(a) * rad - 2, by = C + std::sin(a) * rad - 2;
+      if (M2) { bool has; auto q = want(k, has); if (has) { bx = q[0] - 2; by = q[1] - 2; } }
       bool have = false; Start best{0, 0}; double bs = 1e9;
       for (int r = 0; r < W * .3 && !have; r += 1)
         for (int j = 0; j < 24; j++) {
@@ -193,7 +473,7 @@ std::vector<Start> genMap(World& w, int32_t seed, const std::string& type, const
               if (xx < 0 || yy < 0 || xx >= W || yy >= H || ter[yy * W + xx] == 1 || ter[yy * W + xx] == 4) { ok = false; break; }
           if (ok) {
             bool farEnough = true;
-            for (auto& s : starts) if (!(jsHypot(s[0] - x, s[1] - y) > W * .3)) { farEnough = false; break; }
+            for (auto& s : starts) if (!(jsHypot(s[0] - x, s[1] - y) > W * sep)) { farEnough = false; break; }
             if (farEnough) { double sc = r; if (sc < bs) { bs = sc; best = {x, y}; have = true; } }
           }
         }
@@ -225,6 +505,39 @@ std::vector<Start> genMap(World& w, int32_t seed, const std::string& type, const
     for (auto& s : starts) if (jsHypot(x - (s[0] + 2), y - (s[1] + 2)) < r) return true;
     return false;
   };
+  // MAP2[type].post(X): once the towns are known
+  if (type == "crater") {
+    double R0 = W * .27;
+    std::vector<double> ang;
+    for (auto& s : starts) ang.push_back(std::atan2(s[1] + 2 - C, s[0] + 2 - C));
+    size_t n = ang.size();
+    std::vector<double> srt = ang;
+    std::sort(srt.begin(), srt.end());
+    for (size_t k = 0; k < n; k++) { double a = srt[k], b = k + 1 < n ? srt[k + 1] : srt[0] + 6.2832; ang.push_back((a + b) / 2); }
+    if (n == 2) { ang.push_back(srt[0] + .9); ang.push_back(srt[1] + .9); }
+    m2ring(R0, ang, 3.2);
+  } else if (type == "plateau") {
+    int n = std::max(3, np);
+    std::vector<double> ang;
+    for (int k = 0; k < n; k++) ang.push_back(off + (k + .5) / n * 6.2832);
+    m2ring(W * .19, ang, 3.2);
+  } else if (type == "wetland") {
+    for (auto& s : starts)
+      for (int y = s[1] - 8; y <= s[1] + 12; y++)
+        for (int x = s[0] - 8; x <= s[0] + 12; x++) {
+          if (x < 1 || y < 1 || x >= W - 1 || y >= H - 1) continue;
+          int i = y * W + x;
+          if (ter[i] != 0 && jsHypot(x - s[0] - 2, y - s[1] - 2) < 10.5) ter[i] = 0;
+        }
+  } else if (type == "maze") {
+    for (auto& s : starts)
+      for (int y = s[1] - 11; y <= s[1] + 15; y++)
+        for (int x = s[0] - 11; x <= s[0] + 15; x++) {
+          if (x < 0 || y < 0 || x >= W || y >= H) continue;
+          int i = y * W + x;
+          if (ter[i] == 4 && cliffM[i] == 2 && jsHypot(x - s[0] - 2, y - s[1] - 2) < 13.5) m2set(x, y, 0);
+        }
+  }
 
   // --- height levels and cliffs ---
   {
@@ -232,7 +545,7 @@ std::vector<Start> genMap(World& w, int32_t seed, const std::string& type, const
         {"mainland", .7}, {"desert", .65}, {"steppe", .6}, {"fortress", .6}, {"goldrush", .6}, {"volcano", .6}, {"jungle", .5},
         {"frozen", .5}, {"rivers", .55}, {"lakes", .55}, {"blackforest", .6}, {"nordic", .6}, {"coast", .45},
         {"mediterranean", .45}, {"islands", .35}, {"marsh", 0}};
-    double A = lookup(AMP, type, .5);
+    double A = M2 ? M2->amp : lookup(AMP, type, .5);
     Noise h1(seed + 101), h2(seed + 113);
     for (int y = 0; y < H; y++)
       for (int x = 0; x < W; x++) {
@@ -249,7 +562,7 @@ std::vector<Start> genMap(World& w, int32_t seed, const std::string& type, const
           if (ter[i] != 1 && ter[i] != 2 && ter[i] != 3 && jsHypot(x - s[0] - 2, y - s[1] - 2) < 11) elevL[i] = L;
         }
     }
-    if (type == "highlands" || type == "alpine" || type == "canyon" || type == "mountainpass" || type == "mainland" || type == "desert") {
+    if (type == "highlands" || type == "alpine" || type == "canyon" || type == "mountainpass" || type == "mainland" || type == "desert" || (M2 && M2->cliff)) {
       Noise cn(seed + 127);
       double lim = type == "mainland" || type == "desert" ? .66 : .56;
       for (int y = 2; y < H - 2; y++)
@@ -266,6 +579,15 @@ std::vector<Start> genMap(World& w, int32_t seed, const std::string& type, const
         }
     }
   }
+  // MAP2[type].elev(X)
+  if (type == "crater" || type == "plateau")
+    for (int y = 0; y < H; y++)
+      for (int x = 0; x < W; x++) {
+        int i = y * W + x;
+        if (ter[i] == 1 || ter[i] == 2 || ter[i] == 3) continue;
+        bool in = jsHypot(x + .5 - C, y + .5 - C) < xR0 + 1;
+        elevL[i] = type == "crater" ? (in ? 0 : 1) : (in ? 2 : std::min<uint8_t>(1, elevL[i]));
+      }
   if (type == "mountainpass") {
     std::vector<double> ang;
     for (auto& s : starts) ang.push_back(std::atan2(s[1] + 2 - C, s[0] + 2 - C));
@@ -288,7 +610,7 @@ std::vector<Start> genMap(World& w, int32_t seed, const std::string& type, const
   // --- forests ---
   static const std::map<std::string, double> THR = {{"highlands", .52}, {"desert", .86}, {"nordic", .57}, {"blackforest", .42},
       {"jungle", .36}, {"frozen", .6}, {"steppe", .8}, {"canyon", .9}, {"alpine", .56}, {"marsh", .6}, {"islands", .58}};
-  double thr = lookup(THR, type, .62) + (MO.mforest == "open" ? .09 : MO.mforest == "thick" ? -.09 : 0);
+  double thr = lookup(THR, type, M2 && M2->thr ? M2->thr : .62) + (MO.mforest == "open" ? .09 : MO.mforest == "thick" ? -.09 : 0);
   for (int y = 0; y < H; y++)
     for (int x = 0; x < W; x++) {
       int i = y * W + x;
@@ -348,7 +670,7 @@ std::vector<Start> genMap(World& w, int32_t seed, const std::string& type, const
     }
   };
   static const std::map<std::string, double> RICH = {{"desert", 1.4}, {"highlands", 1.2}, {"steppe", 1.5}, {"alpine", 1.3}, {"canyon", 1.3}};
-  double rich = lookup(RICH, type, 1) * (MO.mres == "sparse" ? .6 : MO.mres == "rich" ? 1.5 : 1);
+  double rich = lookup(RICH, type, M2 && M2->rich ? M2->rich : 1) * (MO.mres == "sparse" ? .6 : MO.mres == "rich" ? 1.5 : 1);
   for (auto& s : starts) { auto q = around(s, 14); blob(6, q[0], q[1], 5); }
   if (W >= 96) blob(6, W >> 1, (H >> 1) - 4, 6, 6);
   for (auto& s : starts) {
@@ -387,6 +709,125 @@ std::vector<Start> genMap(World& w, int32_t seed, const std::string& type, const
   scatter((int)jsRound(area / 3800.0), [&](int x, int y) { herd("boar", x, y, 1 + ri(2)); });
   if (type == "steppe")
     scatter((int)jsRound(area / 1200.0), [&](int x, int y) { std::string t = rnd() < .5 ? "sheep" : "deer"; herd(t, x, y, 4 + ri(4)); });
+
+  // MAP2[type].res(X): deposits and herds of the add-on maps
+  if (type == "delta") {
+    scatter((int)jsRound(W * H / 2600.0), [&](int x, int y) { int c = 5 + (int)(rnd() * 3); blob(4, x, y, c); });
+  } else if (type == "greatwall") {
+    m2clearTrees([&](int x, int y) {
+      for (auto& g : xGaps) if (std::fabs(x - g[0]) < 4 && std::fabs(y - g[1]) < 9) return true;
+      return false;
+    });
+  } else if (type == "crater" || type == "plateau") {
+    const double R = xR0;
+    if (type == "crater") m2clearTrees([&](int x, int y) { return jsHypot(x - C, y - C) < R + 5; });
+    m2rampClear();
+    blob(2, toInt32(C), toInt32(C), type == "crater" ? 34 : 20, 0);
+    const double r0 = type == "crater" ? .3 : .35, r1 = type == "crater" ? .55 : .5;
+    auto put = [&](int t, int n, int c) {
+      for (int k = 0; k < n; k++) {
+        double a = rnd() * 6.283, r = R * (r0 + rnd() * r1);
+        blob(t, jsRound(C + std::cos(a) * r), jsRound(C + std::sin(a) * r), c, 0);
+      }
+    };
+    if (type == "crater") {
+      put(2, 5, 12); put(3, 5, 11); put(6, 3, 6); put(4, 4, 7);
+      for (int k = 0; k < 4; k++) {
+        double a = rnd() * 6.283, r = R * (.3 + rnd() * .5);
+        herd("deer", C + std::cos(a) * r, C + std::sin(a) * r, 5);
+      }
+    } else {
+      put(2, 4, 12); put(3, 3, 11); put(6, 2, 6);
+    }
+  } else if (type == "peninsula") {
+    // a clear track down the spine of every finger
+    m2clearTrees([&](int x, int y) {
+      double dx = x + .5 - C, dy = y + .5 - C;
+      for (int k = 0; k < np; k++) {
+        double a = xPa + (double)k / np * 6.2832, t = dx * std::cos(a) + dy * std::sin(a), p = std::fabs(-dx * std::sin(a) + dy * std::cos(a));
+        if (t > 0 && t < W * .37 && p < 1.6) return true;
+      }
+      return false;
+    });
+    // and nothing at all may plug a neck
+    for (int y = 2; y < H - 2; y++)
+      for (int x = 2; x < W - 2; x++) {
+        int i = y * W + x;
+        if (!resT[i]) continue;
+        double dx = x + .5 - C, dy = y + .5 - C;
+        for (int k = 0; k < np; k++) {
+          double a = xPa + (double)k / np * 6.2832, t = dx * std::cos(a) + dy * std::sin(a), p = std::fabs(-dx * std::sin(a) + dy * std::cos(a));
+          if (t >= 0 && t < W * .3 && p < (t > W * .17 ? 2.6 : 1.6)) { w.clearRes(i); break; }
+        }
+      }
+    double a = xPa + 3.1416 / np;
+    blob(2, jsRound(C + std::cos(a) * 9), jsRound(C + std::sin(a) * 9), 26, 0);
+    blob(3, jsRound(C - std::cos(a) * 9), jsRound(C - std::sin(a) * 9), 14, 0);
+  } else if (type == "ringroad") {
+    m2clearTrees([&](int x, int y) { return std::fabs(jsHypot(x + .5 - C, y + .5 - C) - W * .2 - 9) < 1.6; });
+    double o = rnd() * 6.283;
+    for (int k = 0; k < 6; k++) {
+      double a = o + k / 6.0 * 6.2832, r = W * .2 + 5;
+      blob(k % 2 ? 3 : 2, jsRound(C + std::cos(a) * r), jsRound(C + std::sin(a) * r), 12, 3);
+    }
+  } else if (type == "archipelago") {
+    scatter((int)jsRound(W * H / 1000.0), [&](int x, int y) {
+      double r = rnd();
+      int t = r < .4 ? 2 : r < .7 ? 3 : r < .85 ? 4 : 6;
+      int c = 5 + (int)(rnd() * 4);
+      blob(t, x, y, c);
+    });
+  } else if (type == "lagoon") {
+    m2clearTrees([&](int x, int y) { return std::fabs(jsHypot(x + .5 - C, y + .5 - C) - W * .345) < 1.6; });
+    blob(2, toInt32(C), toInt32(C), 40, 0);
+  } else if (type == "twinrivers") {
+    int n = 5 + (int)jsRound(W / 50.0);
+    for (int k = 0; k < n; k++) {
+      double x = jsRound(W * (.08 + .84 * (k + rnd()) / n)); double y = jsRound(H * (.45 + rnd() * .1));
+      blob(k % 3 == 0 ? 3 : k % 3 == 1 ? 2 : 4, x, y, k % 3 == 2 ? 7 : 14, 0);
+    }
+    for (int k = 0; k < 3; k++) blob(6, jsRound(W * (.2 + .3 * k)), jsRound(H * .5), 6, 0);
+  } else if (type == "oasis") {
+    for (auto& oo : xOa) {
+      double ox = oo[0], oy = oo[1];
+      for (int y = (int)std::floor(oy - 8); y <= oy + 8; y++)
+        for (int x = (int)std::floor(ox - 8); x <= ox + 8; x++) {
+          if (x < 2 || y < 2 || x >= W - 2 || y >= H - 2) continue;
+          double d = jsHypot(x + .5 - ox, y + .5 - oy); int i = y * W + x;
+          if (d < 3.4 || d > 7.6 || (ter[i] != 0 && ter[i] != 3) || resT[i] || nearStart(x, y, 7) || rnd() > .5) continue;
+          w.setRes(x, y, 1);
+        }
+      blob(4, jsRound(ox + 5), jsRound(oy + 1), 6, 5);
+      herd("deer", ox - 5, oy + 4, 4);
+    }
+  } else if (type == "ruins") {
+    const int* c = xCity;
+    m2clearTrees([&](int x, int y) { return x >= c[0] - 2 && y >= c[1] - 2 && x < c[0] + c[2] + 2 && y < c[1] + c[2] + 2; });
+    blob(2, toInt32(C), toInt32(C), 30, 0);
+    for (auto& b : xBlocks)
+      if (rnd() < .5) {
+        int t = rnd() < .6 ? 2 : 3; int x = b[0] + 2 + (int)(rnd() * 2); int y = b[1] + 2 + (int)(rnd() * 2);
+        blob(t, x, y, 5, 0);
+      }
+  } else if (type == "nomans") {
+    m2clearTrees([&](int x, int) { return x > W * .36 && x < W * .64; });
+  } else if (type == "maze") {
+    const int cell = mzCell, n = mzN, o = mzO;
+    m2clearTrees([&](int x, int y) {
+      int a = (x - o + cell * 9) % cell, b = (y - o + cell * 9) % cell;
+      return a >= cell - 4 || a <= 2 || b >= cell - 4 || b <= 2;
+    });
+    blob(2, toInt32(C), toInt32(C), 30, 0);
+    for (int cy = 0; cy < n; cy++)
+      for (int cx = 0; cx < n; cx++) {
+        int c = cy * n + cx;
+        int open = (cx < n - 1 && mzR[c] ? 1 : 0) + (cx > 0 && mzR[c - 1] ? 1 : 0) + (cy < n - 1 && mzD[c] ? 1 : 0) + (cy > 0 && mzD[c - n] ? 1 : 0);
+        if (open != 1) continue;
+        int x = o + cx * cell + (cell >> 1), y = o + cy * cell + (cell >> 1);
+        if (nearStart(x, y, 16) || jsHypot(x - C, y - C) < W * .12) continue;
+        blob(rnd() < .6 ? 2 : 3, x, y, 9, 0);
+      }
+  }
 
   // m2topup (p5b_maps2.js): every town gets enough gold, stone, berries and wood nearby
   for (auto& s : starts) {
@@ -457,7 +898,7 @@ std::vector<Start> genMap(World& w, int32_t seed, const std::string& type, const
     scatter((int)jsRound(area / 2600.0), [&](int x, int y) { blob(3, x, y, 5 + ri(4)); });
 
   // trails cut through forest and rock from each town to the middle
-  if (type == "blackforest" || type == "jungle" || type == "mountainpass" || type == "canyon" || type == "alpine" ||
+  if ((M2 && M2->cut) || type == "blackforest" || type == "jungle" || type == "mountainpass" || type == "canyon" || type == "alpine" ||
       type == "highlands" || type == "mainland" || type == "desert") {
     auto cut = [&](double ax, double ay, double bx, double by, double wd) {
       double L = jsHypot(bx - ax, by - ay), ph = rnd() * 9;
@@ -469,8 +910,8 @@ std::vector<Start> genMap(World& w, int32_t seed, const std::string& type, const
           for (int x = (int)std::floor(px - wd); x <= px + wd; x++) {
             if (x < 1 || y < 1 || x >= W - 1 || y >= H - 1) continue;
             int i = y * W + x;
-            if (ter[i] == 4) ter[i] = 0;
-            if (type == "jungle" && ter[i] == 1) ter[i] = 2;
+            if (ter[i] == 4 && !(M2 && M2->keepRock)) ter[i] = 0;
+            if ((type == "jungle" || (M2 && M2->ford)) && ter[i] == 1) ter[i] = 2;
             if (resT[i] == 1) w.clearRes(i);
           }
       }
@@ -478,7 +919,7 @@ std::vector<Start> genMap(World& w, int32_t seed, const std::string& type, const
     for (auto& s : starts) cut(s[0] + 2, s[1] + 2, C, C, type == "blackforest" ? 1.6 : 1.3);
     for (size_t k = 0; k < starts.size(); k++) {
       auto& a = starts[k]; auto& b = starts[(k + 1) % starts.size()];
-      if (starts.size() > 1 && (type == "blackforest" || type == "alpine" || type == "jungle")) cut(a[0] + 2, a[1] + 2, b[0] + 2, b[1] + 2, 1.2);
+      if (starts.size() > 1 && (type == "blackforest" || type == "alpine" || type == "jungle" || (M2 && M2->cutN))) cut(a[0] + 2, a[1] + 2, b[0] + 2, b[1] + 2, 1.2);
     }
   }
   // fish in open water

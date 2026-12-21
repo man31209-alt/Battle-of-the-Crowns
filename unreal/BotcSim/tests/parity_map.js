@@ -8,6 +8,11 @@ const cases = [];
 let k = 0;
 for (const t of TYPES) for (const sz of ['s', 'm', 'l']) { const np = [2, 3, 4][k % 3]; cases.push([1000 + k * 7919, t, sz, np, '-', '-', '-']); k++; }
 for (const t of ['mainland', 'rivers', 'islands', 'jungle']) cases.push([424242 + k++, t, 'm', 4, 'wet', 'thick', 'rich'], [99 + k++, t, 's0', 2, 'dry', 'open', 'sparse']);
+/* the sixteen add-on maps of p5b_maps2.js (MAP2): all three sizes, 2–4 players, and some with the switches */
+const ADDON = ['delta','greatwall','crater','peninsula','plateau','ringroad','archipelago','lagoon','twinrivers','oasis','ruins','valley','nomans','wetland','continents','maze'];
+let q = 0;
+for (const t of ADDON) for (const sz of ['s', 'm', 'l']) { const np = [2, 3, 4][q % 3]; cases.push([5003 + q * 6151, t, sz, np, '-', '-', '-']); q++; }
+for (const t of ADDON) { const sw = [['wet', 'thick', 'rich'], ['dry', 'open', 'sparse'], ['wet', '-', 'sparse'], ['-', 'thick', 'rich']][q % 4]; cases.push([777 + q * 313, t, q % 2 ? 'm' : 's', 2 + (q % 3), ...sw]); q++; }
 (async () => {
   const b = await chromium.launch(); const pg = await b.newPage(); const errs = [];
   pg.on('pageerror', e => errs.push(String(e)));
@@ -16,7 +21,7 @@ for (const t of ['mainland', 'rivers', 'islands', 'jungle']) cases.push([424242 
   for (const c of cases) {
     const [seed, type, size, np, mw, mf, mr] = c;
     const js = await pg.evaluate(([seed, type, size, np, mw, mf, mr]) => __boc.X(`(()=>{
-      const o={};if('${mw}'!=='-')o.mwater='${mw}';if('${mf}'!=='-')o.mforest='${mf}';if('${mr}'!=='-')o.mres='${mr}';S.opts=o;
+      const o={};if('${mw}'!=='-')o.mwater='${mw}';if('${mf}'!=='-')o.mforest='${mf}';if('${mr}'!=='-')o.mres='${mr}';S.opts=o;S.allies=0;
       animals=[];ents=new Map();if(typeof overM!=='undefined')overM=null;
       const st=genMap(${seed},'${type}','${size}',${np});
       const L=a=>Array.from(a,v=>v.toString(36)).join('');

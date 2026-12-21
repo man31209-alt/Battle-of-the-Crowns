@@ -13,9 +13,15 @@ so one seed gives the same game in both.
 | Noise (`makeNoise`) | `p5_map.js` | `include/botc/Noise.h` | via maps |
 | JS number rules (`Math.round`, `Math.hypot`, `|0`) | — | `include/botc/JsMath.h` | via maps |
 | Map generator (`genMap`, `setRes`, `clearRes`, `m2topup`) for the 21 base maps | `p5_map.js`, `p5b_maps2.js` | `src/MapGen.cpp` | `tests/parity_map.js`: 71 maps (every base map, all three sizes, 2–4 players, the water/forest/resource switches) identical tile for tile, animals included |
+| The sixteen add-on maps (`MAP2`: delta, greatwall, crater, peninsula, plateau, ringroad, archipelago, lagoon, twinrivers, oasis, ruins, valley, nomans, wetland, continents, maze) with their helpers (`m2set`, `m2side`, `m2ring`, `m2rampClear`…) and hooks (`ter`, `want`, `post`, `elev`, `res`) | `p5b_maps2.js` | `src/MapGen.cpp` (`addonMapTypes()`) | `tests/parity_map.js`: 64 more maps (every add-on map, all three sizes, 2–4 players, and each once with the switches) identical; 135/135 in all |
 
-Not yet: the sixteen add-on maps (`MAP2` in `p5b_maps2.js`), custom maps, and
-everything after map making (units, paths, gathering, building, combat, ages, AI…).
+`m2side` splits the towns by `S.allies`; in C++ that is `MapOptions::allies`
+(default 0, which is what the test checks). The Plateau's longer range
+(`map2Start`, `uRng`) and No Man's Land's dug lines (`MAP2.nomans.start`) belong to
+game start and units, not map making, and are not ported yet.
+
+Not yet: custom maps, and everything after map making (units, paths, gathering,
+building, combat, ages, AI…).
 
 ## Build and test
 ```
