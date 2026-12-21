@@ -8,6 +8,16 @@ The browser game (`main`, live v136) and the branches below are untouched by thi
 - `Data/*.json`: every game data table exported from the running browser game (v137 branch): ages `PHASE`, civilisations `CIVS`, units `U` (all of them, including those added by later versions), buildings `B`, techs `TECH`, era rules (`ERA_NAME`, `ERA_TRAIN`, `ERA_CONV`, `ERA_BLD`, `ERA_ARR`, `TECH_OUT`), build tabs, resource rates and map sizes. Functions inside the tables are written as `"[fn]"`. Regenerate with the script in the last section.
 - `Data/glb_models.tsv`: the 159 `.glb` models (about 129 MB) on branch `cursor/threejs-3d-engine-e37d` (pull request 18). Most are converted from 0 A.D. (CC-BY-SA 3.0, Wildfire Games; see `ATTRIBUTION.md` on that branch). Unreal imports `.glb` directly (Interchange glTF importer). Anything built from them must keep the CC-BY-SA credit and share-alike terms.
 
+## Same rules and gameplay as the online game (Matthew, 21 Dec 2026)
+The Unreal version must play exactly like the browser game: same units, buildings, costs, ages, techs, AI, economy, campaigns, missions, space worlds and save/load. The browser game's source is the rulebook. The data tables are in `Data/`; the rules themselves are code in `dev/src/` and must be ported, not reinvented:
+- `p2_core.js` pay, refund, damage, kill, enemies, population, pathfinding (`findPath`).
+- `p3_units.js` gathering, hunting, farming, building, attacking; `p3b_navy.js` ships and transports.
+- `p4_bld.js` training, research, age-ups, era changes (`eraShift`, `trainList`).
+- `p6_ai.js`, `p6d_ai2.js`, `p6e_fort.js`, `p6c_ferry.js` the computer players.
+- `p5_map.js`, `p5b_maps2.js` map generation; `p11_main.js` the game loop, timers, save/load and victory checks.
+- `p10*.js` every later feature (see `CLAUDE.md` for the file-by-file list).
+Check each ported system against the browser game with the same seed (`?seed=N`) before moving on.
+
 ## Setting up the laptop (once)
 1. Install Unreal Engine (5.x) and create a new project, for example **BattleOfTheCrowns**, from the Top Down template (C++ or Blueprint).
 2. Edit > Plugins: enable **Model Context Protocol** and **All Toolsets**, restart the editor.
