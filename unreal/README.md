@@ -18,6 +18,12 @@ The Unreal version must play exactly like the browser game: same units, building
 - `p10*.js` every later feature (see `CLAUDE.md` for the file-by-file list).
 Check each ported system against the browser game with the same seed (`?seed=N`) before moving on.
 
+## C++ rules core (started 21 Dec 2026)
+`unreal/BotcSim/` holds the game rules as plain C++ that builds and is tested here, outside
+Unreal, against the browser game with the same seed. See `unreal/BotcSim/README.md` for
+what is ported and checked so far. On the laptop, add its `include/` and `src/` to the
+game module and keep fused multiply-add off (`/fp:precise`).
+
 ## Setting up the laptop (once)
 1. Install Unreal Engine (5.x) and create a new project, for example **BattleOfTheCrowns**, from the Top Down template (C++ or Blueprint).
 2. Edit > Plugins: enable **Model Context Protocol** and **All Toolsets**, restart the editor.
