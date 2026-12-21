@@ -1,0 +1,2341 @@
+{
+ "tc": {
+  "w": 4,
+  "h": 4,
+  "hp": 3000,
+  "cost": {
+   "wood": 300,
+   "stone": 300,
+   "gold": 200
+  },
+  "tm": 120,
+  "ph": 1,
+  "pop": 20,
+  "drop": [
+   "food",
+   "wood",
+   "stone",
+   "gold",
+   "iron",
+   "horse"
+  ],
+  "los": 10,
+  "arr": {
+   "n": 3,
+   "r": 7,
+   "a": 6
+  },
+  "train": [
+   "villager",
+   "spear",
+   "archer",
+   "wagon"
+  ],
+  "tech": [
+   "loom",
+   "treadmill",
+   "wheel",
+   "masonry",
+   "conscript",
+   "architecture",
+   "town",
+   "city",
+   "kingdom",
+   "renaissance",
+   "imperial",
+   "industrial",
+   "greatwar",
+   "worldwar",
+   "modern",
+   "robotic",
+   "royal",
+   "drill",
+   "hoardings",
+   "spikes"
+  ],
+  "gar": 20,
+  "terr": 16,
+  "d": "Center of your town. Trains villagers. Claims territory.",
+  "_n": "Town Center",
+  "n": "Town Center"
+ },
+ "well": {
+  "w": 1,
+  "h": 1,
+  "hp": 400,
+  "cost": {
+   "wood": 30,
+   "stone": 30
+  },
+  "tm": 10,
+  "ph": 0,
+  "los": 3,
+  "d": "Buildings within 7 tiles never catch fire, and fields nearby work 10% faster.",
+  "_n": "Well",
+  "n": "Well"
+ },
+ "house": {
+  "w": 2,
+  "h": 2,
+  "hp": 600,
+  "cost": {
+   "wood": 60
+  },
+  "tm": 16,
+  "ph": 0,
+  "pop": 10,
+  "los": 4,
+  "d": "+10 population.",
+  "_n": "House",
+  "n": "House"
+ },
+ "farmstead": {
+  "w": 2,
+  "h": 2,
+  "hp": 700,
+  "cost": {
+   "wood": 100
+  },
+  "tm": 20,
+  "ph": 0,
+  "drop": [
+   "food",
+   "horse"
+  ],
+  "los": 6,
+  "tech": [
+   "gather",
+   "collar",
+   "plow",
+   "crop",
+   "enclosure",
+   "reaper",
+   "fertilizer",
+   "tractors",
+   "greenrev"
+  ],
+  "d": "Drop off food. Farming upgrades.",
+  "_n": "Farmstead",
+  "n": "Farmstead"
+ },
+ "storehouse": {
+  "w": 2,
+  "h": 2,
+  "hp": 700,
+  "cost": {
+   "wood": 100
+  },
+  "tm": 20,
+  "ph": 0,
+  "drop": [
+   "wood",
+   "stone",
+   "gold",
+   "iron"
+  ],
+  "los": 6,
+  "tech": [
+   "axe",
+   "saw",
+   "stonem",
+   "goldm",
+   "goldm2",
+   "twoman",
+   "deepmine"
+  ],
+  "d": "Drop off wood, stone and gold. Gathering upgrades.",
+  "_n": "Storehouse",
+  "n": "Storehouse"
+ },
+ "field": {
+  "n": "Field",
+  "w": 3,
+  "h": 3,
+  "hp": 300,
+  "cost": {
+   "wood": 100
+  },
+  "tm": 14,
+  "ph": 0,
+  "los": 2,
+  "flat": 1,
+  "slots": 5,
+  "d": "Never runs out. Up to 5 farmers."
+ },
+ "corral": {
+  "w": 2,
+  "h": 2,
+  "hp": 500,
+  "cost": {
+   "wood": 100
+  },
+  "tm": 16,
+  "ph": 0,
+  "los": 4,
+  "train": [
+   "sheep"
+  ],
+  "d": "Raises sheep. Send up to 3 villagers here to herd and butcher for steady food, or train sheep to hunt.",
+  "_n": "Corral",
+  "n": "Corral"
+ },
+ "dock": {
+  "w": 2,
+  "h": 2,
+  "hp": 1000,
+  "cost": {
+   "wood": 150
+  },
+  "tm": 24,
+  "ph": 0,
+  "drop": [
+   "food",
+   "wood"
+  ],
+  "los": 7,
+  "train": [
+   "fishboat",
+   "merchant",
+   "cog",
+   "galley",
+   "torpboat",
+   "carrack",
+   "shipline",
+   "ironclad",
+   "dreadnought",
+   "submarine",
+   "destroyer",
+   "fireship",
+   "demoship",
+   "carrier",
+   "minesweeper",
+   "repairship",
+   "hover",
+   "minelayer",
+   "salvage"
+  ],
+  "tech": [
+   "nets",
+   "shipwright",
+   "carto",
+   "greekfire"
+  ],
+  "water": 1,
+  "any": 1,
+  "d": "Build on the shore. Fishing boats and warships.",
+  "_n": "Dock",
+  "n": "Dock"
+ },
+ "barracks": {
+  "n": "Barracks",
+  "w": 3,
+  "h": 3,
+  "hp": 1500,
+  "cost": {
+   "wood": 200
+  },
+  "tm": 30,
+  "ph": 0,
+  "los": 6,
+  "train": [
+   "spear",
+   "militia",
+   "champ",
+   "sapper"
+  ],
+  "tech": [
+   "t_pike",
+   "t_halberd",
+   "t_maa",
+   "t_long",
+   "ladders"
+  ],
+  "gar": 10,
+  "d": "Trains infantry."
+ },
+ "range": {
+  "w": 3,
+  "h": 3,
+  "hp": 1500,
+  "cost": {
+   "wood": 200
+  },
+  "tm": 30,
+  "ph": 0,
+  "los": 6,
+  "train": [
+   "archer",
+   "xbow",
+   "arquebus"
+  ],
+  "tech": [
+   "t_earcher",
+   "t_musket",
+   "t_rifle",
+   "t_infantry",
+   "t_assault",
+   "t_modinf",
+   "firearrow"
+  ],
+  "d": "Trains archers.",
+  "_n": "Archery Range",
+  "n": "Archery Range"
+ },
+ "stable": {
+  "w": 3,
+  "h": 3,
+  "hp": 1500,
+  "cost": {
+   "wood": 200
+  },
+  "tm": 30,
+  "ph": 0,
+  "los": 6,
+  "train": [
+   "scout",
+   "knight",
+   "dragoon",
+   "cuirassier",
+   "chariot",
+   "horsearcher",
+   "elephant"
+  ],
+  "tech": [
+   "t_lightcav",
+   "t_cavalier",
+   "t_paladin"
+  ],
+  "d": "Trains cavalry.",
+  "_n": "Stable",
+  "n": "Stable"
+ },
+ "sentry": {
+  "n": "Sentry Tower",
+  "w": 1,
+  "h": 1,
+  "hp": 500,
+  "cost": {
+   "wood": 100
+  },
+  "tm": 20,
+  "ph": 0,
+  "los": 10,
+  "arr": {
+   "n": 1,
+   "r": 6,
+   "a": 4
+  },
+  "gar": 3,
+  "d": "Cheap lookout tower.",
+  "out": 4
+ },
+ "outpost": {
+  "w": 1,
+  "h": 1,
+  "hp": 300,
+  "cost": {
+   "wood": 40
+  },
+  "tm": 10,
+  "ph": 0,
+  "los": 14,
+  "any": 1,
+  "d": "Sees far. Can be built outside your territory.",
+  "_n": "Outpost",
+  "n": "Outpost"
+ },
+ "road": {
+  "w": 1,
+  "h": 1,
+  "hp": 250,
+  "cost": {
+   "stone": 3
+  },
+  "tm": 3,
+  "ph": 0,
+  "los": 0,
+  "flat": 1,
+  "road": 1,
+  "any": 1,
+  "nocap": 1,
+  "d": "Drag it across a river and it becomes a bridge. Units move 35% faster on roads, and pick roads when finding their way. Drag to lay a road.",
+  "_n": "Stone Road",
+  "n": "Stone Road"
+ },
+ "pgate": {
+  "n": "Palisade Gate",
+  "w": 3,
+  "h": 1,
+  "hp": 1100,
+  "cost": {
+   "wood": 60
+  },
+  "tm": 14,
+  "ph": 0,
+  "los": 4,
+  "wall": 1,
+  "gate": 1,
+  "wood": 1,
+  "any": 1,
+  "nocap": 1,
+  "d": "A wide timber gatehouse, three wall pieces long, with one big door. Your units pass, enemies cannot. Place it across a palisade to swap three pieces out; it turns to match the wall.",
+  "out": 4
+ },
+ "station": {
+  "n": "Railway Station",
+  "w": 2,
+  "h": 2,
+  "hp": 1500,
+  "cost": {
+   "wood": 260,
+   "stone": 140
+  },
+  "tm": 36,
+  "ph": 6,
+  "los": 6,
+  "tq": "railways",
+  "gar": 16,
+  "train": [
+   "train",
+   "atrain",
+   "railgun"
+  ],
+  "station": 1,
+  "d": "Needs the Railways research. Build one beside your track, and a second farther down the line. Goods trains then run between them for gold, and soldiers sent inside can ride to any station on the line."
+ },
+ "rail": {
+  "n": "Railway",
+  "w": 1,
+  "h": 1,
+  "hp": 400,
+  "cost": {
+   "wood": 4,
+   "stone": 2
+  },
+  "tm": 4,
+  "ph": 6,
+  "los": 0,
+  "flat": 1,
+  "road": 1,
+  "any": 1,
+  "nocap": 1,
+  "tq": "railways",
+  "d": "Drag it across a river and it becomes a bridge. Needs the Railways research. Everything on the ground moves almost twice as fast along the track, and takes it when finding its way. Drag to lay a line."
+ },
+ "palisade": {
+  "n": "Palisade",
+  "w": 1,
+  "h": 1,
+  "hp": 350,
+  "cost": {
+   "wood": 3
+  },
+  "tm": 4,
+  "ph": 0,
+  "los": 2,
+  "wall": 1,
+  "any": 1,
+  "nocap": 1,
+  "d": "Wooden wall.",
+  "out": 4
+ },
+ "smith": {
+  "w": 3,
+  "h": 3,
+  "hp": 1500,
+  "cost": {
+   "wood": 200
+  },
+  "tm": 30,
+  "ph": 1,
+  "los": 6,
+  "tech": [
+   "forge",
+   "iron",
+   "fletch",
+   "bodkin",
+   "scale",
+   "chain",
+   "barding",
+   "plate",
+   "blast",
+   "bracer",
+   "corned",
+   "matchlock",
+   "flintlock",
+   "rifling",
+   "smokeless",
+   "trenches",
+   "guided",
+   "composite",
+   "aitarget",
+   "reactive"
+  ],
+  "d": "Attack and armor upgrades.",
+  "_n": "Blacksmith",
+  "n": "Blacksmith"
+ },
+ "market": {
+  "w": 3,
+  "h": 3,
+  "hp": 1500,
+  "cost": {
+   "wood": 300
+  },
+  "tm": 40,
+  "ph": 1,
+  "los": 6,
+  "train": [
+   "trader",
+   "spy",
+   "watchman"
+  ],
+  "tech": [
+   "caravan",
+   "guilds",
+   "banking",
+   "jointstock",
+   "railways",
+   "computers"
+  ],
+  "market": 1,
+  "d": "Barter goods. Trade carts run between markets.",
+  "_n": "Market",
+  "n": "Market"
+ },
+ "temple": {
+  "w": 3,
+  "h": 3,
+  "hp": 2000,
+  "cost": {
+   "stone": 300
+  },
+  "tm": 40,
+  "ph": 1,
+  "los": 7,
+  "train": [
+   "monk"
+  ],
+  "tech": [
+   "herbal",
+   "printing",
+   "hospitals",
+   "penicillin"
+  ],
+  "gar": 10,
+  "heal": 3,
+  "d": "Trains monks. Heals units inside.",
+  "_n": "Monastery",
+  "n": "Monastery"
+ },
+ "workshop": {
+  "w": 3,
+  "h": 3,
+  "hp": 1500,
+  "cost": {
+   "wood": 300
+  },
+  "tm": 40,
+  "ph": 1,
+  "los": 6,
+  "train": [
+   "ram",
+   "stower",
+   "mangonel",
+   "treb",
+   "bombard",
+   "fieldgun",
+   "gatling",
+   "aagun",
+   "balloon",
+   "sapper"
+  ],
+  "tech": [
+   "t_artillery",
+   "t_mg",
+   "t_howitzer",
+   "t_spg",
+   "t_rocket"
+  ],
+  "d": "Builds siege weapons.",
+  "_n": "Siege Workshop",
+  "n": "Siege Workshop"
+ },
+ "tower": {
+  "w": 1,
+  "h": 1,
+  "hp": 1600,
+  "cost": {
+   "wood": 100,
+   "stone": 150
+  },
+  "tm": 40,
+  "ph": 1,
+  "los": 11,
+  "arr": {
+   "n": 2,
+   "r": 8,
+   "a": 7
+  },
+  "gar": 5,
+  "d": "Strong tower. Garrison adds arrows.",
+  "_n": "Stone Tower",
+  "n": "Stone Tower"
+ },
+ "wall": {
+  "gar": 2,
+  "arr": {
+   "n": 0,
+   "r": 6,
+   "a": 6
+  },
+  "w": 1,
+  "h": 1,
+  "hp": 2200,
+  "cost": {
+   "stone": 6
+  },
+  "tm": 6,
+  "ph": 1,
+  "los": 2,
+  "wall": 1,
+  "any": 1,
+  "nocap": 1,
+  "d": "Thick stone wall.",
+  "_n": "Stone Wall",
+  "n": "Stone Wall"
+ },
+ "gate": {
+  "gar": 4,
+  "arr": {
+   "n": 0,
+   "r": 6,
+   "a": 6
+  },
+  "w": 3,
+  "h": 1,
+  "hp": 4200,
+  "cost": {
+   "stone": 80
+  },
+  "tm": 22,
+  "ph": 1,
+  "los": 4,
+  "wall": 1,
+  "gate": 1,
+  "any": 1,
+  "nocap": 1,
+  "d": "A gatehouse three wall pieces long with one big door. Your units pass, enemies cannot. Place it across a wall to swap three pieces out; it turns to match the wall.",
+  "_n": "Gate",
+  "n": "Gate"
+ },
+ "castle": {
+  "w": 4,
+  "h": 4,
+  "hp": 5000,
+  "cost": {
+   "stone": 700
+  },
+  "tm": 150,
+  "ph": 1,
+  "pop": 20,
+  "los": 12,
+  "arr": {
+   "n": 4,
+   "r": 9,
+   "a": 9
+  },
+  "train": [
+   "UU",
+   "HERO",
+   "treb",
+   "spy",
+   "juggernaut"
+  ],
+  "tech": [
+   "boil",
+   "murder",
+   "t_eliteuu",
+   "bastion",
+   "concrete"
+  ],
+  "gar": 20,
+  "terr": 12,
+  "d": "Fortress. Unique units and heroes. Claims territory.",
+  "_n": "Castle",
+  "n": "Castle"
+ },
+ "pier": {
+  "hidden": 1,
+  "n": "Loading Dock",
+  "w": 2,
+  "h": 2,
+  "hp": 900,
+  "cost": {
+   "wood": 120
+  },
+  "tm": 18,
+  "ph": 0,
+  "los": 6,
+  "water": 1,
+  "any": 1,
+  "d": "Build on the shore. Land units board transport ships here, in good order, and nowhere else. Lose it and your army cannot sail until you build another. Ships can still unload on any beach."
+ },
+ "coastgun": {
+  "n": "Coastal Battery",
+  "w": 2,
+  "h": 2,
+  "hp": 1700,
+  "cost": {
+   "stone": 380,
+   "gold": 300
+  },
+  "tm": 60,
+  "ph": 7,
+  "los": 15,
+  "arr": {
+   "n": 1,
+   "r": 14,
+   "a": 85,
+   "kind": "ball",
+   "cd": 5.5,
+   "fix": 1,
+   "soft": 0.25,
+   "bon": {
+    "shp": 160,
+    "sie": 40
+   }
+  },
+  "d": "A great naval gun in a concrete emplacement. It outranges most warships and sinks landing ships before they reach the beach. Slow to fire, and weak against soldiers up close."
+ },
+ "btower": {
+  "n": "Bombard Tower",
+  "w": 1,
+  "h": 1,
+  "hp": 2400,
+  "cost": {
+   "stone": 220,
+   "gold": 150
+  },
+  "tm": 50,
+  "ph": 4,
+  "los": 11,
+  "arr": {
+   "n": 1,
+   "r": 9,
+   "a": 45,
+   "kind": "ball",
+   "cd": 5,
+   "fix": 1,
+   "bon": {
+    "sie": 70,
+    "shp": 35
+   }
+  },
+  "d": "A squat gun tower. Its cannon wrecks siege engines and ships. One slow, heavy shot.",
+  "out": 7
+ },
+ "factory": {
+  "w": 3,
+  "h": 3,
+  "hp": 2600,
+  "cost": {
+   "wood": 400,
+   "stone": 300,
+   "gold": 200
+  },
+  "tm": 60,
+  "ph": 6,
+  "los": 6,
+  "income": 0.8,
+  "train": [
+   "tank",
+   "amtank",
+   "dozer",
+   "jammer",
+   "bridgelayer",
+   "ugv",
+   "landship",
+   "titan",
+   "apc",
+   "decoyt",
+   "arv"
+  ],
+  "tech": [
+   "steam",
+   "assembly",
+   "t_mtank",
+   "massprod",
+   "t_mbt",
+   "t_ifv",
+   "automation"
+  ],
+  "d": "Mills and machines turn out goods day and night: a steady stream of gold. Each extra factory adds a little less. In the Great War it builds tanks.",
+  "_n": "Factory",
+  "n": "Factory"
+ },
+ "airfield": {
+  "n": "Airfield",
+  "airb": 1,
+  "w": 5,
+  "h": 5,
+  "hp": 2600,
+  "cost": {
+   "wood": 350,
+   "gold": 200
+  },
+  "tm": 50,
+  "ph": 7,
+  "los": 8,
+  "train": [
+   "biplane",
+   "bomber",
+   "transport",
+   "drone",
+   "awacs",
+   "ucav",
+   "glider",
+   "c17",
+   "tanker",
+   "decoyp",
+   "spyplane"
+  ],
+  "tech": [
+   "t_fighter",
+   "t_jet"
+  ],
+  "d": "A whole air base in one building: hangars, control tower, apron and two runways laid out in front (the outlined ground must be clear). Builds aeroplanes, which land here on their own, two at a time. Helicopters are built at the Helipad."
+ },
+ "sam": {
+  "n": "Missile Battery",
+  "w": 2,
+  "h": 2,
+  "hp": 1800,
+  "cost": {
+   "stone": 250,
+   "gold": 350
+  },
+  "tm": 50,
+  "ph": 9,
+  "los": 14,
+  "arr": {
+   "n": 1,
+   "r": 13,
+   "a": 75,
+   "kind": "shot",
+   "cd": 2.5,
+   "fix": 1,
+   "air": 1
+  },
+  "d": "Surface-to-air missiles. Shoots down aircraft from far away; it cannot fire at anything on the ground."
+ },
+ "wire": {
+  "n": "Barbed Wire",
+  "w": 1,
+  "h": 1,
+  "hp": 260,
+  "cost": {
+   "wood": 4
+  },
+  "tm": 2.5,
+  "ph": 7,
+  "los": 1,
+  "wall": 1,
+  "any": 1,
+  "nocap": 1,
+  "d": "Cheap, quick to lay and stops soldiers dead, while your guns fire over it. Tanks crush it. Drag to lay a line."
+ },
+ "trench": {
+  "n": "Trench",
+  "w": 1,
+  "h": 1,
+  "hp": 900,
+  "cost": {
+   "wood": 60
+  },
+  "tm": 10,
+  "ph": 7,
+  "los": 7,
+  "arr": {
+   "n": 0,
+   "r": 7,
+   "a": 14,
+   "kind": "shot",
+   "cd": 1.1
+  },
+  "gar": 6,
+  "any": 1,
+  "d": "A dug-in firing line. Empty it does nothing; every soldier you put inside fires from cover."
+ },
+ "minefield": {
+  "n": "Minefield",
+  "w": 1,
+  "h": 1,
+  "hp": 60,
+  "cost": {
+   "wood": 10,
+   "gold": 25
+  },
+  "tm": 5,
+  "ph": 8,
+  "los": 0,
+  "flat": 1,
+  "mine": 1,
+  "any": 1,
+  "nocap": 1,
+  "d": "Buried mines the enemy cannot see. The first enemy soldier or vehicle to cross sets them off."
+ },
+ "bunker": {
+  "n": "Bunker",
+  "w": 1,
+  "h": 1,
+  "hp": 2800,
+  "cost": {
+   "stone": 250,
+   "gold": 150
+  },
+  "tm": 45,
+  "ph": 7,
+  "los": 10,
+  "arr": {
+   "n": 3,
+   "r": 8,
+   "a": 15,
+   "kind": "shot",
+   "cd": 0.7,
+   "fix": 1
+  },
+  "d": "A concrete machine-gun pillbox. Shreds soldiers who come near; tanks and artillery are needed to crack it."
+ },
+ "refinery": {
+  "n": "Oil Refinery",
+  "w": 3,
+  "h": 3,
+  "hp": 2200,
+  "cost": {
+   "wood": 300,
+   "stone": 300,
+   "gold": 300
+  },
+  "tm": 60,
+  "ph": 7,
+  "los": 6,
+  "income": 0.5,
+  "d": "Pumps oil for your tanks, aircraft and warships, and earns a little gold. Without oil, engines cost extra gold to build and your vehicles slow down."
+ },
+ "powerplant": {
+  "n": "Power Station",
+  "w": 3,
+  "h": 3,
+  "hp": 2400,
+  "cost": {
+   "stone": 500,
+   "gold": 500
+  },
+  "tm": 70,
+  "ph": 8,
+  "los": 6,
+  "tech": [
+   "grid",
+   "nuclear"
+  ],
+  "d": "Electricity for the whole realm. Research the Electric Grid and Nuclear Power here."
+ },
+ "silo": {
+  "n": "Missile Silo",
+  "w": 3,
+  "h": 3,
+  "hp": 2400,
+  "cost": {
+   "stone": 450,
+   "gold": 650
+  },
+  "tm": 80,
+  "ph": 9,
+  "los": 6,
+  "d": "Launches a long-range missile at any spot you have seen. Slow to reload and costly to fire; a Missile Battery near the target may shoot the missile down."
+ },
+ "radar": {
+  "n": "Radar Station",
+  "w": 2,
+  "h": 2,
+  "hp": 1200,
+  "cost": {
+   "wood": 200,
+   "stone": 150,
+   "gold": 250
+  },
+  "tm": 45,
+  "ph": 8,
+  "los": 22,
+  "d": "Sees a very long way in every direction, so nothing reaches you unannounced."
+ },
+ "wonder": {
+  "w": 5,
+  "h": 5,
+  "hp": 6000,
+  "cost": {
+   "wood": 1000,
+   "stone": 1000,
+   "gold": 1000
+  },
+  "tm": 300,
+  "ph": 2,
+  "los": 10,
+  "d": "A marvel of your age. Can win the game.",
+  "_n": "Wonder",
+  "n": "Wonder"
+ },
+ "gatev": {
+  "gar": 4,
+  "arr": {
+   "n": 0,
+   "r": 6,
+   "a": 6
+  },
+  "w": 1,
+  "h": 3,
+  "hp": 4200,
+  "cost": {
+   "stone": 80
+  },
+  "tm": 22,
+  "ph": 1,
+  "los": 4,
+  "wall": 1,
+  "gate": 1,
+  "any": 1,
+  "nocap": 1,
+  "d": "A gatehouse three wall pieces long with one big door. Your units pass, enemies cannot. Place it across a wall to swap three pieces out; it turns to match the wall.",
+  "hidden": 1,
+  "rot": "gate",
+  "_n": "Gate",
+  "n": "Gate"
+ },
+ "pgatev": {
+  "n": "Palisade Gate",
+  "w": 1,
+  "h": 3,
+  "hp": 1100,
+  "cost": {
+   "wood": 60
+  },
+  "tm": 14,
+  "ph": 0,
+  "los": 4,
+  "wall": 1,
+  "gate": 1,
+  "wood": 1,
+  "any": 1,
+  "nocap": 1,
+  "d": "A wide timber gatehouse, three wall pieces long, with one big door. Your units pass, enemies cannot. Place it across a palisade to swap three pieces out; it turns to match the wall.",
+  "hidden": 1,
+  "rot": "pgate",
+  "out": 4
+ },
+ "seamine": {
+  "n": "Sea Mine",
+  "w": 1,
+  "h": 1,
+  "hp": 60,
+  "cost": {
+   "wood": 15,
+   "gold": 30
+  },
+  "tm": 5,
+  "ph": 7,
+  "los": 0,
+  "flat": 1,
+  "mine": 1,
+  "smine": 1,
+  "water": 1,
+  "deepok": 1,
+  "any": 1,
+  "nocap": 1,
+  "d": "Floats just under the surface where the enemy cannot see it. The first enemy ship to cross it is holed. Minesweepers clear them."
+ },
+ "lighthouse": {
+  "n": "Lighthouse",
+  "w": 1,
+  "h": 1,
+  "hp": 900,
+  "cost": {
+   "stone": 150,
+   "wood": 50
+  },
+  "tm": 35,
+  "ph": 1,
+  "los": 20,
+  "d": "Sees a very long way. Put one on the coast and no fleet reaches you unannounced."
+ },
+ "tunnel": {
+  "n": "Tunnel Entrance",
+  "w": 1,
+  "h": 1,
+  "hp": 500,
+  "cost": {
+   "wood": 120,
+   "stone": 80
+  },
+  "tm": 30,
+  "ph": 7,
+  "los": 3,
+  "any": 1,
+  "tun": 1,
+  "nocap": 1,
+  "d": "Build two and they join up underground. Send foot soldiers to one entrance and they come out of the other."
+ },
+ "oilrig": {
+  "n": "Oil Rig",
+  "w": 2,
+  "h": 2,
+  "hp": 1500,
+  "cost": {
+   "wood": 350,
+   "gold": 300
+  },
+  "tm": 55,
+  "ph": 7,
+  "los": 8,
+  "water": 1,
+  "deepok": 1,
+  "deeponly": 1,
+  "any": 1,
+  "rig": 1,
+  "income": 0.4,
+  "d": "Pumps oil from under the sea. Build it on open water away from the shore. Works like a refinery, so guard it."
+ },
+ "cmdpost": {
+  "n": "Command Post",
+  "w": 2,
+  "h": 2,
+  "hp": 1400,
+  "cost": {
+   "wood": 250,
+   "stone": 150,
+   "gold": 300
+  },
+  "tm": 45,
+  "ph": 8,
+  "los": 9,
+  "d": "Radio link to the guns and the air force. Calls in an artillery barrage or an air strike on any spot you can see, and later a satellite pass."
+ },
+ "cipher": {
+  "n": "Code-breaking Station",
+  "w": 2,
+  "h": 2,
+  "hp": 1100,
+  "cost": {
+   "wood": 200,
+   "gold": 400
+  },
+  "tm": 50,
+  "ph": 8,
+  "los": 6,
+  "d": "Reads enemy signals. Warns you when a rival is gathering an attack, loading an invasion fleet, sending paratroopers or aiming a missile."
+ },
+ "canal": {
+  "n": "Canal",
+  "w": 1,
+  "h": 1,
+  "hp": 200,
+  "cost": {
+   "wood": 20,
+   "stone": 30
+  },
+  "tm": 14,
+  "ph": 6,
+  "los": 1,
+  "flat": 1,
+  "any": 1,
+  "nocap": 1,
+  "canal": 1,
+  "drag": 1,
+  "d": "Dig through a neck of land: click and drag a line from the water's edge. When a piece is finished the sea flows in and ships can pass."
+ },
+ "dam": {
+  "n": "Dam",
+  "w": 1,
+  "h": 1,
+  "hp": 1600,
+  "cost": {
+   "stone": 300,
+   "wood": 100
+  },
+  "tm": 50,
+  "ph": 6,
+  "los": 4,
+  "any": 1,
+  "dam": 1,
+  "d": "Build it on a ford. Open the sluices, or let the enemy break it, and every ford on the map floods for a minute: nothing crosses on foot."
+ },
+ "abm": {
+  "n": "Missile Interceptor",
+  "w": 2,
+  "h": 2,
+  "hp": 1600,
+  "cost": {
+   "stone": 300,
+   "gold": 450
+  },
+  "tm": 55,
+  "ph": 9,
+  "los": 10,
+  "abm": 16,
+  "d": "Shoots down most strategic and cruise missiles aimed within 16 tiles of it. One shot every 30 seconds."
+ },
+ "shelter": {
+  "n": "Air-Raid Shelter",
+  "w": 2,
+  "h": 2,
+  "hp": 2400,
+  "cost": {
+   "stone": 200,
+   "wood": 80
+  },
+  "tm": 35,
+  "ph": 7,
+  "los": 4,
+  "gar": 14,
+  "shel": 1,
+  "d": "When enemy bombers or a missile come near, villagers close by run inside on their own and come back out when the sky is clear."
+ },
+ "fueldepot": {
+  "n": "Fuel Depot",
+  "w": 2,
+  "h": 2,
+  "hp": 900,
+  "cost": {
+   "wood": 150,
+   "gold": 120
+  },
+  "tm": 35,
+  "ph": 7,
+  "los": 5,
+  "depot": "fuel",
+  "d": "Stores 400 more oil. Keep it away from your town: it burns everything around it when it is destroyed."
+ },
+ "ammodump": {
+  "n": "Ammunition Dump",
+  "w": 2,
+  "h": 2,
+  "hp": 800,
+  "cost": {
+   "wood": 150,
+   "gold": 150
+  },
+  "tm": 35,
+  "ph": 7,
+  "los": 5,
+  "depot": "ammo",
+  "d": "Your units within 7 tiles do 15% more damage. It goes up in one enormous blast when it is destroyed."
+ },
+ "beacon": {
+  "n": "Beacon Tower",
+  "w": 1,
+  "h": 1,
+  "hp": 500,
+  "cost": {
+   "wood": 40,
+   "stone": 40
+  },
+  "tm": 20,
+  "ph": 0,
+  "los": 9,
+  "beacon": 1,
+  "d": "Lights its fire when enemy soldiers come near. Other beacons within 22 tiles light in turn, and you are told where the enemy was seen."
+ },
+ "seafort": {
+  "w": 2,
+  "h": 2,
+  "hp": 2600,
+  "cost": {
+   "stone": 450,
+   "gold": 250
+  },
+  "tm": 70,
+  "ph": 5,
+  "los": 13,
+  "arr": {
+   "n": 2,
+   "r": 11,
+   "a": 40,
+   "kind": "ball",
+   "cd": 4,
+   "fix": 1,
+   "bon": {
+    "shp": 60
+   }
+  },
+  "water": 1,
+  "deepok": 1,
+  "any": 1,
+  "nocap": 1,
+  "d": "A gun fort built on open water to guard a strait. It builds itself from a barge.",
+  "_n": "Sea Fort",
+  "n": "Sea Fort"
+ },
+ "moat": {
+  "n": "Moat",
+  "w": 1,
+  "h": 1,
+  "hp": 400,
+  "cost": {
+   "wood": 8
+  },
+  "tm": 6,
+  "ph": 1,
+  "los": 0,
+  "flat": 1,
+  "any": 1,
+  "nocap": 1,
+  "moat": 1,
+  "drag": 1,
+  "d": "A ditch full of water: click and drag to dig a whole line. Nobody on foot, on horseback or on wheels can cross it: not the enemy and not you. Put a drawbridge in it for your own side. Attackers have to fill it in first."
+ },
+ "drawbridge": {
+  "n": "Drawbridge",
+  "w": 1,
+  "h": 1,
+  "hp": 900,
+  "cost": {
+   "wood": 60
+  },
+  "tm": 10,
+  "ph": 1,
+  "los": 1,
+  "flat": 1,
+  "any": 1,
+  "nocap": 1,
+  "moat": 1,
+  "dbr": 1,
+  "d": "Put it in line with your moat. Left alone it is down for you and your allies and lifts when an enemy comes near. Tap it to keep it raised (nobody crosses) or lowered (anybody crosses)."
+ },
+ "helipad": {
+  "n": "Helipad",
+  "w": 2,
+  "h": 2,
+  "hp": 1200,
+  "cost": {
+   "wood": 200,
+   "gold": 150
+  },
+  "tm": 35,
+  "ph": 9,
+  "los": 6,
+  "train": [
+   "heli",
+   "theli",
+   "mheli",
+   "hheli"
+  ],
+  "hpad": 1,
+  "d": "Helicopters are built here, and land here to refuel and be repaired. Build one wherever you want helicopters based; it needs no runway."
+ },
+ "fstrip": {
+  "n": "Forward Airstrip",
+  "w": 2,
+  "h": 2,
+  "hp": 700,
+  "cost": {
+   "wood": 160
+  },
+  "tm": 22,
+  "ph": 7,
+  "los": 6,
+  "airb": 1,
+  "fstrip": 1,
+  "any": 1,
+  "nocap": 1,
+  "d": "A cheap dirt runway you can lay near the front. Aircraft land, refuel and are repaired here, and a C-17 can load and unload. It builds no aircraft. It needs a clear run of ground along one side."
+ },
+ "ttrap": {
+  "n": "Tank Trap",
+  "w": 1,
+  "h": 1,
+  "hp": 900,
+  "cost": {
+   "stone": 25
+  },
+  "tm": 5,
+  "ph": 7,
+  "los": 1,
+  "flat": 1,
+  "any": 1,
+  "nocap": 1,
+  "drag": 1,
+  "ttrap": 1,
+  "d": "Concrete teeth: click and drag to lay a line. Enemy vehicles crawl through at a tenth of their speed; soldiers, and your own vehicles, pass freely."
+ },
+ "bballoon": {
+  "n": "Barrage Balloon",
+  "w": 1,
+  "h": 1,
+  "hp": 320,
+  "cost": {
+   "wood": 80,
+   "gold": 60
+  },
+  "tm": 18,
+  "ph": 7,
+  "los": 4,
+  "bbal": 1,
+  "d": "A balloon on a steel cable. Enemy aircraft flying within 3 tiles of it are torn by the cable every second. Put them round what bombers come for."
+ },
+ "camonet": {
+  "n": "Camouflage Net",
+  "w": 1,
+  "h": 1,
+  "hp": 200,
+  "cost": {
+   "wood": 60
+  },
+  "tm": 10,
+  "ph": 8,
+  "los": 2,
+  "any": 1,
+  "nocap": 1,
+  "cnet": 1,
+  "d": "Your soldiers, guns, vehicles and parked aircraft standing still within 3 tiles of it cannot be seen by the enemy until one of his soldiers comes within 4 tiles, or they fire."
+ },
+ "cbradar": {
+  "n": "Counter-Battery Radar",
+  "w": 2,
+  "h": 2,
+  "hp": 1000,
+  "cost": {
+   "wood": 200,
+   "gold": 300
+  },
+  "tm": 40,
+  "ph": 9,
+  "los": 8,
+  "cbr": 1,
+  "d": "Tracks shells in flight. When enemy artillery fires within 30 tiles, the gun is shown to you for 8 seconds, and your own idle artillery in range answers it."
+ },
+ "spaceport": {
+  "n": "Launch Pad",
+  "w": 4,
+  "h": 4,
+  "hp": 2600,
+  "cost": {
+   "wood": 400,
+   "stone": 300,
+   "gold": 500
+  },
+  "tm": 90,
+  "ph": 9,
+  "los": 8,
+  "gar": 10,
+  "spad": 1,
+  "sp": 1,
+  "any": 1,
+  "drop": [
+   "he3",
+   "ice"
+  ],
+  "d": "Rockets fly from here to the Moon and Mars, and home again. Send Worker Robots, Space Troopers, Armed Rovers or robots inside, then launch. A rocket that lands where you have no Launch Pad cannot come back until one is built there.",
+  "tech": [
+   "reuse"
+  ]
+ },
+ "hab": {
+  "n": "Habitat Dome",
+  "w": 3,
+  "h": 3,
+  "hp": 1800,
+  "cost": {
+   "wood": 200,
+   "stone": 150,
+   "gold": 250
+  },
+  "tm": 60,
+  "ph": 9,
+  "los": 9,
+  "train": [
+   "wbot",
+   "astro",
+   "trooper",
+   "rover",
+   "robot",
+   "robodog"
+  ],
+  "drop": [
+   "he3",
+   "stone",
+   "gold",
+   "iron",
+   "ice"
+  ],
+  "hab": 1,
+  "cpop": 10,
+  "sp": 2,
+  "any": 1,
+  "d": "The heart of a colony. Trains robots, astronauts, troopers and rovers, takes in what is mined, and houses 10. Holed below 40% health it houses nobody until it is repaired."
+ },
+ "dome": {
+  "n": "Living Dome",
+  "w": 2,
+  "h": 2,
+  "hp": 800,
+  "cost": {
+   "wood": 120,
+   "gold": 100
+  },
+  "tm": 30,
+  "ph": 9,
+  "los": 5,
+  "cpop": 8,
+  "sp": 2,
+  "any": 1,
+  "d": "Room for 8 more in the colony."
+ },
+ "solar": {
+  "n": "Solar Array",
+  "w": 2,
+  "h": 2,
+  "hp": 500,
+  "cost": {
+   "wood": 80,
+   "gold": 120
+  },
+  "tm": 25,
+  "ph": 9,
+  "los": 4,
+  "solar": 1,
+  "sp": 2,
+  "any": 1,
+  "d": "Powers four colony buildings. A colony short of power trains at half speed and its laser turrets go dark. Dust storms on Mars halve it."
+ },
+ "greenhouse": {
+  "n": "Greenhouse",
+  "w": 3,
+  "h": 3,
+  "hp": 700,
+  "cost": {
+   "wood": 150,
+   "stone": 100,
+   "gold": 100
+  },
+  "tm": 40,
+  "ph": 9,
+  "los": 5,
+  "cpop": 15,
+  "sp": 2,
+  "mars": 1,
+  "any": 1,
+  "d": "Mars only, where there is ice to melt: the colony feeds itself. Room for 15 more."
+ },
+ "he3depot": {
+  "n": "Helium Depot",
+  "w": 2,
+  "h": 2,
+  "hp": 1000,
+  "cost": {
+   "wood": 150,
+   "gold": 150
+  },
+  "tm": 35,
+  "ph": 9,
+  "los": 5,
+  "drop": [
+   "he3",
+   "stone",
+   "gold",
+   "iron",
+   "ice"
+  ],
+  "sp": 2,
+  "any": 1,
+  "d": "Worker Robots bring Helium-3 here. Build it beside the deposits to save them the walk."
+ },
+ "laser": {
+  "n": "Laser Turret",
+  "w": 1,
+  "h": 1,
+  "hp": 1500,
+  "cost": {
+   "stone": 150,
+   "gold": 200
+  },
+  "tm": 35,
+  "ph": 9,
+  "los": 10,
+  "arr": {
+   "n": 2,
+   "r": 9,
+   "a": 45
+  },
+  "sp": 2,
+  "any": 1,
+  "d": "Guards a colony. Needs power."
+ },
+ "fusion": {
+  "n": "Fusion Plant",
+  "w": 3,
+  "h": 3,
+  "hp": 2400,
+  "cost": {
+   "wood": 400,
+   "stone": 400,
+   "gold": 600
+  },
+  "tm": 90,
+  "ph": 9,
+  "los": 6,
+  "fus": 1,
+  "sp": 3,
+  "d": "Burns Helium-3 brought from space: one unit every five seconds. While it is fed, everything you train and research is 25% quicker, Robotic-age units cost a fifth less, and your oil tops itself up. One plant is enough."
+ },
+ "tube": {
+  "n": "Connecting Tube",
+  "w": 1,
+  "h": 1,
+  "hp": 300,
+  "cost": {
+   "wood": 8,
+   "gold": 8
+  },
+  "tm": 4,
+  "ph": 9,
+  "los": 1,
+  "flat": 1,
+  "any": 1,
+  "nocap": 1,
+  "drag": 1,
+  "tube": 1,
+  "sp": 2,
+  "d": "A sealed walkway: click and drag a line from a Habitat Dome to other colony buildings. Buildings joined to a Habitat need only half the power, and a holed Living Dome or Greenhouse that is joined still houses half its people."
+ },
+ "battery": {
+  "n": "Battery Bank",
+  "w": 2,
+  "h": 2,
+  "hp": 600,
+  "cost": {
+   "wood": 100,
+   "gold": 160
+  },
+  "tm": 25,
+  "ph": 9,
+  "los": 4,
+  "batt": 1,
+  "sp": 2,
+  "any": 1,
+  "d": "Stores spare solar power. Through the night on the Moon and the dust storms of Mars each bank keeps six colony buildings running, up to what your Solar Arrays give in daylight."
+ },
+ "garage": {
+  "n": "Rover Garage",
+  "w": 3,
+  "h": 3,
+  "hp": 1200,
+  "cost": {
+   "wood": 200,
+   "stone": 100,
+   "gold": 180
+  },
+  "tm": 40,
+  "ph": 9,
+  "los": 6,
+  "garage": 1,
+  "sp": 2,
+  "any": 1,
+  "d": "Mends Armed Rovers, Worker Robots and war robots parked within five tiles. Needs power."
+ },
+ "spjam": {
+  "n": "Jamming Mast",
+  "w": 1,
+  "h": 1,
+  "hp": 500,
+  "cost": {
+   "wood": 120,
+   "gold": 260
+  },
+  "tm": 30,
+  "ph": 9,
+  "los": 6,
+  "jam": 14,
+  "sp": 1,
+  "any": 1,
+  "d": "Within 14 tiles of it the enemy can call nothing in: no Survey from orbit, no orbital strike, no drop pods, no missiles or barrages. It also hides your rocket launches nearby from an enemy spy satellite. In a colony it needs power."
+ },
+ "shield": {
+  "n": "Shield Dome",
+  "w": 3,
+  "h": 3,
+  "hp": 1600,
+  "cost": {
+   "stone": 300,
+   "gold": 700
+  },
+  "tm": 70,
+  "ph": 10,
+  "los": 6,
+  "shd": 1,
+  "sp": 1,
+  "any": 1,
+  "d": "Robotic age. Stops an orbital strike or a missile aimed within eight tiles, three times over; each charge takes a minute and a half to come back. In a colony it needs power."
+ },
+ "regmine": {
+  "n": "Regolith Mine",
+  "w": 2,
+  "h": 2,
+  "hp": 1100,
+  "cost": {
+   "wood": 180,
+   "gold": 160
+  },
+  "tm": 40,
+  "ph": 9,
+  "los": 4,
+  "sp": 2,
+  "any": 1,
+  "rmine": 1,
+  "d": "Digs stone, gold and iron out of the ground by itself, slowly, and sends them straight to your treasury. Needs power. Four to a world."
+ },
+ "icedrill": {
+  "n": "Ice Drill",
+  "w": 2,
+  "h": 2,
+  "hp": 900,
+  "cost": {
+   "wood": 140,
+   "gold": 140
+  },
+  "tm": 35,
+  "ph": 9,
+  "los": 4,
+  "sp": 2,
+  "any": 1,
+  "idrill": 1,
+  "d": "Brings up ice by itself: rocket fuel for launches from this world, with nobody sent to dig. Needs power. Stops when 300 is in store."
+ },
+ "cstore": {
+  "n": "Colony Storehouse",
+  "w": 2,
+  "h": 2,
+  "hp": 1200,
+  "cost": {
+   "wood": 160,
+   "stone": 80
+  },
+  "tm": 30,
+  "ph": 9,
+  "los": 4,
+  "sp": 2,
+  "any": 1,
+  "drop": [
+   "he3",
+   "stone",
+   "gold",
+   "iron",
+   "ice"
+  ],
+  "cst": 1,
+  "d": "Another place to bring in everything that is mined. Each one lets a rocket home carry 150 more Helium-3: 300 without, 750 with three."
+ },
+ "splab": {
+  "n": "Research Lab",
+  "w": 3,
+  "h": 3,
+  "hp": 1300,
+  "cost": {
+   "wood": 250,
+   "gold": 350
+  },
+  "tm": 55,
+  "ph": 9,
+  "los": 5,
+  "sp": 2,
+  "any": 1,
+  "lab": 1,
+  "d": "While it has power, everything you research, on any world, is 10% quicker. Up to three labs count."
+ },
+ "reactor": {
+  "n": "Reactor",
+  "w": 3,
+  "h": 3,
+  "hp": 1600,
+  "cost": {
+   "wood": 300,
+   "stone": 300,
+   "gold": 500
+  },
+  "tm": 70,
+  "ph": 9,
+  "los": 5,
+  "sp": 2,
+  "any": 1,
+  "react": 12,
+  "nopw": 1,
+  "d": "Powers twelve colony buildings, as much as three Solar Arrays, and keeps going through the night on the Moon and the dust storms of Mars."
+ },
+ "medbay": {
+  "n": "Med Bay",
+  "w": 2,
+  "h": 2,
+  "hp": 900,
+  "cost": {
+   "wood": 150,
+   "gold": 150
+  },
+  "tm": 35,
+  "ph": 9,
+  "los": 5,
+  "sp": 2,
+  "any": 1,
+  "med": 1,
+  "d": "Heals Space Troopers and Astronauts close by, as the Rover Garage mends machines. Needs power."
+ },
+ "spbeacon": {
+  "n": "Landing Beacon",
+  "w": 1,
+  "h": 1,
+  "hp": 500,
+  "cost": {
+   "wood": 60,
+   "gold": 90
+  },
+  "tm": 20,
+  "ph": 9,
+  "los": 6,
+  "sp": 2,
+  "any": 1,
+  "bcn": 1,
+  "nopw": 1,
+  "d": "Rockets to this world come down beside it by themselves, with no Launch Pad needed, and enemy landing guns miss twice as often. A rocket still needs a Launch Pad to fly home."
+ },
+ "sptrack": {
+  "n": "Paved Track",
+  "w": 1,
+  "h": 1,
+  "hp": 250,
+  "cost": {
+   "stone": 3
+  },
+  "tm": 3,
+  "ph": 9,
+  "los": 0,
+  "flat": 1,
+  "road": 1,
+  "any": 1,
+  "nocap": 1,
+  "sp": 2,
+  "nopw": 1,
+  "d": "A colony road: units move 35% faster on it, and choose it when finding their way. Drag to lay."
+ },
+ "spbarracks": {
+  "n": "Trooper Barracks",
+  "w": 3,
+  "h": 3,
+  "hp": 1500,
+  "cost": {
+   "wood": 220,
+   "stone": 120,
+   "gold": 150
+  },
+  "tm": 50,
+  "ph": 9,
+  "los": 6,
+  "sp": 2,
+  "any": 1,
+  "train": [
+   "trooper",
+   "astro"
+  ],
+  "cpop": 4,
+  "d": "Trains Space Troopers and Astronauts on the spot, and houses 4."
+ },
+ "robotworks": {
+  "n": "Robot Works",
+  "w": 3,
+  "h": 3,
+  "hp": 1500,
+  "cost": {
+   "wood": 260,
+   "gold": 260
+  },
+  "tm": 55,
+  "ph": 9,
+  "los": 6,
+  "sp": 2,
+  "any": 1,
+  "train": [
+   "wbot",
+   "rover",
+   "robot",
+   "robodog"
+  ],
+  "rwk": 1,
+  "d": "Builds Worker Robots, Armed Rovers, war robots and robot dogs, a third quicker than the Habitat Dome."
+ },
+ "spwall": {
+  "n": "Colony Wall",
+  "w": 1,
+  "h": 1,
+  "hp": 2000,
+  "cost": {
+   "stone": 6
+  },
+  "tm": 6,
+  "ph": 9,
+  "los": 2,
+  "wall": 1,
+  "any": 1,
+  "nocap": 1,
+  "sp": 2,
+  "nopw": 1,
+  "d": "A wall round a colony. Drag to lay."
+ },
+ "spgate": {
+  "n": "Airlock Gate",
+  "w": 3,
+  "h": 1,
+  "hp": 3600,
+  "cost": {
+   "stone": 80,
+   "gold": 40
+  },
+  "tm": 22,
+  "ph": 9,
+  "los": 4,
+  "wall": 1,
+  "gate": 1,
+  "any": 1,
+  "nocap": 1,
+  "sp": 2,
+  "nopw": 1,
+  "d": "A gate three wall pieces long. Your own side and your allies pass through; the enemy has to break it down."
+ },
+ "spmissile": {
+  "n": "Missile Battery",
+  "w": 2,
+  "h": 2,
+  "hp": 1400,
+  "cost": {
+   "stone": 200,
+   "gold": 350
+  },
+  "tm": 50,
+  "ph": 9,
+  "los": 8,
+  "sp": 2,
+  "any": 1,
+  "mbat": 1,
+  "d": "Fires a missile every eight seconds at enemy ground units and buildings up to 15 tiles away. A long reach, but slow: Laser Turrets are better close in. Needs power."
+ },
+ "spradar": {
+  "n": "Radar Dish",
+  "w": 2,
+  "h": 2,
+  "hp": 900,
+  "cost": {
+   "wood": 150,
+   "gold": 200
+  },
+  "tm": 40,
+  "ph": 9,
+  "los": 18,
+  "sp": 2,
+  "any": 1,
+  "rdr": 1,
+  "d": "Sees a long way, and warns you of every enemy rocket bound for this world and shows where it will come down. Needs power."
+ },
+ "spgatev": {
+  "n": "Airlock Gate",
+  "w": 1,
+  "h": 3,
+  "hp": 3600,
+  "cost": {
+   "stone": 80,
+   "gold": 40
+  },
+  "tm": 22,
+  "ph": 9,
+  "los": 4,
+  "wall": 1,
+  "gate": 1,
+  "any": 1,
+  "nocap": 1,
+  "sp": 2,
+  "nopw": 1,
+  "d": "A gate three wall pieces long. Your own side and your allies pass through; the enemy has to break it down.",
+  "hidden": 1,
+  "rot": "spgate"
+ },
+ "univ": {
+  "n": "University",
+  "w": 3,
+  "h": 3,
+  "hp": 1800,
+  "cost": {
+   "wood": 300,
+   "gold": 250,
+   "stone": 100
+  },
+  "tm": 60,
+  "ph": 2,
+  "los": 6,
+  "uni": 1,
+  "d": "All your research goes 30% faster, and your buildings go on researching while they train units. One is enough: more add nothing."
+ },
+ "embassy": {
+  "n": "Embassy",
+  "w": 2,
+  "h": 2,
+  "hp": 900,
+  "cost": {
+   "wood": 150,
+   "gold": 200
+  },
+  "tm": 40,
+  "ph": 1,
+  "los": 5,
+  "emb": 1,
+  "any": 1,
+  "d": "Build it within 12 tiles of an ally's Town Centre, one for each ally. Each adds 10% to all your trade gold (up to three), keeps that ally's friendship high, and your ambassador warns you before they turn on you."
+ },
+ "school": {
+  "n": "School",
+  "w": 2,
+  "h": 2,
+  "hp": 900,
+  "cost": {
+   "wood": 180,
+   "gold": 60
+  },
+  "tm": 35,
+  "ph": 1,
+  "los": 5,
+  "d": "Villagers trained while you have a School have learned their letters and their trade: they gather everything 10% faster for life. One is enough."
+ },
+ "bakery": {
+  "n": "Bakery",
+  "w": 2,
+  "h": 2,
+  "hp": 800,
+  "cost": {
+   "wood": 160,
+   "stone": 40
+  },
+  "tm": 30,
+  "ph": 1,
+  "los": 5,
+  "d": "Bakes the harvest into bread: every farm brings in a fifth more food, so fewer farms feed the same town. One is enough."
+ },
+ "vault": {
+  "n": "Treasury Vault",
+  "w": 2,
+  "h": 2,
+  "hp": 2400,
+  "cost": {
+   "stone": 250,
+   "gold": 150
+  },
+  "tm": 45,
+  "ph": 1,
+  "los": 4,
+  "d": "When one of your towns falls the enemy carries off a share of your gold. With a vault most of it stays locked away, and ordinary spies steal half as much. A spy who breaks into the vault itself can still pull off a heist."
+ },
+ "palace": {
+  "n": "Palace",
+  "w": 4,
+  "h": 4,
+  "hp": 4200,
+  "cost": {
+   "wood": 400,
+   "stone": 400,
+   "gold": 500
+  },
+  "tm": 100,
+  "ph": 2,
+  "pop": 15,
+  "los": 9,
+  "pal": 1,
+  "d": "The seat of your crown, and you may have only one. +15 population and a steady income of gold that grows with every age. If it falls, a quarter of your gold goes with it."
+ },
+ "sally": {
+  "n": "Sally Port",
+  "w": 1,
+  "h": 1,
+  "hp": 1500,
+  "cost": {
+   "stone": 40,
+   "wood": 20
+  },
+  "tm": 10,
+  "ph": 1,
+  "los": 2,
+  "wall": 1,
+  "any": 1,
+  "nocap": 1,
+  "sal": 1,
+  "d": "A small hidden door in your wall. Your own soldiers and your allies walk through; to the enemy it is one more piece of wall."
+ },
+ "siegecamp": {
+  "n": "Siege Camp",
+  "w": 3,
+  "h": 3,
+  "hp": 1000,
+  "cost": {
+   "wood": 150,
+   "gold": 50
+  },
+  "tm": 25,
+  "ph": 1,
+  "los": 7,
+  "any": 1,
+  "camp": 1,
+  "d": "A tent town pitched outside an enemy city: build it anywhere. Soldiers standing beside it put it up themselves. Your soldiers within 6 tiles heal, and siege engines are repaired twice as fast."
+ },
+ "fishpond": {
+  "n": "Fish Pond",
+  "w": 2,
+  "h": 2,
+  "hp": 500,
+  "cost": {
+   "wood": 120
+  },
+  "tm": 28,
+  "ph": 1,
+  "los": 3,
+  "pond": 1,
+  "d": "A dug pond stocked with carp. It gives a steady trickle of food with nobody working it, wherever you build it: good for a town far from sea or river. Three ponds for each Town Centre."
+ },
+ "brickworks": {
+  "n": "Brickworks",
+  "w": 3,
+  "h": 3,
+  "hp": 1300,
+  "cost": {
+   "wood": 200,
+   "stone": 100
+  },
+  "tm": 45,
+  "ph": 2,
+  "los": 5,
+  "d": "Fires your own bricks. Every time a building or a piece of wall is finished, a fifth of the stone it cost comes back to you, and your villagers repair half as fast again. One is enough."
+ },
+ "guildhall": {
+  "n": "Guildhall",
+  "w": 3,
+  "h": 3,
+  "hp": 1600,
+  "cost": {
+   "wood": 250,
+   "gold": 150
+  },
+  "tm": 50,
+  "ph": 2,
+  "los": 6,
+  "d": "The home of the trades. A villager who stays at one job for two and a half minutes becomes a master of it and works a fifth faster. Put him to another trade and he starts again as a learner. One is enough."
+ },
+ "scrapyard": {
+  "n": "Scrap Yard",
+  "w": 3,
+  "h": 3,
+  "hp": 1400,
+  "cost": {
+   "wood": 200,
+   "gold": 100
+  },
+  "tm": 40,
+  "ph": 7,
+  "los": 6,
+  "d": "Breaks up wrecked vehicles lying within 13 tiles, yours or the enemy's, and turns each one into iron. The town's scrap drive brings in a trickle of iron as well."
+ },
+ "borderpost": {
+  "n": "Border Post",
+  "w": 1,
+  "h": 1,
+  "hp": 250,
+  "cost": {
+   "wood": 30
+  },
+  "tm": 6,
+  "ph": 1,
+  "los": 6,
+  "any": 1,
+  "nocap": 1,
+  "bp": 1,
+  "d": "A striped post to mark the edge of your land: build it anywhere. You are warned the moment foreign soldiers pass within 5 tiles. A leader you have a treaty or pact with pays for it if his men cross."
+ },
+ "soundmirror": {
+  "n": "Sound Mirror",
+  "w": 2,
+  "h": 2,
+  "hp": 1200,
+  "cost": {
+   "stone": 250,
+   "gold": 100
+  },
+  "tm": 40,
+  "ph": 7,
+  "los": 5,
+  "snd": 1,
+  "d": "A concrete dish that hears engines in the sky. Enemy aircraft within 32 tiles are heard, and shown to you, long before anyone could see them."
+ },
+ "observ": {
+  "n": "Observatory",
+  "w": 3,
+  "h": 3,
+  "hp": 1500,
+  "cost": {
+   "wood": 250,
+   "stone": 200,
+   "gold": 300
+  },
+  "tm": 55,
+  "ph": 5,
+  "los": 8,
+  "obs": 1,
+  "d": "A great telescope under a copper dome. Survey: tap any spot on the map, on any world, and a wide circle of it is in plain view for 40 seconds. Its astronomers speed your research by 5%, and they warn you, and show you where, when an enemy missile is launched. One is enough."
+ },
+ "pipe": {
+  "n": "Oil Pipeline",
+  "w": 1,
+  "h": 1,
+  "hp": 200,
+  "cost": {
+   "wood": 4,
+   "gold": 3
+  },
+  "tm": 3,
+  "ph": 7,
+  "los": 0,
+  "flat": 1,
+  "any": 1,
+  "nocap": 1,
+  "drag": 1,
+  "pipe": 1,
+  "d": "Drag to lay a line of pipe from an Oil Refinery to a Fuel Depot, Town Centre, Factory or Airfield. A refinery joined up this way pumps half as much oil again. Soldiers walk over it, but roads and rails cannot cross it, so lead it round them. An enemy who breaks one piece cuts the line."
+ },
+ "fountain": {
+  "n": "Fountain",
+  "w": 2,
+  "h": 2,
+  "hp": 500,
+  "cost": {
+   "stone": 120,
+   "gold": 30
+  },
+  "tm": 20,
+  "ph": 1,
+  "los": 2,
+  "nocap": 1,
+  "deco": 1,
+  "d": "A stone fountain for the town square. It does nothing at all but look handsome."
+ },
+ "statue": {
+  "n": "Statue",
+  "w": 2,
+  "h": 2,
+  "hp": 600,
+  "cost": {
+   "stone": 100,
+   "gold": 60
+  },
+  "tm": 20,
+  "ph": 1,
+  "los": 2,
+  "nocap": 1,
+  "deco": 1,
+  "d": "A bronze king on his horse. It does nothing at all but look handsome."
+ },
+ "clocktower": {
+  "n": "Clock Tower",
+  "w": 1,
+  "h": 1,
+  "hp": 900,
+  "cost": {
+   "stone": 200,
+   "gold": 120
+  },
+  "tm": 35,
+  "ph": 2,
+  "los": 4,
+  "nocap": 1,
+  "deco": 1,
+  "d": "A tall tower with a clock on every side. It does nothing at all but look handsome."
+ },
+ "flagpole": {
+  "n": "Flagpole",
+  "w": 1,
+  "h": 1,
+  "hp": 150,
+  "cost": {
+   "wood": 30
+  },
+  "tm": 8,
+  "ph": 0,
+  "los": 2,
+  "any": 1,
+  "nocap": 1,
+  "deco": 1,
+  "d": "Your colours on a tall white pole: plant it anywhere. It does nothing at all but look handsome."
+ },
+ "flowerbed": {
+  "n": "Flower Garden",
+  "w": 1,
+  "h": 1,
+  "hp": 120,
+  "cost": {
+   "wood": 15,
+   "food": 15
+  },
+  "tm": 8,
+  "ph": 0,
+  "los": 1,
+  "nocap": 1,
+  "deco": 1,
+  "d": "A little garden of flowers. It does nothing at all but look handsome."
+ },
+ "kennel": {
+  "n": "Kennel",
+  "w": 2,
+  "h": 2,
+  "hp": 900,
+  "cost": {
+   "wood": 140
+  },
+  "tm": 25,
+  "ph": 0,
+  "los": 5,
+  "train": [
+   "falconer",
+   "wardog"
+  ],
+  "d": "Breeds War Dogs and keeps the Falconer's birds. War Dogs are cheap and fast, and their noses find spies, soldiers lying in ambush and buried mines. The Falconer sends his bird ahead to show you ground you cannot see."
+ },
+ "memorial": {
+  "n": "War Memorial",
+  "w": 2,
+  "h": 2,
+  "hp": 1200,
+  "cost": {
+   "stone": 250,
+   "gold": 150
+  },
+  "tm": 40,
+  "ph": 2,
+  "los": 4,
+  "nocap": 1,
+  "memo": 1,
+  "d": "A stone to the fallen. It can be raised once 15 of your people have died. Soldiers trained within 13 tiles of it have grown up on its stories: they start as Veterans. One is enough."
+ },
+ "guardhouse": {
+  "n": "Guard House",
+  "w": 2,
+  "h": 2,
+  "hp": 1400,
+  "cost": {
+   "wood": 120,
+   "stone": 160
+  },
+  "tm": 35,
+  "ph": 1,
+  "los": 7,
+  "ghs": 1,
+  "d": "The town watch. Two constables come with it, free, and walk the rounds of the town; a lost one is replaced after a while. Enemy spies within 9 tiles of the house are unmasked, and break-ins and plots near it fail. One to a town."
+ }
+}

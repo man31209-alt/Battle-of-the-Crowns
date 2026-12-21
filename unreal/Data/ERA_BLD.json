@@ -1,0 +1,27 @@
+[
+ [
+  4,
+  "palisade",
+  "wall"
+ ],
+ [
+  4,
+  "pgate",
+  "gate"
+ ],
+ [
+  4,
+  "pgatev",
+  "gatev"
+ ],
+ [
+  4,
+  "sentry",
+  "tower"
+ ],
+ [
+  7,
+  "btower",
+  "bunker"
+ ]
+]

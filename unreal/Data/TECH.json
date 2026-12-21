@@ -1,0 +1,1417 @@
+{
+ "town": {
+  "n": "Town Phase",
+  "ph": 0,
+  "cost": {
+   "food": 500,
+   "wood": 400
+  },
+  "tm": 60,
+  "up": 1,
+  "need": 5,
+  "d": "Needs 5 buildings. Unlocks smiths, markets, monasteries, castles, siege and stone walls."
+ },
+ "city": {
+  "n": "City Phase",
+  "ph": 1,
+  "cost": {
+   "stone": 600,
+   "gold": 600
+  },
+  "tm": 80,
+  "up": 2,
+  "need": 4,
+  "d": "Needs 4 Town-phase buildings. Unlocks knights, champions, heroes and wonders. Stone buildings, +10% building health."
+ },
+ "kingdom": {
+  "n": "Kingdom Phase",
+  "ph": 2,
+  "cost": {
+   "food": 1200,
+   "stone": 800,
+   "gold": 1000
+  },
+  "tm": 100,
+  "up": 3,
+  "need": 8,
+  "d": "Needs 8 Town-phase buildings. Grand architecture, +15% more building health and the best upgrades."
+ },
+ "renaissance": {
+  "n": "Renaissance",
+  "ph": 3,
+  "cost": {
+   "food": 1500,
+   "stone": 500,
+   "gold": 1500
+  },
+  "tm": 120,
+  "up": 4,
+  "need": 10,
+  "d": "Needs 10 Town-phase buildings. The age of gunpowder and learning: arquebusiers, bombards, carracks, bombard towers and the printing press."
+ },
+ "printing": {
+  "n": "Printing Press",
+  "ph": 4,
+  "cost": {
+   "wood": 300,
+   "gold": 400
+  },
+  "tm": 60,
+  "ic": "brick",
+  "d": "Knowledge spreads: upgrades cost 15% less.",
+  "fx": "[fn]"
+ },
+ "corned": {
+  "n": "Corned Powder",
+  "ph": 4,
+  "cost": {
+   "food": 400,
+   "gold": 400
+  },
+  "tm": 60,
+  "ic": "arrow",
+  "d": "Gunpowder units +4 attack.",
+  "fx": "[fn]"
+ },
+ "matchlock": {
+  "n": "Matchlock",
+  "ph": 4,
+  "cost": {
+   "food": 350,
+   "gold": 300
+  },
+  "tm": 50,
+  "ic": "arrow",
+  "d": "Arquebusiers reload 20% faster.",
+  "fx": "[fn]"
+ },
+ "bastion": {
+  "ph": 4,
+  "cost": {
+   "wood": 400,
+   "stone": 600
+  },
+  "tm": 70,
+  "ic": "brick",
+  "d": "Low, angled walls built to shrug off cannon: buildings +25% health.",
+  "fx": "[fn]",
+  "_n": "Bastions",
+  "n": "Bastions"
+ },
+ "carto": {
+  "ph": 4,
+  "cost": {
+   "food": 300,
+   "gold": 300
+  },
+  "tm": 50,
+  "ic": "wheel",
+  "d": "Ships +20% health; trade earns 20% more.",
+  "fx": "[fn]",
+  "_n": "Cartography",
+  "n": "Cartography"
+ },
+ "imperial": {
+  "n": "Imperial Phase",
+  "ph": 4,
+  "cost": {
+   "food": 2200,
+   "stone": 800,
+   "gold": 2200
+  },
+  "tm": 140,
+  "up": 5,
+  "need": 12,
+  "d": "Needs 12 Town-phase buildings. The age of muskets and empires: musketeers, dragoons, field guns and ships of the line."
+ },
+ "t_musket": {
+  "n": "Musketeer",
+  "ph": 5,
+  "cost": {
+   "food": 500,
+   "gold": 400
+  },
+  "tm": 60,
+  "ic": "arrow",
+  "upg": {
+   "from": "arquebus",
+   "to": "musketeer"
+  },
+  "d": "Arquebusiers become Musketeers: flintlocks fire faster, and bayonets stop cavalry."
+ },
+ "flintlock": {
+  "n": "Flintlock",
+  "ph": 5,
+  "cost": {
+   "food": 450,
+   "gold": 400
+  },
+  "tm": 60,
+  "ic": "arrow",
+  "d": "Guns fire 15% faster and reach 1 tile farther.",
+  "fx": "[fn]"
+ },
+ "drill": {
+  "ph": 5,
+  "cost": {
+   "food": 600,
+   "gold": 400
+  },
+  "tm": 60,
+  "ic": "sword",
+  "d": "Soldiers train 20% faster; infantry march 10% faster.",
+  "fx": "[fn]",
+  "_n": "Military Drill",
+  "n": "Military Drill"
+ },
+ "enclosure": {
+  "n": "Enclosure",
+  "ph": 5,
+  "cost": {
+   "food": 500,
+   "wood": 400
+  },
+  "tm": 60,
+  "ic": "wheat",
+  "req": "crop",
+  "d": "Fields +25%.",
+  "fx": "[fn]"
+ },
+ "jointstock": {
+  "n": "Joint-Stock Company",
+  "ph": 5,
+  "cost": {
+   "food": 500,
+   "gold": 500
+  },
+  "tm": 60,
+  "ic": "wheel",
+  "req": "banking",
+  "d": "Trade earns 30% more.",
+  "fx": "[fn]"
+ },
+ "industrial": {
+  "n": "Industrial Phase",
+  "ph": 5,
+  "cost": {
+   "food": 3000,
+   "stone": 1000,
+   "gold": 3000
+  },
+  "tm": 160,
+  "up": 6,
+  "need": 14,
+  "d": "Needs 14 Town-phase buildings. The age of steam and iron: riflemen, rifled artillery, Gatling guns, ironclads and factories."
+ },
+ "t_rifle": {
+  "n": "Rifleman",
+  "ph": 6,
+  "cost": {
+   "food": 650,
+   "gold": 550
+  },
+  "tm": 70,
+  "ic": "arrow",
+  "req": "t_musket",
+  "upg": {
+   "from": "musketeer",
+   "to": "rifleman"
+  },
+  "d": "Musketeers become Riflemen: longer range, faster fire."
+ },
+ "t_artillery": {
+  "n": "Rifled Artillery",
+  "ph": 6,
+  "cost": {
+   "wood": 500,
+   "gold": 650
+  },
+  "tm": 70,
+  "ic": "arrow",
+  "upg": {
+   "from": "fieldgun",
+   "to": "artillery"
+  },
+  "d": "Field Guns become Rifled Artillery: far longer range and a much heavier shell."
+ },
+ "rifling": {
+  "n": "Rifling",
+  "ph": 6,
+  "cost": {
+   "food": 550,
+   "gold": 500
+  },
+  "tm": 60,
+  "ic": "arrow",
+  "d": "Gunpowder units +5 attack.",
+  "fx": "[fn]"
+ },
+ "steam": {
+  "n": "Steam Engine",
+  "ph": 6,
+  "cost": {
+   "wood": 500,
+   "gold": 500
+  },
+  "tm": 70,
+  "ic": "wheel",
+  "d": "Steam pumps and saws: wood, stone and gold +20%, and factories earn 25% more.",
+  "fx": "[fn]"
+ },
+ "railways": {
+  "n": "Railways",
+  "ph": 6,
+  "cost": {
+   "wood": 500,
+   "gold": 600
+  },
+  "tm": 70,
+  "ic": "wheel",
+  "req": "jointstock",
+  "d": "Trade earns 40% more, trade carts move much faster, and you can lay Railway track (Works tab) that speeds everything on the ground.",
+  "fx": "[fn]"
+ },
+ "reaper": {
+  "n": "Mechanical Reaper",
+  "ph": 6,
+  "cost": {
+   "food": 600,
+   "wood": 500
+  },
+  "tm": 60,
+  "ic": "wheat",
+  "req": "enclosure",
+  "d": "Fields +30%.",
+  "fx": "[fn]"
+ },
+ "hospitals": {
+  "n": "Field Hospitals",
+  "ph": 6,
+  "cost": {
+   "food": 500,
+   "gold": 400
+  },
+  "tm": 60,
+  "ic": "wheat",
+  "req": "herbal",
+  "d": "Monks and buildings heal 50% faster.",
+  "fx": "[fn]"
+ },
+ "greatwar": {
+  "n": "Great War Phase",
+  "ph": 6,
+  "cost": {
+   "food": 3500,
+   "stone": 1200,
+   "gold": 3500
+  },
+  "tm": 170,
+  "up": 7,
+  "need": 16,
+  "d": "Needs 16 Town-phase buildings. The twentieth century begins: infantry with bolt-action rifles, machine guns, howitzers, tanks, aircraft and dreadnoughts."
+ },
+ "t_infantry": {
+  "n": "Infantryman",
+  "ph": 7,
+  "cost": {
+   "food": 750,
+   "gold": 650
+  },
+  "tm": 70,
+  "ic": "arrow",
+  "req": "t_rifle",
+  "upg": {
+   "from": "rifleman",
+   "to": "infantry"
+  },
+  "d": "Riflemen become Infantrymen: bolt-action rifles fire faster and farther."
+ },
+ "t_mg": {
+  "n": "Machine Gun",
+  "ph": 7,
+  "cost": {
+   "wood": 500,
+   "gold": 700
+  },
+  "tm": 70,
+  "ic": "arrow",
+  "upg": {
+   "from": "gatling",
+   "to": "mgun"
+  },
+  "d": "Gatling Guns become Machine Guns: faster fire, longer range."
+ },
+ "t_howitzer": {
+  "n": "Howitzer",
+  "ph": 7,
+  "cost": {
+   "wood": 600,
+   "gold": 750
+  },
+  "tm": 70,
+  "ic": "arrow",
+  "req": "t_artillery",
+  "upg": {
+   "from": "artillery",
+   "to": "howitzer"
+  },
+  "d": "Rifled Artillery becomes Howitzers: longer range and a far heavier shell."
+ },
+ "smokeless": {
+  "n": "Smokeless Powder",
+  "ph": 7,
+  "cost": {
+   "food": 600,
+   "gold": 600
+  },
+  "tm": 60,
+  "ic": "arrow",
+  "req": "rifling",
+  "d": "Gunpowder units +4 attack and +1 range.",
+  "fx": "[fn]"
+ },
+ "trenches": {
+  "n": "Trenches",
+  "ph": 7,
+  "cost": {
+   "food": 500,
+   "wood": 500
+  },
+  "tm": 60,
+  "ic": "brick",
+  "d": "Soldiers dig in: +3 armour against arrows and bullets.",
+  "fx": "[fn]"
+ },
+ "concrete": {
+  "n": "Reinforced Concrete",
+  "ph": 7,
+  "cost": {
+   "wood": 500,
+   "stone": 700
+  },
+  "tm": 70,
+  "ic": "brick",
+  "req": "bastion",
+  "d": "Buildings +30% health.",
+  "fx": "[fn]"
+ },
+ "assembly": {
+  "n": "Assembly Line",
+  "ph": 7,
+  "cost": {
+   "wood": 600,
+   "gold": 600
+  },
+  "tm": 70,
+  "ic": "wheel",
+  "req": "steam",
+  "d": "Factories earn 30% more gold.",
+  "fx": "[fn]"
+ },
+ "fertilizer": {
+  "n": "Fertiliser",
+  "ph": 7,
+  "cost": {
+   "food": 600,
+   "gold": 500
+  },
+  "tm": 60,
+  "ic": "wheat",
+  "req": "reaper",
+  "d": "Fields +30%.",
+  "fx": "[fn]"
+ },
+ "worldwar": {
+  "n": "World War Phase",
+  "ph": 7,
+  "cost": {
+   "food": 4000,
+   "stone": 1500,
+   "gold": 4000
+  },
+  "tm": 180,
+  "up": 8,
+  "need": 18,
+  "d": "Needs 18 Town-phase buildings. Total war: assault troopers, medium tanks, fighters, bombers, submarines, anti-aircraft guns and radar."
+ },
+ "t_assault": {
+  "n": "Assault Trooper",
+  "ph": 8,
+  "cost": {
+   "food": 850,
+   "gold": 750
+  },
+  "tm": 70,
+  "ic": "arrow",
+  "req": "t_infantry",
+  "upg": {
+   "from": "infantry",
+   "to": "smg"
+  },
+  "d": "Infantrymen become Assault Troopers with submachine guns: far faster fire."
+ },
+ "t_mtank": {
+  "n": "Medium Tank",
+  "ph": 8,
+  "cost": {
+   "wood": 700,
+   "gold": 900
+  },
+  "tm": 80,
+  "ic": "arrow",
+  "upg": {
+   "from": "tank",
+   "to": "mtank"
+  },
+  "d": "Tanks become Medium Tanks: faster, tougher, with a longer gun."
+ },
+ "t_fighter": {
+  "n": "Fighter",
+  "ph": 8,
+  "cost": {
+   "wood": 600,
+   "gold": 850
+  },
+  "tm": 80,
+  "ic": "arrow",
+  "upg": {
+   "from": "biplane",
+   "to": "fighter"
+  },
+  "d": "Biplanes become Fighters: much faster and deadlier."
+ },
+ "massprod": {
+  "n": "Mass Production",
+  "ph": 8,
+  "cost": {
+   "wood": 700,
+   "gold": 700
+  },
+  "tm": 70,
+  "ic": "wheel",
+  "req": "assembly",
+  "d": "Units are built 25% faster and factories earn 20% more.",
+  "fx": "[fn]"
+ },
+ "tractors": {
+  "n": "Tractors",
+  "ph": 8,
+  "cost": {
+   "food": 700,
+   "gold": 600
+  },
+  "tm": 60,
+  "ic": "wheat",
+  "req": "fertilizer",
+  "d": "Fields +30%.",
+  "fx": "[fn]"
+ },
+ "penicillin": {
+  "n": "Penicillin",
+  "ph": 8,
+  "cost": {
+   "food": 600,
+   "gold": 600
+  },
+  "tm": 60,
+  "ic": "wheat",
+  "req": "hospitals",
+  "d": "Monks and buildings heal 50% faster.",
+  "fx": "[fn]"
+ },
+ "modern": {
+  "n": "Modern Phase",
+  "ph": 8,
+  "cost": {
+   "food": 4500,
+   "stone": 1800,
+   "gold": 4500
+  },
+  "tm": 190,
+  "up": 9,
+  "need": 20,
+  "d": "Needs 20 Town-phase buildings. The present day: modern infantry, main battle tanks, rocket artillery, jets, attack helicopters, missile destroyers and missile batteries."
+ },
+ "robotic": {
+  "n": "Robotic Phase",
+  "ph": 9,
+  "cost": {
+   "food": 5000,
+   "stone": 2000,
+   "gold": 5000
+  },
+  "tm": 200,
+  "up": 10,
+  "need": 22,
+  "d": "Needs 22 Town-phase buildings. The near future: combat robots, robot dogs, robot tanks, armed drones, stealth bombers and the Titan walker."
+ },
+ "t_modinf": {
+  "n": "Modern Infantry",
+  "ph": 9,
+  "cost": {
+   "food": 950,
+   "gold": 850
+  },
+  "tm": 70,
+  "ic": "arrow",
+  "req": "t_assault",
+  "upg": {
+   "from": "smg",
+   "to": "marine"
+  },
+  "d": "Assault Troopers become Modern Infantry: assault rifles and body armour."
+ },
+ "t_mbt": {
+  "n": "Main Battle Tank",
+  "ph": 9,
+  "cost": {
+   "wood": 800,
+   "gold": 1100
+  },
+  "tm": 80,
+  "ic": "arrow",
+  "req": "t_mtank",
+  "upg": {
+   "from": "mtank",
+   "to": "mbt"
+  },
+  "d": "Medium Tanks become Main Battle Tanks."
+ },
+ "t_jet": {
+  "n": "Jet Fighter",
+  "ph": 9,
+  "cost": {
+   "wood": 700,
+   "gold": 1100
+  },
+  "tm": 80,
+  "ic": "arrow",
+  "req": "t_fighter",
+  "upg": {
+   "from": "fighter",
+   "to": "jet"
+  },
+  "d": "Fighters become Jet Fighters: faster and far deadlier."
+ },
+ "t_spg": {
+  "n": "Self-Propelled Guns",
+  "ph": 8,
+  "cost": {
+   "wood": 650,
+   "gold": 850
+  },
+  "tm": 75,
+  "ic": "arrow",
+  "req": "t_howitzer",
+  "upg": {
+   "from": "howitzer",
+   "to": "spg"
+  },
+  "d": "Howitzers become self-propelled guns."
+ },
+ "t_rocket": {
+  "n": "Rocket Artillery",
+  "ph": 9,
+  "cost": {
+   "wood": 700,
+   "gold": 950
+  },
+  "tm": 80,
+  "ic": "arrow",
+  "req": "t_spg",
+  "upg": {
+   "from": "spg",
+   "to": "rocket"
+  },
+  "d": "Self-propelled guns become Rocket Artillery: longer range, a wider blast and wheels of their own."
+ },
+ "guided": {
+  "n": "Guided Munitions",
+  "ph": 9,
+  "cost": {
+   "food": 700,
+   "gold": 800
+  },
+  "tm": 70,
+  "ic": "arrow",
+  "req": "smokeless",
+  "d": "Gunpowder units +6 attack and +1 range.",
+  "fx": "[fn]"
+ },
+ "composite": {
+  "n": "Body Armour",
+  "ph": 9,
+  "cost": {
+   "food": 700,
+   "gold": 700
+  },
+  "tm": 70,
+  "ic": "brick",
+  "req": "trenches",
+  "d": "Soldiers +2 armour, and +3 against arrows and bullets.",
+  "fx": "[fn]"
+ },
+ "t_ifv": {
+  "n": "Infantry Fighting Vehicle",
+  "ph": 9,
+  "cost": {
+   "wood": 600,
+   "gold": 900
+  },
+  "tm": 70,
+  "ic": "arrow",
+  "upg": {
+   "from": "armcar",
+   "to": "ifv"
+  },
+  "d": "Armoured Cars become Infantry Fighting Vehicles."
+ },
+ "grid": {
+  "n": "Electric Grid",
+  "ph": 8,
+  "cost": {
+   "stone": 500,
+   "gold": 700
+  },
+  "tm": 70,
+  "ic": "wheel",
+  "d": "Power lines to every workshop: units are built 20% faster and factories earn 20% more.",
+  "fx": "[fn]"
+ },
+ "nuclear": {
+  "n": "Nuclear Power",
+  "ph": 9,
+  "cost": {
+   "stone": 800,
+   "gold": 1000
+  },
+  "tm": 90,
+  "ic": "wheel",
+  "req": "grid",
+  "d": "Cheap power for every machine: factories earn 40% more.",
+  "fx": "[fn]"
+ },
+ "greenrev": {
+  "n": "Green Revolution",
+  "ph": 9,
+  "cost": {
+   "food": 800,
+   "gold": 700
+  },
+  "tm": 60,
+  "ic": "wheat",
+  "req": "tractors",
+  "d": "Fields +30%.",
+  "fx": "[fn]"
+ },
+ "computers": {
+  "n": "Computers",
+  "ph": 9,
+  "cost": {
+   "wood": 600,
+   "gold": 900
+  },
+  "tm": 70,
+  "ic": "wheel",
+  "req": "railways",
+  "d": "Trade earns 40% more and gold income rises 20%.",
+  "fx": "[fn]"
+ },
+ "loom": {
+  "n": "Loom",
+  "ph": 0,
+  "cost": {
+   "gold": 50
+  },
+  "tm": 20,
+  "ic": "shield",
+  "d": "Villagers +20 health and +1/+2 armor.",
+  "fx": "[fn]"
+ },
+ "treadmill": {
+  "n": "Treadmill Crane",
+  "ph": 0,
+  "cost": {
+   "wood": 200
+  },
+  "tm": 30,
+  "ic": "brick",
+  "d": "Everyone builds 20% faster.",
+  "fx": "[fn]"
+ },
+ "wheel": {
+  "n": "Wheelbarrow",
+  "ph": 1,
+  "cost": {
+   "food": 200,
+   "wood": 100
+  },
+  "tm": 40,
+  "ic": "wheel",
+  "d": "Villagers 10% faster, carry +5.",
+  "fx": "[fn]"
+ },
+ "masonry": {
+  "n": "Masonry",
+  "ph": 1,
+  "cost": {
+   "wood": 200,
+   "stone": 200
+  },
+  "tm": 40,
+  "ic": "brick",
+  "d": "Buildings +20% health.",
+  "fx": "[fn]"
+ },
+ "conscript": {
+  "n": "Conscription",
+  "ph": 2,
+  "cost": {
+   "food": 500,
+   "gold": 300
+  },
+  "tm": 60,
+  "ic": "sword",
+  "d": "Units train 25% faster.",
+  "fx": "[fn]"
+ },
+ "architecture": {
+  "n": "Architecture",
+  "ph": 2,
+  "cost": {
+   "wood": 400,
+   "stone": 300
+  },
+  "tm": 60,
+  "ic": "brick",
+  "req": "masonry",
+  "d": "Buildings +20% more health.",
+  "fx": "[fn]"
+ },
+ "gather": {
+  "n": "Wicker Baskets",
+  "ph": 0,
+  "cost": {
+   "food": 100,
+   "wood": 100
+  },
+  "tm": 20,
+  "ic": "wheat",
+  "d": "Berries and hunting +25%.",
+  "fx": "[fn]"
+ },
+ "collar": {
+  "n": "Horse Collar",
+  "ph": 0,
+  "cost": {
+   "food": 200,
+   "wood": 100
+  },
+  "tm": 30,
+  "ic": "wheat",
+  "d": "Fields +20%.",
+  "fx": "[fn]"
+ },
+ "plow": {
+  "n": "Heavy Plow",
+  "ph": 1,
+  "cost": {
+   "food": 300,
+   "wood": 200
+  },
+  "tm": 40,
+  "ic": "wheat",
+  "req": "collar",
+  "d": "Fields +25%.",
+  "fx": "[fn]"
+ },
+ "axe": {
+  "n": "Double-Bit Axe",
+  "ph": 0,
+  "cost": {
+   "food": 150,
+   "wood": 100
+  },
+  "tm": 25,
+  "ic": "axe",
+  "d": "Wood +25%.",
+  "fx": "[fn]"
+ },
+ "saw": {
+  "n": "Bow Saw",
+  "ph": 1,
+  "cost": {
+   "food": 300,
+   "wood": 200
+  },
+  "tm": 40,
+  "ic": "axe",
+  "req": "axe",
+  "d": "Wood +25%.",
+  "fx": "[fn]"
+ },
+ "stonem": {
+  "n": "Stone Mining",
+  "ph": 0,
+  "cost": {
+   "food": 150,
+   "wood": 100
+  },
+  "tm": 25,
+  "ic": "picks",
+  "d": "Stone +25%.",
+  "fx": "[fn]"
+ },
+ "goldm": {
+  "n": "Gold Mining",
+  "ph": 0,
+  "cost": {
+   "food": 150,
+   "wood": 100
+  },
+  "tm": 25,
+  "ic": "pickg",
+  "d": "Gold +25%.",
+  "fx": "[fn]"
+ },
+ "goldm2": {
+  "n": "Shaft Mining",
+  "ph": 1,
+  "cost": {
+   "food": 300,
+   "wood": 200
+  },
+  "tm": 40,
+  "ic": "pickg",
+  "req": "goldm",
+  "d": "Gold and stone +25%.",
+  "fx": "[fn]"
+ },
+ "nets": {
+  "n": "Fishing Nets",
+  "ph": 0,
+  "cost": {
+   "food": 100,
+   "wood": 150
+  },
+  "tm": 25,
+  "ic": "wheat",
+  "d": "Fishing +30%.",
+  "fx": "[fn]"
+ },
+ "shipwright": {
+  "n": "Shipwright",
+  "ph": 1,
+  "cost": {
+   "wood": 300,
+   "gold": 100
+  },
+  "tm": 40,
+  "ic": "wheel",
+  "d": "Ships +25% health and +1 armor.",
+  "fx": "[fn]"
+ },
+ "forge": {
+  "n": "Forging",
+  "ph": 1,
+  "cost": {
+   "food": 200,
+   "gold": 100
+  },
+  "tm": 30,
+  "ic": "sword",
+  "d": "Melee units +1 attack.",
+  "fx": "[fn]"
+ },
+ "iron": {
+  "n": "Iron Casting",
+  "ph": 2,
+  "cost": {
+   "food": 300,
+   "gold": 200
+  },
+  "tm": 45,
+  "ic": "sword",
+  "req": "forge",
+  "d": "Melee units +2 attack.",
+  "fx": "[fn]"
+ },
+ "fletch": {
+  "n": "Fletching",
+  "ph": 1,
+  "cost": {
+   "food": 200,
+   "gold": 100
+  },
+  "tm": 30,
+  "ic": "arrow",
+  "d": "Archers, towers and ships +1 attack, +1 range.",
+  "fx": "[fn]"
+ },
+ "bodkin": {
+  "n": "Bodkin Arrow",
+  "ph": 2,
+  "cost": {
+   "food": 300,
+   "gold": 200
+  },
+  "tm": 45,
+  "ic": "arrow",
+  "req": "fletch",
+  "d": "Ranged +2 attack.",
+  "fx": "[fn]"
+ },
+ "scale": {
+  "n": "Scale Armor",
+  "ph": 1,
+  "cost": {
+   "food": 200,
+   "gold": 100
+  },
+  "tm": 30,
+  "ic": "shield",
+  "d": "Soldiers +1/+1 armor.",
+  "fx": "[fn]"
+ },
+ "chain": {
+  "n": "Chain Mail",
+  "ph": 2,
+  "cost": {
+   "food": 300,
+   "gold": 200
+  },
+  "tm": 45,
+  "ic": "shield",
+  "req": "scale",
+  "d": "Soldiers +2/+2 armor.",
+  "fx": "[fn]"
+ },
+ "barding": {
+  "n": "Horse Barding",
+  "ph": 2,
+  "cost": {
+   "food": 300,
+   "gold": 250
+  },
+  "tm": 45,
+  "ic": "shield",
+  "d": "Cavalry +25% health.",
+  "fx": "[fn]"
+ },
+ "caravan": {
+  "n": "Caravan",
+  "ph": 1,
+  "cost": {
+   "food": 200,
+   "gold": 150
+  },
+  "tm": 30,
+  "ic": "wheel",
+  "d": "Trade carts +25% gold and faster.",
+  "fx": "[fn]"
+ },
+ "guilds": {
+  "n": "Guilds",
+  "ph": 2,
+  "cost": {
+   "food": 300,
+   "gold": 200
+  },
+  "tm": 40,
+  "ic": "brick",
+  "d": "Better barter prices.",
+  "fx": "[fn]"
+ },
+ "royal": {
+  "ph": 3,
+  "cost": {
+   "food": 600,
+   "gold": 600
+  },
+  "tm": 60,
+  "ic": "pickg",
+  "d": "Units cost 10% less and train 15% faster.",
+  "fx": "[fn]",
+  "_n": "Royal Treasury",
+  "n": "Royal Treasury"
+ },
+ "hoardings": {
+  "ph": 3,
+  "cost": {
+   "wood": 500,
+   "stone": 400
+  },
+  "tm": 60,
+  "ic": "brick",
+  "req": "architecture",
+  "d": "Buildings +25% health. Towers and castles shoot 1 more arrow.",
+  "fx": "[fn]",
+  "_n": "Hoardings",
+  "n": "Hoardings"
+ },
+ "ladders": {
+  "n": "Siege Ladders",
+  "ph": 2,
+  "cost": {
+   "food": 200,
+   "wood": 150
+  },
+  "tm": 40,
+  "ic": "brick",
+  "d": "Your foot soldiers can climb enemy walls with ladders (slowly).",
+  "fx": "[fn]"
+ },
+ "plate": {
+  "ph": 3,
+  "cost": {
+   "food": 400,
+   "gold": 350
+  },
+  "tm": 60,
+  "ic": "shield",
+  "req": "chain",
+  "d": "Soldiers +2/+3 armor.",
+  "fx": "[fn]",
+  "_n": "Plate Armor",
+  "n": "Plate Armor"
+ },
+ "blast": {
+  "n": "Blast Furnace",
+  "ph": 3,
+  "cost": {
+   "food": 400,
+   "gold": 300
+  },
+  "tm": 60,
+  "ic": "sword",
+  "req": "iron",
+  "d": "Melee units +2 attack.",
+  "fx": "[fn]"
+ },
+ "bracer": {
+  "ph": 3,
+  "cost": {
+   "food": 400,
+   "gold": 300
+  },
+  "tm": 60,
+  "ic": "arrow",
+  "req": "bodkin",
+  "d": "Ranged +1 attack and +1 range.",
+  "fx": "[fn]",
+  "_n": "Bracer",
+  "n": "Bracer"
+ },
+ "crop": {
+  "ph": 3,
+  "cost": {
+   "food": 400,
+   "wood": 300
+  },
+  "tm": 50,
+  "ic": "wheat",
+  "req": "plow",
+  "d": "Fields +25%.",
+  "fx": "[fn]",
+  "_n": "Crop Rotation",
+  "n": "Crop Rotation"
+ },
+ "twoman": {
+  "ph": 3,
+  "cost": {
+   "food": 400,
+   "wood": 300
+  },
+  "tm": 50,
+  "ic": "axe",
+  "req": "saw",
+  "d": "Wood +25%.",
+  "fx": "[fn]",
+  "_n": "Two-Man Saw",
+  "n": "Two-Man Saw"
+ },
+ "deepmine": {
+  "n": "Deep Mining",
+  "ph": 3,
+  "cost": {
+   "food": 400,
+   "wood": 300
+  },
+  "tm": 50,
+  "ic": "picks",
+  "req": "goldm2",
+  "d": "Gold and stone +25%.",
+  "fx": "[fn]"
+ },
+ "banking": {
+  "ph": 3,
+  "cost": {
+   "food": 400,
+   "gold": 300
+  },
+  "tm": 50,
+  "ic": "wheel",
+  "req": "caravan",
+  "d": "Trade carts +30% gold.",
+  "fx": "[fn]",
+  "_n": "Banking",
+  "n": "Banking"
+ },
+ "spikes": {
+  "n": "Spiked Palisades",
+  "ph": 1,
+  "cost": {
+   "wood": 250,
+   "gold": 50
+  },
+  "tm": 30,
+  "ic": "shield",
+  "d": "Enemies right next to your walls, palisades and gates take damage over time.",
+  "fx": "[fn]"
+ },
+ "boil": {
+  "n": "Boiling Oil",
+  "ph": 1,
+  "cost": {
+   "wood": 200,
+   "gold": 200
+  },
+  "tm": 40,
+  "ic": "shield",
+  "d": "Towers, castles and gates scald enemies right next to them.",
+  "fx": "[fn]"
+ },
+ "murder": {
+  "n": "Murder Holes",
+  "ph": 2,
+  "cost": {
+   "stone": 200,
+   "gold": 200
+  },
+  "tm": 45,
+  "ic": "arrow",
+  "d": "Towers and castles shoot 1 more arrow and reach 2 tiles farther.",
+  "fx": "[fn]"
+ },
+ "t_pike": {
+  "n": "Pikeman",
+  "ph": 1,
+  "cost": {
+   "food": 160,
+   "wood": 90
+  },
+  "tm": 35,
+  "ic": "shield",
+  "upg": {
+   "from": "spear",
+   "to": "pikeman"
+  },
+  "d": "Spearmen become Pikemen: more health, armor and bonus against cavalry."
+ },
+ "t_halberd": {
+  "n": "Halberdier",
+  "ph": 3,
+  "cost": {
+   "food": 300,
+   "wood": 200
+  },
+  "tm": 45,
+  "ic": "shield",
+  "req": "t_pike",
+  "upg": {
+   "from": "pikeman",
+   "to": "halberd"
+  },
+  "d": "Pikemen become Halberdiers."
+ },
+ "t_maa": {
+  "n": "Man-at-Arms",
+  "ph": 1,
+  "cost": {
+   "food": 100,
+   "gold": 40
+  },
+  "tm": 30,
+  "ic": "sword",
+  "upg": {
+   "from": "militia",
+   "to": "manatarms"
+  },
+  "d": "Swordsmen become Men-at-Arms."
+ },
+ "t_long": {
+  "n": "Long Swordsman",
+  "ph": 2,
+  "cost": {
+   "food": 200,
+   "gold": 65
+  },
+  "tm": 40,
+  "ic": "sword",
+  "req": "t_maa",
+  "upg": {
+   "from": "manatarms",
+   "to": "longsword"
+  },
+  "d": "Men-at-Arms become Long Swordsmen."
+ },
+ "t_earcher": {
+  "n": "Elite Archer",
+  "ph": 2,
+  "cost": {
+   "food": 180,
+   "gold": 100
+  },
+  "tm": 40,
+  "ic": "arrow",
+  "upg": {
+   "from": "archer",
+   "to": "elitearcher"
+  },
+  "d": "Archers become Elite Archers: more range and attack."
+ },
+ "t_lightcav": {
+  "n": "Light Cavalry",
+  "ph": 1,
+  "cost": {
+   "food": 150,
+   "gold": 50
+  },
+  "tm": 30,
+  "ic": "sword",
+  "upg": {
+   "from": "scout",
+   "to": "lightcav"
+  },
+  "d": "Scout Riders become Light Cavalry."
+ },
+ "t_cavalier": {
+  "n": "Cavalier",
+  "ph": 2,
+  "cost": {
+   "food": 300,
+   "gold": 300
+  },
+  "tm": 45,
+  "ic": "shield",
+  "upg": {
+   "from": "knight",
+   "to": "cavalier"
+  },
+  "d": "Knights become Cavaliers."
+ },
+ "t_paladin": {
+  "n": "Paladin",
+  "ph": 3,
+  "cost": {
+   "food": 600,
+   "gold": 500
+  },
+  "tm": 55,
+  "ic": "shield",
+  "req": "t_cavalier",
+  "upg": {
+   "from": "cavalier",
+   "to": "paladin"
+  },
+  "d": "Cavaliers become Paladins."
+ },
+ "t_eliteuu": {
+  "n": "Elite Unique Unit",
+  "ph": 2,
+  "cost": {
+   "food": 600,
+   "gold": 450
+  },
+  "tm": 50,
+  "ic": "shield",
+  "d": "Your unique unit gets 25% more health and attack.",
+  "fx": "[fn]"
+ },
+ "herbal": {
+  "n": "Herbal Medicine",
+  "ph": 1,
+  "cost": {
+   "gold": 200
+  },
+  "tm": 30,
+  "ic": "wheat",
+  "d": "Monks and buildings heal 50% faster.",
+  "fx": "[fn]"
+ },
+ "firearrow": {
+  "n": "Fire Arrows",
+  "ph": 1,
+  "cost": {
+   "food": 150,
+   "gold": 100
+  },
+  "tm": 40,
+  "ic": "arrow",
+  "d": "Archers and arrow towers set ships and wooden buildings alight: they go on burning for a few seconds after each hit.",
+  "fx": "[fn]"
+ },
+ "greekfire": {
+  "n": "Greek Fire",
+  "ph": 2,
+  "cost": {
+   "food": 200,
+   "gold": 250
+  },
+  "tm": 50,
+  "ic": "arrow",
+  "d": "Your war galleys spray liquid fire. Enemy ships they hit burn fiercely.",
+  "fx": "[fn]"
+ },
+ "aitarget": {
+  "n": "AI Targeting",
+  "ph": 10,
+  "cost": {
+   "food": 900,
+   "gold": 1100
+  },
+  "tm": 80,
+  "ic": "arrow",
+  "req": "guided",
+  "d": "Gunpowder units +8 attack and +1 range.",
+  "fx": "[fn]"
+ },
+ "reactive": {
+  "n": "Reactive Armour",
+  "ph": 10,
+  "cost": {
+   "food": 900,
+   "gold": 900
+  },
+  "tm": 80,
+  "ic": "brick",
+  "req": "composite",
+  "d": "Soldiers and machines +3 armour, and +4 against bullets.",
+  "fx": "[fn]"
+ },
+ "automation": {
+  "n": "Automation",
+  "ph": 10,
+  "cost": {
+   "wood": 800,
+   "gold": 1100
+  },
+  "tm": 80,
+  "ic": "wheel",
+  "req": "computers",
+  "d": "Machines do the work: units are built 25% faster and factories earn 30% more.",
+  "fx": "[fn]"
+ },
+ "reuse": {
+  "n": "Reusable Rockets",
+  "ph": 10,
+  "cost": {
+   "wood": 600,
+   "gold": 900
+  },
+  "tm": 70,
+  "ic": "wheel",
+  "d": "Rockets fly back and land themselves: every launch costs half, and a Launch Pad is ready again in 8 seconds instead of 20.",
+  "fx": "[fn]"
+ }
+}

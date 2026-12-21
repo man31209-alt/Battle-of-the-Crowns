@@ -1,0 +1,154 @@
+{
+ "english": {
+  "n": "English",
+  "style": "west",
+  "bonus": "Archers +1 range. Longbowmen outrange everyone.",
+  "mods": "[fn]",
+  "uu": "longbow",
+  "hero": "h_english"
+ },
+ "french": {
+  "n": "French",
+  "style": "west",
+  "bonus": "Cavalry +20% health. Gendarmes crush lines.",
+  "mods": "[fn]",
+  "uu": "gendarme",
+  "hero": "h_french"
+ },
+ "germans": {
+  "n": "Holy Roman Empire",
+  "style": "west",
+  "bonus": "Buildings +15% health, towers fire +1 arrow.",
+  "mods": "[fn]",
+  "uu": "landsknecht",
+  "hero": "h_germans"
+ },
+ "castilians": {
+  "n": "Castilians",
+  "style": "west",
+  "bonus": "Builders work 25% faster.",
+  "mods": "[fn]",
+  "uu": "jinete",
+  "hero": "h_castilians"
+ },
+ "byzantines": {
+  "n": "Byzantines",
+  "style": "mid",
+  "bonus": "Spearmen and archers cost 20% less.",
+  "mods": "[fn]",
+  "uu": "cataphract",
+  "hero": "h_byzantines"
+ },
+ "saracens": {
+  "n": "Saracens",
+  "style": "mid",
+  "bonus": "Trade carts earn 30% more; better barter prices.",
+  "mods": "[fn]",
+  "uu": "mameluke",
+  "hero": "h_saracens"
+ },
+ "vikings": {
+  "n": "Vikings",
+  "style": "norse",
+  "bonus": "Soldiers gather 25% faster; ships cost 20% less.",
+  "mods": "[fn]",
+  "uu": "berserker",
+  "hero": "h_vikings"
+ },
+ "celts": {
+  "n": "Celts",
+  "style": "norse",
+  "bonus": "Woodcutting +15%, infantry move 10% faster.",
+  "mods": "[fn]",
+  "uu": "woad",
+  "hero": "h_celts"
+ },
+ "japanese": {
+  "n": "Japanese",
+  "style": "east",
+  "bonus": "Infantry attack 20% faster; fishing +25%.",
+  "mods": "[fn]",
+  "uu": "samurai",
+  "hero": "h_japanese"
+ },
+ "chinese": {
+  "n": "Chinese",
+  "style": "east",
+  "bonus": "Start with 3 more villagers; upgrades cost 15% less.",
+  "mods": "[fn]",
+  "uu": "chukonu",
+  "hero": "h_chinese"
+ },
+ "mongols": {
+  "n": "Mongols",
+  "style": "east",
+  "bonus": "Cavalry 15% faster; hunting +40%.",
+  "mods": "[fn]",
+  "uu": "mangudai",
+  "hero": "h_mongols"
+ },
+ "scots": {
+  "n": "Scots",
+  "style": "norse",
+  "bonus": "Infantry +15% health; builders work 15% faster.",
+  "mods": "[fn]",
+  "uu": "highlander",
+  "hero": "h_scots"
+ },
+ "poles": {
+  "n": "Poles",
+  "style": "west",
+  "bonus": "Knights cost 15% less; gold mining +15%.",
+  "mods": "[fn]",
+  "uu": "hussar",
+  "hero": "h_poles"
+ },
+ "rus": {
+  "n": "Rus",
+  "style": "norse",
+  "bonus": "Hunting +30%; woodcutting +10%; buildings +10% health.",
+  "mods": "[fn]",
+  "uu": "druzhina",
+  "hero": "h_rus"
+ },
+ "ottomans": {
+  "n": "Ottomans",
+  "style": "mid",
+  "bonus": "Siege +25% health; units train 10% faster.",
+  "mods": "[fn]",
+  "uu": "janissary",
+  "hero": "h_ottomans"
+ },
+ "persians": {
+  "n": "Persians",
+  "style": "mid",
+  "bonus": "Fields +15%; cavalry +10% health.",
+  "mods": "[fn]",
+  "uu": "savaran",
+  "hero": "h_persians"
+ },
+ "koreans": {
+  "n": "Koreans",
+  "style": "east",
+  "bonus": "Towers reach 2 tiles farther; stone mining +20%.",
+  "mods": "[fn]",
+  "uu": "hwarang",
+  "hero": "h_koreans"
+ },
+ "malians": {
+  "n": "Malians",
+  "style": "mid",
+  "bonus": "Gold mining +25%; trade carts earn 15% more.",
+  "mods": "[fn]",
+  "uu": "gbeto",
+  "hero": "h_malians"
+ },
+ "ethiopians": {
+  "n": "Ethiopians",
+  "style": "mid",
+  "bonus": "Ranged units +1 attack; fields +10%.",
+  "mods": "[fn]",
+  "uu": "shotel",
+  "hero": "h_ethiopians"
+ }
+}

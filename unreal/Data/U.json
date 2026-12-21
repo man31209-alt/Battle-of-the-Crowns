@@ -1,0 +1,4336 @@
+{
+ "villager": {
+  "hp": 30,
+  "atk": 3,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   0,
+   0
+  ],
+  "spd": 1.35,
+  "los": 5,
+  "cost": {
+   "food": 50
+  },
+  "tm": 12,
+  "ph": 0,
+  "tag": "vil",
+  "rate": 1.6,
+  "look": "villager",
+  "d": "Gathers, builds and repairs.",
+  "_n": "Villager",
+  "n": "Villager"
+ },
+ "spear": {
+  "n": "Spearman",
+  "hp": 50,
+  "atk": 4,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   1,
+   1
+  ],
+  "spd": 1.3,
+  "los": 5,
+  "cost": {
+   "food": 50,
+   "wood": 40
+  },
+  "tm": 12,
+  "ph": 0,
+  "tag": "inf",
+  "rate": 1.8,
+  "bon": {
+   "cav": 12
+  },
+  "cit": 1,
+  "look": "spear",
+  "d": "Citizen soldier. Strong against cavalry. Can gather and build."
+ },
+ "archer": {
+  "n": "Archer",
+  "hp": 35,
+  "atk": 4,
+  "at": "p",
+  "rng": 5,
+  "arm": [
+   0,
+   0
+  ],
+  "spd": 1.3,
+  "los": 7,
+  "cost": {
+   "food": 50,
+   "wood": 50
+  },
+  "tm": 12,
+  "ph": 0,
+  "tag": "arc",
+  "rate": 1.8,
+  "bon": {
+   "inf": 2
+  },
+  "cit": 1,
+  "look": "archer",
+  "d": "Citizen soldier. Good against infantry. Can gather and build."
+ },
+ "scout": {
+  "n": "Scout Rider",
+  "hp": 70,
+  "atk": 4,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   1,
+   2
+  ],
+  "spd": 2.2,
+  "los": 9,
+  "cost": {
+   "food": 100
+  },
+  "tm": 14,
+  "ph": 0,
+  "tag": "cav",
+  "rate": 1.6,
+  "bon": {
+   "arc": 4,
+   "sie": 6
+  },
+  "hunter": 1,
+  "look": "scout",
+  "d": "Fast rider. Good against archers and siege. Hunts quickly."
+ },
+ "militia": {
+  "n": "Swordsman",
+  "hp": 65,
+  "atk": 7,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   2,
+   1
+  ],
+  "spd": 1.3,
+  "los": 5,
+  "cost": {
+   "food": 60,
+   "gold": 30
+  },
+  "tm": 14,
+  "ph": 1,
+  "tag": "inf",
+  "rate": 1.6,
+  "bon": {
+   "inf": 2
+  },
+  "cit": 1,
+  "look": "militia",
+  "d": "Citizen soldier. Good against infantry and buildings."
+ },
+ "xbow": {
+  "n": "Crossbowman",
+  "hp": 40,
+  "atk": 6,
+  "at": "p",
+  "rng": 6,
+  "arm": [
+   1,
+   1
+  ],
+  "spd": 1.25,
+  "los": 8,
+  "cost": {
+   "wood": 50,
+   "gold": 40
+  },
+  "tm": 14,
+  "ph": 1,
+  "tag": "arc",
+  "rate": 2.2,
+  "bon": {
+   "cav": 2,
+   "inf": 2
+  },
+  "cit": 1,
+  "look": "xbow",
+  "d": "Citizen soldier. Hits hard, pierces armor."
+ },
+ "knight": {
+  "n": "Knight",
+  "hp": 130,
+  "atk": 11,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   3,
+   3
+  ],
+  "spd": 1.9,
+  "los": 6,
+  "cost": {
+   "food": 100,
+   "gold": 80
+  },
+  "tm": 20,
+  "ph": 2,
+  "tag": "cav",
+  "rate": 1.8,
+  "look": "knight",
+  "d": "Heavy cavalry. Strong against archers and infantry."
+ },
+ "pikeman": {
+  "n": "Pikeman",
+  "hp": 65,
+  "atk": 5,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   1,
+   2
+  ],
+  "spd": 1.3,
+  "los": 5,
+  "cost": {
+   "food": 50,
+   "wood": 40
+  },
+  "tm": 12,
+  "ph": 1,
+  "tag": "inf",
+  "rate": 1.8,
+  "bon": {
+   "cav": 15
+  },
+  "cit": 1,
+  "look": "pikeman",
+  "d": "Upgraded spearman. Stops cavalry cold."
+ },
+ "halberd": {
+  "n": "Halberdier",
+  "hp": 80,
+  "atk": 6,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   1,
+   3
+  ],
+  "spd": 1.3,
+  "los": 5,
+  "cost": {
+   "food": 50,
+   "wood": 40
+  },
+  "tm": 12,
+  "ph": 3,
+  "tag": "inf",
+  "rate": 1.8,
+  "bon": {
+   "cav": 20
+  },
+  "cit": 1,
+  "look": "halberd",
+  "d": "Best spearman."
+ },
+ "manatarms": {
+  "n": "Man-at-Arms",
+  "hp": 80,
+  "atk": 9,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   2,
+   2
+  ],
+  "spd": 1.3,
+  "los": 5,
+  "cost": {
+   "food": 60,
+   "gold": 30
+  },
+  "tm": 14,
+  "ph": 1,
+  "tag": "inf",
+  "rate": 1.6,
+  "bon": {
+   "inf": 3
+  },
+  "cit": 1,
+  "look": "manatarms",
+  "d": "Upgraded swordsman."
+ },
+ "longsword": {
+  "n": "Long Swordsman",
+  "hp": 100,
+  "atk": 11,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   3,
+   2
+  ],
+  "spd": 1.3,
+  "los": 5,
+  "cost": {
+   "food": 60,
+   "gold": 30
+  },
+  "tm": 14,
+  "ph": 2,
+  "tag": "inf",
+  "rate": 1.6,
+  "bon": {
+   "inf": 4
+  },
+  "cit": 1,
+  "look": "longsword",
+  "d": "Veteran swordsman."
+ },
+ "elitearcher": {
+  "n": "Elite Archer",
+  "hp": 45,
+  "atk": 5,
+  "at": "p",
+  "rng": 6,
+  "arm": [
+   0,
+   1
+  ],
+  "spd": 1.3,
+  "los": 8,
+  "cost": {
+   "food": 50,
+   "wood": 50
+  },
+  "tm": 12,
+  "ph": 2,
+  "tag": "arc",
+  "rate": 1.7,
+  "bon": {
+   "inf": 3
+  },
+  "cit": 1,
+  "look": "elitearcher",
+  "d": "Upgraded archer with more range."
+ },
+ "lightcav": {
+  "n": "Light Cavalry",
+  "hp": 95,
+  "atk": 7,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   1,
+   3
+  ],
+  "spd": 2.3,
+  "los": 10,
+  "cost": {
+   "food": 100
+  },
+  "tm": 14,
+  "ph": 1,
+  "tag": "cav",
+  "rate": 1.5,
+  "bon": {
+   "arc": 5,
+   "sie": 8
+  },
+  "hunter": 1,
+  "look": "lightcav",
+  "d": "Upgraded scout rider."
+ },
+ "cavalier": {
+  "n": "Cavalier",
+  "hp": 155,
+  "atk": 13,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   3,
+   4
+  ],
+  "spd": 1.95,
+  "los": 6,
+  "cost": {
+   "food": 100,
+   "gold": 80
+  },
+  "tm": 20,
+  "ph": 2,
+  "tag": "cav",
+  "rate": 1.8,
+  "look": "cavalier",
+  "d": "Upgraded knight."
+ },
+ "paladin": {
+  "n": "Paladin",
+  "hp": 185,
+  "atk": 15,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   4,
+   5
+  ],
+  "spd": 2,
+  "los": 7,
+  "cost": {
+   "food": 100,
+   "gold": 80
+  },
+  "tm": 20,
+  "ph": 3,
+  "tag": "cav",
+  "rate": 1.8,
+  "look": "paladin",
+  "d": "The finest knight."
+ },
+ "champ": {
+  "n": "Champion",
+  "hp": 100,
+  "atk": 13,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   3,
+   2
+  ],
+  "spd": 1.3,
+  "los": 6,
+  "cost": {
+   "food": 80,
+   "gold": 60
+  },
+  "tm": 18,
+  "ph": 2,
+  "tag": "inf",
+  "rate": 1.7,
+  "bon": {
+   "inf": 3
+  },
+  "look": "champ",
+  "d": "Elite infantry. Cannot gather."
+ },
+ "king": {
+  "hp": 300,
+  "atk": 7,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   3,
+   3
+  ],
+  "spd": 1.15,
+  "los": 8,
+  "cost": {
+   "food": 1
+  },
+  "tm": 1,
+  "ph": 9,
+  "tag": "kng",
+  "rate": 1.5,
+  "look": "king",
+  "d": "Your King. If he dies, you lose (Regicide).",
+  "_n": "King",
+  "n": "King"
+ },
+ "monk": {
+  "hp": 40,
+  "atk": 0,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   0,
+   0
+  ],
+  "spd": 1.2,
+  "los": 8,
+  "cost": {
+   "gold": 100
+  },
+  "tm": 16,
+  "ph": 1,
+  "tag": "mon",
+  "rate": 1,
+  "heal": 3,
+  "look": "monk",
+  "d": "Heals nearby wounded units. Tap a relic to carry it to a monastery for steady gold.",
+  "_n": "Monk",
+  "n": "Monk"
+ },
+ "spy": {
+  "hp": 45,
+  "atk": 3,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   0,
+   1
+  ],
+  "spd": 1.5,
+  "los": 11,
+  "cost": {
+   "gold": 120,
+   "food": 30
+  },
+  "tm": 22,
+  "ph": 1,
+  "tag": "spy",
+  "rate": 1,
+  "look": "spy",
+  "d": "Hidden from enemy soldiers unless they get very close. Tap an enemy town center, market or castle to steal gold, or any other building to set it on fire (once a minute; the spy is exposed for a while afterwards).",
+  "_n": "Spy",
+  "n": "Spy"
+ },
+ "wagon": {
+  "hp": 140,
+  "atk": 0,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   0,
+   4
+  ],
+  "spd": 1.1,
+  "los": 6,
+  "cost": {
+   "food": 120,
+   "wood": 80
+  },
+  "tm": 20,
+  "ph": 1,
+  "tag": "trd",
+  "rate": 1,
+  "d": "Keeps soldiers within 12 tiles supplied far from home.",
+  "_n": "Supply Wagon",
+  "n": "Supply Wagon"
+ },
+ "train": {
+  "n": "Goods Train",
+  "hp": 750,
+  "atk": 0,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   5,
+   9
+  ],
+  "spd": 4,
+  "los": 7,
+  "cost": {
+   "wood": 160,
+   "gold": 160
+  },
+  "tm": 26,
+  "ph": 6,
+  "tag": "trd",
+  "rate": 1,
+  "look": "trader",
+  "rail": 1,
+  "d": "Runs by itself between your two farthest stations on a line and earns gold on every run: the longer the line, the more it pays. It cannot leave the track."
+ },
+ "trader": {
+  "hp": 80,
+  "atk": 0,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   0,
+   2
+  ],
+  "spd": 1.4,
+  "los": 6,
+  "cost": {
+   "food": 100,
+   "gold": 80
+  },
+  "tm": 16,
+  "ph": 1,
+  "tag": "trd",
+  "rate": 1,
+  "look": "trader",
+  "d": "Carries goods between two of your markets for gold.",
+  "_n": "Trade Cart",
+  "n": "Trade Cart"
+ },
+ "ram": {
+  "n": "Battering Ram",
+  "hp": 260,
+  "atk": 2,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   -3,
+   150
+  ],
+  "spd": 0.8,
+  "los": 4,
+  "cost": {
+   "wood": 250,
+   "gold": 100
+  },
+  "tm": 26,
+  "ph": 1,
+  "tag": "sie",
+  "rate": 3,
+  "bon": {
+   "bld": 130
+  },
+  "look": "ram",
+  "d": "Smashes buildings. Weak to melee."
+ },
+ "mangonel": {
+  "n": "Mangonel",
+  "hp": 120,
+  "atk": 14,
+  "at": "p",
+  "rng": 8,
+  "arm": [
+   0,
+   10
+  ],
+  "spd": 0.75,
+  "los": 9,
+  "cost": {
+   "wood": 250,
+   "gold": 150
+  },
+  "tm": 28,
+  "ph": 2,
+  "tag": "sie",
+  "rate": 5,
+  "bon": {
+   "bld": 30
+  },
+  "splash": 1.2,
+  "look": "mangonel",
+  "d": "Hurls stones that hit groups of units."
+ },
+ "stower": {
+  "n": "Siege Tower",
+  "hp": 320,
+  "atk": 0,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   1,
+   10
+  ],
+  "spd": 0.7,
+  "los": 6,
+  "cost": {
+   "wood": 260,
+   "gold": 60
+  },
+  "tm": 32,
+  "ph": 2,
+  "tag": "sie",
+  "rate": 1,
+  "d": "Tap an enemy wall: the tower rolls up and docks, and your soldiers can climb over that stretch of wall."
+ },
+ "treb": {
+  "n": "Trebuchet",
+  "hp": 180,
+  "atk": 2,
+  "at": "p",
+  "rng": 12,
+  "arm": [
+   1,
+   150
+  ],
+  "spd": 0.65,
+  "los": 12,
+  "cost": {
+   "wood": 300,
+   "gold": 250
+  },
+  "tm": 34,
+  "ph": 2,
+  "tag": "sie",
+  "rate": 8,
+  "bon": {
+   "bld": 260
+  },
+  "look": "treb",
+  "d": "Huge range. Destroys walls and castles."
+ },
+ "sheep": {
+  "n": "Sheep",
+  "hp": 10,
+  "atk": 0,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   0,
+   0
+  ],
+  "spd": 0.8,
+  "los": 3,
+  "cost": {
+   "food": 50
+  },
+  "tm": 8,
+  "ph": 0,
+  "tag": "ani",
+  "rate": 1,
+  "look": "sheep",
+  "d": "Fattened at the corral. Hunt it for 100 food."
+ },
+ "fishboat": {
+  "hp": 80,
+  "atk": 0,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   0,
+   2
+  ],
+  "spd": 1.6,
+  "los": 7,
+  "cost": {
+   "wood": 80
+  },
+  "tm": 14,
+  "ph": 0,
+  "tag": "shp",
+  "rate": 1,
+  "nav": 1,
+  "look": "fishboat",
+  "d": "Catches fish and brings it to the dock.",
+  "_n": "Fishing Boat",
+  "n": "Fishing Boat"
+ },
+ "merchant": {
+  "hp": 180,
+  "atk": 0,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   1,
+   3
+  ],
+  "spd": 1.7,
+  "los": 6,
+  "cost": {
+   "wood": 110,
+   "gold": 60
+  },
+  "tm": 20,
+  "ph": 1,
+  "tag": "shp",
+  "rate": 1,
+  "nav": 1,
+  "look": "cog",
+  "d": "Sails on its own between your dock and the farthest other dock, yours or an ally’s, for gold. Allied docks pay 40% more.",
+  "_n": "Merchant Ship",
+  "n": "Merchant Ship"
+ },
+ "cog": {
+  "hp": 220,
+  "atk": 0,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   1,
+   4
+  ],
+  "spd": 1.6,
+  "los": 7,
+  "cost": {
+   "wood": 125
+  },
+  "tm": 18,
+  "ph": 0,
+  "tag": "shp",
+  "rate": 1,
+  "nav": 1,
+  "cap": 10,
+  "look": "cog",
+  "d": "Carries up to 10 land units. Select land units and tap the cog to board; select the cog and tap the shore to land them.",
+  "_n": "Transport Cog",
+  "n": "Transport Cog"
+ },
+ "fireship": {
+  "n": "Fire Ship",
+  "hp": 170,
+  "atk": 3,
+  "at": "p",
+  "rng": 2.5,
+  "arm": [
+   0,
+   3
+  ],
+  "spd": 1.8,
+  "los": 7,
+  "cost": {
+   "wood": 90,
+   "gold": 40
+  },
+  "tm": 18,
+  "ph": 1,
+  "tag": "shp",
+  "rate": 0.45,
+  "bon": {
+   "shp": 7
+  },
+  "nav": 1,
+  "look": "fireship",
+  "d": "Sprays fire at close range. Burns other ships fast."
+ },
+ "demoship": {
+  "n": "Demolition Ship",
+  "hp": 70,
+  "atk": 140,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   0,
+   2
+  ],
+  "spd": 2,
+  "los": 6,
+  "cost": {
+   "wood": 70,
+   "gold": 50
+  },
+  "tm": 14,
+  "ph": 1,
+  "tag": "shp",
+  "rate": 1,
+  "demo": 1,
+  "nav": 1,
+  "look": "demoship",
+  "d": "Rams a ship or shore building and blows up, hurting everything close by."
+ },
+ "galley": {
+  "n": "War Galley",
+  "hp": 220,
+  "atk": 7,
+  "at": "p",
+  "rng": 7,
+  "arm": [
+   1,
+   3
+  ],
+  "spd": 1.7,
+  "los": 9,
+  "cost": {
+   "wood": 160,
+   "gold": 60
+  },
+  "tm": 20,
+  "ph": 1,
+  "tag": "shp",
+  "rate": 2,
+  "bon": {
+   "shp": 4,
+   "bld": 6
+  },
+  "nav": 1,
+  "look": "galley",
+  "d": "Warship with archers. Rules the water."
+ },
+ "arquebus": {
+  "n": "Arquebusier",
+  "hp": 55,
+  "atk": 17,
+  "at": "p",
+  "rng": 6,
+  "arm": [
+   1,
+   2
+  ],
+  "spd": 1.2,
+  "los": 8,
+  "cost": {
+   "food": 60,
+   "gold": 55
+  },
+  "tm": 18,
+  "ph": 4,
+  "tag": "arc",
+  "rate": 3.6,
+  "bon": {
+   "inf": 3,
+   "cav": 3
+  },
+  "gun": 1,
+  "look": "arquebus",
+  "d": "Fires a matchlock gun. Slow to reload, but each shot hits far harder than an arrow."
+ },
+ "bombard": {
+  "n": "Bombard",
+  "hp": 160,
+  "atk": 30,
+  "at": "p",
+  "rng": 11,
+  "arm": [
+   1,
+   150
+  ],
+  "spd": 0.6,
+  "los": 12,
+  "cost": {
+   "wood": 250,
+   "gold": 300
+  },
+  "tm": 38,
+  "ph": 4,
+  "tag": "sie",
+  "rate": 7,
+  "bon": {
+   "bld": 230
+  },
+  "splash": 0.9,
+  "gun": 2,
+  "look": "bombard",
+  "d": "An early cannon. Batters walls and buildings from far away. Helpless up close."
+ },
+ "carrack": {
+  "n": "Carrack",
+  "hp": 380,
+  "atk": 14,
+  "at": "p",
+  "rng": 8,
+  "arm": [
+   2,
+   5
+  ],
+  "spd": 1.6,
+  "los": 10,
+  "cost": {
+   "wood": 260,
+   "gold": 140
+  },
+  "tm": 30,
+  "ph": 4,
+  "tag": "shp",
+  "rate": 3,
+  "bon": {
+   "shp": 10,
+   "bld": 20
+  },
+  "nav": 1,
+  "gun": 2,
+  "look": "carrack",
+  "d": "A tall sailing warship with guns on deck. Outfights galleys."
+ },
+ "musketeer": {
+  "n": "Musketeer",
+  "hp": 70,
+  "atk": 20,
+  "at": "p",
+  "rng": 7,
+  "arm": [
+   2,
+   2
+  ],
+  "spd": 1.25,
+  "los": 9,
+  "cost": {
+   "food": 65,
+   "gold": 60
+  },
+  "tm": 18,
+  "ph": 5,
+  "tag": "arc",
+  "rate": 2.8,
+  "bon": {
+   "inf": 3,
+   "cav": 9
+  },
+  "gun": 1,
+  "look": "musketeer",
+  "d": "Flintlock musket with a bayonet: shoots like a gunner and holds off cavalry like a pikeman."
+ },
+ "dragoon": {
+  "n": "Dragoon",
+  "hp": 135,
+  "atk": 15,
+  "at": "p",
+  "rng": 4,
+  "arm": [
+   2,
+   3
+  ],
+  "spd": 2,
+  "los": 9,
+  "cost": {
+   "food": 110,
+   "gold": 90
+  },
+  "tm": 22,
+  "ph": 5,
+  "tag": "cav",
+  "rate": 2.6,
+  "bon": {
+   "arc": 4,
+   "sie": 8
+  },
+  "gun": 1,
+  "look": "dragoon",
+  "d": "Mounted soldier with a carbine. Rides fast, shoots from the saddle, hunts down gunners and cannon."
+ },
+ "fieldgun": {
+  "n": "Field Gun",
+  "hp": 150,
+  "atk": 38,
+  "at": "p",
+  "rng": 10,
+  "arm": [
+   1,
+   120
+  ],
+  "spd": 0.85,
+  "los": 11,
+  "cost": {
+   "wood": 200,
+   "gold": 260
+  },
+  "tm": 32,
+  "ph": 5,
+  "tag": "sie",
+  "rate": 5,
+  "bon": {
+   "bld": 90,
+   "inf": 8,
+   "arc": 8
+  },
+  "splash": 1.2,
+  "gun": 2,
+  "look": "bombard",
+  "d": "A light bronze cannon that keeps up with the army. Tears holes in massed soldiers."
+ },
+ "shipline": {
+  "n": "Ship of the Line",
+  "hp": 620,
+  "atk": 20,
+  "at": "p",
+  "rng": 9,
+  "arm": [
+   3,
+   6
+  ],
+  "spd": 1.5,
+  "los": 11,
+  "cost": {
+   "wood": 420,
+   "gold": 260
+  },
+  "tm": 40,
+  "ph": 5,
+  "tag": "shp",
+  "rate": 3,
+  "multi": 2,
+  "bon": {
+   "shp": 12,
+   "bld": 25
+  },
+  "nav": 1,
+  "gun": 2,
+  "look": "carrack",
+  "d": "Two decks of guns firing broadsides. Rules the sea."
+ },
+ "rifleman": {
+  "n": "Rifleman",
+  "hp": 85,
+  "atk": 26,
+  "at": "p",
+  "rng": 9,
+  "arm": [
+   2,
+   3
+  ],
+  "spd": 1.3,
+  "los": 10,
+  "cost": {
+   "food": 70,
+   "gold": 65
+  },
+  "tm": 18,
+  "ph": 6,
+  "tag": "arc",
+  "rate": 2.2,
+  "bon": {
+   "inf": 3,
+   "cav": 9
+  },
+  "gun": 1,
+  "look": "musketeer",
+  "d": "A rifled barrel shoots farther and straighter than any musket, and reloads faster."
+ },
+ "cuirassier": {
+  "n": "Cuirassier",
+  "hp": 230,
+  "atk": 19,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   5,
+   6
+  ],
+  "spd": 2,
+  "los": 7,
+  "cost": {
+   "food": 120,
+   "gold": 110
+  },
+  "tm": 22,
+  "ph": 6,
+  "tag": "cav",
+  "rate": 1.7,
+  "look": "paladin",
+  "d": "Heavy cavalry in a steel breastplate. The last great horsemen: they ride down guns and gunners."
+ },
+ "artillery": {
+  "n": "Rifled Artillery",
+  "hp": 170,
+  "atk": 55,
+  "at": "p",
+  "rng": 13,
+  "arm": [
+   1,
+   120
+  ],
+  "spd": 0.8,
+  "los": 13,
+  "cost": {
+   "wood": 220,
+   "gold": 320
+  },
+  "tm": 36,
+  "ph": 6,
+  "tag": "sie",
+  "rate": 5.5,
+  "bon": {
+   "bld": 200,
+   "inf": 8,
+   "arc": 8
+  },
+  "splash": 1.4,
+  "gun": 2,
+  "look": "bombard",
+  "d": "Breech-loading steel guns that outrange everything and flatten walls and soldiers alike."
+ },
+ "gatling": {
+  "n": "Gatling Gun",
+  "hp": 140,
+  "atk": 8,
+  "at": "p",
+  "rng": 7,
+  "arm": [
+   1,
+   20
+  ],
+  "spd": 0.85,
+  "los": 9,
+  "cost": {
+   "wood": 150,
+   "gold": 280
+  },
+  "tm": 30,
+  "ph": 6,
+  "tag": "sie",
+  "rate": 0.45,
+  "bon": {
+   "inf": 2,
+   "arc": 2,
+   "cav": 2
+  },
+  "gun": 1,
+  "look": "bombard",
+  "d": "A hand-cranked gun that pours out bullets. Mows down soldiers in the open; useless against walls."
+ },
+ "ironclad": {
+  "n": "Ironclad",
+  "hp": 900,
+  "atk": 32,
+  "at": "p",
+  "rng": 10,
+  "arm": [
+   6,
+   12
+  ],
+  "spd": 1.55,
+  "los": 11,
+  "cost": {
+   "wood": 300,
+   "gold": 420
+  },
+  "tm": 44,
+  "ph": 6,
+  "tag": "shp",
+  "rate": 3.5,
+  "bon": {
+   "shp": 18,
+   "bld": 35
+  },
+  "nav": 1,
+  "gun": 2,
+  "look": "carrack",
+  "d": "A steam warship plated in iron. Wooden ships can barely scratch it."
+ },
+ "infantry": {
+  "n": "Infantryman",
+  "hp": 105,
+  "atk": 32,
+  "at": "p",
+  "rng": 10,
+  "arm": [
+   2,
+   4
+  ],
+  "spd": 1.3,
+  "los": 11,
+  "cost": {
+   "food": 75,
+   "gold": 70
+  },
+  "tm": 18,
+  "ph": 7,
+  "tag": "arc",
+  "rate": 1.9,
+  "bon": {
+   "inf": 3,
+   "cav": 10
+  },
+  "gun": 1,
+  "look": "musketeer",
+  "d": "A soldier with a bolt-action rifle and a steel helmet. Fast, accurate fire at long range."
+ },
+ "mgun": {
+  "n": "Machine Gun",
+  "hp": 170,
+  "atk": 10,
+  "at": "p",
+  "rng": 8,
+  "arm": [
+   2,
+   25
+  ],
+  "spd": 0.85,
+  "los": 10,
+  "cost": {
+   "wood": 150,
+   "gold": 320
+  },
+  "tm": 30,
+  "ph": 7,
+  "tag": "sie",
+  "rate": 0.3,
+  "bon": {
+   "inf": 3,
+   "arc": 3,
+   "cav": 3
+  },
+  "gun": 1,
+  "look": "bombard",
+  "d": "Pins down what it hits: enemies under fire move slowly."
+ },
+ "spg": {
+  "n": "Self-Propelled Gun",
+  "hp": 420,
+  "atk": 85,
+  "at": "p",
+  "rng": 16,
+  "arm": [
+   4,
+   140
+  ],
+  "spd": 1.25,
+  "los": 16,
+  "cost": {
+   "wood": 300,
+   "gold": 440
+  },
+  "tm": 40,
+  "ph": 8,
+  "tag": "sie",
+  "rate": 6,
+  "bon": {
+   "bld": 250,
+   "inf": 11,
+   "arc": 11
+  },
+  "gun": 2,
+  "d": "Artillery on tracks: keeps up with the tanks."
+ },
+ "howitzer": {
+  "n": "Howitzer",
+  "hp": 200,
+  "atk": 75,
+  "at": "p",
+  "rng": 15,
+  "arm": [
+   1,
+   120
+  ],
+  "spd": 0.75,
+  "los": 15,
+  "cost": {
+   "wood": 260,
+   "gold": 380
+  },
+  "tm": 38,
+  "ph": 7,
+  "tag": "sie",
+  "rate": 6,
+  "bon": {
+   "bld": 240,
+   "inf": 10,
+   "arc": 10
+  },
+  "splash": 1.8,
+  "gun": 2,
+  "look": "bombard",
+  "d": "A heavy gun that lobs huge shells over a great distance. Flattens buildings and anything standing close together."
+ },
+ "tank": {
+  "n": "Tank",
+  "hp": 520,
+  "atk": 30,
+  "at": "p",
+  "rng": 5,
+  "arm": [
+   9,
+   30
+  ],
+  "spd": 1.25,
+  "los": 8,
+  "cost": {
+   "wood": 200,
+   "gold": 450
+  },
+  "tm": 40,
+  "ph": 7,
+  "tag": "sie",
+  "rate": 2.4,
+  "bon": {
+   "bld": 40,
+   "inf": 4,
+   "arc": 4
+  },
+  "splash": 0.6,
+  "gun": 2,
+  "look": "bombard",
+  "d": "An armoured machine on tracks. Bullets and arrows bounce off it; it rolls up to walls and guns and smashes them. Built at the Factory."
+ },
+ "biplane": {
+  "n": "Biplane",
+  "hp": 130,
+  "atk": 14,
+  "at": "p",
+  "rng": 3,
+  "arm": [
+   0,
+   4
+  ],
+  "spd": 3.2,
+  "los": 13,
+  "cost": {
+   "wood": 150,
+   "gold": 300
+  },
+  "tm": 30,
+  "ph": 7,
+  "tag": "shp",
+  "rate": 1,
+  "bon": {
+   "inf": 3,
+   "arc": 3,
+   "sie": 8,
+   "shp": 8,
+   "air": 8
+  },
+  "nav": 1,
+  "air": 1,
+  "gun": 1,
+  "look": "galley",
+  "d": "Flies over land, sea, walls and forest. Scouts far and strafes soldiers, guns and ships. Only guns, archers, towers and other aircraft can hit it; cannons and swords cannot."
+ },
+ "dreadnought": {
+  "n": "Dreadnought",
+  "hp": 1500,
+  "atk": 48,
+  "at": "p",
+  "rng": 12,
+  "arm": [
+   9,
+   16
+  ],
+  "spd": 1.5,
+  "los": 13,
+  "cost": {
+   "wood": 400,
+   "gold": 650
+  },
+  "tm": 55,
+  "ph": 7,
+  "tag": "shp",
+  "rate": 3.5,
+  "multi": 2,
+  "bon": {
+   "shp": 22,
+   "bld": 45
+  },
+  "nav": 1,
+  "gun": 2,
+  "look": "carrack",
+  "d": "An all-big-gun steel battleship. Rules the sea and shells the shore from far away, but it cannot hit aircraft."
+ },
+ "smg": {
+  "n": "Assault Trooper",
+  "hp": 130,
+  "atk": 17,
+  "at": "p",
+  "rng": 8,
+  "arm": [
+   3,
+   5
+  ],
+  "spd": 1.4,
+  "los": 11,
+  "cost": {
+   "food": 80,
+   "gold": 75
+  },
+  "tm": 18,
+  "ph": 8,
+  "tag": "arc",
+  "rate": 0.8,
+  "bon": {
+   "inf": 3,
+   "cav": 8
+  },
+  "gun": 1,
+  "look": "musketeer",
+  "d": "A soldier with a submachine gun: a storm of bullets at medium range."
+ },
+ "mtank": {
+  "n": "Medium Tank",
+  "hp": 820,
+  "atk": 52,
+  "at": "p",
+  "rng": 7,
+  "arm": [
+   13,
+   40
+  ],
+  "spd": 1.75,
+  "los": 9,
+  "cost": {
+   "wood": 220,
+   "gold": 520
+  },
+  "tm": 42,
+  "ph": 8,
+  "tag": "sie",
+  "rate": 2.2,
+  "bon": {
+   "bld": 60,
+   "sie": 25,
+   "inf": 4,
+   "arc": 4
+  },
+  "splash": 0.7,
+  "gun": 2,
+  "look": "bombard",
+  "d": "Fast, well armoured and armed with a long gun in a turning turret. The backbone of a modern army."
+ },
+ "aagun": {
+  "n": "Anti-Aircraft Gun",
+  "hp": 190,
+  "atk": 6,
+  "at": "p",
+  "rng": 11,
+  "arm": [
+   2,
+   25
+  ],
+  "spd": 0.8,
+  "los": 13,
+  "cost": {
+   "wood": 160,
+   "gold": 260
+  },
+  "tm": 28,
+  "ph": 8,
+  "tag": "sie",
+  "rate": 0.7,
+  "bon": {
+   "shp": 30,
+   "air": 30
+  },
+  "gun": 1,
+  "look": "bombard",
+  "d": "Fills the sky with shells. Deadly to aircraft (and to ships that come too close); weak against everything else."
+ },
+ "fighter": {
+  "n": "Fighter",
+  "hp": 230,
+  "atk": 22,
+  "at": "p",
+  "rng": 3.5,
+  "arm": [
+   1,
+   6
+  ],
+  "spd": 4.2,
+  "los": 14,
+  "cost": {
+   "wood": 160,
+   "gold": 360
+  },
+  "tm": 30,
+  "ph": 8,
+  "tag": "shp",
+  "rate": 0.8,
+  "bon": {
+   "inf": 3,
+   "arc": 3,
+   "sie": 8,
+   "shp": 12,
+   "air": 12
+  },
+  "nav": 1,
+  "air": 1,
+  "gun": 1,
+  "look": "galley",
+  "d": "A fast monoplane. Sweeps enemy aircraft from the sky and strafes soldiers and guns."
+ },
+ "transport": {
+  "n": "Transport Plane",
+  "hp": 440,
+  "atk": 6,
+  "at": "p",
+  "rng": 3,
+  "arm": [
+   1,
+   8
+  ],
+  "spd": 2.9,
+  "los": 12,
+  "cost": {
+   "wood": 220,
+   "gold": 380
+  },
+  "tm": 36,
+  "ph": 8,
+  "tag": "shp",
+  "rate": 1.2,
+  "nav": 1,
+  "air": 1,
+  "gun": 1,
+  "look": "galley",
+  "d": "Carries paratroopers. Fly it over the enemy and use Paradrop to land five soldiers behind their lines."
+ },
+ "bomber": {
+  "hp": 380,
+  "atk": 85,
+  "at": "p",
+  "rng": 1.5,
+  "arm": [
+   1,
+   8
+  ],
+  "spd": 2.7,
+  "los": 12,
+  "cost": {
+   "wood": 250,
+   "gold": 520
+  },
+  "tm": 44,
+  "ph": 8,
+  "tag": "shp",
+  "rate": 5,
+  "bon": {
+   "bld": 260,
+   "sie": 30
+  },
+  "splash": 1.6,
+  "nav": 1,
+  "air": 1,
+  "gun": 2,
+  "look": "galley",
+  "d": "Flies over the walls and drops heavy bombs on buildings and armies. It cannot fight other aircraft: escort it with fighters.",
+  "_n": "Bomber",
+  "n": "Bomber"
+ },
+ "torpboat": {
+  "hp": 300,
+  "atk": 26,
+  "at": "p",
+  "rng": 5,
+  "arm": [
+   2,
+   8
+  ],
+  "spd": 2.7,
+  "los": 9,
+  "cost": {
+   "wood": 150,
+   "gold": 130
+  },
+  "tm": 22,
+  "ph": 7,
+  "tag": "shp",
+  "rate": 2.6,
+  "bon": {
+   "shp": 95
+  },
+  "nav": 1,
+  "gun": 2,
+  "look": "galley",
+  "d": "Small, cheap and very fast. Its torpedoes tear open battleships and carriers many times its size, but it is thin-skinned and nearly useless against the shore.",
+  "_n": "Torpedo Boat",
+  "n": "Torpedo Boat"
+ },
+ "submarine": {
+  "n": "Submarine",
+  "hp": 420,
+  "atk": 55,
+  "at": "p",
+  "rng": 6,
+  "arm": [
+   3,
+   12
+  ],
+  "spd": 1.7,
+  "los": 9,
+  "cost": {
+   "wood": 260,
+   "gold": 380
+  },
+  "tm": 36,
+  "ph": 8,
+  "tag": "shp",
+  "rate": 4,
+  "bon": {
+   "shp": 150
+  },
+  "nav": 1,
+  "gun": 2,
+  "look": "galley",
+  "sonar": 1,
+  "d": "Runs submerged: the enemy cannot see it until a destroyer, another submarine, an aircraft or a shore tower is close, or it fires. Its torpedoes sink even a dreadnought; almost harmless against the shore."
+ },
+ "marine": {
+  "n": "Modern Infantry",
+  "hp": 165,
+  "atk": 22,
+  "at": "p",
+  "rng": 9,
+  "arm": [
+   4,
+   8
+  ],
+  "spd": 1.45,
+  "los": 12,
+  "cost": {
+   "food": 90,
+   "gold": 85
+  },
+  "tm": 18,
+  "ph": 9,
+  "tag": "arc",
+  "rate": 0.7,
+  "bon": {
+   "inf": 3,
+   "cav": 8
+  },
+  "gun": 1,
+  "look": "musketeer",
+  "d": "A professional soldier with an assault rifle and body armour."
+ },
+ "mbt": {
+  "n": "Main Battle Tank",
+  "hp": 1250,
+  "atk": 82,
+  "at": "p",
+  "rng": 8,
+  "arm": [
+   17,
+   55
+  ],
+  "spd": 1.95,
+  "los": 10,
+  "cost": {
+   "wood": 250,
+   "gold": 650
+  },
+  "tm": 44,
+  "ph": 9,
+  "tag": "sie",
+  "rate": 2.1,
+  "bon": {
+   "bld": 80,
+   "sie": 40,
+   "inf": 4,
+   "arc": 4
+  },
+  "splash": 0.8,
+  "gun": 2,
+  "look": "bombard",
+  "d": "Composite armour, a huge gun and a powerful engine: the master of the modern battlefield."
+ },
+ "rocket": {
+  "n": "Rocket Artillery",
+  "hp": 240,
+  "atk": 95,
+  "at": "p",
+  "rng": 18,
+  "arm": [
+   2,
+   90
+  ],
+  "spd": 1.3,
+  "los": 18,
+  "cost": {
+   "wood": 300,
+   "gold": 480
+  },
+  "tm": 40,
+  "ph": 9,
+  "tag": "sie",
+  "rate": 6.5,
+  "bon": {
+   "bld": 260,
+   "inf": 12,
+   "arc": 12
+  },
+  "splash": 2.2,
+  "gun": 2,
+  "look": "bombard",
+  "d": "A truck that fires a salvo of rockets across the map. Devastating to buildings and massed troops; helpless up close."
+ },
+ "jet": {
+  "n": "Jet Fighter",
+  "hp": 330,
+  "atk": 40,
+  "at": "p",
+  "rng": 5,
+  "arm": [
+   2,
+   8
+  ],
+  "spd": 5.6,
+  "los": 16,
+  "cost": {
+   "wood": 180,
+   "gold": 480
+  },
+  "tm": 32,
+  "ph": 9,
+  "tag": "shp",
+  "rate": 0.9,
+  "bon": {
+   "inf": 3,
+   "arc": 3,
+   "sie": 10,
+   "shp": 18,
+   "air": 18
+  },
+  "nav": 1,
+  "air": 1,
+  "gun": 1,
+  "look": "galley",
+  "d": "Faster than anything else in the game. Rules the sky and strikes targets on the ground."
+ },
+ "heli": {
+  "n": "Attack Helicopter",
+  "hp": 430,
+  "atk": 15,
+  "at": "p",
+  "rng": 5,
+  "arm": [
+   2,
+   10
+  ],
+  "spd": 3,
+  "los": 13,
+  "cost": {
+   "wood": 200,
+   "gold": 460
+  },
+  "tm": 36,
+  "ph": 9,
+  "tag": "shp",
+  "rate": 0.45,
+  "bon": {
+   "sie": 16,
+   "inf": 3,
+   "arc": 3
+  },
+  "nav": 1,
+  "air": 1,
+  "gun": 1,
+  "look": "galley",
+  "d": "Hovers over the battlefield hunting tanks and guns with rockets and a chin cannon."
+ },
+ "carrier": {
+  "n": "Aircraft Carrier",
+  "hp": 1700,
+  "atk": 9,
+  "at": "p",
+  "rng": 7,
+  "arm": [
+   6,
+   12
+  ],
+  "spd": 1.5,
+  "los": 16,
+  "cost": {
+   "wood": 500,
+   "gold": 800
+  },
+  "tm": 70,
+  "ph": 8,
+  "tag": "shp",
+  "rate": 1.2,
+  "bon": {
+   "shp": 4,
+   "air": 4
+  },
+  "nav": 1,
+  "gun": 1,
+  "d": "A floating airfield. Launches its own fighters and bombers at sea (buttons on the ship); weak in a gun fight, so escort it."
+ },
+ "destroyer": {
+  "n": "Missile Destroyer",
+  "hp": 1300,
+  "atk": 44,
+  "at": "p",
+  "rng": 13,
+  "arm": [
+   7,
+   14
+  ],
+  "spd": 1.9,
+  "los": 15,
+  "cost": {
+   "wood": 380,
+   "gold": 620
+  },
+  "tm": 48,
+  "ph": 9,
+  "tag": "shp",
+  "rate": 2.2,
+  "bon": {
+   "shp": 30,
+   "bld": 30,
+   "air": 15
+  },
+  "nav": 1,
+  "gun": 1,
+  "look": "carrack",
+  "sonar": 1,
+  "d": "A fast warship armed with guided missiles: it sinks ships, shells the shore and shoots down aircraft. Its sonar finds submarines 7 tiles away."
+ },
+ "armcar": {
+  "n": "Armoured Car",
+  "hp": 270,
+  "atk": 9,
+  "at": "p",
+  "rng": 6,
+  "arm": [
+   5,
+   18
+  ],
+  "spd": 2.8,
+  "los": 11,
+  "cost": {
+   "wood": 120,
+   "gold": 220
+  },
+  "tm": 26,
+  "ph": 7,
+  "tag": "sie",
+  "rate": 0.4,
+  "bon": {
+   "inf": 2,
+   "arc": 2
+  },
+  "gun": 1,
+  "look": "bombard",
+  "d": "A fast armoured car with a machine gun. It took over from the cavalry: scouting, raiding and running down infantry."
+ },
+ "ifv": {
+  "n": "Infantry Fighting Vehicle",
+  "hp": 540,
+  "atk": 17,
+  "at": "p",
+  "rng": 7,
+  "arm": [
+   9,
+   30
+  ],
+  "spd": 2.6,
+  "los": 12,
+  "cost": {
+   "wood": 160,
+   "gold": 340
+  },
+  "tm": 30,
+  "ph": 9,
+  "tag": "sie",
+  "rate": 0.35,
+  "bon": {
+   "inf": 3,
+   "arc": 3,
+   "sie": 4
+  },
+  "gun": 1,
+  "look": "bombard",
+  "d": "A tracked armoured vehicle with an autocannon: fast, tough, and it can shoot at aircraft."
+ },
+ "sniper": {
+  "n": "Sniper",
+  "hp": 70,
+  "atk": 60,
+  "at": "p",
+  "rng": 13,
+  "arm": [
+   0,
+   2
+  ],
+  "spd": 1.2,
+  "los": 15,
+  "cost": {
+   "food": 90,
+   "gold": 110
+  },
+  "tm": 24,
+  "ph": 7,
+  "tag": "arc",
+  "rate": 4.5,
+  "bon": {
+   "inf": 25,
+   "arc": 25
+  },
+  "gun": 1,
+  "look": "musketeer",
+  "d": "Camouflaged: enemies cannot see a sniper that stands still unless they come within 3 tiles. Firing gives the position away for a moment."
+ },
+ "bazooka": {
+  "n": "Anti-Tank Team",
+  "hp": 115,
+  "atk": 36,
+  "at": "p",
+  "rng": 7,
+  "arm": [
+   2,
+   4
+  ],
+  "spd": 1.25,
+  "los": 10,
+  "cost": {
+   "food": 80,
+   "gold": 120
+  },
+  "tm": 22,
+  "ph": 8,
+  "tag": "arc",
+  "rate": 3.2,
+  "bon": {
+   "sie": 95,
+   "bld": 30
+  },
+  "gun": 2,
+  "look": "musketeer",
+  "d": "Tank hunters. Dig in to hold a spot: tougher and deadlier, but cannot move."
+ },
+ "atrain": {
+  "n": "Armoured Train",
+  "hp": 1100,
+  "atk": 34,
+  "at": "p",
+  "rng": 8,
+  "arm": [
+   9,
+   16
+  ],
+  "spd": 2.6,
+  "los": 11,
+  "cost": {
+   "wood": 320,
+   "gold": 380
+  },
+  "tm": 46,
+  "ph": 7,
+  "tag": "sie",
+  "rate": 1.5,
+  "bon": {
+   "bld": 20,
+   "sie": 15
+  },
+  "splash": 0.8,
+  "gun": 2,
+  "look": "bombard",
+  "rail": 1,
+  "rfree": 1,
+  "d": "A steel-plated engine with gun wagons. Tap anywhere and it steams to the nearest point on your track, shelling every enemy within reach on the way. It cannot leave the rails."
+ },
+ "railgun": {
+  "n": "Railway Gun",
+  "hp": 600,
+  "atk": 150,
+  "at": "p",
+  "rng": 22,
+  "arm": [
+   3,
+   60
+  ],
+  "spd": 1.7,
+  "los": 12,
+  "cost": {
+   "wood": 450,
+   "gold": 650
+  },
+  "tm": 70,
+  "ph": 7,
+  "tag": "sie",
+  "rate": 9,
+  "bon": {
+   "bld": 420
+  },
+  "splash": 2.2,
+  "gun": 2,
+  "look": "bombard",
+  "rail": 1,
+  "rfree": 1,
+  "minR": 6,
+  "still": 1,
+  "d": "The biggest gun of all, so heavy it only moves on rails. It must stand still to fire, cannot hit anything closer than 6 tiles, and flattens buildings from 22 tiles away."
+ },
+ "engineer": {
+  "n": "Combat Engineer",
+  "hp": 95,
+  "atk": 15,
+  "at": "p",
+  "rng": 6,
+  "arm": [
+   2,
+   3
+  ],
+  "spd": 1.3,
+  "los": 10,
+  "cost": {
+   "food": 70,
+   "gold": 75
+  },
+  "tm": 20,
+  "ph": 7,
+  "tag": "arc",
+  "rate": 2.6,
+  "bon": {
+   "inf": 2
+  },
+  "gun": 1,
+  "look": "musketeer",
+  "eng": 1,
+  "d": "Finds buried mines within 5 tiles and digs them up: mines never go off under an engineer. Cuts barbed wire in moments. Send him ahead of the troops."
+ },
+ "commando": {
+  "n": "Commando",
+  "hp": 230,
+  "atk": 20,
+  "at": "p",
+  "rng": 9,
+  "arm": [
+   4,
+   8
+  ],
+  "spd": 1.7,
+  "los": 13,
+  "cost": {
+   "food": 150,
+   "gold": 200
+  },
+  "tm": 30,
+  "ph": 8,
+  "tag": "arc",
+  "rate": 0.55,
+  "bon": {
+   "inf": 4,
+   "arc": 4,
+   "bld": 15
+  },
+  "gun": 1,
+  "look": "musketeer",
+  "d": "Elite raider. Demolition charge blows a hole in a building next to him."
+ },
+ "longbow": {
+  "n": "Longbowman",
+  "hp": 40,
+  "atk": 6,
+  "at": "p",
+  "rng": 7,
+  "arm": [
+   0,
+   1
+  ],
+  "spd": 1.3,
+  "los": 9,
+  "cost": {
+   "wood": 60,
+   "gold": 40
+  },
+  "tm": 14,
+  "ph": 1,
+  "tag": "arc",
+  "rate": 2,
+  "bon": {
+   "inf": 3
+  },
+  "look": "longbow",
+  "uu": 1,
+  "d": "English unique archer with great range."
+ },
+ "gendarme": {
+  "n": "Gendarme",
+  "hp": 150,
+  "atk": 13,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   4,
+   4
+  ],
+  "spd": 1.8,
+  "los": 6,
+  "cost": {
+   "food": 110,
+   "gold": 90
+  },
+  "tm": 20,
+  "ph": 1,
+  "tag": "cav",
+  "rate": 1.9,
+  "look": "gendarme",
+  "uu": 1,
+  "d": "French unique armored cavalry."
+ },
+ "landsknecht": {
+  "n": "Landsknecht",
+  "hp": 95,
+  "atk": 14,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   1,
+   1
+  ],
+  "spd": 1.35,
+  "los": 6,
+  "cost": {
+   "food": 80,
+   "gold": 50
+  },
+  "tm": 16,
+  "ph": 1,
+  "tag": "inf",
+  "rate": 2,
+  "bon": {
+   "inf": 4,
+   "cav": 4
+  },
+  "look": "landsknecht",
+  "uu": 1,
+  "d": "Two-handed sword mercenary."
+ },
+ "jinete": {
+  "n": "Jinete",
+  "hp": 80,
+  "atk": 5,
+  "at": "p",
+  "rng": 4,
+  "arm": [
+   1,
+   2
+  ],
+  "spd": 2.2,
+  "los": 8,
+  "cost": {
+   "food": 90,
+   "wood": 40
+  },
+  "tm": 16,
+  "ph": 1,
+  "tag": "cav",
+  "rate": 1.8,
+  "bon": {
+   "cav": 3
+  },
+  "look": "jinete",
+  "uu": 1,
+  "d": "Castilian javelin rider."
+ },
+ "cataphract": {
+  "n": "Cataphract",
+  "hp": 140,
+  "atk": 11,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   4,
+   3
+  ],
+  "spd": 1.7,
+  "los": 6,
+  "cost": {
+   "food": 110,
+   "gold": 90
+  },
+  "tm": 20,
+  "ph": 1,
+  "tag": "cav",
+  "rate": 1.8,
+  "bon": {
+   "inf": 5
+  },
+  "look": "cataphract",
+  "uu": 1,
+  "d": "Byzantine armored cavalry that tramples infantry."
+ },
+ "mameluke": {
+  "n": "Camel Rider",
+  "hp": 110,
+  "atk": 9,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   1,
+   2
+  ],
+  "spd": 2,
+  "los": 6,
+  "cost": {
+   "food": 90,
+   "gold": 60
+  },
+  "tm": 18,
+  "ph": 1,
+  "tag": "cav",
+  "rate": 1.8,
+  "bon": {
+   "cav": 9
+  },
+  "look": "mameluke",
+  "uu": 1,
+  "d": "Saracen camel rider. Horses fear it."
+ },
+ "berserker": {
+  "n": "Berserker",
+  "hp": 85,
+  "atk": 11,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   1,
+   1
+  ],
+  "spd": 1.45,
+  "los": 6,
+  "cost": {
+   "food": 70,
+   "gold": 40
+  },
+  "tm": 15,
+  "ph": 1,
+  "tag": "inf",
+  "rate": 1.6,
+  "regen": 1,
+  "look": "berserker",
+  "uu": 1,
+  "d": "Viking warrior that heals over time."
+ },
+ "woad": {
+  "n": "Woad Raider",
+  "hp": 80,
+  "atk": 10,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   0,
+   1
+  ],
+  "spd": 1.75,
+  "los": 6,
+  "cost": {
+   "food": 65,
+   "gold": 35
+  },
+  "tm": 14,
+  "ph": 1,
+  "tag": "inf",
+  "rate": 1.5,
+  "look": "woad",
+  "uu": 1,
+  "d": "Fast Celtic raider."
+ },
+ "samurai": {
+  "n": "Samurai",
+  "hp": 90,
+  "atk": 12,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   2,
+   1
+  ],
+  "spd": 1.4,
+  "los": 6,
+  "cost": {
+   "food": 70,
+   "gold": 50
+  },
+  "tm": 15,
+  "ph": 1,
+  "tag": "inf",
+  "rate": 1.4,
+  "bon": {
+   "inf": 4
+  },
+  "look": "samurai",
+  "uu": 1,
+  "d": "Japanese swordsman with lightning strikes."
+ },
+ "chukonu": {
+  "n": "Chu Ko Nu",
+  "hp": 45,
+  "atk": 4,
+  "at": "p",
+  "rng": 5,
+  "arm": [
+   0,
+   1
+  ],
+  "spd": 1.3,
+  "los": 7,
+  "cost": {
+   "wood": 50,
+   "gold": 40
+  },
+  "tm": 14,
+  "ph": 1,
+  "tag": "arc",
+  "rate": 2,
+  "multi": 3,
+  "look": "chukonu",
+  "uu": 1,
+  "d": "Chinese repeating crossbow, fires three bolts."
+ },
+ "mangudai": {
+  "n": "Horse Archer",
+  "hp": 75,
+  "atk": 5,
+  "at": "p",
+  "rng": 5,
+  "arm": [
+   0,
+   1
+  ],
+  "spd": 2.2,
+  "los": 8,
+  "cost": {
+   "food": 80,
+   "wood": 50
+  },
+  "tm": 16,
+  "ph": 1,
+  "tag": "cav",
+  "rate": 1.9,
+  "bon": {
+   "sie": 4
+  },
+  "look": "mangudai",
+  "uu": 1,
+  "d": "Mongol mounted archer."
+ },
+ "highlander": {
+  "n": "Highlander",
+  "hp": 90,
+  "atk": 13,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   1,
+   1
+  ],
+  "spd": 1.45,
+  "los": 6,
+  "cost": {
+   "food": 70,
+   "gold": 40
+  },
+  "tm": 15,
+  "ph": 1,
+  "tag": "inf",
+  "rate": 1.8,
+  "bon": {
+   "inf": 2
+  },
+  "look": "highlander",
+  "uu": 1,
+  "d": "Scottish claymore warrior."
+ },
+ "hussar": {
+  "n": "Winged Hussar",
+  "hp": 120,
+  "atk": 11,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   2,
+   2
+  ],
+  "spd": 2.1,
+  "los": 7,
+  "cost": {
+   "food": 90,
+   "gold": 60
+  },
+  "tm": 18,
+  "ph": 1,
+  "tag": "cav",
+  "rate": 1.7,
+  "bon": {
+   "arc": 4,
+   "sie": 4
+  },
+  "look": "hussar",
+  "uu": 1,
+  "d": "Polish lancer with feathered wings."
+ },
+ "druzhina": {
+  "n": "Druzhina",
+  "hp": 100,
+  "atk": 12,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   2,
+   2
+  ],
+  "spd": 1.3,
+  "los": 6,
+  "cost": {
+   "food": 70,
+   "gold": 45
+  },
+  "tm": 15,
+  "ph": 1,
+  "tag": "inf",
+  "rate": 1.6,
+  "bon": {
+   "cav": 3
+  },
+  "look": "druzhina",
+  "uu": 1,
+  "d": "Rus axe-and-shield retainer."
+ },
+ "janissary": {
+  "n": "Janissary",
+  "hp": 50,
+  "atk": 10,
+  "at": "p",
+  "rng": 6,
+  "arm": [
+   1,
+   0
+  ],
+  "spd": 1.25,
+  "los": 8,
+  "cost": {
+   "food": 50,
+   "gold": 60
+  },
+  "tm": 16,
+  "ph": 1,
+  "tag": "arc",
+  "rate": 3,
+  "bon": {
+   "inf": 3,
+   "cav": 3
+  },
+  "look": "janissary",
+  "uu": 1,
+  "d": "Ottoman handgunner. Slow to reload, hits very hard."
+ },
+ "savaran": {
+  "n": "Savaran",
+  "hp": 140,
+  "atk": 12,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   3,
+   2
+  ],
+  "spd": 1.85,
+  "los": 7,
+  "cost": {
+   "food": 100,
+   "gold": 70
+  },
+  "tm": 20,
+  "ph": 1,
+  "tag": "cav",
+  "rate": 1.8,
+  "look": "savaran",
+  "uu": 1,
+  "d": "Persian armored cavalry."
+ },
+ "hwarang": {
+  "n": "Hwarang",
+  "hp": 50,
+  "atk": 6,
+  "at": "p",
+  "rng": 7,
+  "arm": [
+   1,
+   1
+  ],
+  "spd": 1.35,
+  "los": 9,
+  "cost": {
+   "wood": 50,
+   "gold": 45
+  },
+  "tm": 14,
+  "ph": 1,
+  "tag": "arc",
+  "rate": 1.8,
+  "bon": {
+   "inf": 2
+  },
+  "look": "hwarang",
+  "uu": 1,
+  "d": "Korean elite archer."
+ },
+ "gbeto": {
+  "n": "Gbeto",
+  "hp": 55,
+  "atk": 11,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   0,
+   0
+  ],
+  "spd": 1.7,
+  "los": 6,
+  "cost": {
+   "food": 50,
+   "gold": 40
+  },
+  "tm": 12,
+  "ph": 1,
+  "tag": "inf",
+  "rate": 1.3,
+  "look": "gbeto",
+  "uu": 1,
+  "d": "Fast West African warrior."
+ },
+ "shotel": {
+  "n": "Shotel Warrior",
+  "hp": 70,
+  "atk": 15,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   0,
+   0
+  ],
+  "spd": 1.6,
+  "los": 6,
+  "cost": {
+   "food": 50,
+   "gold": 45
+  },
+  "tm": 10,
+  "ph": 1,
+  "tag": "inf",
+  "rate": 1.4,
+  "look": "shotel",
+  "uu": 1,
+  "d": "Ethiopian swordsman with a curved blade. Trains fast."
+ },
+ "h_scots": {
+  "hp": 400,
+  "atk": 17,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   4,
+   4
+  ],
+  "spd": 1.5,
+  "los": 8,
+  "cost": {
+   "food": 200,
+   "gold": 300
+  },
+  "tm": 30,
+  "ph": 2,
+  "tag": "inf",
+  "rate": 1.5,
+  "look": "heroinf",
+  "hero": "arm",
+  "d": "Hero. Nearby soldiers gain +2 armor.",
+  "tag2": "her",
+  "_n": "Robert the Bruce",
+  "n": "Robert the Bruce"
+ },
+ "h_poles": {
+  "hp": 340,
+  "atk": 12,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   5,
+   5
+  ],
+  "spd": 1.9,
+  "los": 8,
+  "cost": {
+   "food": 200,
+   "gold": 300
+  },
+  "tm": 30,
+  "ph": 2,
+  "tag": "cav",
+  "rate": 1.6,
+  "look": "herocav",
+  "hero": "heal",
+  "d": "Hero. Nearby soldiers slowly heal.",
+  "tag2": "her",
+  "_n": "Jadwiga",
+  "n": "Jadwiga"
+ },
+ "h_rus": {
+  "hp": 400,
+  "atk": 16,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   5,
+   4
+  ],
+  "spd": 1.8,
+  "los": 8,
+  "cost": {
+   "food": 200,
+   "gold": 300
+  },
+  "tm": 30,
+  "ph": 2,
+  "tag": "cav",
+  "rate": 1.6,
+  "look": "herocav",
+  "hero": "atk",
+  "d": "Hero. Nearby soldiers deal 20% more damage.",
+  "tag2": "her",
+  "_n": "Alexander Nevsky",
+  "n": "Alexander Nevsky"
+ },
+ "h_ottomans": {
+  "hp": 380,
+  "atk": 15,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   5,
+   4
+  ],
+  "spd": 1.8,
+  "los": 8,
+  "cost": {
+   "food": 200,
+   "gold": 300
+  },
+  "tm": 30,
+  "ph": 2,
+  "tag": "cav",
+  "rate": 1.6,
+  "look": "herocav",
+  "hero": "spd",
+  "d": "Hero. Nearby soldiers move 15% faster.",
+  "tag2": "her",
+  "_n": "Mehmed the Conqueror",
+  "n": "Mehmed the Conqueror"
+ },
+ "h_persians": {
+  "hp": 360,
+  "atk": 14,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   5,
+   5
+  ],
+  "spd": 1.9,
+  "los": 8,
+  "cost": {
+   "food": 200,
+   "gold": 300
+  },
+  "tm": 30,
+  "ph": 2,
+  "tag": "cav",
+  "rate": 1.6,
+  "look": "herocav",
+  "hero": "atk",
+  "d": "Hero. Nearby soldiers deal 20% more damage.",
+  "tag2": "her",
+  "_n": "Shah Ismail",
+  "n": "Shah Ismail"
+ },
+ "h_koreans": {
+  "hp": 380,
+  "atk": 15,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   5,
+   5
+  ],
+  "spd": 1.45,
+  "los": 8,
+  "cost": {
+   "food": 200,
+   "gold": 300
+  },
+  "tm": 30,
+  "ph": 2,
+  "tag": "inf",
+  "rate": 1.5,
+  "look": "heroinf",
+  "hero": "arm",
+  "d": "Hero. Nearby soldiers gain +2 armor.",
+  "tag2": "her",
+  "_n": "Yi Sun-sin",
+  "n": "Yi Sun-sin"
+ },
+ "h_malians": {
+  "hp": 380,
+  "atk": 15,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   4,
+   4
+  ],
+  "spd": 1.9,
+  "los": 8,
+  "cost": {
+   "food": 200,
+   "gold": 300
+  },
+  "tm": 30,
+  "ph": 2,
+  "tag": "cav",
+  "rate": 1.6,
+  "look": "herocav",
+  "hero": "spd",
+  "d": "Hero. Nearby soldiers move 15% faster.",
+  "tag2": "her",
+  "_n": "Sundiata Keita",
+  "n": "Sundiata Keita"
+ },
+ "h_ethiopians": {
+  "hp": 360,
+  "atk": 14,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   4,
+   4
+  ],
+  "spd": 1.5,
+  "los": 8,
+  "cost": {
+   "food": 200,
+   "gold": 300
+  },
+  "tm": 30,
+  "ph": 2,
+  "tag": "inf",
+  "rate": 1.5,
+  "look": "heroinf",
+  "hero": "heal",
+  "d": "Hero. Nearby soldiers slowly heal.",
+  "tag2": "her",
+  "_n": "Lalibela",
+  "n": "Lalibela"
+ },
+ "h_english": {
+  "hp": 400,
+  "atk": 16,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   5,
+   5
+  ],
+  "spd": 1.8,
+  "los": 8,
+  "cost": {
+   "food": 200,
+   "gold": 300
+  },
+  "tm": 30,
+  "ph": 2,
+  "tag": "cav",
+  "rate": 1.6,
+  "look": "herocav",
+  "hero": "atk",
+  "d": "Hero. Nearby soldiers deal 20% more damage.",
+  "tag2": "her",
+  "_n": "Richard the Lionheart",
+  "n": "Richard the Lionheart"
+ },
+ "h_french": {
+  "hp": 350,
+  "atk": 12,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   5,
+   5
+  ],
+  "spd": 1.8,
+  "los": 8,
+  "cost": {
+   "food": 200,
+   "gold": 300
+  },
+  "tm": 30,
+  "ph": 2,
+  "tag": "cav",
+  "rate": 1.6,
+  "look": "herocav",
+  "hero": "arm",
+  "d": "Hero. Nearby soldiers gain +2 armor.",
+  "tag2": "her",
+  "_n": "Joan of Arc",
+  "n": "Joan of Arc"
+ },
+ "h_germans": {
+  "hp": 380,
+  "atk": 15,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   5,
+   4
+  ],
+  "spd": 1.8,
+  "los": 8,
+  "cost": {
+   "food": 200,
+   "gold": 300
+  },
+  "tm": 30,
+  "ph": 2,
+  "tag": "cav",
+  "rate": 1.6,
+  "look": "herocav",
+  "hero": "spd",
+  "d": "Hero. Nearby soldiers move 15% faster.",
+  "tag2": "her",
+  "_n": "Frederick Barbarossa",
+  "n": "Frederick Barbarossa"
+ },
+ "h_castilians": {
+  "hp": 380,
+  "atk": 15,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   5,
+   4
+  ],
+  "spd": 1.9,
+  "los": 8,
+  "cost": {
+   "food": 200,
+   "gold": 300
+  },
+  "tm": 30,
+  "ph": 2,
+  "tag": "cav",
+  "rate": 1.6,
+  "look": "herocav",
+  "hero": "atk",
+  "d": "Hero. Nearby soldiers deal 20% more damage.",
+  "tag2": "her",
+  "_n": "El Cid",
+  "n": "El Cid"
+ },
+ "h_byzantines": {
+  "hp": 360,
+  "atk": 14,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   6,
+   5
+  ],
+  "spd": 1.8,
+  "los": 8,
+  "cost": {
+   "food": 200,
+   "gold": 300
+  },
+  "tm": 30,
+  "ph": 2,
+  "tag": "cav",
+  "rate": 1.6,
+  "look": "herocav",
+  "hero": "arm",
+  "d": "Hero. Nearby soldiers gain +2 armor.",
+  "tag2": "her",
+  "_n": "Belisarius",
+  "n": "Belisarius"
+ },
+ "h_saracens": {
+  "hp": 360,
+  "atk": 14,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   5,
+   5
+  ],
+  "spd": 1.9,
+  "los": 8,
+  "cost": {
+   "food": 200,
+   "gold": 300
+  },
+  "tm": 30,
+  "ph": 2,
+  "tag": "cav",
+  "rate": 1.6,
+  "look": "herocav",
+  "hero": "heal",
+  "d": "Hero. Nearby soldiers slowly heal.",
+  "tag2": "her",
+  "_n": "Saladin",
+  "n": "Saladin"
+ },
+ "h_vikings": {
+  "hp": 420,
+  "atk": 17,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   4,
+   4
+  ],
+  "spd": 1.4,
+  "los": 8,
+  "cost": {
+   "food": 200,
+   "gold": 300
+  },
+  "tm": 30,
+  "ph": 2,
+  "tag": "inf",
+  "rate": 1.5,
+  "look": "heroinf",
+  "hero": "atk",
+  "d": "Hero. Nearby soldiers deal 20% more damage.",
+  "tag2": "her",
+  "_n": "Harald Hardrada",
+  "n": "Harald Hardrada"
+ },
+ "h_celts": {
+  "hp": 400,
+  "atk": 17,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   4,
+   3
+  ],
+  "spd": 1.45,
+  "los": 8,
+  "cost": {
+   "food": 200,
+   "gold": 300
+  },
+  "tm": 30,
+  "ph": 2,
+  "tag": "inf",
+  "rate": 1.5,
+  "look": "heroinf",
+  "hero": "spd",
+  "d": "Hero. Nearby soldiers move 15% faster.",
+  "tag2": "her",
+  "_n": "William Wallace",
+  "n": "William Wallace"
+ },
+ "h_japanese": {
+  "hp": 380,
+  "atk": 18,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   4,
+   3
+  ],
+  "spd": 1.5,
+  "los": 8,
+  "cost": {
+   "food": 200,
+   "gold": 300
+  },
+  "tm": 30,
+  "ph": 2,
+  "tag": "inf",
+  "rate": 1.3,
+  "look": "heroinf",
+  "hero": "atk",
+  "d": "Hero. Nearby soldiers deal 20% more damage.",
+  "tag2": "her",
+  "_n": "Minamoto Yoshitsune",
+  "n": "Minamoto Yoshitsune"
+ },
+ "h_chinese": {
+  "hp": 400,
+  "atk": 16,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   5,
+   4
+  ],
+  "spd": 1.45,
+  "los": 8,
+  "cost": {
+   "food": 200,
+   "gold": 300
+  },
+  "tm": 30,
+  "ph": 2,
+  "tag": "inf",
+  "rate": 1.5,
+  "look": "heroinf",
+  "hero": "arm",
+  "d": "Hero. Nearby soldiers gain +2 armor.",
+  "tag2": "her",
+  "_n": "Yue Fei",
+  "n": "Yue Fei"
+ },
+ "h_mongols": {
+  "hp": 360,
+  "atk": 12,
+  "at": "p",
+  "rng": 6,
+  "arm": [
+   4,
+   4
+  ],
+  "spd": 2.2,
+  "los": 9,
+  "cost": {
+   "food": 200,
+   "gold": 300
+  },
+  "tm": 30,
+  "ph": 2,
+  "tag": "cav",
+  "rate": 1.6,
+  "look": "heroarc",
+  "hero": "spd",
+  "d": "Hero. Nearby soldiers move 15% faster.",
+  "tag2": "her",
+  "_n": "Subutai",
+  "n": "Subutai"
+ },
+ "theli": {
+  "n": "Transport Helicopter",
+  "hp": 380,
+  "atk": 0,
+  "at": "p",
+  "rng": 0,
+  "arm": [
+   2,
+   8
+  ],
+  "spd": 3,
+  "los": 11,
+  "cost": {
+   "wood": 200,
+   "gold": 380
+  },
+  "tm": 34,
+  "ph": 9,
+  "tag": "shp",
+  "rate": 1,
+  "nav": 1,
+  "air": 1,
+  "lift": 6,
+  "look": "galley",
+  "d": "Carries six soldiers. Send soldiers to it to board, fly it anywhere over land, and it sets down where you send it. Use Set down to let them out.",
+  "fland": 1
+ },
+ "drone": {
+  "n": "Recon Drone",
+  "hp": 90,
+  "atk": 0,
+  "at": "p",
+  "rng": 0,
+  "arm": [
+   0,
+   2
+  ],
+  "spd": 4,
+  "los": 15,
+  "cost": {
+   "gold": 160
+  },
+  "tm": 18,
+  "ph": 9,
+  "tag": "shp",
+  "rate": 1,
+  "nav": 1,
+  "air": 1,
+  "look": "galley",
+  "d": "Unarmed eye in the sky. Send it somewhere and it circles there, showing you everything below. Too small and high for ordinary guns: it takes anti-aircraft fire or a fighter to bring one down.",
+  "circ": 1
+ },
+ "minesweeper": {
+  "n": "Minesweeper",
+  "hp": 420,
+  "atk": 8,
+  "at": "p",
+  "rng": 5,
+  "arm": [
+   3,
+   8
+  ],
+  "spd": 2,
+  "los": 10,
+  "cost": {
+   "wood": 180,
+   "gold": 140
+  },
+  "tm": 26,
+  "ph": 7,
+  "tag": "shp",
+  "rate": 1.4,
+  "bon": {
+   "shp": 6
+  },
+  "nav": 1,
+  "gun": 1,
+  "sweep": 1,
+  "sonar": 1,
+  "look": "galley",
+  "d": "Finds and clears enemy sea mines nearby, and its sonar hears submarines."
+ },
+ "repairship": {
+  "n": "Repair Ship",
+  "hp": 520,
+  "atk": 0,
+  "at": "p",
+  "rng": 0,
+  "arm": [
+   3,
+   8
+  ],
+  "spd": 1.7,
+  "los": 8,
+  "cost": {
+   "wood": 260,
+   "gold": 200
+  },
+  "tm": 30,
+  "ph": 7,
+  "tag": "shp",
+  "rate": 1,
+  "nav": 1,
+  "fixer": 1,
+  "look": "cog",
+  "d": "A floating workshop. Ships near it are repaired at sea, so a fleet can stay out."
+ },
+ "flamer": {
+  "n": "Flamethrower",
+  "hp": 120,
+  "atk": 20,
+  "at": "m",
+  "rng": 2,
+  "arm": [
+   2,
+   3
+  ],
+  "spd": 1.15,
+  "los": 7,
+  "cost": {
+   "food": 80,
+   "gold": 95
+  },
+  "tm": 22,
+  "ph": 7,
+  "tag": "inf",
+  "rate": 1.1,
+  "bon": {
+   "bld": 14
+  },
+  "gun": 1,
+  "flame": 1,
+  "look": "musketeer",
+  "d": "Short range, but burns out bunkers, trenches, towers and anything with soldiers inside. Weak in the open."
+ },
+ "amtank": {
+  "n": "Amphibious Tank",
+  "hp": 400,
+  "atk": 22,
+  "at": "p",
+  "rng": 5,
+  "arm": [
+   6,
+   20
+  ],
+  "spd": 1.3,
+  "los": 8,
+  "cost": {
+   "wood": 220,
+   "gold": 400
+  },
+  "tm": 38,
+  "ph": 8,
+  "tag": "sie",
+  "rate": 2.2,
+  "bon": {
+   "bld": 25,
+   "inf": 3,
+   "arc": 3
+  },
+  "gun": 1,
+  "amph": 1,
+  "look": "bombard",
+  "d": "A light tank that swims. It crosses water on its own, slowly, and comes ashore with the landing ships."
+ },
+ "motorbike": {
+  "n": "Scout Motorcycle",
+  "hp": 120,
+  "atk": 6,
+  "at": "p",
+  "rng": 4,
+  "arm": [
+   1,
+   4
+  ],
+  "spd": 3.4,
+  "los": 13,
+  "cost": {
+   "food": 60,
+   "gold": 90
+  },
+  "tm": 16,
+  "ph": 7,
+  "tag": "cav",
+  "rate": 0.9,
+  "gun": 1,
+  "look": "scout",
+  "d": "The fastest thing on the ground. Sees far, fights badly."
+ },
+ "dozer": {
+  "n": "Armoured Bulldozer",
+  "hp": 600,
+  "atk": 0,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   10,
+   30
+  ],
+  "spd": 1.1,
+  "los": 6,
+  "cost": {
+   "wood": 250,
+   "gold": 250
+  },
+  "tm": 34,
+  "ph": 7,
+  "tag": "sie",
+  "rate": 1,
+  "doze": 1,
+  "look": "ram",
+  "d": "Ploughs a way through forest, flattens barbed wire and fills in enemy trenches as it drives."
+ },
+ "jammer": {
+  "n": "Radio Jammer",
+  "hp": 220,
+  "atk": 0,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   3,
+   10
+  ],
+  "spd": 1.4,
+  "los": 8,
+  "cost": {
+   "wood": 200,
+   "gold": 420
+  },
+  "tm": 34,
+  "ph": 9,
+  "tag": "sie",
+  "rate": 1,
+  "jam": 10,
+  "look": "bombard",
+  "d": "Nothing can be called in within 10 tiles of it: no barrages, air strikes, satellite passes or missiles. Enemy radar nearby goes blind."
+ },
+ "mortar": {
+  "n": "Mortar Team",
+  "hp": 110,
+  "atk": 30,
+  "at": "p",
+  "rng": 10,
+  "arm": [
+   1,
+   4
+  ],
+  "spd": 1,
+  "los": 10,
+  "cost": {
+   "food": 70,
+   "gold": 110
+  },
+  "tm": 24,
+  "ph": 7,
+  "tag": "inf",
+  "rate": 3.6,
+  "bon": {
+   "bld": 25,
+   "inf": 4,
+   "arc": 4
+  },
+  "splash": 1.3,
+  "gun": 2,
+  "lob": 1,
+  "look": "musketeer",
+  "d": "Lobs shells over walls and into trenches and bunkers, where they do extra damage. Slow, and helpless up close."
+ },
+ "awacs": {
+  "n": "Early-Warning Plane",
+  "hp": 320,
+  "atk": 0,
+  "at": "p",
+  "rng": 0,
+  "arm": [
+   2,
+   8
+  ],
+  "spd": 3.4,
+  "los": 20,
+  "cost": {
+   "wood": 240,
+   "gold": 520
+  },
+  "tm": 38,
+  "ph": 9,
+  "tag": "shp",
+  "rate": 1,
+  "nav": 1,
+  "air": 1,
+  "circ": 1,
+  "look": "galley",
+  "d": "Unarmed. Send it somewhere and it circles there. Its radar shows enemy aircraft from far off, warns you the moment a missile is launched and helps your interceptors hit."
+ },
+ "elephant": {
+  "n": "War Elephant",
+  "hp": 330,
+  "atk": 17,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   4,
+   5
+  ],
+  "spd": 1.1,
+  "los": 6,
+  "cost": {
+   "food": 220,
+   "gold": 140
+  },
+  "tm": 36,
+  "ph": 2,
+  "tag": "cav",
+  "rate": 2.3,
+  "bon": {
+   "inf": 6,
+   "bld": 12
+  },
+  "tramp": 1,
+  "civs": {
+   "persians": 1,
+   "saracens": 1,
+   "malians": 1
+  },
+  "look": "knight",
+  "d": "Tramples every foot soldier around the one it hits. Fire and bad wounds make it panic, and a panicking elephant runs through its own side."
+ },
+ "chariot": {
+  "n": "War Chariot",
+  "hp": 75,
+  "atk": 5,
+  "at": "p",
+  "rng": 4,
+  "arm": [
+   0,
+   2
+  ],
+  "spd": 2.1,
+  "los": 8,
+  "cost": {
+   "food": 70,
+   "wood": 50
+  },
+  "tm": 18,
+  "ph": 0,
+  "tag": "cav",
+  "rate": 1.9,
+  "skirm": 1,
+  "civs": {
+   "byzantines": 1,
+   "saracens": 1,
+   "ottomans": 1,
+   "persians": 1,
+   "malians": 1
+  },
+  "look": "scout",
+  "d": "A fast early archer on wheels. Keeps shooting while it moves."
+ },
+ "horsearcher": {
+  "n": "Horse Archer",
+  "hp": 85,
+  "atk": 7,
+  "at": "p",
+  "rng": 5,
+  "arm": [
+   1,
+   2
+  ],
+  "spd": 2.2,
+  "los": 9,
+  "cost": {
+   "food": 80,
+   "gold": 60
+  },
+  "tm": 20,
+  "ph": 2,
+  "tag": "cav",
+  "rate": 1.7,
+  "skirm": 1,
+  "civs": {
+   "japanese": 1,
+   "chinese": 1,
+   "koreans": 1,
+   "rus": 1,
+   "ottomans": 1
+  },
+  "look": "scout",
+  "d": "Shoots from the saddle without stopping. Ride past the enemy and it fires as it goes."
+ },
+ "bridgelayer": {
+  "n": "Bridge-Layer",
+  "hp": 520,
+  "atk": 0,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   8,
+   25
+  ],
+  "spd": 1.3,
+  "los": 6,
+  "cost": {
+   "wood": 260,
+   "gold": 220
+  },
+  "tm": 32,
+  "ph": 7,
+  "tag": "sie",
+  "rate": 1,
+  "blay": 1,
+  "look": "ram",
+  "d": "Carries a folding bridge. Use Lay bridge and tap a river: it drives to the bank and drops a crossing up to five tiles long."
+ },
+ "assassin": {
+  "n": "Assassin",
+  "hp": 70,
+  "atk": 0,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   1,
+   2
+  ],
+  "spd": 1.6,
+  "los": 11,
+  "cost": {
+   "gold": 200
+  },
+  "tm": 30,
+  "ph": 1,
+  "tag": "inf",
+  "rate": 1.4,
+  "sneak": 1,
+  "look": "spy",
+  "d": "Enemies do not notice the assassin unless they come within two tiles. Towers never do."
+ },
+ "robot": {
+  "n": "Combat Robot",
+  "hp": 260,
+  "atk": 26,
+  "at": "p",
+  "rng": 8,
+  "arm": [
+   8,
+   14
+  ],
+  "spd": 1.5,
+  "los": 11,
+  "cost": {
+   "wood": 120,
+   "gold": 160
+  },
+  "tm": 22,
+  "ph": 10,
+  "tag": "inf",
+  "rate": 0.7,
+  "bon": {
+   "inf": 4,
+   "cav": 8
+  },
+  "gun": 1,
+  "look": "musketeer",
+  "d": "A walking machine with a rifle. Tougher than any soldier and it never tires.",
+  "sp": 1
+ },
+ "robodog": {
+  "n": "Robot Dog",
+  "hp": 150,
+  "atk": 10,
+  "at": "p",
+  "rng": 4,
+  "arm": [
+   4,
+   10
+  ],
+  "spd": 2.9,
+  "los": 14,
+  "cost": {
+   "wood": 60,
+   "gold": 90
+  },
+  "tm": 14,
+  "ph": 10,
+  "tag": "inf",
+  "rate": 0.5,
+  "gun": 1,
+  "sniff": 6,
+  "look": "scout",
+  "d": "A fast four-legged scout with a light gun. It sees a long way and finds anyone hiding within 6 tiles: troops lying in wait in woods, snipers, spies and assassins.",
+  "sp": 1
+ },
+ "ugv": {
+  "n": "Robot Tank",
+  "hp": 900,
+  "atk": 60,
+  "at": "p",
+  "rng": 8,
+  "arm": [
+   14,
+   45
+  ],
+  "spd": 2.4,
+  "los": 11,
+  "cost": {
+   "wood": 200,
+   "gold": 420
+  },
+  "tm": 30,
+  "ph": 10,
+  "tag": "sie",
+  "rate": 1.6,
+  "bon": {
+   "bld": 50,
+   "sie": 30,
+   "inf": 4,
+   "arc": 4
+  },
+  "splash": 0.6,
+  "gun": 2,
+  "look": "bombard",
+  "d": "A tank with nobody inside: lighter and faster than a Main Battle Tank, and much quicker to build."
+ },
+ "ucav": {
+  "n": "Combat Drone",
+  "hp": 200,
+  "atk": 34,
+  "at": "p",
+  "rng": 6,
+  "arm": [
+   1,
+   6
+  ],
+  "spd": 4.2,
+  "los": 16,
+  "cost": {
+   "wood": 120,
+   "gold": 300
+  },
+  "tm": 24,
+  "ph": 10,
+  "tag": "shp",
+  "rate": 1.6,
+  "bon": {
+   "sie": 20,
+   "bld": 20,
+   "inf": 3,
+   "arc": 3
+  },
+  "nav": 1,
+  "air": 1,
+  "gun": 2,
+  "look": "galley",
+  "d": "An armed drone with missiles. It stays up a long time and hunts tanks and guns. It cannot fight other aircraft."
+ },
+ "juggernaut": {
+  "n": "War Juggernaut",
+  "hp": 3200,
+  "atk": 45,
+  "at": "p",
+  "rng": 6,
+  "arm": [
+   10,
+   14
+  ],
+  "spd": 0.75,
+  "los": 9,
+  "cost": {
+   "wood": 900,
+   "gold": 900
+  },
+  "tm": 120,
+  "ph": 3,
+  "tag": "sie",
+  "rate": 2.2,
+  "bon": {
+   "bld": 120,
+   "inf": 6,
+   "arc": 6
+  },
+  "splash": 1.2,
+  "boss": 1,
+  "artH": 1.7,
+  "look": "ram",
+  "d": "A rolling fortress of timber and iron with bolt-throwers on every side. Each realm can keep only one. Slow, and it takes an army to stop."
+ },
+ "landship": {
+  "n": "Land Battleship",
+  "hp": 7000,
+  "atk": 120,
+  "at": "p",
+  "rng": 9,
+  "arm": [
+   20,
+   60
+  ],
+  "spd": 1,
+  "los": 11,
+  "cost": {
+   "wood": 1500,
+   "gold": 2500
+  },
+  "tm": 150,
+  "ph": 7,
+  "tag": "sie",
+  "rate": 2.4,
+  "bon": {
+   "bld": 120,
+   "sie": 50,
+   "inf": 6,
+   "arc": 6
+  },
+  "splash": 1.4,
+  "gun": 2,
+  "boss": 1,
+  "artH": 1.7,
+  "look": "bombard",
+  "d": "A super-heavy tank the size of a house. Each realm can keep only one. Bring anti-tank guns, bombers and artillery."
+ },
+ "titan": {
+  "n": "Titan Walker",
+  "hp": 12000,
+  "atk": 170,
+  "at": "p",
+  "rng": 10,
+  "arm": [
+   24,
+   70
+  ],
+  "spd": 1.3,
+  "los": 13,
+  "cost": {
+   "wood": 2500,
+   "gold": 4000
+  },
+  "tm": 180,
+  "ph": 10,
+  "tag": "sie",
+  "rate": 1.8,
+  "bon": {
+   "bld": 150,
+   "sie": 60,
+   "inf": 8,
+   "arc": 8,
+   "air": 20
+  },
+  "splash": 1.6,
+  "gun": 1,
+  "boss": 1,
+  "artH": 1.9,
+  "look": "bombard",
+  "d": "A two-legged war machine that towers over the battlefield and shoots at ground and sky alike. Each realm can keep only one."
+ },
+ "c17": {
+  "n": "C-17 Transport",
+  "hp": 1100,
+  "atk": 0,
+  "at": "p",
+  "rng": 0,
+  "arm": [
+   3,
+   10
+  ],
+  "spd": 3.3,
+  "los": 12,
+  "cost": {
+   "wood": 500,
+   "gold": 1100
+  },
+  "tm": 70,
+  "ph": 9,
+  "tag": "shp",
+  "rate": 1,
+  "nav": 1,
+  "air": 1,
+  "lift": 50,
+  "liftV": 10,
+  "rwy": 1,
+  "look": "galley",
+  "d": "A giant jet freighter: up to 50 soldiers and 10 vehicles. It loads on the ground at an airfield or forward airstrip. Land it at another one and press Set down to unload, or use Airdrop in the air to parachute the soldiers and two vehicles at a time."
+ },
+ "mheli": {
+  "n": "Medical Helicopter",
+  "hp": 340,
+  "atk": 0,
+  "at": "p",
+  "rng": 0,
+  "arm": [
+   2,
+   8
+  ],
+  "spd": 3,
+  "los": 10,
+  "cost": {
+   "wood": 180,
+   "gold": 380
+  },
+  "tm": 32,
+  "ph": 9,
+  "tag": "shp",
+  "rate": 1,
+  "nav": 1,
+  "air": 1,
+  "lift": 4,
+  "medic": 1,
+  "fland": 1,
+  "look": "galley",
+  "d": "Unarmed. Set it down near the fighting and it treats every wounded soldier within 5 tiles. It can also carry four men home."
+ },
+ "hheli": {
+  "n": "Heavy-Lift Helicopter",
+  "hp": 520,
+  "atk": 0,
+  "at": "p",
+  "rng": 0,
+  "arm": [
+   2,
+   9
+  ],
+  "spd": 2.6,
+  "los": 10,
+  "cost": {
+   "wood": 260,
+   "gold": 520
+  },
+  "tm": 38,
+  "ph": 9,
+  "tag": "shp",
+  "rate": 1,
+  "nav": 1,
+  "air": 1,
+  "lift": 10,
+  "liftV": 1,
+  "liftX": 1,
+  "fland": 1,
+  "look": "galley",
+  "d": "Carries one vehicle or gun slung underneath, or ten soldiers, and sets them down anywhere."
+ },
+ "tanker": {
+  "n": "Air Tanker",
+  "hp": 520,
+  "atk": 0,
+  "at": "p",
+  "rng": 0,
+  "arm": [
+   2,
+   8
+  ],
+  "spd": 3.1,
+  "los": 12,
+  "cost": {
+   "wood": 300,
+   "gold": 600
+  },
+  "tm": 44,
+  "ph": 9,
+  "tag": "shp",
+  "rate": 1,
+  "nav": 1,
+  "air": 1,
+  "tank": 1,
+  "look": "galley",
+  "d": "Unarmed. Your aircraft and your allies' aircraft flying within 5 tiles of it are refuelled in the air, so they can stay up."
+ },
+ "glider": {
+  "n": "Assault Glider",
+  "hp": 160,
+  "atk": 0,
+  "at": "p",
+  "rng": 0,
+  "arm": [
+   0,
+   3
+  ],
+  "spd": 2.6,
+  "los": 8,
+  "cost": {
+   "wood": 140
+  },
+  "tm": 16,
+  "ph": 8,
+  "tag": "shp",
+  "rate": 1,
+  "nav": 1,
+  "air": 1,
+  "lift": 8,
+  "rwy": 1,
+  "fland": 1,
+  "glide": 1,
+  "look": "galley",
+  "d": "Cheap and used once. Load eight soldiers at the airfield, send it anywhere over land, and it lands them there. The glider itself is left behind."
+ },
+ "balloon": {
+  "n": "Observation Balloon",
+  "hp": 160,
+  "atk": 0,
+  "at": "p",
+  "rng": 0,
+  "arm": [
+   0,
+   3
+  ],
+  "spd": 0.8,
+  "los": 17,
+  "cost": {
+   "wood": 120,
+   "gold": 80
+  },
+  "tm": 22,
+  "ph": 6,
+  "tag": "shp",
+  "rate": 1,
+  "nav": 1,
+  "air": 1,
+  "tether": 1,
+  "look": "galley",
+  "d": "Slow and unarmed, but it sees a very long way. Your guns and artillery within 8 tiles of it shoot 2 tiles farther."
+ },
+ "apc": {
+  "n": "Armoured Personnel Carrier",
+  "hp": 440,
+  "atk": 8,
+  "at": "p",
+  "rng": 5,
+  "arm": [
+   7,
+   22
+  ],
+  "spd": 2.4,
+  "los": 10,
+  "cost": {
+   "wood": 140,
+   "gold": 260
+  },
+  "tm": 28,
+  "ph": 8,
+  "tag": "sie",
+  "rate": 0.5,
+  "bon": {
+   "inf": 2,
+   "arc": 2
+  },
+  "gun": 1,
+  "lift": 8,
+  "look": "ram",
+  "d": "Carries eight soldiers under armour. Send soldiers to it to board, drive it where they are needed and use Set down. It fits in a C-17 as one vehicle when it is empty."
+ },
+ "hover": {
+  "n": "Hovercraft",
+  "hp": 520,
+  "atk": 8,
+  "at": "p",
+  "rng": 5,
+  "arm": [
+   4,
+   14
+  ],
+  "spd": 2.6,
+  "los": 10,
+  "cost": {
+   "wood": 260,
+   "gold": 420
+  },
+  "tm": 36,
+  "ph": 9,
+  "tag": "sie",
+  "rate": 0.5,
+  "bon": {
+   "inf": 2,
+   "arc": 2
+  },
+  "gun": 1,
+  "amph": 1,
+  "hov": 1,
+  "lift": 10,
+  "liftV": 4,
+  "look": "cog",
+  "d": "Rides over water and land alike, at full speed on both. Carries ten soldiers and four vehicles straight up the beach."
+ },
+ "minelayer": {
+  "n": "Minelayer",
+  "hp": 380,
+  "atk": 0,
+  "at": "p",
+  "rng": 0,
+  "arm": [
+   3,
+   8
+  ],
+  "spd": 1.9,
+  "los": 9,
+  "cost": {
+   "wood": 200,
+   "gold": 160
+  },
+  "tm": 28,
+  "ph": 7,
+  "tag": "shp",
+  "rate": 1,
+  "nav": 1,
+  "mlay": 1,
+  "look": "cog",
+  "d": "Lays sea mines as it sails: use Lay mine and one is dropped where the ship is (it costs what a sea mine costs)."
+ },
+ "pilot": {
+  "n": "Downed Pilot",
+  "hp": 45,
+  "atk": 0,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   0,
+   0
+  ],
+  "spd": 1.3,
+  "los": 6,
+  "cost": {
+   "food": 1
+  },
+  "tm": 1,
+  "ph": 0,
+  "tag": "trd",
+  "rate": 1,
+  "look": "villager",
+  "pilot": 1,
+  "d": "He bailed out of an aircraft that was shot down. Walk him to one of your airfields or helipads, or fetch him with a helicopter, and he flies again in a new aircraft, free. If enemy soldiers reach him first he is taken prisoner."
+ },
+ "decoyt": {
+  "n": "Inflatable Tank",
+  "hp": 40,
+  "atk": 0,
+  "at": "p",
+  "rng": 0,
+  "arm": [
+   0,
+   0
+  ],
+  "spd": 0.9,
+  "los": 4,
+  "cost": {
+   "wood": 50
+  },
+  "tm": 8,
+  "ph": 8,
+  "tag": "sie",
+  "rate": 1,
+  "look": "ram",
+  "decoy": 1,
+  "d": "A rubber dummy. To the enemy it looks like a real tank until one of his soldiers comes within 3 tiles. It draws his fire and his bombers away from the real ones."
+ },
+ "decoyp": {
+  "n": "Dummy Aircraft",
+  "hp": 40,
+  "atk": 0,
+  "at": "p",
+  "rng": 0,
+  "arm": [
+   0,
+   0
+  ],
+  "spd": 0.6,
+  "los": 4,
+  "cost": {
+   "wood": 50
+  },
+  "tm": 8,
+  "ph": 8,
+  "tag": "sie",
+  "rate": 1,
+  "look": "ram",
+  "decoy": 2,
+  "d": "A plywood aeroplane to stand on the ground. To the enemy it looks like a parked fighter until one of his soldiers comes within 3 tiles."
+ },
+ "arv": {
+  "n": "Recovery Vehicle",
+  "hp": 440,
+  "atk": 0,
+  "at": "p",
+  "rng": 0,
+  "arm": [
+   6,
+   18
+  ],
+  "spd": 2.1,
+  "los": 8,
+  "cost": {
+   "wood": 160,
+   "gold": 220
+  },
+  "tm": 30,
+  "ph": 8,
+  "tag": "sie",
+  "rate": 1,
+  "look": "ram",
+  "arv": 1,
+  "d": "Mends your vehicles within 3 tiles in the field. When it has nothing else to do it drives to the wreck of one of your vehicles (within 22 tiles), tows it to your factory, and the vehicle is rebuilt for half price, keeping its rank."
+ },
+ "sapper": {
+  "n": "Sapper",
+  "hp": 70,
+  "atk": 6,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   1,
+   1
+  ],
+  "spd": 1.15,
+  "los": 6,
+  "cost": {
+   "food": 60,
+   "gold": 50
+  },
+  "tm": 22,
+  "ph": 2,
+  "tag": "inf",
+  "rate": 1.8,
+  "look": "spear",
+  "sap": 1,
+  "d": "A miner. Order him to attack an enemy wall, gate or tower: from 3 tiles away he digs under it for 16 seconds and brings it down. An enemy sapper or engineer within 6 tiles breaks into the tunnel and stops him."
+ },
+ "wbot": {
+  "n": "Worker Robot",
+  "hp": 110,
+  "atk": 4,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   3,
+   6
+  ],
+  "spd": 1.5,
+  "los": 6,
+  "cost": {
+   "wood": 60,
+   "gold": 90
+  },
+  "tm": 16,
+  "ph": 9,
+  "tag": "trd",
+  "cit": 1,
+  "rate": 1.6,
+  "sp": 1,
+  "look": "villager",
+  "d": "Builds, repairs and mines on Earth, the Moon or Mars. The only worker that can live without air: send them by rocket to start a colony and to mine Helium-3.",
+  "spw": 1
+ },
+ "trooper": {
+  "n": "Space Trooper",
+  "hp": 170,
+  "atk": 21,
+  "at": "p",
+  "rng": 7,
+  "arm": [
+   6,
+   10
+  ],
+  "spd": 1.35,
+  "los": 9,
+  "cost": {
+   "food": 80,
+   "gold": 100
+  },
+  "tm": 20,
+  "ph": 9,
+  "tag": "inf",
+  "rate": 1.1,
+  "bon": {
+   "inf": 3
+  },
+  "gun": 1,
+  "sp": 1,
+  "look": "musketeer",
+  "d": "A rifleman in a pressure suit. Fights on any world and goes by rocket.",
+  "hum": 1
+ },
+ "rover": {
+  "n": "Armed Rover",
+  "hp": 440,
+  "atk": 34,
+  "at": "p",
+  "rng": 8,
+  "arm": [
+   9,
+   22
+  ],
+  "spd": 2.2,
+  "los": 10,
+  "cost": {
+   "wood": 160,
+   "gold": 260
+  },
+  "tm": 30,
+  "ph": 9,
+  "tag": "sie",
+  "rate": 1.3,
+  "bon": {
+   "bld": 30,
+   "sie": 10
+  },
+  "gun": 1,
+  "sp": 1,
+  "look": "ram",
+  "d": "A six-wheeled gun buggy built for other worlds. Fast, and hits buildings hard."
+ },
+ "astro": {
+  "n": "Astronaut",
+  "hp": 70,
+  "atk": 3,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   1,
+   3
+  ],
+  "spd": 1.45,
+  "los": 7,
+  "cost": {
+   "food": 90,
+   "gold": 60
+  },
+  "tm": 14,
+  "ph": 9,
+  "tag": "trd",
+  "cit": 1,
+  "rate": 1.6,
+  "sp": 1,
+  "spw": 1,
+  "hum": 1,
+  "gm": 1.45,
+  "bk": 1.1,
+  "look": "villager",
+  "d": "A human colony worker. On the Moon and Mars an Astronaut builds and mines half as fast again as a Worker Robot, but is far easier to kill. Goes by rocket, and is healed at a Med Bay."
+ },
+ "watchman": {
+  "n": "Watchman",
+  "hp": 70,
+  "atk": 7,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   1,
+   1
+  ],
+  "spd": 1.35,
+  "los": 9,
+  "cost": {
+   "food": 50,
+   "gold": 30
+  },
+  "tm": 18,
+  "ph": 1,
+  "tag": "inf",
+  "rate": 1.4,
+  "look": "spear",
+  "wat": 1,
+  "d": "A counter-spy. Left alone he walks the rounds of the nearest town. Enemy spies within 7 tiles of him are unmasked, and plots hatched near him (coups, forged orders, wiretaps) are found out."
+ },
+ "spyplane": {
+  "n": "Spy Plane",
+  "hp": 200,
+  "atk": 0,
+  "at": "p",
+  "rng": 0,
+  "arm": [
+   1,
+   6
+  ],
+  "spd": 3.8,
+  "los": 14,
+  "cost": {
+   "wood": 150,
+   "gold": 300
+  },
+  "tm": 30,
+  "ph": 7,
+  "tag": "shp",
+  "rate": 1,
+  "nav": 1,
+  "air": 1,
+  "look": "galley",
+  "photo": 1,
+  "d": "High and unarmed. It photographs the ground it flies over, and what it has photographed stays in view for two minutes after it has gone."
+ },
+ "salvage": {
+  "n": "Salvage Ship",
+  "hp": 480,
+  "atk": 0,
+  "at": "p",
+  "rng": 0,
+  "arm": [
+   3,
+   8
+  ],
+  "spd": 1.6,
+  "los": 8,
+  "cost": {
+   "wood": 240,
+   "gold": 160
+  },
+  "tm": 30,
+  "ph": 6,
+  "tag": "shp",
+  "rate": 1,
+  "nav": 1,
+  "salv": 1,
+  "look": "cog",
+  "d": "A working ship with a crane and a diving bell. Left alone it steams to the nearest wreck on the sea bed (within 30 tiles), works over it for a few seconds and brings up gold: a share of what a sunken ship cost, or the treasure of an old wreck."
+ },
+ "wardog": {
+  "n": "War Dog",
+  "hp": 55,
+  "atk": 8,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   0,
+   1
+  ],
+  "spd": 2.6,
+  "los": 8,
+  "cost": {
+   "food": 45
+  },
+  "tm": 10,
+  "ph": 1,
+  "tag": "inf",
+  "rate": 1,
+  "sniff": 5,
+  "dog": 1,
+  "artH": 0.6,
+  "look": "scout",
+  "d": "A big fighting dog: cheap, fast and brave, but soon killed. It finds anyone hiding within 5 tiles (spies, snipers, soldiers lying in ambush), shows you buried mines before your men walk onto them, and barks when an enemy comes near the town."
+ },
+ "falconer": {
+  "n": "Falconer",
+  "hp": 45,
+  "atk": 3,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   0,
+   1
+  ],
+  "spd": 1.5,
+  "los": 8,
+  "cost": {
+   "food": 60,
+   "gold": 20
+  },
+  "tm": 16,
+  "ph": 0,
+  "tag": "inf",
+  "rate": 1.6,
+  "falc": 1,
+  "look": "spear",
+  "d": "A scout from the first age. Fly the falcon: tap a spot within 22 tiles and for 18 seconds you see a circle of ground under the bird, and anyone lying in wait there. He is no fighter."
+ },
+ "constable": {
+  "n": "Constable",
+  "hp": 80,
+  "atk": 8,
+  "at": "m",
+  "rng": 0,
+  "arm": [
+   1,
+   1
+  ],
+  "spd": 1.4,
+  "los": 8,
+  "cost": {},
+  "tm": 1,
+  "ph": 1,
+  "tag": "inf",
+  "rate": 1.4,
+  "look": "spear",
+  "wat": 1,
+  "custom": 1,
+  "d": "One of the town watch, from a Guard House. He walks the rounds, unmasks spies within 7 tiles and goes for them. He cannot be trained: the Guard House sends another if he falls."
+ }
+}
