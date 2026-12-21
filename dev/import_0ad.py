@@ -13,29 +13,29 @@ os.makedirs(CACHE, exist_ok=True)
 # name, actor path, kind, target size
 # kind: bld footprint, unit height, tree height, prop width, ship length
 JOBS = [
-    ("tc", "structures/britons/civic_centre.xml", "foot", 3.7),
-    ("castle", "structures/britons/fortress.xml", "foot", 3.7),
-    ("house", "structures/britons/house.xml", "foot", 1.85),
-    ("barracks", "structures/britons/barracks.xml", "foot", 2.8),
-    ("range", "structures/britons/range.xml", "foot", 2.8),
-    ("stable", "structures/britons/stable.xml", "foot", 2.8),
-    ("smith", "structures/britons/blacksmith.xml", "foot", 2.8),
-    ("market", "structures/britons/market.xml", "foot", 2.8),
-    ("farmstead", "structures/britons/farmstead.xml", "foot", 1.9),
-    ("storehouse", "structures/britons/storehouse.xml", "foot", 1.9),
-    ("tower", "structures/britons/scout_tower.xml", "foot", 0.95),
-    ("dock", "structures/britons/dock.xml", "foot", 2.3),
-    ("wall", "structures/britons/wall_short.xml", "foot", 0.95),
-    ("gate", "structures/britons/wall_gate.xml", "foot", 2.9),
-    ("generic", "structures/britons/house.xml", "foot", 1.85),
+    ("tc", "structures/romans/civic_centre.xml", "foot", 3.7),
+    ("castle", "structures/romans/fortress.xml", "foot", 3.7),
+    ("house", "structures/romans/house.xml", "foot", 1.85),
+    ("barracks", "structures/romans/barracks.xml", "foot", 2.8),
+    ("range", "structures/romans/range.xml", "foot", 2.8),
+    ("stable", "structures/romans/stable.xml", "foot", 2.8),
+    ("smith", "structures/romans/blacksmith.xml", "foot", 2.8),
+    ("market", "structures/romans/market.xml", "foot", 2.8),
+    ("farmstead", "structures/romans/farmstead.xml", "foot", 1.9),
+    ("storehouse", "structures/romans/storehouse.xml", "foot", 1.9),
+    ("tower", "structures/romans/scout_tower.xml", "foot", 0.95),
+    ("dock", "structures/romans/dock.xml", "foot", 2.3),
+    ("wall", "structures/romans/siege_wall_short.xml", "foot", 0.95),
+    ("gate", "structures/athenians/wall_gate_struct.xml", "foot", 2.9),
+    ("generic", "structures/romans/house.xml", "foot", 1.85),
     ("oak", "flora/trees/oak.xml", "tree", 2.5),
     ("pine", "flora/trees/aleppo_pine.xml", "tree", 2.7),
-    ("galley", "structures/celts/warship.xml", "ship", 2.3),
-    ("fishboat", "structures/celts/fishing_boat.xml", "ship", 1.35),
-    ("villager", "units/celts/female_citizen.xml", "unit", 1.35),
-    ("infantry", "units/britons/infantry_swordsman_c.xml", "unit", 1.4),
+    ("galley", "structures/romans/quinquereme.xml", "ship", 2.3),
+    ("fishboat", "structures/athenians/fishing_boat.xml", "ship", 1.35),
+    ("villager", "units/romans/female_citizen.xml", "unit", 1.35),
+    ("infantry", "units/romans/infantry_swordsman_b.xml", "unit", 1.4),
     ("archer", "units/athenians/infantry_archer_b.xml", "unit", 1.4),
-    ("knight", "units/britons/cavalry_swordsman_b_m.xml", "unit", 1.75),
+    ("knight", "units/iberians/cavalry_swordsman_b_m.xml", "unit", 1.75),
     ("sheep", "fauna/sheep1.xml", "animal", 0.85),
     ("deer", "fauna/deer.xml", "animal", 1.15),
     ("gold", "geology/metal_temperate_square.xml", "prop", 0.95),
@@ -518,15 +518,23 @@ def write_glb(name, groups, textures):
     return len(out)
 
 STYLE_CIV = {
-    "west": "britons",
-    "norse": "gauls",
+    "west": "romans",
+    "norse": "iberians",
     "east": "han",
-    "mid": "persians",
+    "mid": "ptolemies",
     "africa": "kushites",
-    "steppe": "mauryas",
+    "steppe": "seleucids",
+}
+STYLE_FALLBACK = {
+    "west": ("romans", "macedonians", "athenians", "spartans"),
+    "norse": ("iberians", "romans", "spartans"),
+    "east": ("han", "mauryas", "seleucids"),
+    "mid": ("ptolemies", "persians", "seleucids"),
+    "africa": ("kushites", "carthaginians", "ptolemies"),
+    "steppe": ("seleucids", "persians", "romans"),
 }
 STYLE_BLD = {
-    "tc": ["civic_centre.xml", "civil_centre.xml", "civic_centre_kush.xml"],
+    "tc": ["civic_centre.xml", "civic_center.xml", "civil_centre.xml", "civic_centre_kush.xml"],
     "castle": ["fortress.xml"],
     "house": ["house.xml"],
     "barracks": ["barracks.xml"],
@@ -538,8 +546,8 @@ STYLE_BLD = {
     "storehouse": ["storehouse.xml"],
     "tower": ["scout_tower.xml", "defense_tower.xml"],
     "dock": ["dock.xml"],
-    "wall": ["wall_short.xml"],
-    "gate": ["wall_gate.xml"],
+    "wall": ["wall_short.xml", "siege_wall_short.xml", "short_wall_short.xml"],
+    "gate": ["wall_gate.xml", "gate.xml", "wall_gate_struct.xml", "siege_wall_gate.xml"],
     "temple": ["temple.xml"],
     "wonder": ["wonder.xml"],
     "workshop": ["workshop.xml"],
@@ -556,8 +564,7 @@ def actor_exists(path):
         return False
 
 def style_actor(style, names):
-    civ = STYLE_CIV[style]
-    for folder in (civ, "britons", "gauls", "persians"):
+    for folder in STYLE_FALLBACK.get(style, (STYLE_CIV[style],)):
         for name in names:
             path = "structures/%s/%s" % (folder, name)
             if actor_exists(path):
@@ -574,22 +581,33 @@ def expand_jobs():
             foot = 3.7 if bld in ("tc", "castle") else 4.6 if bld == "wonder" else 2.8 if bld in ("barracks", "range", "stable", "smith", "market", "temple", "workshop") else 2.9 if bld == "gate" else 0.95 if bld in ("tower", "wall") else 1.9
             extra.append(("%s_%s" % (bld, style), actor, "foot", foot))
     extra += [
-        ("spear", "units/britons/infantry_spearman_b.xml", "unit", 1.4),
-        ("pike", "units/britons/infantry_spearman_e.xml", "unit", 1.45),
+        ("spear", "units/romans/infantry_spearman_b.xml", "unit", 1.4),
+        ("pike", "units/macedonians/infantry_pikeman_b.xml", "unit", 1.45),
         ("xbow", "units/athenians/infantry_archer_e.xml", "unit", 1.4),
         ("ram", "units/romans/siege_ram.xml", "unit", 1.3),
         ("mangonel", "units/romans/siege_onager.xml", "unit", 1.4),
         ("treb", "units/athenians/siege_rock.xml", "unit", 1.8),
-        ("merchant", "structures/celts/merchant_ship.xml", "ship", 2.0),
-        ("fireship", "structures/persians/bireme_scout.xml", "ship", 1.8),
+        ("merchant", "structures/romans/merchantman.xml", "ship", 2.0),
+        ("fireship", "structures/iberians/fireship.xml", "ship", 1.8),
+        ("elephant", "units/mauryas/support_elephant.xml", "animal", 1.7),
         ("bear", "fauna/bear_brown.xml", "animal", 1.2),
         ("boar", "fauna/boar.xml", "animal", 0.85),
         ("wolf", "fauna/wolf.xml", "animal", 0.8),
         ("chicken", "fauna/chicken.xml", "animal", 0.45),
+        ("infantry_west", "units/romans/infantry_swordsman_b.xml", "unit", 1.4),
+        ("infantry_norse", "units/iberians/infantry_swordsman_b.xml", "unit", 1.4),
         ("infantry_east", "units/han/infantry_swordsman_b.xml", "unit", 1.4),
-        ("infantry_mid", "units/persians/infantry_spearman_b.xml", "unit", 1.4),
+        ("infantry_mid", "units/ptolemies/infantry_spearman_b.xml", "unit", 1.4),
+        ("infantry_africa", "units/carthaginians/infantry_spearman_b.xml", "unit", 1.4),
+        ("infantry_steppe", "units/seleucids/infantry_spearman_b.xml", "unit", 1.4),
+        ("villager_west", "units/romans/female_citizen.xml", "unit", 1.35),
+        ("villager_norse", "units/iberians/female_citizen.xml", "unit", 1.35),
         ("villager_east", "units/han/female_citizen.xml", "unit", 1.35),
-        ("villager_mid", "units/persians/female_citizen.xml", "unit", 1.35),
+        ("villager_mid", "units/ptolemies/female_citizen.xml", "unit", 1.35),
+        ("villager_africa", "units/carthaginians/female_citizen.xml", "unit", 1.35),
+        ("villager_steppe", "units/seleucids/female_citizen.xml", "unit", 1.35),
+        ("galley_east", "structures/han/towership.xml", "ship", 2.2),
+        ("galley_mid", "structures/ptolemies/quinquereme.xml", "ship", 2.3),
     ]
     for job in extra:
         if job[0] not in {j[0] for j in JOBS}:

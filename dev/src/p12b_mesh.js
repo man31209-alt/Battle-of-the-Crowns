@@ -26,7 +26,17 @@ function r3dRoof(g,mat,w,d,y,h){const roof=r3dMesh(r3dGeo('roof',()=>new THREE.C
 function r3dBanner(g,o,x,y,z){const pole=r3dCyl(r3dM.timber,.03,.03,.9,x,y+.45,z,6);g.add(pole);const flag=r3dBox(r3dM.team[o]||r3dM.team[0],.42,.26,.03,x+.22,y+.72,z);g.add(flag)}
 function r3dBattlements(g,mat,w,d,y){const n=Math.max(3,Math.round(Math.max(w,d)*2.2));for(let i=0;i<n;i++){const t=i/n*Math.PI*2;const x=Math.cos(t)*w*.46,z=Math.sin(t)*d*.46;g.add(r3dBox(mat,.16,.18,.16,x,y+.09,z))}}
 
-function r3dMakeBuilding(b){r3dEnsureMats();const g=new THREE.Group();const d=B[b.type]||{w:2,h:2};const w=d.w||2,h=d.h||2;const o=b.o||0;const team=r3dM.team[o]||r3dM.team[0];
+function r3dMakeLate(b){r3dEnsureMats();const g=new THREE.Group();const d=B[b.type]||{w:2,h:2};const w=d.w||2,h=d.h||2;const o=b.o||0;const ph=typeof r3dPhaseOf==='function'?r3dPhaseOf(o):6;const space=ph>=10,modern=ph>=8;
+ const body=space?r3dLam('#e7eef2'):modern?r3dLam('#8b9096'):r3dLam('#8d4e3a');
+ const trim=space?r3dLam('#3ec6d8'):modern?r3dLam('#5c6168'):r3dM.slate;
+ const tall=b.type==='tc'||b.type==='castle'||b.type==='wonder';
+ if(b.type==='silo'||b.type==='sam'){g.add(r3dCyl(body,.32,.38,1.7,0,.85,0,10));g.add(r3dCone(trim,.34,.4,0,1.9,0,10))}
+ else if(b.type==='radar'){g.add(r3dCyl(body,.16,.2,1.1,0,.55,0,8));const dish=r3dSph(trim,.42,0,1.25,0);dish.scale.y=.28;g.add(dish)}
+ else if(b.type==='factory'||b.type==='workshop'||b.type==='powerplant'||b.type==='refinery'||b.type==='airfield'){g.add(r3dBox(body,w*.82,1.05,h*.7,0,.52,0));g.add(r3dBox(trim,w*.7,.1,h*.62,0,1.1,0));g.add(r3dCyl(space?trim:r3dM.iron,.12,.16,1.15,-w*.22,1.45,-h*.12,8));g.add(r3dCyl(space?trim:r3dM.iron,.1,.14,.9,w*.18,1.3,h*.1,8))}
+ else if(b.type==='house'||b.type==='storehouse'||b.type==='farmstead'){g.add(r3dBox(body,w*.72,.7,h*.72,0,.35,0));g.add(r3dBox(trim,w*.76,.08,h*.76,0,.74,0))}
+ else{g.add(r3dBox(body,w*.78,tall?1.35:1.05,h*.78,0,tall?.68:.52,0));if(space){g.add(r3dSph(trim,Math.min(w,h)*(tall?.32:.22),0,tall?1.55:1.2,0));g.add(r3dCyl(trim,.06,.08,tall?1.3:.8,w*.22,.9,-h*.12,8))}else g.add(r3dBox(trim,w*.82,.12,h*.82,0,tall?1.42:1.12,0))}
+ r3dBanner(g,o,w*.22,tall?1.7:1.15,0);g.userData.kind='late';return g}
+function r3dMakeBuilding(b){if(typeof r3dLateAge==='function'&&r3dLateAge(b.o))return r3dMakeLate(b);r3dEnsureMats();const g=new THREE.Group();const d=B[b.type]||{w:2,h:2};const w=d.w||2,h=d.h||2;const o=b.o||0;const team=r3dM.team[o]||r3dM.team[0];
  const wall=r3dM.plaster,stone=r3dM.stone,roofM=(b.type==='castle'||b.type==='tower'||b.type==='temple'||b.type==='wonder')?r3dM.slate:r3dM.terra;
  const add=(m)=>{g.add(m);return m};
  if(b.type==='dock'){
@@ -88,7 +98,12 @@ function r3dMakeBuilding(b){r3dEnsureMats();const g=new THREE.Group();const d=B[
  r3dRoof(g,roofM,w*.92,h*.92,Math.max(.8,Math.min(1.4,w*.35)),.55);
  if(o>=0)r3dBanner(g,o,w*.2,1.2,0);g.userData.kind='generic';return g}
 
-function r3dMakeUnit(u){r3dEnsureMats();const g=new THREE.Group();const d=U[u.type]||{};const tag=d.tag;const team=r3dM.team[u.o]||r3dM.team[0];
+function r3dMakeModernUnit(u){r3dEnsureMats();const g=new THREE.Group();const team=r3dM.team[u.o]||r3dM.team[0];const ph=typeof r3dPhaseOf==='function'?r3dPhaseOf(u.o):6;const hull=ph>=10?r3dLam('#d5dee6'):r3dLam('#4d5640');const dark=r3dLam('#2a2e28');
+ if(u.nav||(U[u.type]&&U[u.type].tag==='shp')){g.add(r3dBox(hull,1.8,.28,.5,0,.16,0));g.add(r3dBox(team,.4,.22,.28,-.2,.4,0));g.userData.kind='shp';return g}
+ if(U[u.type]&&(U[u.type].air||U[u.type].tag==='air'||/jet|heli|biplane|fighter|bomber|drone/.test(u.type))){g.add(r3dBox(hull,.9,.12,.22,0,.2,0));g.add(r3dBox(hull,.18,.04,1.1,0,.22,0));g.add(r3dBox(team,.16,.1,.16,-.2,.28,0));g.userData.kind='air';return g}
+ if(/tank|mbt|ifv|armcar|artillery|howitzer|spg|mtank|amtank|dozer/.test(u.type)){g.add(r3dBox(hull,.85,.28,.5,0,.28,0));g.add(r3dBox(dark,.9,.12,.16,0,.12,.22));g.add(r3dBox(dark,.9,.12,.16,0,.12,-.22));g.add(r3dCyl(hull,.16,.18,.16,0,.5,0,8));g.add(r3dBox(dark,.42,.05,.05,.28,.52,0));g.userData.kind='veh';return g}
+ g.add(r3dBox(team,.28,.4,.18,0,.55,0));g.add(r3dSph(r3dLam('#d7b08a'),.11,0,.86,0));g.add(r3dCyl(dark,.045,.045,.34,-.07,.18,0,5));g.add(r3dCyl(dark,.045,.045,.34,.07,.18,0,5));g.add(r3dBox(dark,.04,.36,.04,.2,.58,.08));g.userData.kind='inf';return g}
+function r3dMakeUnit(u){if(typeof r3dModernUnit==='function'&&r3dModernUnit(u))return r3dMakeModernUnit(u);r3dEnsureMats();const g=new THREE.Group();const d=U[u.type]||{};const tag=d.tag;const team=r3dM.team[u.o]||r3dM.team[0];
  const skin=r3dLam('#d7b08a');const dark=r3dLam('#2a241c');
  if(tag==='shp'||u.nav){return r3dMakeShip(u)}
  if(tag==='cav'){
